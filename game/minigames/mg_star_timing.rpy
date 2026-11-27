@@ -43,7 +43,7 @@ screen timing_bar_screen(title, step_num, total_steps, speed, green_half, yellow
             spacing 20
             xalign 0.5
 
-            text title size 32 color "#fde047" bold=True xalign 0.5 substitute False
+            text title size 32 color "#fde047" bold True xalign 0.5 substitute False
             text "Bước {}/{}  |  Lỗi đỏ hiện tại: {}/3 (Đỏ quá 3 lần sẽ phải làm lại bước này!)".format(step_num, total_steps, fails) size 22 color "#cbd5e1" xalign 0.5 substitute False
             text "Canh vạch đen vào vùng XANH LÁ ở giữa rồi nhấn SPACE hoặc bấm nút CHỐT!" size 22 color "#86efac" xalign 0.5 substitute False
 
@@ -78,7 +78,6 @@ screen timing_bar_screen(title, step_num, total_steps, speed, green_half, yellow
                 hover_background "#16a34a"
                 text_size 26
                 text_color "#ffffff"
-                text_substitute False
 
 
 label run_tree_timing_minigame(mode="tree"):
@@ -162,7 +161,7 @@ screen pipe_piano_screen():
             spacing 20
             xalign 0.5
 
-            text "🎵 ĐÀN ỐNG NHỰA PHÒNG STEM" size 32 color "#90e0ef" bold=True xalign 0.5 substitute False
+            text "🎵 ĐÀN ỐNG NHỰA PHÒNG STEM" size 32 color "#90e0ef" bold True xalign 0.5 substitute False
             text "Bấm từng ống để gõ cho vui (không tốn thời gian in-game). Có thể bỏ file pipe_1..5.ogg vào audio/sfx/!" size 20 color "#94a3b8" xalign 0.5 substitute False
 
             hbox:

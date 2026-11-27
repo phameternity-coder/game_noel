@@ -24,14 +24,14 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
             hbox:
                 xfill True
                 $ sname = SUBJECT_META[subject_id]["name"]
-                text "📜 LỜI NGUYỀN MÔN: {}".format(sname.upper()) size 32 color "#f87171" bold=True substitute False
+                text "📜 LỜI NGUYỀN MÔN: {}".format(sname.upper()) size 32 color "#f87171" bold True substitute False
                 if subject_id == "stem_tutorial":
                     text "Bài nháp (Không giới hạn thời gian)" size 24 color "#86efac" xalign 1.0 substitute False
                 else:
                     $ mm = remaining // 60
                     $ ss = remaining % 60
                     $ tcol = "#ef4444" if remaining <= 30 else "#fde047"
-                    text "⏳ {:02d}:{:02d}  (Stress {}%)".format(mm, ss, stress) size 28 color tcol bold=True xalign 1.0 substitute False
+                    text "⏳ {:02d}:{:02d}  (Stress {}%)".format(mm, ss, stress) size 28 color tcol bold True xalign 1.0 substitute False
 
             hbox:
                 xfill True
@@ -70,7 +70,6 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
                             hover_background "#2563eb"
                             text_size 24
                             text_color "#f8fafc"
-                            text_substitute False
 
             hbox:
                 spacing 18
@@ -83,7 +82,6 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
                         hover_background "#a16207"
                         text_size 22
                         text_color "#fef08a"
-                        text_substitute False
                 elif not hint_shown:
                     text "Không có Phao thi trong túi." size 20 color "#64748b" yalign 0.5 substitute False
 
@@ -95,7 +93,6 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
                     hover_background "#475569"
                     text_size 22
                     text_color "#cbd5e1"
-                    text_substitute False
 
 
 label run_curse_quiz(subject_id):

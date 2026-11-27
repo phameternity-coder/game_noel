@@ -16,7 +16,7 @@ screen survival_hud():
             ypos 106
             xsize 1920
             padding (20, 8)
-            text "⚠ 06:30 SẮP HẾT GIỜ! Hãy nhập mã thoát ra Cổng Chính trước 06:45!" size 24 color "#fef08a" bold=True xalign 0.5 substitute False
+            text "⚠ 06:30 SẮP HẾT GIỜ! Hãy nhập mã thoát ra Cổng Chính trước 06:45!" size 24 color "#fef08a" bold True xalign 0.5 substitute False
 
     ## Thanh HUD chính phía trên
     frame:
@@ -38,24 +38,24 @@ screen survival_hud():
                 xsize 520
                 hbox:
                     spacing 12
-                    text "Stress:" size 22 color "#e2e8f0" bold=True xsize 95 substitute False
+                    text "Stress:" size 22 color "#e2e8f0" bold True xsize 95 substitute False
                     bar:
                         value StaticValue(stress, 100)
                         xsize 280
                         ysize 20
                         left_bar Solid("#ef4444" if stress >= 80 else ("#f59e0b" if stress >= 65 else "#38bdf8"))
                         right_bar Solid("#1e293b")
-                    text "{}%".format(stress) size 22 color ("#fca5a5" if stress >= 65 else "#f8fafc") bold=True substitute False
+                    text "{}%".format(stress) size 22 color ("#fca5a5" if stress >= 65 else "#f8fafc") bold True substitute False
                 hbox:
                     spacing 12
-                    text "Hunger:" size 22 color "#e2e8f0" bold=True xsize 95 substitute False
+                    text "Hunger:" size 22 color "#e2e8f0" bold True xsize 95 substitute False
                     bar:
                         value StaticValue(hunger, 100)
                         xsize 280
                         ysize 20
                         left_bar Solid("#ef4444" if hunger <= 25 else ("#f59e0b" if hunger <= 45 else "#22c55e"))
                         right_bar Solid("#1e293b")
-                    text "{}%".format(hunger) size 22 color ("#fca5a5" if hunger <= 25 else "#f8fafc") bold=True substitute False
+                    text "{}%".format(hunger) size 22 color ("#fca5a5" if hunger <= 25 else "#f8fafc") bold True substitute False
 
             ## Giữa: Đồng hồ, Pha, Vị trí & Mã cổng
             vbox:
@@ -63,9 +63,9 @@ screen survival_hud():
                 xsize 680
                 hbox:
                     spacing 18
-                    text "🕒 {}".format(format_game_time()) size 28 color "#fde047" bold=True substitute False
+                    text "🕒 {}".format(format_game_time()) size 28 color "#fde047" bold True substitute False
                     text "| {}".format(get_phase_label()) size 22 color "#cbd5e1" yalign 0.5 substitute False
-                    text "| Mã: [{}][{}][{}][{}]".format(gate_digits[0], gate_digits[1], gate_digits[2], gate_digits[3]) size 24 color "#93c5fd" bold=True yalign 0.5 substitute False
+                    text "| Mã: [{}][{}][{}][{}]".format(gate_digits[0], gate_digits[1], gate_digits[2], gate_digits[3]) size 24 color "#93c5fd" bold True yalign 0.5 substitute False
                 $ cur_rname = ROOMS.get(current_room, {}).get("name", current_room)
                 text "📍 {} ({})  |  Đã giải: {}/4 chính, {}/8 phụ".format(cur_rname, current_room, count_mandatory_solved(), count_electives_solved()) size 20 color "#94a3b8" substitute False
 
@@ -116,7 +116,7 @@ screen phone_map_screen(allow_travel=False):
 
             hbox:
                 xfill True
-                text "📱 ĐIỆN THOẠI — SƠ ĐỒ TRƯỜNG QUỐC HỌC" size 34 color "#fde047" bold=True substitute False
+                text "📱 ĐIỆN THOẠI — SƠ ĐỒ TRƯỜNG QUỐC HỌC" size 34 color "#fde047" bold True substitute False
                 textbutton "Đóng (Esc)":
                     action Hide("phone_map_screen")
                     xalign 1.0
@@ -132,7 +132,7 @@ screen phone_map_screen(allow_travel=False):
                 text "⚠ Vàng/Đỏ: Đã biết vị trí lời nguyền (!)" size 20 color "#fbbf24" substitute False
                 text "■ Sáng: Đã mở khóa" size 20 color "#4ade80" substitute False
                 if allow_travel:
-                    text "👉 Bấm vào phòng mở/có dấu ! để di chuyển nhanh" size 20 color "#38bdf8" bold=True substitute False
+                    text "👉 Bấm vào phòng mở/có dấu ! để di chuyển nhanh" size 20 color "#38bdf8" bold True substitute False
 
             viewport:
                 scrollbars "vertical"
@@ -149,7 +149,7 @@ screen phone_map_screen(allow_travel=False):
                             xfill True
                             vbox:
                                 spacing 12
-                                text zone_name size 24 color "#93c5fd" bold=True substitute False
+                                text zone_name size 24 color "#93c5fd" bold True substitute False
                                 hbox:
                                     box_wrap True
                                     spacing 12
@@ -200,7 +200,7 @@ screen inventory_screen():
 
             hbox:
                 xfill True
-                text "🎒 TÚI ĐỒ & NHU YẾU PHẨM" size 34 color "#90e0ef" bold=True substitute False
+                text "🎒 TÚI ĐỒ & NHU YẾU PHẨM" size 34 color "#90e0ef" bold True substitute False
                 textbutton "Đóng":
                     action Hide("inventory_screen")
                     xalign 1.0
@@ -242,7 +242,7 @@ screen inventory_screen():
                                     xfill True
                                     vbox:
                                         spacing 4
-                                        text "{} (Còn: {})".format(idef["name"], qty) size 24 color "#ffffff" bold=True substitute False
+                                        text "{} (Còn: {})".format(idef["name"], qty) size 24 color "#ffffff" bold True substitute False
                                         text idef["desc"] size 19 color "#94a3b8" substitute False
                                     textbutton "Sử dụng":
                                         action Function(use_item, iid)
@@ -263,7 +263,7 @@ screen achievements_screen():
     use game_menu(_("Thành tựu"), scroll="viewport"):
         vbox:
             spacing 16
-            text "Đã mở khóa: {}/{}".format(len(persistent.achievements), len(ACHIEVEMENTS)) size 28 color "#fde047" bold=True substitute False
+            text "Đã mở khóa: {}/{}".format(len(persistent.achievements), len(ACHIEVEMENTS)) size 28 color "#fde047" bold True substitute False
 
             for aid, (atitle, adesc) in ACHIEVEMENTS.items():
                 $ unlocked = aid in persistent.achievements
@@ -273,7 +273,7 @@ screen achievements_screen():
                     xfill True
                     vbox:
                         spacing 6
-                        text ("🏆 " + atitle if unlocked else "🔒 " + atitle) size 26 color ("#4ade80" if unlocked else "#94a3b8") bold=True substitute False
+                        text ("🏆 " + atitle if unlocked else "🔒 " + atitle) size 26 color ("#4ade80" if unlocked else "#94a3b8") bold True substitute False
                         $ shown_desc = adesc if (unlocked or aid != "hidden_end") else "Khám phá bí mật ẩn giấu trong ngôi trường đêm Giáng sinh."
                         text shown_desc size 21 color ("#e2e8f0" if unlocked else "#64748b") substitute False
 
@@ -296,11 +296,11 @@ screen room_explore_hub(room_id):
 
         vbox:
             spacing 14
-            text "📍 {} ({})".format(rdata["name"], room_id) size 30 color "#fde047" bold=True substitute False
+            text "📍 {} ({})".format(rdata["name"], room_id) size 30 color "#fde047" bold True substitute False
             text rdata["photo_note"] size 20 color "#cbd5e1" substitute False
 
             if has_curse:
-                text "⚠ Cửa phòng bị phong ấn bởi Lời Nguyền Môn Học!" size 22 color "#f87171" bold=True substitute False
+                text "⚠ Cửa phòng bị phong ấn bởi Lời Nguyền Môn Học!" size 22 color "#f87171" bold True substitute False
                 textbutton "⚔ Giải Lời Nguyền: {}".format(SUBJECT_META[subj]["name"]):
                     action Return(("curse", subj))
                     padding (20, 14)
@@ -358,7 +358,7 @@ screen room_explore_hub(room_id):
 
         vbox:
             spacing 12
-            text "🧭 DI CHUYỂN LIỀN KỀ (+2 phút)" size 26 color "#90e0ef" bold=True substitute False
+            text "🧭 DI CHUYỂN LIỀN KỀ (+2 phút)" size 26 color "#90e0ef" bold True substitute False
             for nid in rdata["connections"]:
                 $ ndata = ROOMS[nid]
                 $ nst = get_room_map_status(nid)
@@ -394,7 +394,7 @@ screen gate_keypad_screen():
             spacing 18
             xalign 0.5
 
-            text "🔐 KHÓA CỔNG CHÍNH" size 30 color "#fde047" bold=True xalign 0.5 substitute False
+            text "🔐 KHÓA CỔNG CHÍNH" size 30 color "#fde047" bold True xalign 0.5 substitute False
             text "Nhập mã số 4 chữ số thu thập từ 4 môn bắt buộc" size 20 color "#94a3b8" xalign 0.5 substitute False
 
             frame:
@@ -402,7 +402,7 @@ screen gate_keypad_screen():
                 padding (20, 14)
                 xfill True
                 $ padded = (code + "____")[:4]
-                text "[{}]  [{}]  [{}]  [{}]".format(padded[0], padded[1], padded[2], padded[3]) size 36 color "#38bdf8" bold=True xalign 0.5 substitute False
+                text "[{}]  [{}]  [{}]  [{}]".format(padded[0], padded[1], padded[2], padded[3]) size 36 color "#38bdf8" bold True xalign 0.5 substitute False
 
             grid 3 4:
                 spacing 12

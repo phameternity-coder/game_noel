@@ -17,7 +17,7 @@ screen ending_summary_screen(end_title, end_subtitle, end_color):
             spacing 16
             xalign 0.5
 
-            text end_title size 44 color end_color bold=True xalign 0.5 substitute False
+            text end_title size 44 color end_color bold True xalign 0.5 substitute False
             text end_subtitle size 24 color "#e2e8f0" xalign 0.5 text_align 0.5 substitute False
 
             frame:
