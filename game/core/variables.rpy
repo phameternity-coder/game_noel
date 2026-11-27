@@ -12,6 +12,10 @@ default slept_before_midnight = False
 default unfinished_duty_penalty = False
 default warned_630 = False
 default pending_ending = None
+default tree_decorated = False
+default blamed_friend = False
+default used_far_trash_bin = False
+default exam_missed = False
 
 default inventory = {}
 default found_hidden_items = set()
@@ -139,6 +143,10 @@ init -1 python:
         store.unfinished_duty_penalty = False
         store.warned_630 = False
         store.pending_ending = None
+        store.tree_decorated = False
+        store.blamed_friend = False
+        store.used_far_trash_bin = False
+        store.exam_missed = False
         store.inventory = {}
         store.found_hidden_items = set()
         store.looted_spots = set()
@@ -212,16 +220,42 @@ init -1 python:
         old_m = store.game_minutes
         store.game_minutes += mins
 
-        # Tự động chuyển pha chiều -> tối lúc 19:00 (120 phút từ 17:00)
+        # --- Chuyển pha theo mốc thời gian ---
+        # Chiều -> Tối lúc 19:00 (120 phút)
         if store.phase == "afternoon" and store.game_minutes >= 120:
             store.phase = "night"
 
-        # Tiêu hao đói nhẹ trong khung giờ tối 19:00 - 22:30
-        if passive_hunger and 120 <= old_m < 330:
-            drain = max(1, int(round(mins * 0.14)))
-            change_hunger(-drain, silent=True)
+        # Tối -> Kinh dị lúc 00:00 (420 phút) + Oán khí nếu chưa trang trí xong cây thông
+        if store.phase == "night" and old_m < 420 and store.game_minutes >= 420:
+            store.phase = "horror"
+            if not store.tree_decorated:
+                change_stress(50, silent=True)
+                change_hunger(-25, silent=True)
+                renpy.notify("⚠ Oán khí bùng phát! Stress +50%, Hunger -25% (Chưa trang trí xong cây thông!)")
 
-        # Cảnh báo 06:30 (810 phút) & Hết hạn 06:45 (825 phút)
+        # --- Passive hunger drain ---
+        # 19:00–21:00 (120–240 phút): đói nhanh hơn (-20%/giờ)
+        if passive_hunger and 120 <= old_m < 240:
+            overlap = min(store.game_minutes, 240) - max(old_m, 120)
+            if overlap > 0:
+                change_hunger(-max(1, int(round(overlap * 20 / 60))), silent=True)
+        # 21:00–23:45 (240–405 phút): đói nhẹ (-5%/giờ) và stress tăng nhẹ
+        if passive_hunger and 240 <= old_m < 405:
+            overlap = min(store.game_minutes, 405) - max(old_m, 240)
+            if overlap > 0:
+                change_hunger(-max(1, int(round(overlap * 5 / 60))), silent=True)
+                change_stress(max(1, int(round(overlap * 5 / 60))), silent=True)
+        # 00:00+ (420+ phút): đói nhẹ (-5%/giờ)
+        if passive_hunger and old_m >= 420:
+            overlap = store.game_minutes - old_m
+            if overlap > 0:
+                change_hunger(-max(1, int(round(overlap * 5 / 60))), silent=True)
+
+        # --- Mốc exam_missed tại 06:45 (825 phút) ---
+        if not store.exam_missed and store.game_minutes >= 825:
+            store.exam_missed = True
+
+        # --- Cảnh báo 06:30 (810 phút) & Hết hạn 06:45 (825 phút) ---
         if store.phase == "horror":
             if store.game_minutes >= 810 and not store.warned_630:
                 store.warned_630 = True
