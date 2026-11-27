@@ -1,13 +1,16 @@
-# The script of the game goes in this file.
-
-# Declare characters used by this game. The color argument colorizes the
-# name of the character.
-
-define e = Character("Eileen")
-
-
-# The game starts here.
+## Điểm khởi đầu của trò chơi: Cây thông, kỳ thi và Giáng sinh
 
 label start:
+    $ reset_game_state()
+    jump intro_morning
 
-    jump ch1_cafe_intro
+label check_vital_jump:
+    if pending_ending == "stress":
+        jump ending_stress
+    elif pending_ending == "hunger":
+        jump ending_hunger
+    elif pending_ending == "bad":
+        jump ending_bad
+    elif pending_ending == "late":
+        jump ending_late
+    return

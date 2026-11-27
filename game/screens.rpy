@@ -115,6 +115,24 @@ screen say(who, what):
     if not renpy.variant("small"):
         add SideImage() xalign 0.0 yalign 1.0
 
+    key "c" action ShowMenu("history")
+
+    hbox:
+        xalign 0.98
+        yalign 0.985
+        spacing 14
+
+        text "[Z] Tiếp" size 20 color "#94a3b8" substitute False yalign 0.5
+        text "[X] Hiện ngay" size 20 color "#94a3b8" substitute False yalign 0.5
+        button:
+            action Skip()
+            padding (6, 2)
+            text "[Tab] Tua" size 20 color "#cbd5e1" hover_color "#ffffff" substitute False
+        button:
+            action ShowMenu("history")
+            padding (6, 2)
+            text "[C] Lịch sử" size 20 color "#cbd5e1" hover_color "#ffffff" substitute False
+
 
 ## Make the namebox available for styling through the Character object.
 init python:
@@ -309,6 +327,8 @@ screen navigation():
         textbutton _("Load") action ShowMenu("load")
 
         textbutton _("Preferences") action ShowMenu("preferences")
+
+        textbutton _("Thành tựu") action ShowMenu("achievements_screen")
 
         if _in_replay:
 
@@ -757,6 +777,10 @@ screen preferences():
 
                 ## Additional vboxes of type "radio_pref" or "check_pref" can be
                 ## added here, to add additional creator-defined preferences.
+                vbox:
+                    style_prefix "check"
+                    label _("Hiệu ứng & Trải nghiệm")
+                    textbutton _("Giảm hiệu ứng nhấp nháy") action ToggleField(persistent, "reduce_motion")
 
             null height (4 * gui.pref_spacing)
 

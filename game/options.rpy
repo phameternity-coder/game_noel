@@ -12,7 +12,7 @@
 ##
 ## The _() surrounding the string marks it as eligible for translation.
 
-define config.name = _("ggaem")
+define config.name = _("Cây thông, kỳ thi và Giáng sinh")
 
 
 ## Determines if the title given above is shown on the main menu screen. Set
@@ -29,15 +29,15 @@ define config.version = "1.0"
 ## Text that is placed on the game's about screen. Place the text between the
 ## triple-quotes, and leave a blank line between paragraphs.
 
-define gui.about = _p("""
-""")
+define gui.about = _p("""Dự án Visual Novel Kinh dị / Sinh tồn — EPIC 2.0 x AIoT.
+Cây thông, kỳ thi và Giáng sinh (Demo Core).""")
 
 
 ## A short name for the game used for executables and directories in the built
 ## distribution. This must be ASCII-only, and must not contain spaces, colons,
 ## or semicolons.
 
-define build.name = "ggaem"
+define build.name = "CayThongKyThiGiangSinh"
 
 
 ## Sounds and music ############################################################
@@ -120,7 +120,7 @@ define config.window_hide_transition = Dissolve(.2)
 ## Controls the default text speed. The default, 0, is infinite, while any other
 ## number is the number of characters per second to type out.
 
-default preferences.text_cps = 0
+default preferences.text_cps = 45
 
 
 ## The default auto-forward delay. Larger numbers lead to longer waits, with 0

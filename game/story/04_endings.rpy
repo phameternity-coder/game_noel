@@ -1,0 +1,194 @@
+## Phần 4: 7 Kết cục (True, Survival, Late, Bad, Stress, Hunger, Hidden + Epilogue)
+
+screen ending_summary_screen(end_title, end_subtitle, end_color):
+    modal True
+    zorder 120
+
+    add Solid("#020617e6")
+
+    frame:
+        background "#0f172af5"
+        xalign 0.5
+        yalign 0.5
+        xsize 980
+        padding (44, 36)
+
+        vbox:
+            spacing 16
+            xalign 0.5
+
+            text end_title size 44 color end_color bold=True xalign 0.5 substitute False
+            text end_subtitle size 24 color "#e2e8f0" xalign 0.5 text_align 0.5 substitute False
+
+            frame:
+                background "#1e293b"
+                padding (24, 18)
+                xfill True
+                vbox:
+                    spacing 8
+                    text "Thời gian kết thúc: {}".format(format_game_time()) size 22 color "#fde047" substitute False
+                    text "Stress cuối: {}%   |   Hunger cuối: {}%".format(stress, hunger) size 22 color "#93c5fd" substitute False
+                    text "Lời nguyền đã giải: {}/4 môn chính, {}/8 môn phụ".format(count_mandatory_solved(), count_electives_solved()) size 22 color "#86efac" substitute False
+                    text "Vật phẩm bí ẩn: {}/3   |   Thành tựu đã mở: {}/{}".format(len(found_hidden_items), len(persistent.achievements), len(ACHIEVEMENTS)) size 22 color "#cbd5e1" substitute False
+
+            textbutton "Quay về Menu Chính":
+                action Return()
+                xalign 0.5
+                padding (36, 14)
+                background "#2563eb"
+                hover_background "#1d4ed8"
+                text_size 24
+                text_color "#ffffff"
+
+
+label ending_true:
+    $ hud_visible = False
+    hide screen survival_hud
+    $ play_bgm_safe("ending_dawn")
+    $ unlock_achievement("true_end")
+    if game_minutes < 660:
+        $ unlock_achievement("speedrunner")
+
+    scene cg ending_true with dissolve
+    "Bạn bấm đúng mật mã 2-5-1-2. Cánh cổng sắt trường Quốc Học bật mở!"
+    "Chỉ trong chớp mắt, màn sương đêm tan biến, ánh bình minh rực rỡ ùa vào cùng tiếng nói cười của học sinh đến trường."
+    "Bạn chạy vội vào phòng thi cuối kỳ I. Khi lật tờ đề thi lên, bạn sững người — từng câu hỏi trong đề giống hệt những lời nguyền bạn vừa phá giải suốt đêm qua!"
+    "Một thời gian sau, bảng điểm được công bố với kết quả rực rỡ. Bạn mỉm cười mãn nguyện, tự nhủ từ nay sẽ không bao giờ lười biếng trước kỳ thi nữa."
+
+    call screen ending_summary_screen("TRUE ENDING", "Học sinh xuất sắc — Vượt qua cả lời nguyền lẫn kỳ thi!", "#4ade80")
+    $ renpy.full_restart()
+
+
+label ending_survival:
+    $ hud_visible = False
+    hide screen survival_hud
+    $ play_bgm_safe("ending_dawn")
+    $ unlock_achievement("survival_end")
+    if game_minutes < 660:
+        $ unlock_achievement("speedrunner")
+
+    scene cg ending_survival with dissolve
+    "Bạn nhập mã 2-5-1-2 và lao qua cổng trường ngay trước giờ thi."
+    "Vào phòng thi, 4 môn chính bạn làm trôi chảy nhờ những lời nguyền đã phá giải trong đêm. Nhưng ở những môn lựa chọn chưa kịp giải, bạn đành cắn bút suy đoán."
+    "Khi có điểm, ai cũng ngạc nhiên vì mấy môn chính cao chót vót còn mấy môn kia lại lè tè. Chỉ mình bạn ngước nhìn bầu trời Giáng sinh, khẽ mỉm cười vì vẫn còn sống sót trở về."
+
+    call screen ending_summary_screen("SURVIVAL ENDING", "Sống sót trở về kịp giờ thi nhưng còn dang dở vài môn phụ.", "#38bdf8")
+    $ renpy.full_restart()
+
+
+label ending_late:
+    $ hud_visible = False
+    hide screen survival_hud
+    $ play_bgm_safe("ending_dawn")
+
+    scene cg ending_late with dissolve
+    "Bạn thoát được ra khỏi cánh cổng sắt khi đồng hồ đã vượt quá 06:45..."
+    "Tiếng trống vào phòng thi vang lên sau lưng khi cổng trường đóng sập lại. Áp lực và cơn đói cả đêm kéo ập tới khiến bạn gục xuống dưới hàng cây..."
+    "Khi tỉnh dậy trên giường bệnh viện, nhìn tờ lịch đã qua tuần thi cuối kỳ. Thở dài một hơi, bạn khẽ mỉm cười vì ít ra mình đã thoát khỏi nơi đó, rồi tiếp tục ngủ thiếp đi."
+
+    call screen ending_summary_screen("LATE ENDING", "Thoát khỏi ngôi trường nhưng lỡ mất kỳ thi cuối kỳ.", "#fbbf24")
+    $ renpy.full_restart()
+
+
+label ending_bad:
+    $ hud_visible = False
+    hide screen survival_hud
+    $ play_sfx_safe("bell_midnight")
+    $ unlock_achievement("bad_end")
+
+    scene cg ending_bad with vpunch
+    "06:45 — Tiếng chuông trường réo lên chát chúa. Không gian quanh bạn chìm trong màu đỏ sẫm nặng nề và màn sương đặc quánh."
+    "Bạn hoảng loạn chạy ra phía cổng trường nhưng cổng đã khóa chặt. Bất thình lình, một bàn tay lạnh ngắt, nhơm nhớp nước đặt lên vai bạn từ phía sau..."
+    ai_do "Cậu giải bài chậm quá... Kẻ thất bại sẽ phải ở lại đây học phụ đạo... CÙNG TÔI... MÃI MÃI."
+    "Sau đêm Giáng sinh năm ấy, ngôi trường Quốc Học lại có thêm một lời đồn về học sinh mất tích."
+
+    call screen ending_summary_screen("BAD ENDING", "Không thoát kịp trước 06h45 — Mắc kẹt mãi mãi trong ngôi trường.", "#ef4444")
+    $ renpy.full_restart()
+
+
+label ending_stress:
+    $ hud_visible = False
+    hide screen survival_hud
+    $ play_sfx_safe("scream")
+    $ unlock_achievement("stress_end")
+
+    python:
+        import random
+        _stress_quotes = [
+            "\"Đầu mình... như muốn nổ tung rồi... Không thể đọc nổi chữ nào nữa...\"",
+            "\"Áp lực quá... Giá như mình đã ôn bài sớm hơn...\"",
+            "\"Tiếng bước chân ngay trong đầu mình... Dừng lại đi...\"",
+        ]
+        _quote = random.choice(_stress_quotes)
+
+    scene black with vpunch
+    mc "[_quote]"
+    "Nhịp tim dồn dập đến nghẹt thở. Màn hình trước mắt nhiễu loạn rồi tối sầm lại — bạn gục ngã vì căng thẳng tột độ (Stress đạt 100%)."
+    sys "Mẹo: Hãy uống nước, bình trà, ăn kẹo hoặc dùng nút Hít thở sâu trên thanh HUD để hạ Stress kịp lúc!"
+
+    call screen ending_summary_screen("STRESS ENDING", "Stress Meter đạt 100% — Quá tải tâm lý giữa đêm thi.", "#f97316")
+    $ renpy.full_restart()
+
+
+label ending_hunger:
+    $ hud_visible = False
+    hide screen survival_hud
+    $ unlock_achievement("hunger_end")
+
+    python:
+        import random
+        _hunger_quotes = [
+            "\"Đói lả rồi... Chân không bước nổi thêm một bước nào nữa...\"",
+            "\"Chóng mặt quá... Giá mà lúc nãy ăn nốt ổ bánh mì trong cặp...\"",
+            "\"Mọi thứ trước mắt nhòe đi... Lạnh quá...\"",
+        ]
+        _quote = random.choice(_hunger_quotes)
+
+    scene black with dissolve
+    mc "[_quote]"
+    "Cơn đói kéo dài rút cạn chút sức lực cuối cùng. Bạn ngã quỵ xuống nền gạch lạnh buốt và chìm vào màn đêm (Hunger tụt về 0%)."
+    sys "Mẹo: Mở Túi đồ ăn bánh mì, snack, kẹo hoặc tìm hộp sữa trong các phòng học để duy trì Hunger Bar!"
+
+    call screen ending_summary_screen("HUNGER ENDING", "Hunger Bar tụt về 0% — Kiệt sức vì đói giữa đêm Giáng sinh.", "#eab308")
+    $ renpy.full_restart()
+
+
+label ending_hidden:
+    $ hud_visible = False
+    hide screen survival_hud
+    $ unlock_achievement("hidden_end")
+    $ current_room = "R02"
+
+    scene expression get_room_bg("R02") with dissolve
+    "Bạn quay lưng lại với lối thoát duy nhất, chậm rãi bước ngược lên cầu thang Dãy Phòng Bộ Môn Tầng 2."
+    "Bầu không khí tĩnh lặng đến rợn người, chỉ còn tiếng bước chân nặng nề của chính bạn vang vọng dọc hành lang."
+
+    scene expression get_room_bg("R01") with dissolve
+    show ghost crying at center with ghost_fade
+    "Đẩy cửa bước vào phòng STEM, ở góc tối dưới gốc cây thông, \"Ai đó\" đang thu mình run rẩy ôm chặt xấp đề cương đẫm máu."
+    mc "Đủ rồi... Cậu đã làm rất tốt. Hãy nghỉ ngơi đi, từ giờ... để tôi làm thay cậu."
+
+    show ghost smile at center with dissolve
+    hide ghost crying
+    "Bóng ma sững sờ ngước lên. Cơ thể \"Ai đó\" dần tan biến thành những hạt tuyết lấp lánh, cuốn bay ra ngoài cửa sổ đón ánh bình minh."
+    hide ghost smile with dissolve
+
+    scene cg ending_hidden with dissolve
+    "Căn phòng sáng bừng lên trong vài giây rồi đột ngột vụt tắt đen ngòm. Bạn đứng chôn chân trong bóng tối, khóe miệng khẽ cong lên, đôi mắt ánh lên sắc đỏ rực..."
+
+    ## Epilogue — Nhiều năm sau
+    scene black with dissolve
+    $ play_bgm_safe("morning_lofi")
+    sys "Giáng Sinh năm 20##..."
+
+    scene cg morning_teacher with dissolve
+    gv "Trò kia! Chiều nay ở lại trực nhật và trang trí cây thông phòng STEM cho tôi!"
+
+    $ phase = "afternoon"
+    scene expression get_room_bg("R01") with dissolve
+    show new_student normal at center with dissolve
+    hs_moi "Ủa... sao bước vào phòng này tự nhiên thấy lạnh sống lưng vậy nè..."
+    "Phía sau cậu học sinh mới, từ trong góc tối sau cây thông Noel, một bóng người quen thuộc khẽ nở nụ cười quỷ dị..."
+
+    call screen ending_summary_screen("HIDDEN ENDING", "Vòng lặp đêm Giáng sinh — Bạn đã trở thành người gác đêm mới.", "#e63946")
+    $ renpy.full_restart()

@@ -1,0 +1,211 @@
+## Hệ thống giải lời nguyền môn học (Đếm ngược theo Stress + Hỗ trợ Phao thi)
+
+screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score, eliminated, hint_shown):
+    modal True
+    zorder 90
+    default remaining = time_left
+
+    if subject_id != "stem_tutorial":
+        timer 1.0 repeat True action If(remaining > 1, SetScreenVariable("remaining", remaining - 1), Return(("timeout", None, 0)))
+
+    add Solid("#050811e6")
+
+    frame:
+        background "#0f172af5"
+        xalign 0.5
+        yalign 0.5
+        xsize 1380
+        padding (42, 34)
+
+        vbox:
+            spacing 18
+            xfill True
+
+            hbox:
+                xfill True
+                $ sname = SUBJECT_META[subject_id]["name"]
+                text "📜 LỜI NGUYỀN MÔN: {}".format(sname.upper()) size 32 color "#f87171" bold=True substitute False
+                if subject_id == "stem_tutorial":
+                    text "Bài nháp (Không giới hạn thời gian)" size 24 color "#86efac" xalign 1.0 substitute False
+                else:
+                    $ mm = remaining // 60
+                    $ ss = remaining % 60
+                    $ tcol = "#ef4444" if remaining <= 30 else "#fde047"
+                    text "⏳ {:02d}:{:02d}  (Stress {}%)".format(mm, ss, stress) size 28 color tcol bold=True xalign 1.0 substitute False
+
+            hbox:
+                xfill True
+                text "Câu {}/{}  |  Đúng hiện tại: {}".format(q_index + 1, total_q, score) size 22 color "#93c5fd" substitute False
+                text "Cần đúng ít nhất {}/{} câu để phá ấn".format(2 if subject_id == "stem_tutorial" else 3, total_q) size 20 color "#94a3b8" xalign 1.0 substitute False
+
+            frame:
+                background "#1e293b"
+                padding (26, 22)
+                xfill True
+                text q_data["q"] size 28 color "#ffffff" substitute False
+
+            if hint_shown:
+                frame:
+                    background "#1e3a2f"
+                    padding (18, 12)
+                    xfill True
+                    text "💡 Gợi ý từ Phao thi: {}".format(q_data["hint"]) size 21 color "#86efac" substitute False
+
+            vbox:
+                spacing 12
+                xfill True
+                for idx, choice_txt in enumerate(q_data["choices"]):
+                    if idx in eliminated:
+                        frame:
+                            background "#090d16"
+                            padding (20, 14)
+                            xfill True
+                            text "{} (Đã loại bởi Phao thi)".format(choice_txt) size 22 color "#475569" substitute False
+                    else:
+                        textbutton choice_txt:
+                            action Return(("answer", idx, remaining))
+                            padding (22, 15)
+                            xfill True
+                            background "#16243b"
+                            hover_background "#2563eb"
+                            text_size 24
+                            text_color "#f8fafc"
+                            text_substitute False
+
+            hbox:
+                spacing 18
+                xfill True
+                if not hint_shown and inventory.get("cheat_sheet", 0) > 0:
+                    textbutton "📄 Dùng Phao thi (Còn: {})".format(inventory.get("cheat_sheet", 0)):
+                        action Return(("cheat", None, remaining))
+                        padding (20, 12)
+                        background "#854d0e"
+                        hover_background "#a16207"
+                        text_size 22
+                        text_color "#fef08a"
+                        text_substitute False
+                elif not hint_shown:
+                    text "Không có Phao thi trong túi." size 20 color "#64748b" yalign 0.5 substitute False
+
+                textbutton "Rút lui (+5% Stress)":
+                    action Return(("retreat", None, remaining))
+                    xalign 1.0
+                    padding (20, 12)
+                    background "#334155"
+                    hover_background "#475569"
+                    text_size 22
+                    text_color "#cbd5e1"
+                    text_substitute False
+
+
+label run_curse_quiz(subject_id):
+    python:
+        import random
+        _questions = QUIZ_BANK.get(subject_id, [])
+        _total_q = len(_questions)
+        _q_time = 9999 if subject_id == "stem_tutorial" else get_quiz_realtime_seconds()
+        _score = 0
+        _aborted = False
+        _timed_out = False
+        _q_idx = 0
+        _subj_name = SUBJECT_META[subject_id]["name"]
+        _time_mins = _q_time // 60
+
+    if subject_id != "stem_tutorial":
+        sys "Bạn chạm vào tờ đề cương bị nguyền rủa của môn [_subj_name]."
+        sys "Thời gian thực hiện bài kiểm tra: [_time_mins] phút (tốc độ tùy theo Stress hiện tại: [stress]%)."
+
+    while _q_idx < _total_q and not _aborted and not _timed_out:
+        python:
+            _cur_q = _questions[_q_idx]
+            _elim = set()
+            _hint_shown = False
+            _question_done = False
+
+        while not _question_done and not _aborted and not _timed_out:
+            $ _res = renpy.call_screen(
+                "curse_quiz_screen",
+                subject_id=subject_id,
+                q_index=_q_idx,
+                total_q=_total_q,
+                q_data=_cur_q,
+                time_left=_q_time,
+                score=_score,
+                eliminated=_elim,
+                hint_shown=_hint_shown,
+            )
+            $ _act, _val, _q_time = _res
+
+            if _act == "cheat":
+                python:
+                    if inventory.get("cheat_sheet", 0) > 0:
+                        inventory["cheat_sheet"] -= 1
+                        if inventory["cheat_sheet"] <= 0:
+                            del inventory["cheat_sheet"]
+                        wrong_pool = [i for i in range(len(_cur_q["choices"])) if i != _cur_q["ans"]]
+                        _elim = set(random.sample(wrong_pool, min(2, len(wrong_pool))))
+                        _hint_shown = True
+            elif _act == "retreat":
+                $ _aborted = True
+            elif _act == "timeout":
+                $ _timed_out = True
+            elif _act == "answer":
+                if _val == _cur_q["ans"]:
+                    $ _score += 1
+                    $ renpy.notify("Chính xác!")
+                else:
+                    $ change_stress(5)
+                $ _question_done = True
+                $ _q_idx += 1
+
+    if _aborted:
+        $ change_stress(5)
+        mc "Khoan đã... đầu óc mình rối quá. Mình cần chuẩn bị thêm rồi quay lại giải môn này sau."
+        return
+
+    if _timed_out:
+        $ change_stress(25)
+        $ add_time(30, passive_hunger=False)
+        if not persistent.reduce_motion:
+            show layer master at stress_shake_heavy
+        mc "Hết giờ rồi! Xấp đề cương bùng lên luồng khí lạnh khiến tim mình đập thình thịch..."
+        call check_vital_jump
+        return
+
+    $ _pass_need = 2 if subject_id == "stem_tutorial" else 3
+    if _score >= _pass_need:
+        python:
+            solved_subjects.add(subject_id)
+            _meta = SUBJECT_META[subject_id]
+            for rm in _meta.get("unlocks_rooms", []):
+                unlocked_rooms.add(rm)
+            for nxt_s in _meta.get("unlocks_subjects", []):
+                known_subjects.add(nxt_s)
+            if _meta.get("digit_idx") is not None:
+                gate_digits[_meta["digit_idx"]] = _meta["digit_char"]
+            if all(s in solved_subjects for s in MANDATORY_SUBJECTS):
+                gate_unlocked = True
+                unlocked_rooms.add("R23")
+            if all(s in solved_subjects for s in MANDATORY_SUBJECTS) and all(s in solved_subjects for s in ELECTIVE_SUBJECTS):
+                unlock_achievement("scholar")
+            _time_spent = 10 if subject_id == "stem_tutorial" else 30
+            add_time(_time_spent, passive_hunger=False)
+            _unlocked_names = ", ".join(SUBJECT_META[s]["name"] for s in _meta.get("unlocks_subjects", []))
+            _digit_char = _meta.get("digit_char")
+            _code_str = "[{}][{}][{}][{}]".format(gate_digits[0], gate_digits[1], gate_digits[2], gate_digits[3])
+
+        mc "Thành công rồi! Đạt [_score]/[_total_q] câu — phong ấn môn [_subj_name] đã vỡ tan!"
+        if _digit_char:
+            sys "Nhận được chữ số mật mã cổng chính: số [_digit_char]! Mã hiện tại: [_code_str]"
+        if _unlocked_names:
+            sys "Trên bản đồ điện thoại xuất hiện dấu (!) mới: [_unlocked_names]."
+        if gate_unlocked and subject_id == "toan":
+            sys "Bạn đã thu thập đủ 4 chữ số! Cổng Chính (R23) đã sẵn sàng để nhập mã thoát!"
+        call check_vital_jump
+    else:
+        $ change_stress(15)
+        $ add_time(15, passive_hunger=False)
+        mc "Chỉ đúng [_score]/[_total_q] câu... Lời nguyền vẫn chưa bị phá vỡ. Mình cần tập trung hơn hoặc tìm thêm Phao thi!"
+        call check_vital_jump
+
+    return
