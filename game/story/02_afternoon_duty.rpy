@@ -296,10 +296,10 @@ label stage_transition_choice(stage_desc, next_time_str, target_minutes, next_ph
     menu:
         "Bạn đã hoàn thành [stage_desc] lúc [_cur_time]. Bạn muốn làm gì tiếp theo?"
 
-        "Chơi tiếp đến khung giờ tiếp theo ([next_time_str])":
+        "Khám phá phòng một chút (Tự do đến khung giờ tiếp theo)":
             pass
 
-        "Chuyển sang khung giờ tiếp theo ngay luôn ([next_time_str])":
+        "Ngủ chút nào (Chuyển sang khung giờ tiếp theo ngay luôn)":
             $ advance_to_stage_time(target_minutes, next_phase)
             return
 
@@ -308,7 +308,7 @@ label stage_transition_choice(stage_desc, next_time_str, target_minutes, next_ph
             jump midnight_late_penalty
         if game_minutes >= target_minutes:
             $ _cur_time = format_game_time()
-            mc "Đã đến [_cur_time] rồi — chuyển sang khung giờ tiếp theo thôi!"
+            mc "Đã đến [_cur_time] rồi — làm việc tiếp thôi!"
             $ advance_to_stage_time(target_minutes, next_phase)
             return
 
