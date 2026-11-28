@@ -165,7 +165,7 @@ label ending_hidden:
     "Bầu không khí tĩnh lặng đến rợn người, chỉ còn tiếng bước chân nặng nề của chính bạn vang vọng dọc hành lang."
 
     scene expression get_room_bg("R01") with dissolve
-    show ghost crying at center with ghost_fade
+    show ghost crying at center, ghost_fade
     "Đẩy cửa bước vào phòng STEM, ở góc tối dưới gốc cây thông, \"Ai đó\" đang thu mình run rẩy ôm chặt xấp đề cương đẫm máu."
     mc "Đủ rồi... Cậu đã làm rất tốt. Hãy nghỉ ngơi đi, từ giờ... để tôi làm thay cậu."
 

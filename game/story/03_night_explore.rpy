@@ -90,7 +90,7 @@ label maybe_ghost_encounter:
         $ ghost_encounters += 1
         $ play_sfx_safe("footsteps")
         scene expression get_room_bg(current_room)
-        show ghost crying at center with ghost_fade
+        show ghost crying at center, ghost_fade
         ai_do "...Cạch... cạch... Đã đến giờ kiểm tra rồi... Sao cậu vẫn còn lang thang..."
         menu:
             "Một bóng người mờ ảo ôm xấp đề cương đang tiến lại gần hành lang!"
