@@ -1,10 +1,10 @@
 ## Khai báo nhân vật, phím tắt VN và ảnh CG/Sprite động
 
-define mc = Character("Bạn (NVC)", color="#90e0ef")
-define gv = Character("Thầy Giám Thị", color="#ffb703")
+define mc = Character("Bạn", color="#90e0ef")
+define gv = Character("Thầy giáo", color="#ffb703")
 define ban = Character("Bạn Cùng Bàn", color="#8ecae6")
 define ai_do = Character("???", color="#e63946", what_italic=True)
-define hs_moi = Character("Học Sinh Mới", color="#a8dadc")
+define hs_moi = Character("Học sinh nào đó", color="#a8dadc")
 define sys = Character("Hệ Thống", color="#ffd166")
 
 init python:
