@@ -5,8 +5,8 @@ screen survival_hud():
 
     ## Hiệu ứng tuyết rơi nhẹ (tắt nếu bật Giảm hiệu ứng nhấp nháy)
     if not persistent.reduce_motion:
-        text "❄   ❄     ❄   ❄" size 26 color "#ffffff55" xpos 180 at snow_drift substitute False
-        text "  ❄    ❄      ❄" size 22 color "#bae6fd55" xpos 1320 at snow_drift substitute False
+        text "❄      ❄            ❄       ❄" size 26 color "#ffffff55" xpos 180 at snow_drift substitute False
+        text "  ❄         ❄               ❄" size 22 color "#bae6fd55" xpos 1320 at snow_drift substitute False
 
     ## Cảnh báo 06:30 hoặc Stress cao trong pha kinh dị
     if phase == "horror" and game_minutes >= 810:
@@ -212,7 +212,7 @@ screen inventory_screen():
                     text_size 22
                     text_color "#ffffff"
 
-            text "Vật phẩm bí ẩn (Hidden Ending): {}/3   |   Phao thi: {}".format(len(found_hidden_items), inventory.get("cheat_sheet", 0)) size 22 color "#fde047" substitute False
+            text "Vật phẩm bí ẩn: {}/3   |   Phao cứu sinh: {}".format(len(found_hidden_items), inventory.get("cheat_sheet", 0)) size 22 color "#fde047" substitute False
 
             hbox:
                 spacing 14
