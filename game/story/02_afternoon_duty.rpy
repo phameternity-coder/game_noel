@@ -84,9 +84,7 @@ label duty_stage1_loop:
             call screen pipe_piano_screen
 
         "💻 Góc giải trí: Chơi game máy tính (+15 phút, -10%% Stress)":
-            $ add_time(15, passive_hunger=False)
-            $ change_stress(-10)
-            mc "Chơi vài ván Chrome Dino giải tỏa căng thẳng chút cũng ổn áp!"
+            call play_chrome_dino_minigame
 
     jump duty_stage1_loop
 
@@ -321,10 +319,7 @@ label stage_transition_choice(stage_desc, next_time_str, target_minutes, next_ph
                 call screen pipe_piano_screen
 
             "💻 Góc giải trí: Chơi game máy tính (+15 phút, -10%% Stress)":
-                $ add_time(15, passive_hunger=False)
-                $ change_stress(-10)
-                mc "Chơi vài ván Chrome Dino giải tỏa căng thẳng chút cũng ổn áp!"
-                call check_vital_jump
+                call play_chrome_dino_minigame
 
             "⏩ Chuyển sang khung giờ tiếp theo ngay luôn ([next_time_str])":
                 $ advance_to_stage_time(target_minutes, next_phase)

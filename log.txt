@@ -1,33 +1,33 @@
-2026-11-28 10:36:26 UTC
+2026-11-28 10:50:20 UTC
 Windows-10-10.0.19045-SP0
 Ren'Py 8.6.2.26112614
 
-Early init took 183 ms
-Loading error handling took 65 ms
-Loading script took 674 ms
-Loading save slot metadata took 58 ms
-Loading persistent took 1 ms
-Running init code took 131 ms
-Loading analysis data took 8 ms
+Early init took 210 ms
+Loading error handling took 55 ms
+Loading script took 555 ms
+Loading save slot metadata took 55 ms
+Loading persistent took 0 ms
+Running init code took 181 ms
+Loading analysis data took 31 ms
 Analyze and compile ATL took 4 ms
-Reloading save slot metadata took 24 ms
+Reloading save slot metadata took 119 ms
 Backing up script files to 'C:\\Users\\nguye\\AppData\\Roaming/RenPy/backups\\game_noel':
-Dump and make backups took 102 ms
+Dump and make backups took 166 ms
 Cleaning cache took 0 ms
 Making clean stores took 1 ms
-Initial gc took 135 ms
+Initial gc took 137 ms
 nvdrs: Loaded, about to disable thread optimizations.
 nvdrs: b"Couldn't load nvlib." (can be ignored)
-Creating interface object took 3 ms
+Creating interface object took 4 ms
 Init translation took 0 ms
 Cleaning stores took 0 ms
-Load screen analysis took 2 ms
-Analyze screens took 28 ms
-Save screen analysis took 57 ms
-Save pyanalysis took 0 ms
-Save bytecode took 52 ms
-Running _start took 2 ms
-Interface start took 1964 ms
+Load screen analysis took 6 ms
+Analyze screens took 31 ms
+Save screen analysis took 58 ms
+Save pyanalysis took 37 ms
+Save bytecode took 53 ms
+Running _start took 1 ms
+Interface start took 2398 ms
 
 Initializing gl2 renderer:
 primary display bounds: (0, 0, 1366, 768)

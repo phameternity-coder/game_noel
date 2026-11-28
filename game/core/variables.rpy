@@ -30,6 +30,7 @@ default ghost_encounters = 0
 
 default persistent.achievements = set()
 default persistent.reduce_motion = False
+default persistent.dino_high_score = 0
 
 init -1 python:
     import random
