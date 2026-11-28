@@ -258,6 +258,13 @@ init -1 python:
                 else:
                     store.pending_ending = "bad"
 
+    def advance_to_stage_time(target_minutes, next_phase=None):
+        target = int(target_minutes)
+        if store.game_minutes < target:
+            add_time(target - store.game_minutes, passive_hunger=False)
+        if next_phase:
+            store.phase = next_phase
+
     def give_item(item_id, qty=1):
         store.inventory[item_id] = store.inventory.get(item_id, 0) + qty
         name = ITEM_DEFS.get(item_id, {}).get("name", item_id)
