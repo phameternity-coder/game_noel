@@ -7,7 +7,7 @@ label intro_morning:
 
     scene cg morning_desk with dissolve
     $ player_name = renpy.input("Tên của bạn là gì?", length=20)
-    player_name = player_name.strip()
+    $ player_name = player_name.strip()
     if player_name == "":
         $ player_name = "A"
     "Xin chào, tôi là [player_name]"

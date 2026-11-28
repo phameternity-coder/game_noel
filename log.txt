@@ -1,32 +1,19 @@
-2026-11-28 09:54:04 UTC
+2026-11-28 10:14:09 UTC
 Windows-10-10.0.19045-SP0
 Ren'Py 8.6.2.26112614
 
-Early init took 134 ms
-Loading error handling took 84 ms
-Loading script took 558 ms
-Loading save slot metadata took 157 ms
-Loading persistent took 1 ms
-Running init code took 148 ms
-Loading analysis data took 17 ms
-Analyze and compile ATL took 2 ms
-Reloading save slot metadata took 104 ms
-Dump and make backups took 82 ms
-Cleaning cache took 0 ms
-Making clean stores took 1 ms
-Initial gc took 63 ms
+Early init took 806 ms
+Loading error handling took 115 ms
+Loading script took 540 ms
+Loading save slot metadata took 84 ms
+Loading persistent took 0 ms
+
+File "game/story/01_intro_morning.rpy", line 10: expected statement.
+    player_name = player_name.strip()
+                ^
 nvdrs: Loaded, about to disable thread optimizations.
 nvdrs: b"Couldn't load nvlib." (can be ignored)
-Creating interface object took 1 ms
-Init translation took 1 ms
-Cleaning stores took 0 ms
-Load screen analysis took 28 ms
-Analyze screens took 1 ms
-Save screen analysis took 1 ms
-Save pyanalysis took 0 ms
-Save bytecode took 0 ms
-Running _start took 1 ms
-Interface start took 1331 ms
+Interface start took 1449 ms
 
 Initializing gl2 renderer:
 primary display bounds: (0, 0, 1366, 768)
