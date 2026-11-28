@@ -123,7 +123,7 @@ label ending_stress:
 
     scene black with vpunch
     mc "[_quote]"
-    "Nhịp tim dồn dập đến nghẹt thở. Màn hình trước mắt nhiễu loạn rồi tối sầm lại — bạn gục ngã vì căng thẳng tột độ (Stress đạt 100%)."
+    "Nhịp tim dồn dập đến nghẹt thở. Màn hình trước mắt nhiễu loạn rồi tối sầm lại — bạn gục ngã vì căng thẳng tột độ (Stress đạt 100%%)."
     sys "Mẹo: Hãy uống nước, bình trà, ăn kẹo hoặc dùng nút Hít thở sâu trên thanh HUD để hạ Stress kịp lúc!"
 
     call screen ending_summary_screen("STRESS ENDING", "Stress Meter đạt 100% — Quá tải tâm lý giữa đêm thi.", "#f97316")
@@ -146,7 +146,7 @@ label ending_hunger:
 
     scene black with dissolve
     mc "[_quote]"
-    "Cơn đói kéo dài rút cạn chút sức lực cuối cùng. Bạn ngã quỵ xuống nền gạch lạnh buốt và chìm vào màn đêm (Hunger tụt về 0%)."
+    "Cơn đói kéo dài rút cạn chút sức lực cuối cùng. Bạn ngã quỵ xuống nền gạch lạnh buốt và chìm vào màn đêm (Hunger tụt về 0%%)."
     sys "Mẹo: Mở Túi đồ ăn bánh mì, snack, kẹo hoặc tìm hộp sữa trong các phòng học để duy trì Hunger Bar!"
 
     call screen ending_summary_screen("HUNGER ENDING", "Hunger Bar tụt về 0% — Kiệt sức vì đói giữa đêm Giáng sinh.", "#eab308")

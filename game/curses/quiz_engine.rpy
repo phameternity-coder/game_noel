@@ -110,7 +110,7 @@ label run_curse_quiz(subject_id):
 
     if subject_id != "stem_tutorial":
         sys "Bạn chạm vào tờ đề cương bị nguyền rủa của môn [_subj_name]."
-        sys "Thời gian thực hiện bài kiểm tra: [_time_mins] phút (tốc độ tùy theo Stress hiện tại: [stress]%)."
+        sys "Thời gian thực hiện bài kiểm tra: [_time_mins] phút (tốc độ tùy theo Stress hiện tại: [stress]%%)."
 
     while _q_idx < _total_q and not _aborted and not _timed_out:
         python:

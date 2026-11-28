@@ -27,8 +27,9 @@
    - Thuộc tính trong `screen` dùng **khoảng trắng**, **KHÔNG dùng dấu `=`** (ví dụ: viết `bold True`, `size 24`, `xalign 0.5`; **CẤM** viết `bold=True`).
    - Chỉ `text` mới hỗ trợ `substitute False`; **KHÔNG** đặt `text_substitute False` lên `textbutton`.
    - Không đặt 2 thuộc tính vị trí xung đột trên cùng 1 widget (`xpos` chung với `xalign`, `ypos` chung với `yalign`, `pos` chung với `align`) vì `config.check_conflicting_properties = True` đang bật.
-3. **Escape dấu ngoặc vuông `[` trong chuỗi thoại & thông báo:**
-   - Trong câu thoại `"..."` hoặc `renpy.notify(...)`, mọi dấu `[` hiển thị nguyên văn phải viết thành `[[` (ví dụ: `"[[Z] Tiếp"`, `"[[Quay lại]"`), trừ khi đang nội suy biến Python hợp lệ (`[stress]`, `[hunger]`).
+3. **Escape dấu `[` và `%` trong chuỗi thoại & menu:**
+   - Trong câu thoại `"..."`, lựa chọn `menu:` hoặc `renpy.notify(...)`, mọi dấu `[` hiển thị nguyên văn phải viết thành `[[` (ví dụ: `"[[Z] Tiếp"`, `"[[Quay lại]"`), trừ khi đang nội suy biến Python hợp lệ (`[stress]`, `[hunger]`).
+   - Trong câu thoại `"..."` và lựa chọn `menu:`, mọi dấu `%` hiển thị nguyên văn phải viết thành `%%` (ví dụ: `100%%`, `+10%% Stress`) để Ren'Py không báo `ValueError: unsupported format character`. *(Trong `screen` có `substitute False` thì giữ `%` bình thường.)*
 4. **Khai báo biến & Hằng số:**
    - Dùng `default` cho mọi biến thay đổi trong lúc chơi (để Save/Load và Rollback hoạt động đúng).
    - Dùng `define` cho hằng số, `Character(...)`.

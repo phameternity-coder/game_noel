@@ -225,14 +225,6 @@ init -1 python:
         if store.phase == "afternoon" and store.game_minutes >= 120:
             store.phase = "night"
 
-        # Tối -> Kinh dị lúc 00:00 (420 phút) + Oán khí nếu chưa trang trí xong cây thông
-        if store.phase == "night" and old_m < 420 and store.game_minutes >= 420:
-            store.phase = "horror"
-            if not store.tree_decorated:
-                change_stress(50, silent=True)
-                change_hunger(-25, silent=True)
-                renpy.notify("⚠ Oán khí bùng phát! Stress +50%, Hunger -25% (Chưa trang trí xong cây thông!)")
-
         # --- Passive hunger drain ---
         # 19:00–21:00 (120–240 phút): đói nhanh hơn (-20%/giờ)
         if passive_hunger and 120 <= old_m < 240:

@@ -16,11 +16,11 @@ label duty_stage1_loop:
 
         "Đẩy bàn ghế mở rộng không gian" if "push_tables" not in duty_done:
             menu:
-                "Bưng bàn cẩn thận (30 phút, -10% Hunger)":
+                "Bưng bàn cẩn thận (30 phút, -10%% Hunger)":
                     $ add_time(30, passive_hunger=False)
                     $ change_hunger(-10)
                     mc "Phù... hơi nặng nhưng không làm trầy sàn phòng STEM."
-                "Đẩy bàn mạnh bạo cho nhanh (15 phút, -5% Hunger, +10% Stress)":
+                "Đẩy bàn mạnh bạo cho nhanh (15 phút, -5%% Hunger, +10%% Stress)":
                     $ add_time(15, passive_hunger=False)
                     $ change_hunger(-5)
                     $ change_stress(10)
@@ -33,7 +33,7 @@ label duty_stage1_loop:
             scene expression get_room_bg("R09") with dissolve
             mc "Xuống Nhà vệ sinh Dãy A (R09) giặt khăn lau bảng thôi."
             menu:
-                "Giặt kỹ sạch sẽ (15 phút, +5% Stress)":
+                "Giặt kỹ sạch sẽ (15 phút, +5%% Stress)":
                     $ add_time(15, passive_hunger=False)
                     $ change_stress(5)
                     $ current_room = "R01"
@@ -46,17 +46,17 @@ label duty_stage1_loop:
                     scene expression get_room_bg("R01") with dissolve
                     $ add_time(15, passive_hunger=False)
                     $ change_stress(10)
-                    mc "Khăn còn dính phấn nên lau lem nhem mãi mới xong (+15 phút, +10% Stress)."
+                    mc "Khăn còn dính phấn nên lau lem nhem mãi mới xong (+15 phút, +10%% Stress)."
             $ duty_done.add("clean_board")
             call check_vital_jump
 
         "Đem rác đi vứt" if "throw_trash" not in duty_done:
             menu:
-                "Vứt tạm ngoài hành lang cho lẹ (10 phút, +15% Stress)":
+                "Vứt tạm ngoài hành lang cho lẹ (10 phút, +15%% Stress)":
                     $ add_time(10, passive_hunger=False)
                     $ change_stress(15)
                     mc "Mùi rác thoang thoảng ngoài hành lang làm mình thấy bứt rứt khó chịu..."
-                "Chịu khó đi tới Khu thùng rác xa R22 (20 phút, -5% Hunger)":
+                "Chịu khó đi tới Khu thùng rác xa R22 (20 phút, -5%% Hunger)":
                     $ current_room = "R22"
                     scene expression get_room_bg("R22") with dissolve
                     $ add_time(20, passive_hunger=False)
@@ -76,7 +76,7 @@ label duty_stage1_loop:
         "🎵 Góc giải trí: Đánh đàn ống nhựa (0 phút)" if True:
             call screen pipe_piano_screen
 
-        "💻 Góc giải trí: Chơi game máy tính (+15 phút, -10% Stress)":
+        "💻 Góc giải trí: Chơi game máy tính (+15 phút, -10%% Stress)":
             $ add_time(15, passive_hunger=False)
             $ change_stress(-10)
             mc "Chơi vài ván Chrome Dino giải tỏa căng thẳng chút cũng ổn áp!"
@@ -100,7 +100,7 @@ label duty_stage2_loop:
     menu:
         "Việc trang trí buổi tối (19h-22h30) — Chọn công việc:"
 
-        "Sắp xếp 3 hộp dụng cụ STEM vào tủ (45 phút, +15% Stress)" if "sort_boxes" not in duty_done:
+        "Sắp xếp 3 hộp dụng cụ STEM vào tủ (45 phút, +15%% Stress)" if "sort_boxes" not in duty_done:
             $ add_time(45, passive_hunger=True)
             $ change_stress(15)
             $ duty_done.add("sort_boxes")
@@ -109,13 +109,13 @@ label duty_stage2_loop:
 
         "Lấy thùng đồ trang trí Giáng sinh trên kệ cao" if "get_decor_box" not in duty_done:
             menu:
-                "Cố nhón chân với tới (5 phút, -10% Hunger)":
+                "Cố nhón chân với tới (5 phút, -10%% Hunger)":
                     $ add_time(5, passive_hunger=True)
                     $ change_hunger(-10)
-                    mc "Không với tới nổi! Đành phải bắc ghế lên lấy thôi (+10 phút, -5% Hunger)."
+                    mc "Không với tới nổi! Đành phải bắc ghế lên lấy thôi (+10 phút, -5%% Hunger)."
                     $ add_time(10, passive_hunger=True)
                     $ change_hunger(-5)
-                "Bắc ghế chắc chắn rồi lấy xuống (10 phút, -5% Hunger)":
+                "Bắc ghế chắc chắn rồi lấy xuống (10 phút, -5%% Hunger)":
                     $ add_time(10, passive_hunger=True)
                     $ change_hunger(-5)
                     mc "Lấy được thùng đồ trang trí xuống an toàn rồi."
@@ -128,7 +128,7 @@ label duty_stage2_loop:
             $ change_stress(10)
             mc "Dán bông tuyết cho 3 cửa sổ và treo dây kim tuyến quanh 6 mặt tường phòng STEM xong xuôi!"
             menu:
-                "Dán poster Giáng sinh cẩn thận bằng keo 2 mặt (5 phút, -5% Stress)":
+                "Dán poster Giáng sinh cẩn thận bằng keo 2 mặt (5 phút, -5%% Stress)":
                     $ add_time(5, passive_hunger=True)
                     $ change_stress(-5)
                 "Dán nhanh bằng băng dính thường (3 phút)":
@@ -138,7 +138,7 @@ label duty_stage2_loop:
 
         "Điện thoại rung lên — Có cuộc gọi đến!" if "phone_call" not in duty_done:
             menu:
-                "Bắt máy nghe bạn nói chuyện (20 phút, +10% Stress)":
+                "Bắt máy nghe bạn nói chuyện (20 phút, +10%% Stress)":
                     $ add_time(20, passive_hunger=True)
                     $ change_stress(10)
                     ban "Ê, đừng nói là giờ này cậu vẫn ngồi một mình ở phòng STEM đấy nhé? Coi chừng sau lưng..."
@@ -158,7 +158,7 @@ label duty_stage3_intro:
     $ current_room = "R01"
     scene expression get_room_bg("R01") with dissolve
     $ change_stress(10)
-    mc "Cũng khuya rồi, mí mắt bắt đầu sụp xuống (+10% Stress buồn ngủ). Chỉ còn bước dựng cây thông Noel và gắn ngôi sao thôi!"
+    mc "Cũng khuya rồi, mí mắt bắt đầu sụp xuống (+10%% Stress buồn ngủ). Chỉ còn bước dựng cây thông Noel và gắn ngôi sao thôi!"
 
     ## 1. Lắp chân đế & 3 phần thân cây thông qua Minigame Timing
     $ add_time(10, passive_hunger=False)
@@ -171,7 +171,7 @@ label duty_stage3_intro:
     ## 2. Treo đèn LED & Gắn quả châu
     $ add_time(10, passive_hunger=False)
     $ change_stress(10)
-    mc "Gỡ rối dây đèn LED mất cả buổi mới quấn xong lên cây (+10 phút, +10% Stress)."
+    mc "Gỡ rối dây đèn LED mất cả buổi mới quấn xong lên cây (+10 phút, +10%% Stress)."
 
     menu:
         "Gắn quả châu, chuông và thư điều ước lên cây:"
@@ -179,7 +179,7 @@ label duty_stage3_intro:
             $ add_time(10, passive_hunger=False)
         "Gắn vừa đủ đẹp 8 món (13 phút)":
             $ add_time(13, passive_hunger=False)
-        "Trang trí thật kỹ hơn 10 món (15 phút, -5% Stress)":
+        "Trang trí thật kỹ hơn 10 món (15 phút, -5%% Stress)":
             $ add_time(15, passive_hunger=False)
             $ change_stress(-5)
 
@@ -218,6 +218,8 @@ label duty_stage3_intro:
             call run_tree_timing_minigame("star")
             mc "Gắn xong ngôi sao rồi!"
 
+    $ tree_decorated = True
+
     if game_minutes >= 420:
         jump midnight_late_penalty
 
@@ -227,10 +229,10 @@ label duty_stage3_intro:
 
     menu:
         "Trước 00:00 bạn muốn làm gì?"
-        "Nằm lướt điện thoại cho đỡ căng (-10% Stress)":
+        "Nằm lướt điện thoại cho đỡ căng (-10%% Stress)":
             $ change_stress(-10)
             $ slept_before_midnight = False
-        "Nhắm mắt ngủ luôn cho lại sức (-30% Stress)":
+        "Nhắm mắt ngủ luôn cho lại sức (-30%% Stress)":
             $ change_stress(-30)
             $ slept_before_midnight = True
 

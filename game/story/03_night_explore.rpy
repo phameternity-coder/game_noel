@@ -94,10 +94,10 @@ label maybe_ghost_encounter:
         ai_do "...Cạch... cạch... Đã đến giờ kiểm tra rồi... Sao cậu vẫn còn lang thang..."
         menu:
             "Một bóng người mờ ảo ôm xấp đề cương đang tiến lại gần hành lang!"
-            "Nín thở nép vào góc tối chờ đi qua (+5 phút, +10% Stress)":
+            "Nín thở nép vào góc tối chờ đi qua (+5 phút, +10%% Stress)":
                 $ add_time(5, passive_hunger=False)
                 $ change_stress(10)
-            "Chạy thục mạng qua hành lang (+2 phút, -5% Hunger, +15% Stress)":
+            "Chạy thục mạng qua hành lang (+2 phút, -5%% Hunger, +15%% Stress)":
                 $ add_time(2, passive_hunger=False)
                 $ change_hunger(-5)
                 $ change_stress(15)

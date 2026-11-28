@@ -77,7 +77,7 @@ label intro_morning:
 
     sys "HƯỚNG DẪN NHANH:"
     sys "• Phím tắt thoại: [[Z] hoặc Click để đọc tiếp | [[X] hiện chữ ngay | [[Tab] tua nhanh | [[C] xem lịch sử thoại."
-    sys "• Giữ Stress Meter dưới 100% và Hunger Bar trên 0%. Mở Túi đồ hoặc bấm Hít thở ở thanh trên bất cứ lúc nào."
+    sys "• Giữ Stress Meter dưới 100%% và Hunger Bar trên 0%%. Mở Túi đồ hoặc bấm Hít thở ở thanh trên bất cứ lúc nào."
     sys "• Cố gắng hoàn thành các việc trực nhật trước 00:00!"
 
     jump afternoon_duty_start
