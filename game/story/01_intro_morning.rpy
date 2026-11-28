@@ -6,8 +6,13 @@ label intro_morning:
     $ play_bgm_safe("morning_lofi")
 
     scene cg morning_desk with dissolve
-    "Ngày 24 tháng 12. Tuyết rơi lất phất bên ngoài khung cửa sổ lớp học trường Quốc Học."
-    "Ngày mai đã là kỳ kiểm tra cuối kỳ I, nhưng đêm qua thức khuya khiến mí mắt bạn nặng trĩu..."
+    $ player_name = renpy.input("Tên của bạn là gì?", length=20)
+    player_name = player_name.strip()
+    if player_name == "":
+        $ player_name = "A"
+    "Xin chào, tôi là [player_name]"
+    "Hôm nay là ngày 24 tháng 12. Tuyết rơi lất phất bên ngoài khung cửa sổ lớp học trường Quốc Học."
+    "Ngày mai đã là kỳ kiểm tra cuối kỳ I, nhưng đêm qua thức khuya khiến mí mắt tôi nặng trĩu..."
     "Không gian ồn ào xung quanh bỗng mờ dần đi..."
 
     gv "Này! Trò kia! Đứng dậy ngay cho tôi!"
@@ -46,16 +51,17 @@ label intro_morning:
 
     if morning_choice == 3:
         show friend mad at center with dissolve
-        ban "Này... ban nãy cậu đổ thừa cho mình hay lắm nhỉ?"
-        mc "À ừ... lúc đó hoảng quá..."
-        ban "Thôi, chiều nay cậu tự mà ở lại trực phòng STEM một mình đi. À mà nhắc trước, người ta đồn năm xưa có học sinh từng mất tích sau đêm Giáng sinh ở trường này đấy. Tự lo thân đi nhé."
+        ban "Này... ban nãy mày đổ thừa cho tao hay lắm nhỉ?"
+        mc "À ừ... lúc đó tao hoảng quá..."
+        ban "Thôi, chiều nay mày tự mà ở lại trực phòng STEM một mình đi." 
+        ban "À mà nhắc trước, người ta đồn năm xưa có học sinh từng mất tích sau đêm Giáng sinh ở trường này đấy. Tự lo thân đi nhé."
         hide friend mad with dissolve
     else:
         show friend normal at center with dissolve
-        ban "Khổ thân cậu quá, mai thi rồi mà còn bị phạt trực phòng STEM."
+        ban "Khổ thân thằng em tao quá, mai thi rồi mà còn bị phạt trực phòng STEM."
         show friend serious at center
         ban "À mà nhớ cẩn thận đấy... Trường mình từng có lời đồn về một học sinh vì áp lực thi cử mà biến mất sau đêm Giáng sinh nhiều năm trước."
-        mc "Xời, chuyện đồn nhảm thôi mà. Mình làm nhanh rồi ngủ một giấc là sáng mai thi luôn."
+        mc "Xời, chuyện đồn nhảm thôi mà. Tao làm nhanh rồi ngủ một giấc là sáng mai thi luôn."
         ban "Ừ, giữ sức đấy. Cầm lấy mấy viên kẹo này ăn cho đỡ tụt đường huyết."
         python:
             renpy.notify("Bạn nhận được 5 viên kẹo từ bạn cùng bàn!")
@@ -73,7 +79,7 @@ label intro_morning:
 
     scene cg stem_zoom with dissolve
     "17:00 — Cả ngôi trường đã vắng lặng không một bóng người. Ánh hoàng hôn cam vàng rọi qua hành lang dẫn lên Dãy Phòng Bộ Môn."
-    "Bạn đẩy cửa bước vào Phòng STEM (R01) — nơi ngổn ngang bàn ghế, thùng đồ nghề và một cây thông Noel chưa lắp."
+    "Bạn đẩy cửa bước vào Phòng STEM — nơi ngổn ngang bàn ghế và thùng đồ nghề."
 
     sys "HƯỚNG DẪN NHANH:"
     sys "• Phím tắt thoại: [[Z] hoặc Click để đọc tiếp | [[X] hiện chữ ngay | [[Tab] tua nhanh | [[C] xem lịch sử thoại."
