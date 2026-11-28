@@ -11,7 +11,7 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
     add Solid("#050811e6")
 
     frame:
-        background "#0f172af5"
+        background Frame("gui/custom/panel_glass.png", Borders(24, 24, 24, 24))
         xalign 0.5
         yalign 0.5
         xsize 1380
@@ -64,12 +64,13 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
                     else:
                         textbutton choice_txt:
                             action Return(("answer", idx, remaining))
-                            padding (22, 15)
+                            padding (24, 16)
                             xfill True
-                            background "#16243b"
-                            hover_background "#2563eb"
+                            idle_background Frame("gui/custom/btn_choice_idle.png", Borders(18, 14, 18, 14))
+                            hover_background Frame("gui/custom/btn_choice_hover.png", Borders(18, 14, 18, 14))
                             text_size 24
                             text_color "#f8fafc"
+                            text_hover_color "#fde047"
 
             hbox:
                 spacing 18

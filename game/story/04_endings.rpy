@@ -7,7 +7,7 @@ screen ending_summary_screen(end_title, end_subtitle, end_color):
     add Solid("#020617e6")
 
     frame:
-        background "#0f172af5"
+        background Frame("gui/custom/panel_glass.png", Borders(24, 24, 24, 24))
         xalign 0.5
         yalign 0.5
         xsize 980
@@ -34,11 +34,12 @@ screen ending_summary_screen(end_title, end_subtitle, end_color):
             textbutton "Quay về Menu Chính":
                 action Return()
                 xalign 0.5
-                padding (36, 14)
-                background "#2563eb"
-                hover_background "#1d4ed8"
+                padding (38, 14)
+                idle_background Frame("gui/custom/btn_pill_idle.png", Borders(14, 14, 14, 14))
+                hover_background Frame("gui/custom/btn_pill_hover.png", Borders(14, 14, 14, 14))
                 text_size 24
                 text_color "#ffffff"
+                text_hover_color "#fde047"
 
 
 label ending_true:

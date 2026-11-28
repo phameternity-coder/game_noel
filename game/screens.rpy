@@ -149,11 +149,11 @@ style namebox_label is say_label
 
 style window:
     xalign 0.5
-    xfill True
-    yalign gui.textbox_yalign
-    ysize gui.textbox_height
+    xsize 1840
+    yalign 0.985
+    ysize 246
 
-    background Image("gui/textbox.png", xalign=0.5, yalign=1.0)
+    background "gui/custom/textbox_glass.png"
 
 style namebox:
     xpos gui.name_xpos
@@ -162,8 +162,8 @@ style namebox:
     ypos gui.name_ypos
     ysize gui.namebox_height
 
-    background Frame("gui/namebox.png", gui.namebox_borders, tile=gui.namebox_tile, xalign=gui.name_xalign)
-    padding gui.namebox_borders.padding
+    background Frame("gui/custom/namebox_glass.png", Borders(18, 12, 18, 12))
+    padding (24, 10, 24, 10)
 
 style say_label:
     properties gui.text_properties("name", accent=True)
@@ -243,9 +243,17 @@ style choice_vbox:
 
 style choice_button is default:
     properties gui.button_properties("choice_button")
+    xsize 1060
+    padding (34, 18)
+    idle_background Frame("gui/custom/btn_choice_idle.png", Borders(18, 14, 18, 14))
+    hover_background Frame("gui/custom/btn_choice_hover.png", Borders(18, 14, 18, 14))
 
 style choice_button_text is default:
     properties gui.text_properties("choice_button")
+    size 28
+    color "#e2e8f0"
+    hover_color "#fde047"
+    xalign 0.5
 
 
 ## Quick Menu screen ###########################################################
@@ -264,14 +272,14 @@ screen quick_menu():
             style_prefix "quick"
             style "quick_menu"
 
-            textbutton _("Back") action Rollback()
-            textbutton _("History") action ShowMenu('history')
-            textbutton _("Skip") action Skip() alternate Skip(fast=True, confirm=True)
-            textbutton _("Auto") action Preference("auto-forward", "toggle")
-            textbutton _("Save") action ShowMenu('save')
-            textbutton _("Q.Save") action QuickSave()
-            textbutton _("Q.Load") action QuickLoad()
-            textbutton _("Prefs") action ShowMenu('preferences')
+            textbutton _("Lùi") action Rollback()
+            textbutton _("Lịch sử") action ShowMenu('history')
+            textbutton _("Tua") action Skip() alternate Skip(fast=True, confirm=True)
+            textbutton _("Tự động") action Preference("auto-forward", "toggle")
+            textbutton _("Lưu") action ShowMenu('save')
+            textbutton _("Lưu nhanh") action QuickSave()
+            textbutton _("Tải nhanh") action QuickLoad()
+            textbutton _("Cài đặt") action ShowMenu('preferences')
 
 
 ## This code ensures that the quick_menu screen is displayed in-game, whenever
@@ -309,47 +317,47 @@ screen navigation():
     vbox:
         style_prefix "navigation"
 
-        xpos gui.navigation_xpos
-        yalign 0.5
+        xpos 44
+        yalign 0.56
 
-        spacing gui.navigation_spacing
+        spacing 12
 
         if main_menu:
 
-            textbutton _("Start") action Start()
+            textbutton _("▶  Bắt đầu chơi") action Start()
 
         else:
 
-            textbutton _("History") action ShowMenu("history")
+            textbutton _("📜  Lịch sử thoại") action ShowMenu("history")
 
-            textbutton _("Save") action ShowMenu("save")
+            textbutton _("💾  Lưu game") action ShowMenu("save")
 
-        textbutton _("Load") action ShowMenu("load")
+        textbutton _("📂  Tải game") action ShowMenu("load")
 
-        textbutton _("Preferences") action ShowMenu("preferences")
+        textbutton _("⚙  Cài đặt") action ShowMenu("preferences")
 
-        textbutton _("Thành tựu") action ShowMenu("achievements_screen")
+        textbutton _("🏆  Thành tựu") action ShowMenu("achievements_screen")
 
         if _in_replay:
 
-            textbutton _("End Replay") action EndReplay(confirm=True)
+            textbutton _("⏹  Kết thúc Replay") action EndReplay(confirm=True)
 
         elif not main_menu:
 
-            textbutton _("Main Menu") action MainMenu()
+            textbutton _("🏠  Về Menu chính") action MainMenu()
 
-        textbutton _("About") action ShowMenu("about")
+        textbutton _("ℹ  Thông tin") action ShowMenu("about")
 
         if renpy.variant("pc") or (renpy.variant("web") and not renpy.variant("mobile")):
 
             ## Help isn't necessary or relevant to mobile devices.
-            textbutton _("Help") action ShowMenu("help")
+            textbutton _("❓  Hướng dẫn") action ShowMenu("help")
 
         if renpy.variant("pc"):
 
             ## The quit button is banned on iOS and unnecessary on Android and
             ## Web.
-            textbutton _("Quit") action Quit(confirm=not main_menu)
+            textbutton _("🚪  Thoát game") action Quit(confirm=not main_menu)
 
 
 style navigation_button is gui_button
@@ -357,10 +365,20 @@ style navigation_button_text is gui_button_text
 
 style navigation_button:
     size_group "navigation"
-    properties gui.button_properties("navigation_button")
+    xsize 332
+    ysize 56
+    padding (22, 11)
+    idle_background Frame("gui/custom/btn_nav_idle.png", Borders(14, 12, 14, 12))
+    hover_background Frame("gui/custom/btn_nav_hover.png", Borders(14, 12, 14, 12))
+    selected_background Frame("gui/custom/btn_nav_selected.png", Borders(14, 12, 14, 12))
 
 style navigation_button_text:
     properties gui.text_properties("navigation_button")
+    size 25
+    color "#e2e8f0"
+    hover_color "#fde047"
+    selected_color "#38bdf8"
+    yalign 0.5
 
 
 ## Main Menu screen ############################################################
@@ -376,24 +394,70 @@ screen main_menu():
 
     add gui.main_menu_background
 
-    ## This empty frame darkens the main menu.
-    frame:
-        style "main_menu_frame"
+    ## Lớp phủ tối nhẹ để chữ và nút bấm nổi bật mà vẫn rõ ảnh nền
+    add Solid("#04081455")
 
-    ## The use statement includes another screen inside this one. The actual
-    ## contents of the main menu are in the navigation screen.
-    use navigation
+    if not persistent.reduce_motion:
+        text "❄   ❄     ❄   ❄" size 26 color "#ffffff66" xpos 560 at snow_drift substitute False
+        text "  ❄    ❄      ❄" size 22 color "#bae6fd66" xpos 1420 at snow_drift substitute False
+
+    ## Thẻ kính bo tròn nổi bên trái cho tiêu đề & điều hướng
+    frame:
+        background Frame("gui/custom/panel_glass.png", Borders(24, 24, 24, 24))
+        xpos 24
+        ypos 32
+        xsize 396
+        ysize 1016
+        padding (0, 0)
 
     if gui.show_name:
-
         vbox:
-            style "main_menu_vbox"
+            xpos 44
+            ypos 74
+            xsize 332
+            spacing 10
 
-            text "[config.name!t]":
-                style "main_menu_title"
+            text "🎄 EPIC 2.0 x AIoT • 24/12" size 19 color "#fde047" bold True substitute False
+            text "[config.name!t]" size 36 color "#ffffff" bold True
+            text "Visual Novel Kinh dị / Sinh tồn" size 19 color "#90e0ef" substitute False
+            null height 4
+            add Solid("#38bdf866") xsize 332 ysize 2
 
-            text "[config.version]":
-                style "main_menu_version"
+    use navigation
+
+    frame:
+        background Frame("gui/custom/panel_glass.png", Borders(18, 12, 18, 12))
+        xalign 0.98
+        ypos 32
+        padding (14, 8)
+        hbox:
+            spacing 8
+            text "🌐" size 20 yalign 0.5 substitute False
+            textbutton "Tiếng Việt":
+                action Language(None)
+                padding (14, 6)
+                idle_background Frame("gui/custom/btn_pill_idle.png", Borders(10, 8, 10, 8))
+                hover_background Frame("gui/custom/btn_pill_hover.png", Borders(10, 8, 10, 8))
+                selected_background Frame("gui/custom/btn_nav_selected.png", Borders(10, 8, 10, 8))
+                text_size 18
+                text_color "#e2e8f0"
+                text_selected_color "#fde047"
+            textbutton "English":
+                action Language("english")
+                padding (14, 6)
+                idle_background Frame("gui/custom/btn_pill_idle.png", Borders(10, 8, 10, 8))
+                hover_background Frame("gui/custom/btn_pill_hover.png", Borders(10, 8, 10, 8))
+                selected_background Frame("gui/custom/btn_nav_selected.png", Borders(10, 8, 10, 8))
+                text_size 18
+                text_color "#e2e8f0"
+                text_selected_color "#fde047"
+
+    frame:
+        background Frame("gui/custom/panel_glass.png", Borders(18, 12, 18, 12))
+        xalign 0.98
+        yalign 0.97
+        padding (22, 10)
+        text _("v[config.version]  •  [[Z] Tiếp  |  [[Tab] Tua  |  [[C] Lịch sử") size 19 color "#cbd5e1"
 
 
 style main_menu_frame is empty
@@ -494,8 +558,9 @@ screen game_menu(title, scroll=None, yinitial=0.0, spacing=0):
 
     use navigation
 
-    textbutton _("Return"):
+    textbutton _("↩  Quay lại"):
         style "return_button"
+        xpos 44
 
         action Return()
 
@@ -571,20 +636,20 @@ screen about():
     ## This use statement includes the game_menu screen inside this one. The
     ## vbox child is then included inside the viewport inside the game_menu
     ## screen.
-    use game_menu(_("About"), scroll="viewport"):
+    use game_menu(_("Thông tin"), scroll="viewport"):
 
         style_prefix "about"
 
         vbox:
 
             label "[config.name!t]"
-            text _("Version [config.version!t]\n")
+            text _("Phiên bản [config.version!t]\n")
 
             ## gui.about is usually set in options.rpy.
             if gui.about:
                 text "[gui.about!t]\n"
 
-            text _("Made with {a=https://www.renpy.org/}Ren'Py{/a} [renpy.version_only].\n\n[renpy.license!t]")
+            text _("Phát triển bằng {a=https://www.renpy.org/}Ren'Py{/a} [renpy.version_only].\n\n[renpy.license!t]")
 
 
 style about_label is gui_label
@@ -608,19 +673,19 @@ screen save():
 
     tag menu
 
-    use file_slots(_("Save"))
+    use file_slots(_("Lưu game"))
 
 
 screen load():
 
     tag menu
 
-    use file_slots(_("Load"))
+    use file_slots(_("Tải game"))
 
 
 screen file_slots(title):
 
-    default page_name_value = FilePageNameInputValue(pattern=_("Page {}"), auto=_("Automatic saves"), quick=_("Quick saves"))
+    default page_name_value = FilePageNameInputValue(pattern=_("Trang {}"), auto=_("Lưu tự động"), quick=_("Lưu nhanh"))
 
     use game_menu(title):
 
@@ -662,7 +727,7 @@ screen file_slots(title):
 
                         add FileScreenshot(slot) xalign 0.5
 
-                        text FileTime(slot, format=_("{#file_time}%A, %B %d %Y, %H:%M"), empty=_("empty slot")):
+                        text FileTime(slot, format=_("{#file_time}%d/%m/%Y, %H:%M"), empty=_("Ô trống")):
                             style "slot_time_text"
 
                         text FileSaveName(slot):
@@ -700,11 +765,11 @@ screen file_slots(title):
 
                 if config.has_sync:
                     if CurrentScreenName() == "save":
-                        textbutton _("Upload Sync"):
+                        textbutton _("Đồng bộ lên"):
                             action UploadSync()
                             xalign 0.5
                     else:
-                        textbutton _("Download Sync"):
+                        textbutton _("Đồng bộ về"):
                             action DownloadSync()
                             xalign 0.5
 
@@ -753,7 +818,7 @@ screen preferences():
 
     tag menu
 
-    use game_menu(_("Preferences"), scroll="viewport"):
+    use game_menu(_("Cài đặt"), scroll="viewport"):
 
         vbox:
 
@@ -764,16 +829,16 @@ screen preferences():
 
                     vbox:
                         style_prefix "radio"
-                        label _("Display")
-                        textbutton _("Window") action Preference("display", "window")
-                        textbutton _("Fullscreen") action Preference("display", "fullscreen")
+                        label _("Hiển thị")
+                        textbutton _("Cửa sổ") action Preference("display", "window")
+                        textbutton _("Toàn màn hình") action Preference("display", "fullscreen")
 
                 vbox:
                     style_prefix "check"
-                    label _("Skip")
-                    textbutton _("Unseen Text") action Preference("skip", "toggle")
-                    textbutton _("After Choices") action Preference("after choices", "toggle")
-                    textbutton _("Transitions") action InvertSelected(Preference("transitions", "toggle"))
+                    label _("Tua nhanh")
+                    textbutton _("Chữ chưa đọc") action Preference("skip", "toggle")
+                    textbutton _("Sau lựa chọn") action Preference("after choices", "toggle")
+                    textbutton _("Hiệu ứng chuyển cảnh") action InvertSelected(Preference("transitions", "toggle"))
 
                 ## Additional vboxes of type "radio_pref" or "check_pref" can be
                 ## added here, to add additional creator-defined preferences.
@@ -781,6 +846,12 @@ screen preferences():
                     style_prefix "check"
                     label _("Hiệu ứng & Trải nghiệm")
                     textbutton _("Giảm hiệu ứng nhấp nháy") action ToggleField(persistent, "reduce_motion")
+
+                vbox:
+                    style_prefix "radio"
+                    label _("Ngôn ngữ / Language")
+                    textbutton "Tiếng Việt" action Language(None)
+                    textbutton "English" action Language("english")
 
             null height (4 * gui.pref_spacing)
 
@@ -790,46 +861,46 @@ screen preferences():
 
                 vbox:
 
-                    label _("Text Speed")
+                    label _("Tốc độ chữ")
 
                     bar value Preference("text speed")
 
-                    label _("Auto-Forward Time")
+                    label _("Thời gian tự chuyển")
 
                     bar value Preference("auto-forward time")
 
                 vbox:
 
                     if config.has_music:
-                        label _("Music Volume")
+                        label _("Âm lượng nhạc nền")
 
                         hbox:
                             bar value Preference("music volume")
 
                     if config.has_sound:
 
-                        label _("Sound Volume")
+                        label _("Âm lượng hiệu ứng")
 
                         hbox:
                             bar value Preference("sound volume")
 
                             if config.sample_sound:
-                                textbutton _("Test") action Play("sound", config.sample_sound)
+                                textbutton _("Thử") action Play("sound", config.sample_sound)
 
 
                     if config.has_voice:
-                        label _("Voice Volume")
+                        label _("Âm lượng giọng nói")
 
                         hbox:
                             bar value Preference("voice volume")
 
                             if config.sample_voice:
-                                textbutton _("Test") action Play("voice", config.sample_voice)
+                                textbutton _("Thử") action Play("voice", config.sample_voice)
 
                     if config.has_music or config.has_sound or config.has_voice:
                         null height gui.pref_spacing
 
-                        textbutton _("Mute All"):
+                        textbutton _("Tắt toàn bộ âm"):
                             action Preference("all mute", "toggle")
                             style "mute_all_button"
 
@@ -920,7 +991,7 @@ screen history():
     ## Avoid predicting this screen, as it can be very large.
     predict False
 
-    use game_menu(_("History"), scroll=("vpgrid" if gui.history_height else "viewport"), yinitial=1.0, spacing=gui.history_spacing):
+    use game_menu(_("Lịch sử thoại"), scroll=("vpgrid" if gui.history_height else "viewport"), yinitial=1.0, spacing=gui.history_spacing):
 
         style_prefix "history"
 
@@ -948,7 +1019,7 @@ screen history():
                     substitute False
 
         if not _history_list:
-            label _("The dialogue history is empty.")
+            label _("Chưa có lịch sử hội thoại nào.")
 
 
 ## This determines what tags are allowed to be displayed on the history screen.
@@ -1007,7 +1078,7 @@ screen help():
 
     default device = "keyboard"
 
-    use game_menu(_("Help"), scroll="viewport"):
+    use game_menu(_("Hướng dẫn"), scroll="viewport"):
 
         style_prefix "help"
 
@@ -1016,11 +1087,11 @@ screen help():
 
             hbox:
 
-                textbutton _("Keyboard") action SetScreenVariable("device", "keyboard")
-                textbutton _("Mouse") action SetScreenVariable("device", "mouse")
+                textbutton _("Bàn phím") action SetScreenVariable("device", "keyboard")
+                textbutton _("Chuột") action SetScreenVariable("device", "mouse")
 
                 if GamepadExists():
-                    textbutton _("Gamepad") action SetScreenVariable("device", "gamepad")
+                    textbutton _("Tay cầm") action SetScreenVariable("device", "gamepad")
 
             if device == "keyboard":
                 use keyboard_help
@@ -1033,75 +1104,75 @@ screen help():
 screen keyboard_help():
 
     hbox:
-        label _("Enter")
-        text _("Advances dialogue and activates the interface.")
+        label _("Enter / Z / X")
+        text _("Chuyển sang lời thoại tiếp theo hoặc bấm nút.")
 
     hbox:
         label _("Space")
-        text _("Advances dialogue without selecting choices.")
+        text _("Chuyển lời thoại mà không chọn đáp án.")
 
     hbox:
-        label _("Arrow Keys")
-        text _("Navigate the interface.")
+        label _("Phím mũi tên")
+        text _("Di chuyển qua các nút trên giao diện.")
 
     hbox:
         label _("Escape")
-        text _("Accesses the game menu.")
+        text _("Mở menu trò chơi.")
 
     hbox:
         label _("Ctrl")
-        text _("Skips dialogue while held down.")
+        text _("Giữ để tua nhanh lời thoại.")
 
     hbox:
         label _("Tab")
-        text _("Toggles dialogue skipping.")
+        text _("Bật / tắt chế độ tua nhanh.")
 
     hbox:
-        label _("Page Up")
-        text _("Rolls back to earlier dialogue.")
+        label _("Page Up / Lăn lên")
+        text _("Quay lại lời thoại trước đó.")
 
     hbox:
-        label _("Page Down")
-        text _("Rolls forward to later dialogue.")
+        label _("Page Down / Lăn xuống")
+        text _("Đi tiếp tới lời thoại sau.")
 
     hbox:
         label "H"
-        text _("Hides the user interface.")
+        text _("Ẩn / hiện giao diện.")
 
     hbox:
         label "S"
-        text _("Takes a screenshot.")
+        text _("Chụp ảnh màn hình.")
 
     hbox:
         label "V"
-        text _("Toggles assistive {a=https://www.renpy.org/l/voicing}self-voicing{/a}.")
+        text _("Bật / tắt {a=https://www.renpy.org/l/voicing}đọc hỗ trợ{/a}.")
 
     hbox:
         label "Shift+A"
-        text _("Opens the accessibility menu.")
+        text _("Mở menu trợ năng.")
 
 
 screen mouse_help():
 
     hbox:
-        label _("Left Click")
-        text _("Advances dialogue and activates the interface.")
+        label _("Chuột trái")
+        text _("Chuyển sang lời thoại tiếp theo hoặc bấm nút.")
 
     hbox:
-        label _("Middle Click")
-        text _("Hides the user interface.")
+        label _("Chuột giữa")
+        text _("Ẩn / hiện giao diện.")
 
     hbox:
-        label _("Right Click")
-        text _("Accesses the game menu.")
+        label _("Chuột phải")
+        text _("Mở menu trò chơi.")
 
     hbox:
-        label _("Mouse Wheel Up")
-        text _("Rolls back to earlier dialogue.")
+        label _("Cuộn lên")
+        text _("Quay lại lời thoại trước đó.")
 
     hbox:
-        label _("Mouse Wheel Down")
-        text _("Rolls forward to later dialogue.")
+        label _("Cuộn xuống")
+        text _("Đi tiếp tới lời thoại sau.")
 
 
 screen gamepad_help():
@@ -1195,8 +1266,8 @@ screen confirm(message, yes_action, no_action):
                 xalign 0.5
                 spacing 150
 
-                textbutton _("Yes") action yes_action
-                textbutton _("No") action no_action
+                textbutton _("Có") action yes_action
+                textbutton _("Không") action no_action
 
     ## Right-click and escape answer "no".
     key "game_menu" action no_action
@@ -1242,7 +1313,7 @@ screen skip_indicator():
         hbox:
             spacing 9
 
-            text _("Skipping")
+            text _("Đang tua")
 
             text "▸" at delayed_blink(0.0, 1.0) style "skip_triangle"
             text "▸" at delayed_blink(0.2, 1.0) style "skip_triangle"
@@ -1553,9 +1624,9 @@ screen quick_menu():
             style "quick_menu"
             style_prefix "quick"
 
-            textbutton _("Back") action Rollback()
-            textbutton _("Skip") action Skip() alternate Skip(fast=True, confirm=True)
-            textbutton _("Auto") action Preference("auto-forward", "toggle")
+            textbutton _("Lùi") action Rollback()
+            textbutton _("Tua") action Skip() alternate Skip(fast=True, confirm=True)
+            textbutton _("Tự động") action Preference("auto-forward", "toggle")
             textbutton _("Menu") action ShowMenu()
 
 

@@ -75,25 +75,27 @@ screen survival_hud():
                 yalign 0.5
                 textbutton "📱 Bản đồ":
                     action Show("phone_map_screen", allow_travel=False)
-                    padding (16, 10)
-                    background "#1e293b"
-                    hover_background "#334155"
-                    text_size 22
+                    padding (18, 10)
+                    idle_background Frame("gui/custom/btn_pill_idle.png", Borders(14, 12, 14, 12))
+                    hover_background Frame("gui/custom/btn_pill_hover.png", Borders(14, 12, 14, 12))
+                    text_size 21
                     text_color "#f8fafc"
+                    text_hover_color "#fde047"
                 textbutton "🎒 Túi đồ":
                     action Show("inventory_screen")
-                    padding (16, 10)
-                    background "#1e293b"
-                    hover_background "#334155"
-                    text_size 22
+                    padding (18, 10)
+                    idle_background Frame("gui/custom/btn_pill_idle.png", Borders(14, 12, 14, 12))
+                    hover_background Frame("gui/custom/btn_pill_hover.png", Borders(14, 12, 14, 12))
+                    text_size 21
                     text_color "#f8fafc"
+                    text_hover_color "#fde047"
                 textbutton "💨 Hít thở":
                     action Function(breathe_deep)
-                    padding (14, 10)
-                    background "#0f3d3e"
-                    hover_background "#14532d"
+                    padding (16, 10)
+                    idle_background Frame("gui/custom/btn_success_idle.png", Borders(14, 12, 14, 12))
+                    hover_background Frame("gui/custom/btn_success_hover.png", Borders(14, 12, 14, 12))
                     text_size 20
-                    text_color "#a7f3d0"
+                    text_color "#d1fae5"
 
 
 screen phone_map_screen(allow_travel=False):
@@ -103,7 +105,7 @@ screen phone_map_screen(allow_travel=False):
     add Solid("#000000aa")
 
     frame:
-        background "#0b1221f2"
+        background Frame("gui/custom/panel_glass.png", Borders(24, 24, 24, 24))
         xalign 0.5
         yalign 0.5
         xsize 1440
@@ -187,7 +189,7 @@ screen inventory_screen():
     add Solid("#000000aa")
 
     frame:
-        background "#0b1221f2"
+        background Frame("gui/custom/panel_glass.png", Borders(24, 24, 24, 24))
         xalign 0.5
         yalign 0.5
         xsize 1200
@@ -288,7 +290,7 @@ screen room_explore_hub(room_id):
 
     ## Khung điều khiển nằm ở khoảng giữa màn hình (tránh HUD trên y<110 và vùng chết dưới y>740)
     frame:
-        background "#090f1ed0"
+        background Frame("gui/custom/panel_glass.png", Borders(24, 24, 24, 24))
         xpos 80
         ypos 165
         xsize 820
@@ -303,19 +305,20 @@ screen room_explore_hub(room_id):
                 text "⚠ Cửa phòng bị phong ấn bởi Lời Nguyền Môn Học!" size 22 color "#f87171" bold True substitute False
                 textbutton "⚔ Giải Lời Nguyền: {}".format(SUBJECT_META[subj]["name"]):
                     action Return(("curse", subj))
-                    padding (20, 14)
-                    background "#991b1b"
-                    hover_background "#b91c1c"
+                    padding (22, 14)
+                    idle_background Frame("gui/custom/btn_danger_idle.png", Borders(14, 12, 14, 12))
+                    hover_background Frame("gui/custom/btn_danger_hover.png", Borders(14, 12, 14, 12))
                     text_size 24
                     text_color "#ffffff"
             elif can_loot:
                 textbutton "🔍 Lục tìm vật phẩm / manh mối tại đây (+5 phút)":
                     action Return(("loot", room_id))
-                    padding (18, 12)
-                    background "#1e40af"
-                    hover_background "#1d4ed8"
+                    padding (20, 13)
+                    idle_background Frame("gui/custom/btn_pill_idle.png", Borders(14, 12, 14, 12))
+                    hover_background Frame("gui/custom/btn_pill_hover.png", Borders(14, 12, 14, 12))
                     text_size 22
                     text_color "#ffffff"
+                    text_hover_color "#fde047"
             elif room_id in looted_spots:
                 text "✔ Bạn đã lục tìm kỹ khu vực này rồi." size 20 color "#86efac" substitute False
 
@@ -323,9 +326,9 @@ screen room_explore_hub(room_id):
                 if gate_unlocked:
                     textbutton "🔐 Nhập mã Cổng Chính để thoát":
                         action Return(("gate", None))
-                        padding (20, 14)
-                        background "#15803d"
-                        hover_background "#16a34a"
+                        padding (22, 14)
+                        idle_background Frame("gui/custom/btn_success_idle.png", Borders(14, 12, 14, 12))
+                        hover_background Frame("gui/custom/btn_success_hover.png", Borders(14, 12, 14, 12))
                         text_size 24
                         text_color "#ffffff"
                 else:
@@ -350,7 +353,7 @@ screen room_explore_hub(room_id):
 
     ## Bảng di chuyển các điểm liền kề bên phải
     frame:
-        background "#090f1ed0"
+        background Frame("gui/custom/panel_glass.png", Borders(24, 24, 24, 24))
         xpos 960
         ypos 165
         xsize 880
@@ -384,7 +387,7 @@ screen gate_keypad_screen():
     add Solid("#000000cc")
 
     frame:
-        background "#0f172a"
+        background Frame("gui/custom/panel_glass.png", Borders(24, 24, 24, 24))
         xalign 0.5
         yalign 0.5
         xsize 540

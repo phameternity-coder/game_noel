@@ -33,7 +33,7 @@ screen timing_bar_screen(title, step_num, total_steps, speed, green_half, yellow
     add Solid("#050811d9")
 
     frame:
-        background "#0f172af5"
+        background Frame("gui/custom/panel_glass.png", Borders(24, 24, 24, 24))
         xalign 0.5
         yalign 0.5
         xsize 1100
@@ -73,9 +73,9 @@ screen timing_bar_screen(title, step_num, total_steps, speed, green_half, yellow
             textbutton "CHỐT! (Phím SPACE)":
                 action Return(_eval_timing_hit(cur_pos, green_half, yellow_half))
                 xalign 0.5
-                padding (44, 16)
-                background "#15803d"
-                hover_background "#16a34a"
+                padding (46, 16)
+                idle_background Frame("gui/custom/btn_success_idle.png", Borders(14, 14, 14, 14))
+                hover_background Frame("gui/custom/btn_success_hover.png", Borders(14, 14, 14, 14))
                 text_size 26
                 text_color "#ffffff"
 
