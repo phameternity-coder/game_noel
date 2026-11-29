@@ -1,215 +1,32 @@
-2026-11-29 09:17:33 UTC
+2026-11-29 09:42:51 UTC
 Windows-10-10.0.19045-SP0
 Ren'Py 8.6.2.26112614
 
-Early init took 113 ms
-Loading error handling took 221 ms
-Loading script took 2264 ms
-Loading save slot metadata took 200 ms
+Early init took 121 ms
+Loading error handling took 40 ms
+Loading script took 208 ms
+Loading save slot metadata took 41 ms
 Loading persistent took 0 ms
-Running init code took 185 ms
-Loading analysis data took 0 ms
-Analyze and compile ATL took 10 ms
+Running init code took 99 ms
+Loading analysis data took 6 ms
+Analyze and compile ATL took 2 ms
 Reloading save slot metadata took 25 ms
-Backing up script files to 'C:\\Users\\nguye\\AppData\\Roaming/RenPy/backups\\game_noel':
-Dump and make backups took 171 ms
+Dump and make backups took 75 ms
 Cleaning cache took 0 ms
 Making clean stores took 0 ms
-Initial gc took 79 ms
+Initial gc took 67 ms
 nvdrs: Loaded, about to disable thread optimizations.
 nvdrs: b"Couldn't load nvlib." (can be ignored)
 Creating interface object took 2 ms
 Init translation took 0 ms
 Cleaning stores took 0 ms
-While loading screen cache bytecode.
-Traceback (most recent call last):
-  File "C:\Users\nguye\Documents\Codin\renpy-8.6.2-sdk\renpy\sl2\slast.py", line 2789, in load_cache
-    with renpy.loader.load(CACHE_FILENAME) as f:
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\nguye\Documents\Codin\renpy-8.6.2-sdk\renpy\loader.py", line 759, in load
-    raise FileNotFoundError("Couldn't find file '%s'." % name)
-FileNotFoundError: Couldn't find file 'cache/screens.rpyb'.
-Load screen analysis took 2 ms
-Analyze screens took 60 ms
-Save screen analysis took 28 ms
-Save pyanalysis took 12 ms
-Save bytecode took 42 ms
-Running _start took 1 ms
-Interface start took 1208 ms
-
-Initializing gl2 renderer:
-primary display bounds: (0, 0, 1366, 768)
-swap interval: 1 frames
-Requesting OpenGL 3.3.
-Fullscreen mode.
-Vendor: 'ATI Technologies Inc.'
-Renderer: 'AMD Radeon(TM) Graphics'
-Version: '4.6.0 Compatibility Profile Context 25.8.1.250617'
-Shading language version: '4.60'
-Display Info: <Info({'bitsize': 32, 'bytesize': 4, 'masks': (16711680, 65280, 255, 0), 'shifts': (16, 8, 0, 0), 'losses': (0, 0, 0, 8), 'current_w': 1366, 'current_h': 768, 'refresh_rate': 40.0, 'hw': False, 'wm': True, 'video_mem': 268435456, 'blit_hw': False, 'blit_hw_CC': False, 'blit_hw_A': False, 'blit_sw': False, 'blit_sw_CC': False, 'blit_sw_A': False})>
-Emitting shaders as GLSL 330.
-Screen sizes: virtual=(1920, 1080) physical=(1366, 768) drawable=(1366, 768)
-Maximum texture size: 4096x4096
-Could not open 'cache/shaders.txt':
-Cleaning stores took 0 ms
-Load screen analysis took 29 ms
-Analyze screens took 0 ms
-Running _start took 1 ms
-Resetting cache.
-Early init took 29 ms
-Loading error handling took 70 ms
-Loading script took 462 ms
-Loading save slot metadata took 61 ms
-Loading persistent took 0 ms
-Running init code took 83 ms
-Loading analysis data took 17 ms
-Analyze and compile ATL took 3 ms
-Reloading save slot metadata took 32 ms
-Backing up script files to 'C:\\Users\\nguye\\AppData\\Roaming/RenPy/backups\\game_noel':
-Dump and make backups took 94 ms
-Cleaning cache took 0 ms
-Making clean stores took 0 ms
-Initial gc took 255 ms
-Creating interface object took 1 ms
-Init translation took 0 ms
-Cleaning stores took 0 ms
-Load screen analysis took 2 ms
-Analyze screens took 39 ms
-Save screen analysis took 35 ms
-Save pyanalysis took 22 ms
-Save bytecode took 43 ms
-Running _start took 1 ms
-Failed to get Prism default voice for UIA: Prism could not get the current voice for UIA.
-Interface start took 1210 ms
-
-Initializing gl2 renderer:
-primary display bounds: (0, 0, 1366, 768)
-swap interval: 1 frames
-Requesting OpenGL 3.3.
-Fullscreen mode.
-Vendor: 'ATI Technologies Inc.'
-Renderer: 'AMD Radeon(TM) Graphics'
-Version: '4.6.0 Compatibility Profile Context 25.8.1.250617'
-Shading language version: '4.60'
-Display Info: <Info({'bitsize': 32, 'bytesize': 4, 'masks': (16711680, 65280, 255, 0), 'shifts': (16, 8, 0, 0), 'losses': (0, 0, 0, 8), 'current_w': 1366, 'current_h': 768, 'refresh_rate': 40.0, 'hw': False, 'wm': True, 'video_mem': 268435456, 'blit_hw': False, 'blit_hw_CC': False, 'blit_hw_A': False, 'blit_sw': False, 'blit_sw_CC': False, 'blit_sw_A': False})>
-Emitting shaders as GLSL 330.
-Screen sizes: virtual=(1920, 1080) physical=(1366, 768) drawable=(1366, 768)
-Maximum texture size: 4096x4096
-
-Full traceback:
-  File "game/story/03_night_explore.rpy", line 35, in script
-    if _map_res and _map_res[0] == "travel":
-  File "renpy/ast.py", line 2150, in execute
-    if renpy.python.py_eval(condition):
-       ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^ 
-  File "renpy/python.py", line 1294, in py_eval
-    return py_eval_bytecode(code, globals, locals)
-           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
-  File "renpy/python.py", line 1287, in py_eval_bytecode
-    return eval(bytecode, globals, locals)
-           ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "game/story/03_night_explore.rpy", line 35, in <module>
-    if _map_res and _map_res[0] == "travel":
-                    ~~~~~~~~^^^             
-TypeError: 'bool' object is not subscriptable
-
-While running game code:
-  File "game/story/03_night_explore.rpy", line 35, in script
-    if _map_res and _map_res[0] == "travel":
-  File "game/story/03_night_explore.rpy", line 35, in <module>
-    if _map_res and _map_res[0] == "travel":
-                    ~~~~~~~~^^^             
-TypeError: 'bool' object is not subscriptable
-
-Full traceback:
-  File "game/story/03_night_explore.rpy", line 35, in script
-    if _map_res and _map_res[0] == "travel":
-  File "renpy/ast.py", line 2150, in execute
-    if renpy.python.py_eval(condition):
-       ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^ 
-  File "renpy/python.py", line 1294, in py_eval
-    return py_eval_bytecode(code, globals, locals)
-           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
-  File "renpy/python.py", line 1287, in py_eval_bytecode
-    return eval(bytecode, globals, locals)
-           ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "game/story/03_night_explore.rpy", line 35, in <module>
-    if _map_res and _map_res[0] == "travel":
-                    ~~~~~~~~^^^             
-TypeError: 'bool' object is not subscriptable
-
-While running game code:
-  File "game/story/03_night_explore.rpy", line 35, in script
-    if _map_res and _map_res[0] == "travel":
-  File "game/story/03_night_explore.rpy", line 35, in <module>
-    if _map_res and _map_res[0] == "travel":
-                    ~~~~~~~~^^^             
-TypeError: 'bool' object is not subscriptable
-Resetting cache.
-Early init took 34 ms
-Loading error handling took 79 ms
-Loading script took 525 ms
-Loading save slot metadata took 58 ms
-Loading persistent took 1 ms
-Running init code took 97 ms
-Loading analysis data took 23 ms
-Analyze and compile ATL took 3 ms
-Reloading save slot metadata took 32 ms
-Backing up script files to 'C:\\Users\\nguye\\AppData\\Roaming/RenPy/backups\\game_noel':
-Dump and make backups took 101 ms
-Cleaning cache took 0 ms
-Making clean stores took 0 ms
-Initial gc took 131 ms
-Creating interface object took 0 ms
-Init translation took 1 ms
-Cleaning stores took 0 ms
-Load screen analysis took 1 ms
-Analyze screens took 25 ms
-Save screen analysis took 29 ms
-Save pyanalysis took 10 ms
-Save bytecode took 45 ms
-Running _start took 2 ms
-Failed to get Prism default voice for UIA: Prism could not get the current voice for UIA.
-Interface start took 1326 ms
-
-Initializing gl2 renderer:
-primary display bounds: (0, 0, 1366, 768)
-swap interval: 1 frames
-Requesting OpenGL 3.3.
-Fullscreen mode.
-Vendor: 'ATI Technologies Inc.'
-Renderer: 'AMD Radeon(TM) Graphics'
-Version: '4.6.0 Compatibility Profile Context 25.8.1.250617'
-Shading language version: '4.60'
-Display Info: <Info({'bitsize': 32, 'bytesize': 4, 'masks': (16711680, 65280, 255, 0), 'shifts': (16, 8, 0, 0), 'losses': (0, 0, 0, 8), 'current_w': 1366, 'current_h': 768, 'refresh_rate': 40.0, 'hw': False, 'wm': True, 'video_mem': 268435456, 'blit_hw': False, 'blit_hw_CC': False, 'blit_hw_A': False, 'blit_sw': False, 'blit_sw_CC': False, 'blit_sw_A': False})>
-Emitting shaders as GLSL 330.
-Screen sizes: virtual=(1920, 1080) physical=(1366, 768) drawable=(1366, 768)
-Maximum texture size: 4096x4096
-Resetting cache.
-Early init took 46 ms
-Loading error handling took 96 ms
-Loading script took 524 ms
-Loading save slot metadata took 63 ms
-Loading persistent took 0 ms
-Running init code took 104 ms
-Loading analysis data took 22 ms
-Analyze and compile ATL took 5 ms
-Reloading save slot metadata took 34 ms
-Dump and make backups took 109 ms
-Cleaning cache took 0 ms
-Making clean stores took 1 ms
-Initial gc took 217 ms
-Creating interface object took 0 ms
-Init translation took 0 ms
-Cleaning stores took 1 ms
 Load screen analysis took 18 ms
-Analyze screens took 2 ms
+Analyze screens took 1 ms
 Save screen analysis took 0 ms
 Save pyanalysis took 0 ms
-Save bytecode took 36 ms
-Running _start took 2 ms
-Failed to get Prism default voice for UIA: Prism could not get the current voice for UIA.
-Interface start took 927 ms
+Save bytecode took 0 ms
+Running _start took 1 ms
+Interface start took 738 ms
 
 Initializing gl2 renderer:
 primary display bounds: (0, 0, 1366, 768)
@@ -224,3 +41,52 @@ Display Info: <Info({'bitsize': 32, 'bytesize': 4, 'masks': (16711680, 65280, 25
 Emitting shaders as GLSL 330.
 Screen sizes: virtual=(1920, 1080) physical=(1366, 768) drawable=(1366, 768)
 Maximum texture size: 4096x4096
+
+Full traceback:
+  File "game/script.rpy", line 16, in script
+    return
+  File "renpy/ast.py", line 1770, in execute
+    next_node(renpy.game.context().lookup_return(pop=True))
+              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^ 
+  File "renpy/execution.py", line 847, in lookup_return
+    raise Exception("Could not find return label {!r}.".format(self.return_stack[-1]))
+Exception: Could not find return label ('game/minigames/mg_chrome_dino.rpy', 1345159341, 43).
+
+While running game code:
+  File "game/script.rpy", line 16, in script
+    return
+Exception: Could not find return label ('game/minigames/mg_chrome_dino.rpy', 1345159341, 43).
+
+Full traceback:
+  File "game/minigames/mg_chrome_dino.rpy", line 869, in script
+    return
+  File "renpy/ast.py", line 1770, in execute
+    next_node(renpy.game.context().lookup_return(pop=True))
+              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^ 
+  File "renpy/execution.py", line 847, in lookup_return
+    raise Exception("Could not find return label {!r}.".format(self.return_stack[-1]))
+Exception: Could not find return label ('game/story/02_afternoon_duty.rpy', 1345159354, 47).
+
+While running game code:
+  File "game/minigames/mg_chrome_dino.rpy", line 869, in script
+    return
+Exception: Could not find return label ('game/story/02_afternoon_duty.rpy', 1345159354, 47).
+
+Full traceback:
+  File "game/script.rpy", line 16, in script
+    return
+  File "renpy/ast.py", line 1770, in execute
+    next_node(renpy.game.context().lookup_return(pop=True))
+              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^ 
+  File "renpy/execution.py", line 847, in lookup_return
+    raise Exception("Could not find return label {!r}.".format(self.return_stack[-1]))
+Exception: Could not find return label ('game/minigames/mg_chrome_dino.rpy', 1345159341, 43).
+
+While running game code:
+  File "game/script.rpy", line 16, in script
+    return
+Exception: Could not find return label ('game/minigames/mg_chrome_dino.rpy', 1345159341, 43).
+Cleaning stores took 0 ms
+Load screen analysis took 20 ms
+Analyze screens took 0 ms
+Running _start took 1 ms
