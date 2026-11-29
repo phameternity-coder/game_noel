@@ -12,7 +12,7 @@ label intro_morning:
         $ player_name = "A"
     "Xin chào, tôi là [player_name]"
     "Hôm nay là ngày 24 tháng 12. Tuyết rơi lất phất bên ngoài khung cửa sổ lớp học trường Quốc Học."
-    "Ngày mai sẽ là ngày kiểm tra cuối kỳ I, nhưng đêm qua thức khuya ôn bài nên mí mắt tôi nặng trĩu..."
+    "Ngày mai đã là ngày kiểm tra cuối kỳ I, nhưng đêm qua thức khuya ôn bài khiến mí mắt tôi nặng trĩu..."
     "Không gian ồn ào xung quanh bỗng mờ dần đi..."
 
     gv "Này! Trò kia! Đứng dậy ngay cho tôi!"
@@ -26,28 +26,28 @@ label intro_morning:
     menu:
         gv "Cậu định giải thích thế nào đây?"
 
-        "Thành thật nhận lỗi (Em xin lỗi thầy, tối qua em thức khuya...)":
+        "Thành thật nhận lỗi":
             $ morning_choice = 1
             $ change_stress(10)
             mc "Dạ em xin lỗi thầy, tối qua em ôn bài khuya quá nên lỡ thiếp đi..."
             gv "Thái độ nhận lỗi được, nhưng kỷ luật vẫn là kỷ luật. Chiều nay ở lại trực nhật và trang trí cây thông Noel ở phòng STEM cho tôi!"
 
-        "Cố cãi lời thầy (Dạ em đang nhắm mắt nhẩm lại công thức thôi ạ!)":
+        "Cố cãi ráng giữ sĩ diện":
             $ morning_choice = 2
             $ change_stress(5)
             mc "Dạ không phải ngủ đâu thầy, em đang nhắm mắt để tập trung suy nghĩ bài toán thôi ạ!"
             gv "Lý sự giỏi lắm! Vậy chiều nay ở lại phòng STEM vừa trực nhật vừa trang trí cây thông mà suy nghĩ tiếp nhé!"
 
-        "Đổ thừa cho bạn ngồi cạnh (Tại bạn ấy nói chuyện nhiều nên em mất tập trung...)":
+        "Đổ thừa cho bạn ngồi cạnh":
             $ morning_choice = 3
             mc "Dạ tại bạn bên cạnh nói nhiều quá nên em bị nhức đầu, gục xuống một lát thôi ạ..."
-            gv "Vậy chiều nay hai bạn ở lại phòng STEM trực nhật đi."
+            gv "Giỏi quá? Vậy chiều nay hai bạn ở lại phòng STEM trực nhật đi."
 
     hide teacher angry with dissolve
 
     ## Cảnh ra về lúc trưa tại cổng/sân trường
     scene cg noon_gate with dissolve
-    "Tiếng trống tan học vang lên giữa cái nắng gắt buổi trưa. Bạn vác balo ra tới sân, trên tay ôm tập đề cương, đồ ăn vặt và bình nước chuẩn bị ở lại trực."
+    "Tiếng trống tan học vang lên giữa cái nắng gắt buổi trưa. Bạn vác balo ra tới sân, đi bộ với bạn cùng bạn."
 
     if morning_choice == 3:
         show friend mad at center with dissolve
