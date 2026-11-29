@@ -6,7 +6,8 @@ label night_explore_start:
     scene expression get_room_bg("R01") with dissolve
 
     mc "Điện thoại của mình... nó tự chuyển thành bản đồ trường Quốc Học! Các phòng học đều bị bôi đen hết rồi."
-    mc "Trên bàn STEM có một tờ đề cương nháp phát sáng mờ ảo. Phải giải nó trước để mở khóa manh mối các phòng khác!"
+    mc "Trên bàn STEM có một tờ đề cương nháp phát sáng mờ ảo kìa."
+    mc "Không biết sao nhưng trực giác mách bảo mình phải giải nó!"
 
     call run_curse_quiz("stem_tutorial")
 
