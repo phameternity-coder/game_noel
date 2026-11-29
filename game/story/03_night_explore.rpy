@@ -10,6 +10,7 @@ label night_explore_start:
     mc "Không biết sao nhưng trực giác mách bảo mình phải giải nó!"
 
     call run_curse_quiz("stem_tutorial")
+    mc "Hiểu rồi, mình cần phải giải những môn học kiêm lời nguyền để có thể thoát khỏi nơi này!!!"
 
 label night_explore_loop:
     call check_vital_jump
