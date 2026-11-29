@@ -20,14 +20,13 @@ label duty_stage1_loop:
                 "Bưng bàn cẩn thận (30 phút)":
                     $ add_time(30, passive_hunger=False)
                     $ change_hunger(-10)
-                    $ renpy.notify("Hoàn thành việc đẩy bàn (30 phút, -10% Hunger)")
                     mc "Phù... hơi nặng nhưng không làm trầy sàn phòng STEM."
                 "Đẩy bàn mạnh bạo cho nhanh (15 phút)":
                     $ add_time(15, passive_hunger=False)
                     $ change_hunger(-5)
                     $ change_stress(10)
-                    $ renpy.notify("Hoàn thành việc đẩy bàn (15 phút, -5% Hunger, +10% Stress)")
                     mc "Két—! Tiếng chân bàn rít lên chói tai khiến mình hơi giật mình."
+            $ renpy.notify("Hoàn thành việc đẩy bàn")
             $ duty_done.add("push_tables")
             call check_vital_jump
 
@@ -43,7 +42,6 @@ label duty_stage1_loop:
                     scene expression get_room_bg("R01") with dissolve
                     $ add_time(10, passive_hunger=False)
                     mc "Khăn sạch nên lau bảng rất nhanh (tốn thêm 10 phút)."
-                    $ renpy.notify("Hoàn thành việc lau bảng (25 phút, +5% Stress)")
 
                 "Nhúng nước qua loa rồi vắt lên luôn (5 phút)":
                     $ add_time(5, passive_hunger=False)
@@ -52,17 +50,17 @@ label duty_stage1_loop:
                     $ add_time(15, passive_hunger=False)
                     $ change_stress(10)
                     mc "Khăn còn dính phấn nên lau lem nhem mãi mới xong (+15 phút, +10%% Stress)."
-                    $ renpy.notify("Hoàn thành việc lau bảng (20 phút, +10% Stress)")
+            $ renpy.notify("Hoàn thành việc lau bảng")
             $ duty_done.add("clean_board")
             call check_vital_jump
 
         "Đem rác đi vứt" if "throw_trash" not in duty_done:
             menu:
-                "Vứt tạm ngoài hành lang cho lẹ (10 phút, +15%% Stress)":
+                "Vứt tạm ngoài hành lang cho lẹ (10 phút)":
                     $ add_time(10, passive_hunger=False)
                     $ change_stress(15)
                     mc "Mùi rác thoang thoảng ngoài hành lang làm mình thấy bứt rứt khó chịu..."
-                "Chịu khó đi tới Khu thùng rác xa R22 (20 phút, -5%% Hunger)":
+                "Chịu khó đi tới Khu thùng rác xa R22 (20 phút)":
                     $ current_room = "R22"
                     scene expression get_room_bg("R22") with dissolve
                     $ add_time(20, passive_hunger=False)
@@ -76,7 +74,7 @@ label duty_stage1_loop:
                         "Thôi kệ, quay về phòng STEM":
                             mc "Chắc là rác của ai đó bỏ đi thôi."
                     $ current_room = "R01"
-                    $ renpy.notify("Hoàn thành việc vứt rác")
+            $ renpy.notify("Hoàn thành việc vứt rác")
             $ duty_done.add("throw_trash")
             call check_vital_jump
 
@@ -93,7 +91,7 @@ label duty_stage2_intro:
     $ phase = "night"
     $ current_room = "R01"
     scene expression get_room_bg("R01") with dissolve
-    mc "Trời đã chuyển tối hẳn rồi. Bụng bắt đầu cồn cào — nhớ mở Túi đồ ăn uống giữ Hunger nhé!"
+    mc "Trời đã chuyển tối hẳn rồi. Bụng bắt đầu cồn cào."
 
 label duty_stage2_loop:
     if game_minutes >= 420:
