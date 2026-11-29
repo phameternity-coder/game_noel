@@ -32,7 +32,7 @@ label night_explore_loop:
 
     elif _act_type == "open_map":
         $ _map_res = renpy.call_screen("phone_map_screen", allow_travel=True)
-        if _map_res and _map_res[0] == "travel":
+        if isinstance(_map_res, tuple) and _map_res[0] == "travel":
             python:
                 _dest = _map_res[1]
                 _hops = bfs_distance(current_room, _dest)

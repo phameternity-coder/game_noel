@@ -97,7 +97,7 @@ screen survival_hud():
 screen phone_map_screen(allow_travel=False):
     modal True
     zorder 100
-    $ close_action = Return(None) if allow_travel else Hide("phone_map_screen")
+    $ close_action = Return(False) if allow_travel else Hide("phone_map_screen")
 
     key "K_ESCAPE" action close_action
 
