@@ -855,11 +855,13 @@ screen chrome_dino_browser_screen():
 
 label play_chrome_dino_minigame:
     $ _dino_best_run = renpy.call_screen("chrome_dino_browser_screen")
-    $ add_time(15, passive_hunger=False)
-    $ change_stress(-10)
     if _dino_best_run >= 500:
+        $ change_stress(-20)
+        $ add_time(30, passive_hunger=False)
         mc "Chơi Chrome Dino đạt tận [_dino_best_run] điểm! Đầu óc tỉnh táo hẳn ra luôn."
     elif _dino_best_run > 0:
+        $ change_stress(-10)
+        $ add_time(15, passive_hunger=False)
         mc "Làm vài ván Chrome Dino được [_dino_best_run] điểm, giải tỏa căng thẳng cũng ổn áp phết!"
     else:
         mc "Mở trình duyệt Chrome ngó qua con khủng long mất mạng chút rồi quay lại làm tiếp."
