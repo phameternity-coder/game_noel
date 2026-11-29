@@ -12,7 +12,7 @@ label intro_morning:
         $ player_name = "A"
     "Xin chào, tôi là [player_name]"
     "Hôm nay là ngày 24 tháng 12. Tuyết rơi lất phất bên ngoài khung cửa sổ lớp học trường Quốc Học."
-    "Ngày mai đã là kỳ kiểm tra cuối kỳ I, nhưng đêm qua thức khuya khiến mí mắt tôi nặng trĩu..."
+    "Ngày mai đã là ngày kiểm tra cuối kỳ I, nhưng đêm qua thức khuya ôn bài khiến mí mắt tôi nặng trĩu..."
     "Không gian ồn ào xung quanh bỗng mờ dần đi..."
 
     gv "Này! Trò kia! Đứng dậy ngay cho tôi!"
@@ -53,7 +53,7 @@ label intro_morning:
         show friend mad at center with dissolve
         ban "Này... ban nãy mày đổ thừa cho tao hay lắm nhỉ?"
         mc "À ừ... lúc đó tao hoảng quá..."
-        ban "Thôi, chiều nay mày tự mà ở lại trực phòng STEM một mình đi." 
+        ban "Thôi, chiều nay mày ở lại trực phòng STEM một mình đi." 
         ban "À mà nhắc trước, người ta đồn năm xưa có học sinh từng mất tích sau đêm Giáng sinh ở trường này đấy. Tự lo thân đi nhé."
         hide friend mad with dissolve
     else:
@@ -79,7 +79,7 @@ label intro_morning:
 
     scene cg stem_zoom with dissolve
     "17:00 — Cả ngôi trường đã vắng lặng không một bóng người. Ánh hoàng hôn cam vàng rọi qua hành lang dẫn lên Dãy Phòng Bộ Môn."
-    "Bạn đẩy cửa bước vào Phòng STEM — nơi ngổn ngang bàn ghế và thùng đồ nghề."
+    "Bạn đẩy cửa bước vào Phòng STEM — nơi ngổn ngang bàn ghế và đồ đạc."
 
     sys "HƯỚNG DẪN NHANH:"
     sys "• Phím tắt thoại: [[Z] hoặc Click để đọc tiếp | [[Tab] tua nhanh | [[C] xem lịch sử thoại | [[Esc] Mở menu"

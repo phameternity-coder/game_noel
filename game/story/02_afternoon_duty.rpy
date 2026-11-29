@@ -201,7 +201,7 @@ label duty_stage3_intro:
 
     mc "Á?! Đèn phòng vụt tắt rồi bật lại... Khoan! Ngôi sao trên bàn biến mất rồi, chỉ còn 5 mảnh ghép rơi vãi khắp phòng!"
     $ add_time(10, passive_hunger=False)
-    mc "Bạn hì hục nhặt đủ 5 mảnh ghép lại rồi leo lên thang. Khi cầm ngôi sao lên, mặt nó phủ đầy bụi bẩn..."
+    mc "Bạn hì hục nhặt đủ 5 mảnh ghép lại rồi leo lên thang. Khi cầm ngôi sao lên, nó phủ đầy bụi bẩn..."
 
     menu:
         "Bạn có lau sạch ngôi sao trước khi gắn không?"
