@@ -82,8 +82,10 @@ label intro_morning:
     "Bạn đẩy cửa bước vào Phòng STEM — nơi ngổn ngang bàn ghế và thùng đồ nghề."
 
     sys "HƯỚNG DẪN NHANH:"
-    sys "• Phím tắt thoại: [[Z] hoặc Click để đọc tiếp | [[X] hiện chữ ngay | [[Tab] tua nhanh | [[C] xem lịch sử thoại."
-    sys "• Giữ Stress Meter dưới 100%% và Hunger Bar trên 0%%. Mở Túi đồ hoặc bấm Hít thở ở thanh trên bất cứ lúc nào."
+    sys "• Phím tắt thoại: [[Z] hoặc Click để đọc tiếp | [[Tab] tua nhanh | [[C] xem lịch sử thoại | [[Esc] Mở menu"
+    sys "• Stress Meter là độ stress của bạn, hãy cố giữ nó dưới 100%%"
+    sys "• Hunger Meter là độ no của bạn, hãy cố giữ nó trên 0%%"
+    sys "• Bạn có thể mở Túi đồ để xem vật phẩm hiện có hoặc bấm Hít thở ở thanh trên bất cứ lúc nào (mỗi lần hít thở tương ứng 5p)."
     sys "• Cố gắng hoàn thành các việc trực nhật trước 00:00!"
 
     jump afternoon_duty_start
