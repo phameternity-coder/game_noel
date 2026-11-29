@@ -269,15 +269,6 @@ init python:
         "......................",
     ]
 
-    CLOUD_SPRITE = [
-        "..........######........",
-        "........##########......",
-        "....##################..",
-        "..######################",
-        "########################",
-        ".######################.",
-    ]
-
     MOON_SPRITE = [
         "....####..",
         "..#####...",
@@ -328,14 +319,12 @@ init python:
             "cactus_t2": CACTUS_TALL_2,
             "ptero1": PTERO_1,
             "ptero2": PTERO_2,
-            "cloud": CLOUD_SPRITE,
             "moon": MOON_SPRITE,
         }
         cache = {}
-        for theme, fg, cloud_col in [("day", "#535353", "#d4d4d8"), ("night", "#d4d4d8", "#4b5563")]:
+        for theme, fg in [("day", "#535353"), ("night", "#d4d4d8")]:
             for name, grid in sprite_defs.items():
-                col = cloud_col if name == "cloud" else fg
-                cache[(theme, name)] = build_pixel_sprite(grid, col, px)
+                cache[(theme, name)] = build_pixel_sprite(grid, fg, px)
         cache[("day", "favicon")] = build_pixel_sprite(DINO_SPRITE_IDLE, "#535353", 1)
         return cache
 
@@ -379,11 +368,6 @@ init python:
             self.milestone_val = 0
             self.obstacles = []
             self.spawn_cooldown = 0.65
-            self.clouds = [
-                [260.0, 62.0, 0.22],
-                [640.0, 96.0, 0.18],
-                [940.0, 48.0, 0.25],
-            ]
             self.stars = [
                 (140, 52), (310, 88), (470, 44), (620, 74),
                 (790, 58), (920, 92), (1010, 40),
@@ -519,12 +503,7 @@ init python:
                     self.dino_vy = 0.0
                     self.on_ground = True
 
-            # Mây & mặt đất
-            for c in self.clouds:
-                c[0] -= move_dx * c[2]
-                if c[0] < -90:
-                    c[0] = float(self.WIDTH + random.randint(20, 140))
-                    c[1] = float(random.randint(36, 128))
+            # Mặt đất
             for b in self.bumps:
                 b[0] -= move_dx
                 if b[0] < -20:
@@ -572,12 +551,6 @@ init python:
                     r.blit(renpy.render(Solid("#9ca3af", xysize=(3, 3)), 3, 3, 0, 0), (sx, sy))
                 moon_disp, mw, mh = self._get_sprite(theme, "moon")
                 r.blit(renpy.render(moon_disp, mw, mh, 0, 0), (830, 42))
-
-            # Mây trôi
-            cloud_disp, cw, ch = self._get_sprite(theme, "cloud")
-            cloud_r = renpy.render(cloud_disp, cw, ch, 0, 0)
-            for cx, cy, _ in self.clouds:
-                r.blit(cloud_r, (int(cx), int(cy)))
 
             # Đường mặt đất & sỏi
             r.blit(renpy.render(Solid(fg_col, xysize=(self.WIDTH, 2)), self.WIDTH, 2, 0, 0), (0, self.GROUND_Y))
