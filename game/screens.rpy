@@ -118,20 +118,21 @@ screen say(who, what):
     key "c" action ShowMenu("history")
 
     hbox:
-        xalign 0.98
-        yalign 0.985
-        spacing 14
+        xpos 1820
+        xanchor 1.0
+        ypos 1032
+        spacing 16
 
-        text "[Z] Tiếp" size 20 color "#94a3b8" substitute False yalign 0.5
-        text "[X] Hiện ngay" size 20 color "#94a3b8" substitute False yalign 0.5
+        text "[Z] Tiếp" size 19 color "#9fb0bd" substitute False yalign 0.5
+        text "[X] Hiện ngay" size 19 color "#9fb0bd" substitute False yalign 0.5
         button:
             action Skip()
             padding (6, 2)
-            text "[Tab] Tua" size 20 color "#cbd5e1" hover_color "#ffffff" substitute False
+            text "[Tab] Tua" size 19 color "#c7d3dc" hover_color "#ffe094" substitute False
         button:
             action ShowMenu("history")
             padding (6, 2)
-            text "[C] Lịch sử" size 20 color "#cbd5e1" hover_color "#ffffff" substitute False
+            text "[C] Lịch sử" size 19 color "#c7d3dc" hover_color "#ffe094" substitute False
 
 
 ## Make the namebox available for styling through the Character object.
@@ -149,9 +150,10 @@ style namebox_label is say_label
 
 style window:
     xalign 0.5
-    xsize 1840
-    yalign 0.985
-    ysize 246
+    xsize 1720
+    ypos 802
+    yanchor 0.0
+    ysize 216
 
     background "gui/custom/textbox_glass.png"
 
@@ -244,15 +246,15 @@ style choice_vbox:
 style choice_button is default:
     properties gui.button_properties("choice_button")
     xsize 1060
-    padding (34, 18)
+    padding (36, 18)
     idle_background Frame("gui/custom/btn_choice_idle.png", Borders(18, 14, 18, 14))
     hover_background Frame("gui/custom/btn_choice_hover.png", Borders(18, 14, 18, 14))
 
 style choice_button_text is default:
     properties gui.text_properties("choice_button")
     size 28
-    color "#e2e8f0"
-    hover_color "#fde047"
+    color "#f3efe6"
+    hover_color "#ffe094"
     xalign 0.5
 
 
@@ -293,8 +295,11 @@ style quick_button is default
 style quick_button_text is button_text
 
 style quick_menu:
-    xalign 0.5
-    yalign 1.0
+    xpos 100
+    xalign 0.0
+    ypos 1028
+    yalign 0.0
+    spacing 6
 
 style quick_button:
     properties gui.button_properties("quick_button")
@@ -324,40 +329,40 @@ screen navigation():
 
         if main_menu:
 
-            textbutton _("▶  Bắt đầu chơi") action Start()
+            textbutton _("Bắt đầu chơi") action Start()
 
         else:
 
-            textbutton _("📜  Lịch sử thoại") action ShowMenu("history")
+            textbutton _("Lịch sử thoại") action ShowMenu("history")
 
-            textbutton _("💾  Lưu game") action ShowMenu("save")
+            textbutton _("Lưu game") action ShowMenu("save")
 
-        textbutton _("📂  Tải game") action ShowMenu("load")
+        textbutton _("Tải game") action ShowMenu("load")
 
-        textbutton _("⚙  Cài đặt") action ShowMenu("preferences")
+        textbutton _("Cài đặt") action ShowMenu("preferences")
 
-        textbutton _("🏆  Thành tựu") action ShowMenu("achievements_screen")
+        textbutton _("Thành tựu") action ShowMenu("achievements_screen")
 
         if _in_replay:
 
-            textbutton _("⏹  Kết thúc Replay") action EndReplay(confirm=True)
+            textbutton _("Kết thúc Replay") action EndReplay(confirm=True)
 
         elif not main_menu:
 
-            textbutton _("🏠  Về Menu chính") action MainMenu()
+            textbutton _("Về Menu chính") action MainMenu()
 
-        textbutton _("ℹ  Thông tin") action ShowMenu("about")
+        textbutton _("Thông tin") action ShowMenu("about")
 
         if renpy.variant("pc") or (renpy.variant("web") and not renpy.variant("mobile")):
 
             ## Help isn't necessary or relevant to mobile devices.
-            textbutton _("❓  Hướng dẫn") action ShowMenu("help")
+            textbutton _("Hướng dẫn") action ShowMenu("help")
 
         if renpy.variant("pc"):
 
             ## The quit button is banned on iOS and unnecessary on Android and
             ## Web.
-            textbutton _("🚪  Thoát game") action Quit(confirm=not main_menu)
+            textbutton _("Thoát game") action Quit(confirm=not main_menu)
 
 
 style navigation_button is gui_button
@@ -367,17 +372,17 @@ style navigation_button:
     size_group "navigation"
     xsize 332
     ysize 56
-    padding (22, 11)
-    idle_background Frame("gui/custom/btn_nav_idle.png", Borders(14, 12, 14, 12))
-    hover_background Frame("gui/custom/btn_nav_hover.png", Borders(14, 12, 14, 12))
-    selected_background Frame("gui/custom/btn_nav_selected.png", Borders(14, 12, 14, 12))
+    padding (26, 11, 20, 11)
+    idle_background Frame("gui/custom/btn_nav_idle.png", Borders(16, 12, 16, 12))
+    hover_background Frame("gui/custom/btn_nav_hover.png", Borders(16, 12, 16, 12))
+    selected_background Frame("gui/custom/btn_nav_selected.png", Borders(16, 12, 16, 12))
 
 style navigation_button_text:
     properties gui.text_properties("navigation_button")
     size 25
-    color "#e2e8f0"
-    hover_color "#fde047"
-    selected_color "#38bdf8"
+    color "#d8e2ea"
+    hover_color "#ffe094"
+    selected_color "#f5c469"
     yalign 0.5
 
 
@@ -395,11 +400,7 @@ screen main_menu():
     add gui.main_menu_background
 
     ## Lớp phủ tối nhẹ để chữ và nút bấm nổi bật mà vẫn rõ ảnh nền
-    add Solid("#04081455")
-
-    if not persistent.reduce_motion:
-        text "❄   ❄     ❄   ❄" size 26 color "#ffffff66" xpos 560 at snow_drift substitute False
-        text "  ❄    ❄      ❄" size 22 color "#bae6fd66" xpos 1420 at snow_drift substitute False
+    add Solid("#050a0e66")
 
     ## Thẻ kính bo tròn nổi bên trái cho tiêu đề & điều hướng
     frame:
@@ -417,11 +418,11 @@ screen main_menu():
             xsize 332
             spacing 10
 
-            text "🎄 EPIC 2.0 x AIoT • 24/12" size 19 color "#fde047" bold True substitute False
-            text "[config.name!t]" size 36 color "#ffffff" bold True
-            text "Visual Novel Kinh dị / Sinh tồn" size 19 color "#90e0ef" substitute False
+            text "EPIC 2.0 x AIoT  |  24/12" size 18 color "#f5c469" bold True substitute False
+            text "[config.name!t]" size 36 color "#f3efe6" bold True
+            text "Visual Novel Kinh dị / Sinh tồn" size 19 color "#8ecae6" substitute False
             null height 4
-            add Solid("#38bdf866") xsize 332 ysize 2
+            add Solid("#f5c46966") xsize 332 ysize 2
 
     use navigation
 
@@ -429,35 +430,37 @@ screen main_menu():
         background Frame("gui/custom/panel_glass.png", Borders(18, 12, 18, 12))
         xalign 0.98
         ypos 32
-        padding (14, 8)
+        padding (16, 8)
         hbox:
-            spacing 8
-            text "🌐" size 20 yalign 0.5 substitute False
+            spacing 10
+            text "Ngôn ngữ" size 18 color "#9fb0bd" yalign 0.5 substitute False
             textbutton "Tiếng Việt":
                 action Language(None)
-                padding (14, 6)
+                padding (16, 7)
                 idle_background Frame("gui/custom/btn_pill_idle.png", Borders(10, 8, 10, 8))
                 hover_background Frame("gui/custom/btn_pill_hover.png", Borders(10, 8, 10, 8))
                 selected_background Frame("gui/custom/btn_nav_selected.png", Borders(10, 8, 10, 8))
                 text_size 18
-                text_color "#e2e8f0"
-                text_selected_color "#fde047"
+                text_color "#d8e2ea"
+                text_hover_color "#ffe094"
+                text_selected_color "#f5c469"
             textbutton "English":
                 action Language("english")
-                padding (14, 6)
+                padding (16, 7)
                 idle_background Frame("gui/custom/btn_pill_idle.png", Borders(10, 8, 10, 8))
                 hover_background Frame("gui/custom/btn_pill_hover.png", Borders(10, 8, 10, 8))
                 selected_background Frame("gui/custom/btn_nav_selected.png", Borders(10, 8, 10, 8))
                 text_size 18
-                text_color "#e2e8f0"
-                text_selected_color "#fde047"
+                text_color "#d8e2ea"
+                text_hover_color "#ffe094"
+                text_selected_color "#f5c469"
 
     frame:
         background Frame("gui/custom/panel_glass.png", Borders(18, 12, 18, 12))
         xalign 0.98
         yalign 0.97
         padding (22, 10)
-        text _("v[config.version]  •  [[Z] Tiếp  |  [[Tab] Tua  |  [[C] Lịch sử") size 19 color "#cbd5e1"
+        text _("v[config.version]  |  [[Z] Tiếp  |  [[Tab] Tua  |  [[C] Lịch sử") size 19 color "#c7d3dc"
 
 
 style main_menu_frame is empty
@@ -558,9 +561,12 @@ screen game_menu(title, scroll=None, yinitial=0.0, spacing=0):
 
     use navigation
 
-    textbutton _("↩  Quay lại"):
+    textbutton _("Quay lại"):
         style "return_button"
         xpos 44
+        padding (22, 10)
+        idle_background Frame("gui/custom/btn_pill_idle.png", Borders(12, 10, 12, 10))
+        hover_background Frame("gui/custom/btn_pill_hover.png", Borders(12, 10, 12, 10))
 
         action Return()
 

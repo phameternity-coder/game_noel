@@ -78,10 +78,10 @@ label duty_stage1_loop:
             $ duty_done.add("throw_trash")
             call check_vital_jump
 
-        "🎵 Góc giải trí: Đánh đàn ống nhựa (0 phút)" if True:
+        "Góc giải trí: Đánh đàn ống nhựa (0 phút)" if True:
             call screen pipe_piano_screen
 
-        "💻 Góc giải trí: Chơi game máy tính (+15 phút, -10%% Stress)":
+        "Góc giải trí: Chơi game máy tính (+15 phút, -10%% Stress)":
             call play_chrome_dino_minigame
 
     jump duty_stage1_loop
@@ -152,7 +152,7 @@ label duty_stage2_loop:
             $ duty_done.add("phone_call")
             call check_vital_jump
 
-        "🎵 Góc giải trí: Đánh đàn ống nhựa (0 phút)":
+        "Góc giải trí: Đánh đàn ống nhựa (0 phút)":
             call screen pipe_piano_screen
 
     jump duty_stage2_loop
@@ -313,12 +313,12 @@ label stage_transition_choice(stage_desc, next_time_str, target_minutes, next_ph
         menu:
             "Thời gian tự do ([_cur_time] → [next_time_str]) — Chọn hoạt động:"
 
-            "🎵 Góc giải trí: Đánh đàn ống nhựa (0 phút)":
+            "Góc giải trí: Đánh đàn ống nhựa (0 phút)":
                 call screen pipe_piano_screen
 
-            "💻 Góc giải trí: Chơi game máy tính (+15 phút, -10%% Stress)":
+            "Góc giải trí: Chơi game máy tính (+15 phút, -10%% Stress)":
                 call play_chrome_dino_minigame
 
-            "⏩ Chuyển sang khung giờ tiếp theo ngay luôn ([next_time_str])":
+            "Chuyển sang khung giờ tiếp theo ngay luôn ([next_time_str])":
                 $ advance_to_stage_time(target_minutes, next_phase)
                 return

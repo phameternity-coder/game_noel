@@ -24,32 +24,32 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
             hbox:
                 xfill True
                 $ sname = SUBJECT_META[subject_id]["name"]
-                text "📜 LỜI NGUYỀN MÔN: {}".format(sname.upper()) size 32 color "#f87171" bold True substitute False
+                text "LỜI NGUYỀN MÔN: {}".format(sname.upper()) size 32 color "#f26b7a" bold True substitute False
                 if subject_id == "stem_tutorial":
-                    text "Bài nháp (Không giới hạn thời gian)" size 24 color "#86efac" xalign 1.0 substitute False
+                    text "Bài nháp (Không giới hạn thời gian)" size 24 color "#7ad3a4" xalign 1.0 substitute False
                 else:
                     $ mm = remaining // 60
                     $ ss = remaining % 60
-                    $ tcol = "#ef4444" if remaining <= 30 else "#fde047"
-                    text "⏳ {:02d}:{:02d}  (Stress {}%)".format(mm, ss, stress) size 28 color tcol bold True xalign 1.0 substitute False
+                    $ tcol = "#f26b7a" if remaining <= 30 else "#f5c469"
+                    text "{:02d}:{:02d}  (Stress {}%)".format(mm, ss, stress) size 28 color tcol bold True xalign 1.0 substitute False
 
             hbox:
                 xfill True
-                text "Câu {}/{}  |  Đúng hiện tại: {}".format(q_index + 1, total_q, score) size 22 color "#93c5fd" substitute False
-                text "Cần đúng ít nhất {}/{} câu để phá ấn".format(2 if subject_id == "stem_tutorial" else 3, total_q) size 20 color "#94a3b8" xalign 1.0 substitute False
+                text "Câu {}/{}  |  Đúng hiện tại: {}".format(q_index + 1, total_q, score) size 22 color "#8ecae6" substitute False
+                text "Cần đúng ít nhất {}/{} câu để phá ấn".format(2 if subject_id == "stem_tutorial" else 3, total_q) size 20 color "#9fb0bd" xalign 1.0 substitute False
 
             frame:
-                background "#1e293b"
+                background "#121b23"
                 padding (26, 22)
                 xfill True
-                text q_data["q"] size 28 color "#ffffff" substitute False
+                text q_data["q"] size 28 color "#f3efe6" substitute False
 
             if hint_shown:
                 frame:
-                    background "#1e3a2f"
+                    background "#102d22"
                     padding (18, 12)
                     xfill True
-                    text "💡 Gợi ý từ Phao thi: {}".format(q_data["hint"]) size 21 color "#86efac" substitute False
+                    text "Gợi ý từ Phao thi: {}".format(q_data["hint"]) size 21 color "#7ad3a4" substitute False
 
             vbox:
                 spacing 12
@@ -57,10 +57,10 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
                 for idx, choice_txt in enumerate(q_data["choices"]):
                     if idx in eliminated:
                         frame:
-                            background "#090d16"
+                            background "#090f14"
                             padding (20, 14)
                             xfill True
-                            text "{} (Đã loại bởi Phao thi)".format(choice_txt) size 22 color "#475569" substitute False
+                            text "{} (Đã loại bởi Phao thi)".format(choice_txt) size 22 color "#60717f" substitute False
                     else:
                         textbutton choice_txt:
                             action Return(("answer", idx, remaining))
@@ -69,31 +69,33 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
                             idle_background Frame("gui/custom/btn_choice_idle.png", Borders(18, 14, 18, 14))
                             hover_background Frame("gui/custom/btn_choice_hover.png", Borders(18, 14, 18, 14))
                             text_size 24
-                            text_color "#f8fafc"
-                            text_hover_color "#fde047"
+                            text_color "#f3efe6"
+                            text_hover_color "#ffe094"
 
             hbox:
                 spacing 18
                 xfill True
                 if not hint_shown and inventory.get("cheat_sheet", 0) > 0:
-                    textbutton "📄 Dùng Phao thi (Còn: {})".format(inventory.get("cheat_sheet", 0)):
+                    textbutton "Dùng Phao thi (Còn: {})".format(inventory.get("cheat_sheet", 0)):
                         action Return(("cheat", None, remaining))
-                        padding (20, 12)
-                        background "#854d0e"
-                        hover_background "#a16207"
+                        padding (22, 12)
+                        idle_background Frame("gui/custom/btn_success_idle.png", Borders(12, 10, 12, 10))
+                        hover_background Frame("gui/custom/btn_success_hover.png", Borders(12, 10, 12, 10))
                         text_size 22
-                        text_color "#fef08a"
+                        text_color "#f3efe6"
+                        text_hover_color "#ffffff"
                 elif not hint_shown:
-                    text "Không có Phao thi trong túi." size 20 color "#64748b" yalign 0.5 substitute False
+                    text "Không có Phao thi trong túi." size 20 color "#60717f" yalign 0.5 substitute False
 
                 textbutton "Rút lui (+5% Stress)":
                     action Return(("retreat", None, remaining))
                     xalign 1.0
-                    padding (20, 12)
-                    background "#334155"
-                    hover_background "#475569"
+                    padding (22, 12)
+                    idle_background Frame("gui/custom/btn_pill_idle.png", Borders(12, 10, 12, 10))
+                    hover_background Frame("gui/custom/btn_pill_hover.png", Borders(12, 10, 12, 10))
                     text_size 22
-                    text_color "#cbd5e1"
+                    text_color "#c7d3dc"
+                    text_hover_color "#ffe094"
 
 
 label run_curse_quiz(subject_id):

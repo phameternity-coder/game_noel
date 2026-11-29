@@ -5,41 +5,41 @@ translate english strings:
     old "Cây thông, kỳ thi và Giáng sinh"
     new "Christmas Tree, Exams & Christmas"
 
-    old "▶  Bắt đầu chơi"
-    new "▶  Start Game"
+    old "Bắt đầu chơi"
+    new "Start Game"
 
-    old "📜  Lịch sử thoại"
-    new "📜  History"
+    old "Lịch sử thoại"
+    new "History"
 
-    old "💾  Lưu game"
-    new "💾  Save"
+    old "Lưu game"
+    new "Save"
 
-    old "📂  Tải game"
-    new "📂  Load"
+    old "Tải game"
+    new "Load"
 
-    old "⚙  Cài đặt"
-    new "⚙  Preferences"
+    old "Cài đặt"
+    new "Preferences"
 
-    old "🏆  Thành tựu"
-    new "🏆  Achievements"
+    old "Thành tựu"
+    new "Achievements"
 
-    old "⏹  Kết thúc Replay"
-    new "⏹  End Replay"
+    old "Kết thúc Replay"
+    new "End Replay"
 
-    old "🏠  Về Menu chính"
-    new "🏠  Main Menu"
+    old "Về Menu chính"
+    new "Main Menu"
 
-    old "ℹ  Thông tin"
-    new "ℹ  About"
+    old "Thông tin"
+    new "About"
 
-    old "❓  Hướng dẫn"
-    new "❓  Help"
+    old "Hướng dẫn"
+    new "Help"
 
-    old "🚪  Thoát game"
-    new "🚪  Quit"
+    old "Thoát game"
+    new "Quit"
 
-    old "↩  Quay lại"
-    new "↩  Return"
+    old "Quay lại"
+    new "Return"
 
     old "Lùi"
     new "Back"
@@ -62,23 +62,11 @@ translate english strings:
     old "Tải nhanh"
     new "Q.Load"
 
-    old "Cài đặt"
-    new "Prefs"
-
-    old "Thông tin"
-    new "About"
-
     old "Phiên bản [config.version!t]\n"
     new "Version [config.version!t]\n"
 
     old "Phát triển bằng {a=https://www.renpy.org/}Ren'Py{/a} [renpy.version_only].\n\n[renpy.license!t]"
     new "Made with {a=https://www.renpy.org/}Ren'Py{/a} [renpy.version_only].\n\n[renpy.license!t]"
-
-    old "Lưu game"
-    new "Save"
-
-    old "Tải game"
-    new "Load"
 
     old "Trang {}"
     new "Page {}"
@@ -146,14 +134,8 @@ translate english strings:
     old "Tắt toàn bộ âm"
     new "Mute All"
 
-    old "Lịch sử thoại"
-    new "History"
-
     old "Chưa có lịch sử hội thoại nào."
     new "The dialogue history is empty."
-
-    old "Hướng dẫn"
-    new "Help"
 
     old "Bàn phím"
     new "Keyboard"
@@ -221,8 +203,5 @@ translate english strings:
     old "Đang tua"
     new "Skipping"
 
-    old "Thành tựu"
-    new "Achievements"
-
-    old "v[config.version]  •  [[Z] Tiếp  |  [[Tab] Tua  |  [[C] Lịch sử"
-    new "v[config.version]  •  [[Z] Next  |  [[Tab] Skip  |  [[C] History"
+    old "v[config.version]  |  [[Z] Tiếp  |  [[Tab] Tua  |  [[C] Lịch sử"
+    new "v[config.version]  |  [[Z] Next  |  [[Tab] Skip  |  [[C] History"

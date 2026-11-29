@@ -89,7 +89,7 @@ label run_tree_timing_minigame(mode="tree"):
                 _spd = 0.014 + (_step - 1) * 0.006
                 _gh = 0.095 - (_step - 1) * 0.018
                 _yh = 0.22 - (_step - 1) * 0.03
-                _title = "🎄 Lắp thân cây thông giả (Phần {})".format(_step)
+                _title = "Lắp thân cây thông giả (Phần {})".format(_step)
             $ _hit = renpy.call_screen(
                 "timing_bar_screen",
                 title=_title,
@@ -122,7 +122,7 @@ label run_tree_timing_minigame(mode="tree"):
         while not _star_done:
             $ _hit = renpy.call_screen(
                 "timing_bar_screen",
-                title="✨ Gắn ngôi sao lên đỉnh cây thông",
+                title="Gắn ngôi sao lên đỉnh cây thông",
                 step_num=1,
                 total_steps=1,
                 speed=0.024,
@@ -161,7 +161,7 @@ screen pipe_piano_screen():
             spacing 20
             xalign 0.5
 
-            text "🎵 ĐÀN ỐNG NHỰA PHÒNG STEM" size 32 color "#90e0ef" bold True xalign 0.5 substitute False
+            text "ĐÀN ỐNG NHỰA PHÒNG STEM" size 32 color "#f5c469" bold True xalign 0.5 substitute False
             text "Bấm từng ống để gõ cho vui (không tốn thời gian in-game). Có thể bỏ file pipe_1..5.ogg vào audio/sfx/!" size 20 color "#94a3b8" xalign 0.5 substitute False
 
             hbox:

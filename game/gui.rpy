@@ -25,33 +25,33 @@ define config.check_conflicting_properties = True
 ## The colors of text in the interface.
 
 ## An accent color used throughout the interface to label and highlight text.
-define gui.accent_color = '#38bdf8'
+define gui.accent_color = '#f5c469'
 
 ## The color used for a text button when it is neither selected nor hovered.
-define gui.idle_color = '#94a3b8'
+define gui.idle_color = '#9fb0bd'
 
 ## The small color is used for small text, which needs to be brighter/darker to
 ## achieve the same effect.
-define gui.idle_small_color = '#cbd5e1'
+define gui.idle_small_color = '#c7d3dc'
 
 ## The color that is used for buttons and bars that are hovered.
-define gui.hover_color = '#fde047'
+define gui.hover_color = '#ffe094'
 
 ## The color used for a text button when it is selected but not focused. A
 ## button is selected if it is the current screen or preference value.
-define gui.selected_color = '#ffffff'
+define gui.selected_color = '#f3efe6'
 
 ## The color used for a text button when it cannot be selected.
-define gui.insensitive_color = '#64748b7f'
+define gui.insensitive_color = '#60717f7f'
 
 ## Colors used for the portions of bars that are not filled in. These are not
 ## used directly, but are used when re-generating bar image files.
-define gui.muted_color = '#1e293b'
-define gui.hover_muted_color = '#334155'
+define gui.muted_color = '#141e26'
+define gui.hover_muted_color = '#243542'
 
 ## The colors used for dialogue and menu choice text.
-define gui.text_color = '#ffffff'
-define gui.interface_text_color = '#ffffff'
+define gui.text_color = '#f3efe6'
+define gui.interface_text_color = '#f3efe6'
 
 
 ## Fonts and Font Sizes ########################################################
@@ -88,7 +88,7 @@ define gui.title_text_size = 75
 
 ## The images used for the main and game menus.
 define gui.main_menu_background = Transform("gui/main_menu.jpg", xysize=(1920, 1080), fit="cover")
-define gui.game_menu_background = Solid("#070d1af5")
+define gui.game_menu_background = Solid("#080e13f5")
 
 
 ## Dialogue ####################################################################
@@ -106,8 +106,8 @@ define gui.textbox_yalign = 1.0
 
 ## The placement of the speaking character's name, relative to the textbox.
 ## These can be a whole number of pixels from the left or top, or 0.5 to center.
-define gui.name_xpos = 360
-define gui.name_ypos = 0
+define gui.name_xpos = 64
+define gui.name_ypos = -28
 
 ## The horizontal alignment of the character's name. This can be 0.0 for left-
 ## aligned, 0.5 for centered, and 1.0 for right-aligned.
@@ -130,11 +130,11 @@ define gui.namebox_tile = False
 ## The placement of dialogue relative to the textbox. These can be a whole
 ## number of pixels relative to the left or top side of the textbox, or 0.5 to
 ## center.
-define gui.dialogue_xpos = 402
-define gui.dialogue_ypos = 75
+define gui.dialogue_xpos = 72
+define gui.dialogue_ypos = 48
 
 ## The maximum width of dialogue text, in pixels.
-define gui.dialogue_width = 1116
+define gui.dialogue_width = 1576
 
 ## The horizontal alignment of the dialogue text. This can be 0.0 for left-
 ## aligned, 0.5 for centered, and 1.0 for right-aligned.
@@ -188,9 +188,9 @@ define gui.confirm_button_text_xalign = 0.5
 
 define gui.page_button_borders = Borders(15, 6, 15, 6)
 
-define gui.quick_button_borders = Borders(15, 6, 15, 0)
-define gui.quick_button_text_size = 21
-define gui.quick_button_text_idle_color = gui.idle_small_color
+define gui.quick_button_borders = Borders(12, 4, 12, 4)
+define gui.quick_button_text_size = 20
+define gui.quick_button_text_idle_color = gui.idle_color
 define gui.quick_button_text_selected_color = gui.accent_color
 
 ## You can also add your own customizations, by adding properly-named variables.
