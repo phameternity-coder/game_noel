@@ -373,6 +373,7 @@ screen room_explore_hub(room_id):
                 $ btn_idle = "gui/custom/btn_danger_idle.png" if nst == "known_curse" else "gui/custom/btn_pill_idle.png"
                 $ btn_hov = "gui/custom/btn_danger_hover.png" if nst == "known_curse" else "gui/custom/btn_pill_hover.png"
                 textbutton "→ {}: {}{}".format(nid, ndata["name"], ntag):
+                    substitute False
                     action Return(("move", nid))
                     padding (18, 11)
                     xfill True

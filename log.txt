@@ -1,32 +1,32 @@
-2026-11-29 02:40:10 UTC
+2026-11-29 08:06:44 UTC
 Windows-11-10.0.26300-SP0
 Ren'Py 8.6.2.26112614
 
-Early init took 142 ms
-Loading error handling took 120 ms
-Loading script took 1062 ms
-Loading save slot metadata took 138 ms
+Early init took 69 ms
+Loading error handling took 27 ms
+Loading script took 138 ms
+Loading save slot metadata took 21 ms
 Loading persistent took 0 ms
-Running init code took 229 ms
-Loading analysis data took 30 ms
-Analyze and compile ATL took 3 ms
-Reloading save slot metadata took 90 ms
-Dump and make backups took 78 ms
+Running init code took 50 ms
+Loading analysis data took 4 ms
+Analyze and compile ATL took 1 ms
+Reloading save slot metadata took 8 ms
+Dump and make backups took 43 ms
 Cleaning cache took 0 ms
-Making clean stores took 1 ms
-Initial gc took 62 ms
+Making clean stores took 0 ms
+Initial gc took 36 ms
 nvdrs: Loaded, about to disable thread optimizations.
 nvdrs: b"Couldn't load nvlib." (can be ignored)
-Creating interface object took 2 ms
+Creating interface object took 1 ms
 Init translation took 1 ms
 Cleaning stores took 0 ms
-Load screen analysis took 30 ms
-Analyze screens took 2 ms
+Load screen analysis took 8 ms
+Analyze screens took 1 ms
 Save screen analysis took 0 ms
 Save pyanalysis took 0 ms
 Save bytecode took 0 ms
-Running _start took 2 ms
-Interface start took 1058 ms
+Running _start took 1 ms
+Interface start took 664 ms
 
 Initializing gl2 renderer:
 primary display bounds: (0, 0, 1920, 1080)
@@ -39,11 +39,123 @@ Version: '3.3.0 - Build 31.0.101.5522'
 Shading language version: '3.30 - Build 31.0.101.5522'
 Display Info: <Info({'bitsize': 32, 'bytesize': 4, 'masks': (16711680, 65280, 255, 0), 'shifts': (16, 8, 0, 0), 'losses': (0, 0, 0, 8), 'current_w': 1920, 'current_h': 1080, 'refresh_rate': 60.0, 'hw': False, 'wm': True, 'video_mem': 268435456, 'blit_hw': False, 'blit_hw_CC': False, 'blit_hw_A': False, 'blit_sw': False, 'blit_sw_CC': False, 'blit_sw_A': False})>
 Emitting shaders as GLSL 330.
-Screen sizes: virtual=(1920, 1080) physical=(1738, 977) drawable=(1738, 977)
+Screen sizes: virtual=(1920, 1080) physical=(1920, 991) drawable=(1920, 991)
 Maximum texture size: 4096x4096
-Screen sizes: virtual=(1920, 1080) physical=(1738, 977) drawable=(1738, 977)
+Screen sizes: virtual=(1920, 1080) physical=(1920, 991) drawable=(1920, 991)
 Maximum texture size: 4096x4096
-Cleaning stores took 3 ms
-Load screen analysis took 30 ms
-Analyze screens took 0 ms
-Running _start took 9 ms
+
+Full traceback:
+  File "game/story/03_night_explore.rpy", line 23, in script
+    $ _action = renpy.call_screen("room_explore_hub", room_id=current_room)
+  File "renpy/ast.py", line 1230, in execute
+    renpy.python.py_exec_bytecode(self.code.bytecode, self.hide, store=self.store)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "renpy/python.py", line 1262, in py_exec_bytecode
+    exec(bytecode, globals, locals)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "game/story/03_night_explore.rpy", line 23, in <module>
+    $ _action = renpy.call_screen("room_explore_hub", room_id=current_room)
+                ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "renpy/exports/statementexports.py", line 341, in call_screen
+    rv = renpy.ui.interact(mouse="screen", type="screen", roll_forward=roll_forward)
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "renpy/ui.py", line 312, in interact
+    rv = renpy.game.interface.interact(roll_forward=roll_forward, **kwargs)
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "renpy/display/core.py", line 2389, in interact
+    repeat, rv = self.interact_core(
+                 ~~~~~~~~~~~~~~~~~~^
+        preloads=preloads,
+        ^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        **kwargs,
+        ^^^^^^^^^
+    )
+    ^
+  File "renpy/display/core.py", line 2935, in interact_core
+    root_widget.visit_all(lambda d: d.per_interact())
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "renpy/display/displayable.py", line 468, in visit_all
+    d.visit_all(callback, seen)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "renpy/display/displayable.py", line 468, in visit_all
+    d.visit_all(callback, seen)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "renpy/display/displayable.py", line 468, in visit_all
+    d.visit_all(callback, seen)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "renpy/display/screen.py", line 503, in visit_all
+    callback(self)
+    ~~~~~~~~^^^^^^
+  File "renpy/display/core.py", line 2935, in <lambda>
+    root_widget.visit_all(lambda d: d.per_interact())
+                                    ~~~~~~~~~~~~~~^^ 
+  File "renpy/display/screen.py", line 514, in per_interact
+    self.update()
+    ~~~~~~~~~~~^^
+  File "renpy/display/screen.py", line 770, in update
+    for _ in self.update_generator(yield_prediction=False):
+             ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^ 
+  File "renpy/display/screen.py", line 715, in update_generator
+    children = yield from self.screen.ast.call_generator(_yield_prediction=yield_prediction, **self.scope)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "game/core/hud_screens.rpy", line 282, in execute_generator
+    screen room_explore_hub(room_id):
+  File "game/core/hud_screens.rpy", line 282, in execute_generator
+    screen room_explore_hub(room_id):
+  File "game/core/hud_screens.rpy", line 358, in execute_generator
+    frame:
+  File "game/core/hud_screens.rpy", line 365, in execute_generator
+    vbox:
+  File "game/core/hud_screens.rpy", line 368, in execute_generator
+    for nid in rdata["connections"]:
+  File "game/core/hud_screens.rpy", line 375, in execute_generator
+    textbutton "→ {}: {}{}".format(nid, ndata["name"], ntag):
+  File "renpy/ui.py", line 1009, in _textbutton
+    text = renpy.text.text.Text(label, style=text_style, substitute=substitute, scope=scope, **text_kwargs)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "renpy/text/text.py", line 2263, in __init__
+    self.set_text(text, scope, substitute)  # type: ignore
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^                
+  File "renpy/text/text.py", line 2418, in set_text
+    i, did_sub = renpy.substitutions.substitute(i, scope, substitute)  # type: ignore
+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^                
+  File "renpy/substitutions.py", line 388, in substitute
+    s = interpolate(s, variables)
+        ~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "renpy/substitutions.py", line 92, in interpolate
+    value = renpy.python.py_eval(code, {}, scope)
+            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "renpy/python.py", line 1292, in py_eval
+    code = py_compile(code, "eval")
+           ~~~~~~~~~~^^^^^^^^^^^^^^
+  File "renpy/python.py", line 1184, in py_compile
+    tree = compile(source, filename, py_mode, ast.PyCF_ONLY_AST | flags, True)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<none>", line 1
+    Lời nguyền
+      ^^^^^^  
+SyntaxError: invalid syntax
+
+While running game code:
+  File "game/story/03_night_explore.rpy", line 23, in script
+    $ _action = renpy.call_screen("room_explore_hub", room_id=current_room)
+  File "game/story/03_night_explore.rpy", line 23, in <module>
+    $ _action = renpy.call_screen("room_explore_hub", room_id=current_room)
+                ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "game/core/hud_screens.rpy", line 282, in execute_generator
+    screen room_explore_hub(room_id):
+  File "game/core/hud_screens.rpy", line 282, in execute_generator
+    screen room_explore_hub(room_id):
+  File "game/core/hud_screens.rpy", line 358, in execute_generator
+    frame:
+  File "game/core/hud_screens.rpy", line 365, in execute_generator
+    vbox:
+  File "game/core/hud_screens.rpy", line 368, in execute_generator
+    for nid in rdata["connections"]:
+  File "game/core/hud_screens.rpy", line 375, in execute_generator
+    textbutton "→ {}: {}{}".format(nid, ndata["name"], ntag):
+  File "<none>", line 1
+    Lời nguyền
+      ^^^^^^  
+SyntaxError: invalid syntax

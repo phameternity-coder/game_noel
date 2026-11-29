@@ -126,7 +126,7 @@ label handle_room_loot(room_id):
         mc "Gần bụi cây cạnh thùng rác mọc lên một cây nấm phát sáng kỳ quái."
     elif room_id == "R09":
         $ give_item("half_water", 2)
-        mc "Tìm thấy chai nước uống dở ai đó bỏ quên trên bồn rửa."
+        mc "Tìm thấy chai nước đã uống của ai đó bỏ quên trên bồn rửa."
     elif room_id in ("R03", "R04", "R05"):
         $ give_item("milk", 2)
         $ give_item("cheat_sheet", 1)

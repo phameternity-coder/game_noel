@@ -58,9 +58,9 @@ label intro_morning:
         hide friend mad with dissolve
     else:
         show friend normal at center with dissolve
-        ban "Khổ thân thằng em tao quá, mai thi rồi mà còn bị phạt trực phòng STEM."
+        ban "Khổ thân bạn tao quá, mai thi rồi mà còn bị phạt trực phòng STEM."
         show friend serious at center
-        ban "À mà nhớ cẩn thận đấy... Trường mình từng có lời đồn về một học sinh vì áp lực thi cử mà biến mất sau đêm Giáng sinh nhiều năm trước."
+        ban "À mà nhớ cẩn thận đấy... Trường mình từng có lời đồn về một học sinh biến mất bí ẩn sau đêm Giáng sinh nhiều năm trước."
         mc "Xời, chuyện đồn nhảm thôi mà. Tao làm nhanh rồi ngủ một giấc là sáng mai thi luôn."
         ban "Ừ, giữ sức đấy. Cầm lấy mấy viên kẹo này ăn cho đỡ tụt đường huyết."
         python:
