@@ -3,4 +3,7 @@ Tên file chuẩn:
 - bell_midnight.ogg (Chuông 00h)
 - scream.ogg (Tiếng hét oán khí)
 - footsteps.ogg (Tiếng bước chân)
+
+Mấy cái này từ từ 
+
 - pipe_1.ogg .. pipe_5.ogg (Âm thanh đàn ống nhựa)
