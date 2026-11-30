@@ -126,3 +126,12 @@ def start_curse_timer(stress: float, now: float, is_tutorial: bool = False):
 
 def remaining_seconds(deadline_ts: float, now: float) -> float:
     return max(0.0, deadline_ts - now)
+
+def passive_delta(start, end):
+    """(hunger_giảm, stress_tăng) dương trong đoạn [start, end), chính xác theo khung giờ."""
+    hunger = stress = 0.0
+    for w_from, w_to, h, s in C.PASSIVE_DRAIN_WINDOWS:
+        overlap = max(0, min(end, w_to) - max(start, w_from))
+        hunger += overlap / 60 * h
+        stress += overlap / 60 * s
+    return hunger, stress
