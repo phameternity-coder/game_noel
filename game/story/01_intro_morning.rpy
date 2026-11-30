@@ -5,6 +5,7 @@ label intro_morning:
     $ hud_visible = False
 
     scene cg morning_desk with dissolve
+    $ stop_bgm_safe()
     $ player_name = renpy.input("Tên của bạn là gì?", length=20)
     $ player_name = player_name.strip()
     if player_name == "":
