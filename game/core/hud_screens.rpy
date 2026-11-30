@@ -284,6 +284,9 @@ screen achievements_screen():
 
 screen room_explore_hub(room_id):
     zorder 20
+    if (game_minutes >= 825 or pending_ending is not None) and not renpy.get_screen("breathe_dialog_screen") and not renpy.get_screen("inventory_screen"):
+        timer 0.01 action Return(("check_state", None))
+
     $ rdata = ROOMS[room_id]
     $ subj = ROOM_TO_SUBJECT.get(room_id)
     $ has_curse = subj and (subj in known_subjects) and (subj not in solved_subjects)
@@ -493,3 +496,21 @@ screen breathe_dialog_screen(line_text):
             text line_text style "say_dialogue" substitute False
 
             text "[[Click hoặc bấm Space/Z để tiếp tục]" size 19 color "#9fb0bd" xpos 1680 xanchor 1.0 ypos 174 substitute False
+
+
+screen stage_prompt_screen(prompt_fmt, choices, target_minutes):
+    zorder 20
+
+    if (game_minutes >= target_minutes or game_minutes >= 420 or pending_ending is not None) and not renpy.get_screen("breathe_dialog_screen") and not renpy.get_screen("inventory_screen"):
+        timer 0.01 action Return("time_up")
+
+    $ _prompt_txt = prompt_fmt.format(cur=format_game_time())
+    window:
+        style "window"
+        text _prompt_txt style "say_dialogue" substitute False
+
+    vbox:
+        style_prefix "choice"
+        for label_txt, ret_val in choices:
+            textbutton label_txt:
+                action Return(ret_val)

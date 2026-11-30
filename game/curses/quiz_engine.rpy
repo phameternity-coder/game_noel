@@ -6,9 +6,9 @@ init python:
         if total_seconds <= 0:
             return 45, -20
         elapsed_pct = max(0.0, min(1.0, (total_seconds - remaining_seconds) / float(total_seconds))) * 100.0
-        if elapsed_pct <= 10.0:
+        if elapsed_pct <= 5.0:
             return 10, 0
-        if elapsed_pct <= 25.0:
+        if elapsed_pct <= 10.0:
             return 20, -5
         if elapsed_pct <= 50.0:
             return 30, -10

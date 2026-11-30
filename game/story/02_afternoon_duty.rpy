@@ -284,24 +284,32 @@ label midnight_transformation:
 
 
 label stage_transition_choice(stage_desc, next_time_str, target_minutes, next_phase=None):
+    call check_vital_jump
     if game_minutes >= 420:
         jump midnight_late_penalty
     if game_minutes >= target_minutes:
         $ advance_to_stage_time(target_minutes, next_phase)
         return
 
-    $ _cur_time = format_game_time()
-    menu:
-        "Bạn đã hoàn thành [stage_desc] lúc [_cur_time]. Bạn muốn làm gì tiếp theo?"
-
-        "Khám phá phòng một chút (Tự do đến khung giờ tiếp theo)":
-            pass
-
-        "Ngủ chút nào (Chuyển sang khung giờ tiếp theo ngay luôn)":
-            $ advance_to_stage_time(target_minutes, next_phase)
-            return
+    $ _intro_prompt = "Bạn đã hoàn thành {} lúc {{cur}}. Bạn muốn làm gì tiếp theo?".format(stage_desc)
+    $ _intro_choice = renpy.call_screen(
+        "stage_prompt_screen",
+        prompt_fmt=_intro_prompt,
+        choices=[
+            ("Khám phá phòng một chút (Tự do đến khung giờ tiếp theo)", "explore"),
+            ("Ngủ chút nào (Chuyển sang khung giờ tiếp theo ngay luôn)", "skip"),
+        ],
+        target_minutes=target_minutes,
+    )
+    call check_vital_jump
+    if game_minutes >= 420:
+        jump midnight_late_penalty
+    if _intro_choice == "skip" or _intro_choice == "time_up" or game_minutes >= target_minutes:
+        $ advance_to_stage_time(target_minutes, next_phase)
+        return
 
     while True:
+        call check_vital_jump
         if game_minutes >= 420:
             jump midnight_late_penalty
         if game_minutes >= target_minutes:
@@ -311,16 +319,22 @@ label stage_transition_choice(stage_desc, next_time_str, target_minutes, next_ph
             return
 
         scene expression get_room_bg("R01")
-        $ _cur_time = format_game_time()
-        menu:
-            "Thời gian tự do ([_cur_time] → [next_time_str]) — Chọn hoạt động:"
+        $ _ft_prompt = "Thời gian tự do ({{cur}} → {}) — Chọn hoạt động:".format(next_time_str)
+        $ _ft_choice = renpy.call_screen(
+            "stage_prompt_screen",
+            prompt_fmt=_ft_prompt,
+            choices=[
+                ("Góc giải trí: Đánh đàn ống nhựa (0 phút)", "piano"),
+                ("Góc giải trí: Chơi game máy tính (+15 phút, -10% Stress)", "dino"),
+                ("Chuyển sang khung giờ tiếp theo ngay luôn ({})".format(next_time_str), "skip"),
+            ],
+            target_minutes=target_minutes,
+        )
 
-            "Góc giải trí: Đánh đàn ống nhựa (0 phút)":
-                call screen pipe_piano_screen
-
-            "Góc giải trí: Chơi game máy tính (+15 phút, -10%% Stress)":
-                call play_chrome_dino_minigame
-
-            "Chuyển sang khung giờ tiếp theo ngay luôn ([next_time_str])":
-                $ advance_to_stage_time(target_minutes, next_phase)
-                return
+        if _ft_choice == "piano":
+            call screen pipe_piano_screen
+        elif _ft_choice == "dino":
+            call play_chrome_dino_minigame
+        elif _ft_choice == "skip":
+            $ advance_to_stage_time(target_minutes, next_phase)
+            return
