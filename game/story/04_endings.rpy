@@ -103,6 +103,7 @@ label ending_bad:
     ai_do "Cậu giải bài chậm quá... Kẻ thất bại sẽ phải ở lại đây học phụ đạo... CÙNG TÔI... MÃI MÃI."
     "Sau đêm Giáng sinh năm ấy, ngôi trường Quốc Học lại có thêm một lời đồn về học sinh mất tích."
 
+    $ play_sfx_safe("scream_noise_high")
     call screen ending_summary_screen("BAD ENDING", "Không thoát kịp trước 06h45 — Mắc kẹt mãi mãi trong ngôi trường.", "#ef4444")
     $ renpy.full_restart()
 

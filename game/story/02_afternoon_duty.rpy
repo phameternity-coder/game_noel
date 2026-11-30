@@ -91,6 +91,7 @@ label duty_stage2_intro:
     $ phase = "night"
     $ current_room = "R01"
     scene expression get_room_bg("R01") with dissolve
+    $ play_bgm_safe("lamp_noise")
     mc "Trời đã tối hẳn rồi. Bụng bắt đầu cồn cào."
 
 label duty_stage2_loop:
@@ -161,6 +162,7 @@ label duty_stage2_loop:
 label duty_stage3_intro:
     $ current_room = "R01"
     scene expression get_room_bg("R01") with dissolve
+    $ play_bgm_safe("wind_noise_gradually")
     $ change_stress(10)
     mc "Cũng khuya rồi, mí mắt bắt đầu sụp xuống (+10%% Stress buồn ngủ). Chỉ còn bước dựng cây thông Noel và gắn ngôi sao thôi!"
 
@@ -192,7 +194,7 @@ label duty_stage3_intro:
 
     ## 3. Sự kiện mất điện & Ngôi sao đỉnh cây
     mc "Giờ chỉ còn gắn ngôi sao vàng lên đỉnh cây thông là hoàn thành!"
-    $ play_sfx_safe("scream")
+    $ play_sfx_safe("foot_step")
     if not persistent.reduce_motion:
         scene expression get_room_bg("R01") at blackout_blink
     else:
@@ -248,7 +250,7 @@ label duty_stage3_intro:
 
 label midnight_late_penalty:
     $ unfinished_duty_penalty = True
-    $ play_sfx_safe("scream")
+    $ play_sfx_safe("scream_noise_high")
     if not persistent.reduce_motion:
         show layer master at stress_shake_heavy
     ai_do "MÀY LƯỜI BIẾNG GIỐNG HỆT BỌN CHÚNG!!"
@@ -263,7 +265,7 @@ label midnight_transformation:
     $ game_minutes = max(game_minutes, 420)
     $ phase = "horror"
     $ play_sfx_safe("bell_midnight")
-    $ play_bgm_safe("horror_drone")
+    $ play_bgm_safe("winterwind_noise_cold")
 
     scene expression get_room_bg("R01") with vpunch
 
