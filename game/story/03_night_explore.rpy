@@ -6,9 +6,11 @@ label night_explore_start:
     scene expression get_room_bg("R01") with dissolve
 
     mc "Điện thoại của mình... nó tự chuyển thành bản đồ trường Quốc Học! Các phòng học đều bị bôi đen hết rồi."
-    mc "Trên bàn STEM có một tờ đề cương nháp phát sáng mờ ảo. Phải giải nó trước để mở khóa manh mối các phòng khác!"
+    mc "Trên bàn STEM có một tờ đề cương nháp phát sáng mờ ảo kìa."
+    mc "Không biết sao nhưng trực giác mách bảo mình phải giải nó!"
 
     call run_curse_quiz("stem_tutorial")
+    mc "Hiểu rồi, mình cần phải giải những môn học kiêm lời nguyền để có thể thoát khỏi nơi này!!!"
 
 label night_explore_loop:
     call check_vital_jump
@@ -32,7 +34,7 @@ label night_explore_loop:
 
     elif _act_type == "open_map":
         $ _map_res = renpy.call_screen("phone_map_screen", allow_travel=True)
-        if _map_res and _map_res[0] == "travel":
+        if isinstance(_map_res, tuple) and _map_res[0] == "travel":
             python:
                 _dest = _map_res[1]
                 _hops = bfs_distance(current_room, _dest)
@@ -126,7 +128,7 @@ label handle_room_loot(room_id):
         mc "Gần bụi cây cạnh thùng rác mọc lên một cây nấm phát sáng kỳ quái."
     elif room_id == "R09":
         $ give_item("half_water", 2)
-        mc "Tìm thấy chai nước uống dở ai đó bỏ quên trên bồn rửa."
+        mc "Tìm thấy chai nước đã uống của ai đó bỏ quên trên bồn rửa."
     elif room_id in ("R03", "R04", "R05"):
         $ give_item("milk", 2)
         $ give_item("cheat_sheet", 1)

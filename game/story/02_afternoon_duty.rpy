@@ -20,17 +20,17 @@ label duty_stage1_loop:
                 "Bưng bàn cẩn thận (30 phút)":
                     $ add_time(30, passive_hunger=False)
                     $ change_hunger(-10)
-                    mc "Phù... hơi nặng nhưng không làm trầy sàn phòng STEM."
+                    mc "Phù... hơi nặng nhưng không làm trầy sàn nhà."
                 "Đẩy bàn mạnh bạo cho nhanh (15 phút)":
                     $ add_time(15, passive_hunger=False)
                     $ change_hunger(-5)
                     $ change_stress(10)
-                    mc "Két—! Tiếng chân bàn rít lên chói tai khiến mình hơi giật mình."
+                    mc "Két—! Tiếng chân bàn rít lên khiến mình hơi giật mình."
             $ renpy.notify("Hoàn thành việc đẩy bàn")
             $ duty_done.add("push_tables")
             call check_vital_jump
 
-        "Giặt giẻ xuống nhà vệ sinh và lau bảng" if "clean_board" not in duty_done:
+        "Xuống nhà vệ sinh giặt khăn và lau bảng" if "clean_board" not in duty_done:
             $ current_room = "R09"
             scene expression get_room_bg("R09") with dissolve
             mc "Xuống Nhà vệ sinh Dãy A giặt khăn lau bảng thôi."
@@ -49,7 +49,7 @@ label duty_stage1_loop:
                     scene expression get_room_bg("R01") with dissolve
                     $ add_time(15, passive_hunger=False)
                     $ change_stress(10)
-                    mc "Khăn còn dính phấn nên lau lem nhem mãi mới xong (+15 phút, +10%% Stress)."
+                    mc "Khăn còn dính phấn nên lau mãi mới xong (+15 phút, +10%% Stress)."
             $ renpy.notify("Hoàn thành việc lau bảng")
             $ duty_done.add("clean_board")
             call check_vital_jump
@@ -59,7 +59,7 @@ label duty_stage1_loop:
                 "Vứt tạm ngoài hành lang cho lẹ (10 phút)":
                     $ add_time(10, passive_hunger=False)
                     $ change_stress(15)
-                    mc "Mùi rác thoang thoảng ngoài hành lang làm mình thấy bứt rứt khó chịu..."
+                    mc "Mùi rác ngoài hành lang làm mình thấy khó chịu..."
                 "Chịu khó đi tới Khu thùng rác xa R22 (20 phút)":
                     $ current_room = "R22"
                     scene expression get_room_bg("R22") with dissolve
@@ -91,7 +91,7 @@ label duty_stage2_intro:
     $ phase = "night"
     $ current_room = "R01"
     scene expression get_room_bg("R01") with dissolve
-    mc "Trời đã chuyển tối hẳn rồi. Bụng bắt đầu cồn cào."
+    mc "Trời đã tối hẳn rồi. Bụng bắt đầu cồn cào."
 
 label duty_stage2_loop:
     if game_minutes >= 420:
@@ -116,7 +116,7 @@ label duty_stage2_loop:
                 "Cố nhón chân với tới (5 phút, -10%% Hunger)":
                     $ add_time(5, passive_hunger=True)
                     $ change_hunger(-10)
-                    mc "Không với tới nổi! Đành phải bắc ghế lên lấy thôi (+10 phút, -5%% Hunger)."
+                    mc "Không với tới nổi! Phải bắc ghế lên lấy thôi (+10 phút, -5%% Hunger)."
                     $ add_time(10, passive_hunger=True)
                     $ change_hunger(-5)
                 "Bắc ghế chắc chắn rồi lấy xuống (10 phút, -5%% Hunger)":
@@ -145,10 +145,10 @@ label duty_stage2_loop:
                 "Bắt máy nghe bạn nói chuyện (20 phút, +10%% Stress)":
                     $ add_time(20, passive_hunger=True)
                     $ change_stress(10)
-                    ban "Ê, đừng nói là giờ này cậu vẫn ngồi một mình ở phòng STEM đấy nhé? Coi chừng sau lưng..."
+                    ban "Ê, đừng nói là cậu vẫn ngồi một mình ở phòng STEM đấy nhé? Coi chừng sau lưng..."
                     mc "Đừng có dọa ma giờ này nữa! Tắt máy đây!"
                 "Không bắt máy, tập trung làm tiếp":
-                    mc "Giờ này nghe điện thoại chỉ tổ mất thời gian."
+                    mc "Giờ này nghe điện thoại thì chỉ mất thời gian."
             $ duty_done.add("phone_call")
             call check_vital_jump
 
@@ -166,7 +166,7 @@ label duty_stage3_intro:
 
     ## 1. Lắp chân đế & 3 phần thân cây thông qua Minigame Timing
     $ add_time(10, passive_hunger=False)
-    mc "Lắp xong chân đế 4 chân (10 phút). Giờ đến phần tỉa và lắp 3 tầng thân cây thông!"
+    mc "Lắp xong chân đế 4 chân (10 phút). Giờ đến phần tỉa và lắp thân cây thông!"
     call run_tree_timing_minigame("tree")
 
     if game_minutes >= 420:
@@ -183,7 +183,7 @@ label duty_stage3_intro:
             $ add_time(10, passive_hunger=False)
         "Gắn vừa đủ đẹp 8 món (13 phút)":
             $ add_time(13, passive_hunger=False)
-        "Trang trí thật kỹ hơn 10 món (15 phút, -5%% Stress)":
+        "Trang trí kỹ hơn 10 món (15 phút, -5%% Stress)":
             $ add_time(15, passive_hunger=False)
             $ change_stress(-5)
 
@@ -199,7 +199,7 @@ label duty_stage3_intro:
         scene black with dissolve
         scene expression get_room_bg("R01") with dissolve
 
-    mc "Á?! Đèn phòng vụt tắt rồi bật lại... Khoan! Ngôi sao trên bàn biến mất rồi, chỉ còn 5 mảnh ghép rơi vãi khắp phòng!"
+    mc "Á?! Đèn phòng cứ tắt rồi bật... Khoan! Ngôi sao trên bàn biến mất rồi, chỉ còn 5 mảnh ghép rơi vãi khắp phòng!"
     $ add_time(10, passive_hunger=False)
     mc "Bạn hì hục nhặt đủ 5 mảnh ghép lại rồi leo lên thang. Khi cầm ngôi sao lên, nó phủ đầy bụi bẩn..."
 
@@ -213,11 +213,11 @@ label duty_stage3_intro:
             $ change_stress(20)
             if not persistent.reduce_motion:
                 show layer master at stress_shake_heavy
-            mc "HẢ?! Phản chiếu trong ngôi sao... có một đôi chân khác đang đứng ngay sau lưng mình!!"
+            mc "HẢ?! Phản chiếu trong ngôi sao... có một người đang đứng ngay sau lưng mình!!"
             "Bạn hoảng hốt trượt chân ngã khỏi thang. Khi mở mắt dậy, ngôi sao đã nằm ngay ngắn trên đỉnh cây thông từ lúc nào..."
             call check_vital_jump
 
-        "Kệ, không lau — Gắn thẳng lên đỉnh cây":
+        "Kệ, không lau — Gắn thẳng lên cây":
             $ cleaned_star = False
             call run_tree_timing_minigame("star")
             mc "Gắn xong ngôi sao rồi!"

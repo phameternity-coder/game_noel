@@ -98,7 +98,7 @@ label ending_bad:
     $ unlock_achievement("bad_end")
 
     scene cg ending_bad with vpunch
-    "06:45 — Tiếng chuông trường réo lên chát chúa. Không gian quanh bạn chìm trong màu đỏ sẫm nặng nề và màn sương đặc quánh."
+    "06:45 — Tiếng chuông trường réo lên. Không gian quanh bạn chìm trong màu đỏ sẫm nặng nề và màn sương dày đặc."
     "Bạn hoảng loạn chạy ra phía cổng trường nhưng cổng đã khóa chặt. Bất thình lình, một bàn tay lạnh ngắt, nhơm nhớp nước đặt lên vai bạn từ phía sau..."
     ai_do "Cậu giải bài chậm quá... Kẻ thất bại sẽ phải ở lại đây học phụ đạo... CÙNG TÔI... MÃI MÃI."
     "Sau đêm Giáng sinh năm ấy, ngôi trường Quốc Học lại có thêm một lời đồn về học sinh mất tích."
@@ -140,7 +140,7 @@ label ending_hunger:
         import random
         _hunger_quotes = [
             "\"Đói lả rồi... Chân không bước nổi thêm một bước nào nữa...\"",
-            "\"Chóng mặt quá... Giá mà lúc nãy ăn nốt ổ bánh mì trong cặp...\"",
+            "\"Chóng mặt quá... Giá mà lúc nãy ăn hết ổ bánh mì trong cặp...\"",
             "\"Mọi thứ trước mắt nhòe đi... Lạnh quá...\"",
         ]
         _quote = random.choice(_hunger_quotes)
@@ -166,7 +166,7 @@ label ending_hidden:
 
     scene expression get_room_bg("R01") with dissolve
     show ghost crying at center, ghost_fade
-    "Đẩy cửa bước vào phòng STEM, ở góc tối dưới gốc cây thông, \"Ai đó\" đang thu mình run rẩy ôm chặt xấp đề cương đẫm máu."
+    "Đẩy cửa bước vào phòng STEM, ở góc tối dưới gốc cây thông, \"Ai đó\" đang thu mình run rẩy ôm chặt xấp đề cương."
     mc "Đủ rồi... Cậu đã làm rất tốt. Hãy nghỉ ngơi đi, từ giờ... để tôi làm thay cậu."
 
     show ghost smile at center with dissolve
@@ -189,7 +189,7 @@ label ending_hidden:
     scene expression get_room_bg("R01") with dissolve
     show new_student normal at center with dissolve
     hs_moi "Ủa... sao bước vào phòng này tự nhiên thấy lạnh sống lưng vậy nè..."
-    "Phía sau cậu học sinh mới, từ trong góc tối sau cây thông Noel, một bóng người quen thuộc khẽ nở nụ cười quỷ dị..."
+    "Phía sau cậu học sinh mới, từ trong góc tối sau cây thông Noel, một bóng người quen thuộc khẽ nở nụ cười đáng sợ..."
 
     call screen ending_summary_screen("HIDDEN ENDING", "Vòng lặp đêm Giáng sinh — Bạn đã trở thành người gác đêm mới.", "#e63946")
     $ renpy.full_restart()

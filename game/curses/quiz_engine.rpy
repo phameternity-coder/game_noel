@@ -24,7 +24,7 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
             hbox:
                 xfill True
                 $ sname = SUBJECT_META[subject_id]["name"]
-                text "LỜI NGUYỀN MÔN: {}".format(sname.upper()) size 32 color "#f26b7a" bold True substitute False
+                text "MÔN THI: {}".format(sname.upper()) size 32 color "#f26b7a" bold True substitute False
                 if subject_id == "stem_tutorial":
                     text "Bài nháp (Không giới hạn thời gian)" size 24 color "#7ad3a4" xalign 1.0 substitute False
                 else:
@@ -49,7 +49,7 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
                     background "#102d22"
                     padding (18, 12)
                     xfill True
-                    text "Gợi ý từ Phao thi: {}".format(q_data["hint"]) size 21 color "#7ad3a4" substitute False
+                    text "Gợi ý từ Phao: {}".format(q_data["hint"]) size 21 color "#7ad3a4" substitute False
 
             vbox:
                 spacing 12
@@ -60,7 +60,7 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
                             background "#090f14"
                             padding (20, 14)
                             xfill True
-                            text "{} (Đã loại bởi Phao thi)".format(choice_txt) size 22 color "#60717f" substitute False
+                            text "{} (Đã loại bởi Phao)".format(choice_txt) size 22 color "#60717f" substitute False
                     else:
                         textbutton choice_txt:
                             action Return(("answer", idx, remaining))
@@ -76,7 +76,7 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
                 spacing 18
                 xfill True
                 if not hint_shown and inventory.get("cheat_sheet", 0) > 0:
-                    textbutton "Dùng Phao thi (Còn: {})".format(inventory.get("cheat_sheet", 0)):
+                    textbutton "Dùng Phao cứu sinh (Còn: {})".format(inventory.get("cheat_sheet", 0)):
                         action Return(("cheat", None, remaining))
                         padding (22, 12)
                         idle_background Frame("gui/custom/btn_success_idle.png", Borders(12, 10, 12, 10))
@@ -85,9 +85,9 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
                         text_color "#f3efe6"
                         text_hover_color "#ffffff"
                 elif not hint_shown:
-                    text "Không có Phao thi trong túi." size 20 color "#60717f" yalign 0.5 substitute False
+                    text "Không có Phao cứu sinh trong túi." size 20 color "#60717f" yalign 0.5 substitute False
 
-                textbutton "Rút lui (+5% Stress)":
+                textbutton "Rút lui (+10% Stress)":
                     action Return(("retreat", None, remaining))
                     xalign 1.0
                     padding (22, 12)
@@ -159,7 +159,7 @@ label run_curse_quiz(subject_id):
                 $ _q_idx += 1
 
     if _aborted:
-        $ change_stress(5)
+        $ change_stress(10)
         mc "Khoan đã... đầu óc mình rối quá. Mình cần chuẩn bị thêm rồi quay lại giải môn này sau."
         return
 
