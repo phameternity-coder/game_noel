@@ -178,7 +178,7 @@ screen pipe_piano_screen():
                     for idx, note_name in enumerate(_pipe_notes, start=1):
                         $ pipe_h = 336 - (idx - 1) * 26
                         button:
-                            action [Function(play_sfx_safe, "pipe_{}".format(idx)), Notify("Boong~ Nốt {}!".format(note_name))]
+                            action [Function(play_sfx_safe, "pipe_{}".format(idx)), Notify("Boong~")]
                             xysize (96, pipe_h)
                             yalign 1.0
                             padding (0, 0)
