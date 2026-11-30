@@ -3,13 +3,14 @@
 label intro_morning:
     $ phase = "morning"
     $ hud_visible = False
-    $ play_bgm_safe("school_noise1")
 
     scene cg morning_desk with dissolve
     $ player_name = renpy.input("Tên của bạn là gì?", length=20)
     $ player_name = player_name.strip()
     if player_name == "":
         $ player_name = "A"
+
+    $ play_bgm_safe("school_noise1")
     "Xin chào, tôi là [player_name]"
     "Hôm nay là ngày 24 tháng 12. Tuyết rơi lất phất bên ngoài khung cửa sổ lớp học trường Quốc Học."
     "Ngày mai đã là ngày kiểm tra cuối kỳ I, nhưng đêm qua thức khuya ôn bài khiến mí mắt tôi nặng trĩu..."
