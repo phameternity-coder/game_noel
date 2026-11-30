@@ -3,7 +3,7 @@
 label intro_morning:
     $ phase = "morning"
     $ hud_visible = False
-    $ play_bgm_safe("morning_lofi")
+    $ play_bgm_safe("school_noise1")
 
     scene cg morning_desk with dissolve
     $ player_name = renpy.input("Tên của bạn là gì?", length=20)
@@ -17,6 +17,7 @@ label intro_morning:
 
     gv "Này! Trò kia! Đứng dậy ngay cho tôi!"
 
+    $ stop_bgm_safe()
     scene cg morning_teacher with vpunch
     show teacher angry at center with dissolve
 
@@ -75,7 +76,7 @@ label intro_morning:
     $ init_afternoon_supplies()
     $ hud_visible = True
     show screen survival_hud
-    $ play_bgm_safe("xmas_duty")
+    $ play_bgm_safe("aternoon")
 
     scene cg stem_zoom with dissolve
     "17:00 — Cả ngôi trường đã vắng lặng không một bóng người. Hoàng hôn cam vàng rọi qua hành lang dẫn lên Dãy Phòng Bộ Môn."
