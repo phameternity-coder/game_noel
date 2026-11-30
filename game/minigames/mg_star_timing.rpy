@@ -106,7 +106,7 @@ label run_tree_timing_minigame(mode="tree"):
                 $ _step += 1
                 $ _fails = 0
             elif _hit == "yellow":
-                $ renpy.notify("Hơi lệch! Thử canh lại nhé (không tăng Stress).")
+                $ renpy.notify("Hơi lệch! Thử canh lại nhé.")
             else:
                 $ change_stress(10)
                 $ _fails += 1
@@ -162,7 +162,7 @@ screen pipe_piano_screen():
             xalign 0.5
 
             text "ĐÀN ỐNG NHỰA PHÒNG STEM" size 32 color "#f5c469" bold True xalign 0.5 substitute False
-            text "Bấm từng ống để gõ (không tốn thời gian in-game). Bỏ file pipe_1..7.ogg (hoặc .mp3/.wav) vào game/audio/sfx/!" size 19 color "#94a3b8" xalign 0.5 substitute False
+            text "Bấm từng ống để gõ." size 19 color "#94a3b8" xalign 0.5 substitute False
 
             $ _pipe_notes = ["ĐỒ", "RÊ", "MI", "PHA", "SOL", "LA", "SI"]
             fixed:
@@ -214,7 +214,7 @@ screen pipe_piano_screen():
                                     xysize (96, 46)
                                     text note_name size 24 color "#fef3c7" bold True xalign 0.5 yalign 0.5 substitute False
 
-            textbutton "Cất dùi đàn":
+            textbutton "Không chơi nữa":
                 action Return()
                 xalign 0.5
                 padding (28, 12)
