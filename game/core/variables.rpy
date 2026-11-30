@@ -16,6 +16,8 @@ default tree_decorated = False
 default blamed_friend = False
 default used_far_trash_bin = False
 default exam_missed = False
+default hunger_carry = 0.0
+default stress_carry = 0.0
 
 default inventory = {}
 default found_hidden_items = set()
@@ -34,6 +36,8 @@ default persistent.dino_high_score = 0
 
 init -1 python:
     import random
+    # Hàm tính tự tụt hunger/stress, lấy từ thư mục logic
+    from logic.advance_time import passive_delta
 
     MANDATORY_SUBJECTS = ["van", "anh", "su", "toan"]
     ELECTIVE_SUBJECTS = ["ly", "hoa", "sinh", "dia", "tin", "ktpl", "cn_cn", "cn_nn"]
@@ -158,6 +162,8 @@ init -1 python:
         store.gate_unlocked = False
         store.duty_done = set()
         store.ghost_encounters = 0
+        store.hunger_carry = 0.0
+        store.stress_carry = 0.0
 
     def init_afternoon_supplies():
         store.inventory = {
@@ -226,23 +232,23 @@ init -1 python:
         if store.phase == "afternoon" and store.game_minutes >= 120:
             store.phase = "night"
 
-        # --- Passive hunger drain ---
-        # 19:00–21:00 (120–240 phút): đói nhanh hơn (-20%/giờ)
-        if passive_hunger and 120 <= old_m < 240:
-            overlap = min(store.game_minutes, 240) - max(old_m, 120)
-            if overlap > 0:
-                change_hunger(-max(1, int(round(overlap * 20 / 60))), silent=True)
-        # 21:00–23:45 (240–405 phút): đói nhẹ (-5%/giờ) và stress tăng nhẹ
-        if passive_hunger and 240 <= old_m < 405:
-            overlap = min(store.game_minutes, 405) - max(old_m, 240)
-            if overlap > 0:
-                change_hunger(-max(1, int(round(overlap * 5 / 60))), silent=True)
-                change_stress(max(1, int(round(overlap * 5 / 60))), silent=True)
-        # 00:00+ (420+ phút): đói nhẹ (-5%/giờ)
-        if passive_hunger and old_m >= 420:
-            overlap = store.game_minutes - old_m
-            if overlap > 0:
-                change_hunger(-max(1, int(round(overlap * 5 / 60))), silent=True)
+        # --- Passive drain: hunger/stress tự thay đổi theo khung giờ ---
+        # Chỉ chạy khi hành động có passive_hunger=True
+        if passive_hunger:
+            # dh, ds: lượng hunger giảm và stress tăng (số thực) trong đoạn old_m -> game_minutes
+            dh, ds = passive_delta(old_m, store.game_minutes)
+            # cộng dồn phần lẻ từ các lần trước
+            store.hunger_carry += dh
+            store.stress_carry += ds
+            # chỉ áp dụng phần nguyên, phần lẻ giữ lại cho lần sau
+            whole_h = int(store.hunger_carry)
+            whole_s = int(store.stress_carry)
+            if whole_h > 0:
+                store.hunger_carry -= whole_h
+                change_hunger(-whole_h, silent=True)
+            if whole_s > 0:
+                store.stress_carry -= whole_s
+                change_stress(whole_s, silent=True)
 
         # --- Mốc exam_missed tại 06:45 (825 phút) ---
         if not store.exam_missed and store.game_minutes >= 825:
