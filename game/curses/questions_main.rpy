@@ -28,9 +28,9 @@ init -2 python:
     QUIZ_BANK["van"] = [
         {
             "q": "Ngữ Văn 1/5: Tác phẩm 'Chí Phèo' của nhà văn Nam Cao thuộc thể loại nào?",
-            "choices": ["A. Tiểu thuyết", "B. Truyện ngắn", "C. Bút ký", "D. Kịch nói"],
-            "ans": 1,
-            "hint": "Đây là một trong những truyện ngắn xuất sắc nhất của văn học hiện thực phê phán 1930-1945.",
+            "choices": ["A. Tiểu thuyết", "B. Kịch nói", "C. Bút ký", "D. Truyện ngắn"],
+            "ans": 3,
+            "hint": "Đây là một trong những \"truyện không dài\" xuất sắc nhất của văn học hiện thực phê phán 1930-1945.",
         },
         {
             "q": "Ngữ Văn 2/5: Câu thơ 'Sóng bắt đầu từ gió / Gió bắt đầu từ đâu?' là của tác giả nào?",
@@ -61,15 +61,15 @@ init -2 python:
     QUIZ_BANK["anh"] = [
         {
             "q": "Tiếng Anh 1/5: Choose the correct form: 'If I _____ enough time, I would escape before dawn.'",
-            "choices": ["A. have", "B. had", "C. will have", "D. am having"],
-            "ans": 1,
+            "choices": ["A. had", "B. have", "C. will have", "D. am having"],
+            "ans": 0,
             "hint": "Câu điều kiện loại 2 (giả định không có thật ở hiện tại): If + S + V2/ed, S + would + V.",
         },
         {
             "q": "Tiếng Anh 2/5: Which word is closest in meaning to 'terrified'?",
             "choices": ["A. Cheerful", "B. Exhausted", "C. Frightened", "D. Curious"],
             "ans": 2,
-            "hint": "Bối cảnh kinh dị: từ này có nghĩa là cực kỳ sợ hãi.",
+            "hint": "Từ này có nghĩa là cực kỳ sợ hãi.",
         },
         {
             "q": "Tiếng Anh 3/5: 'The Christmas tree _____ by the student before midnight.'",
@@ -93,10 +93,10 @@ init -2 python:
 
     QUIZ_BANK["su"] = [
         {
-            "q": "Lịch Sử 1/5: Trường Quốc Học Huế được thành lập vào năm nào?",
-            "choices": ["A. 1896", "B. 1911", "C. 1930", "D. 1945"],
+            "q": "Lịch Sử 1/5: Trường Quốc Học Quy Nhơn được thành lập vào năm nào?",
+            "choices": ["A. 1921", "B. 1896", "C. 1930", "D. 1945"],
             "ans": 0,
-            "hint": "Thành lập theo dụ của vua Thành Thái cuối thế kỷ XIX (189x).",
+            "hint": "Collège de Qui Nhơn đã được thành lập trên cơ sở trường Pháp - Việt Qui Nhơn (1921)",
         },
         {
             "q": "Lịch Sử 2/5: Chiến dịch Điện Biên Phủ giành thắng lợi hoàn toàn vào ngày tháng năm nào?",
@@ -106,8 +106,8 @@ init -2 python:
         },
         {
             "q": "Lịch Sử 3/5: Phong trào Cần Vương cuối thế kỷ XIX do ai xuống chiếu kêu gọi?",
-            "choices": ["A. Vua Duy Tân", "B. Vua Hàm Nghi", "C. Phan Bội Châu", "D. Nguyễn Trường Tộ"],
-            "ans": 1,
+            "choices": ["A. Vua Duy Tân", "B. Nguyễn Trường Tộ", "C. Phan Bội Châu", "D. Vua Hàm Nghi"],
+            "ans": 3,
             "hint": "Vị vua trẻ cùng Tôn Thất Thuyết ra sơn phòng Tân Sở năm 1885.",
         },
         {
@@ -141,12 +141,12 @@ init -2 python:
             "q": "Toán Học 3/5: Trong tam giác vuông có hai cạnh góc vuông là 6 cm và 8 cm, độ dài cạnh huyền là:",
             "choices": ["A. 10 cm", "B. 12 cm", "C. 14 cm", "D. 48 cm"],
             "ans": 0,
-            "hint": "Định lý Pytago: căn bậc hai của (6^2 + 8^2).",
+            "hint": "Định lý Pythagore: Bình phương cạnh huyền bằng tổng bình phương hai cạnh góc vuông.",
         },
         {
             "q": "Toán Học 4/5: Gieo ngẫu nhiên 1 đồng xu cân đối 1 lần. Xác suất xuất hiện mặt ngửa là:",
-            "choices": ["A. 0.25", "B. 0.5", "C. 0.75", "D. 1.0"],
-            "ans": 1,
+            "choices": ["A. 0.25", "B. 1", "C. 0.75", "D. 0.5"],
+            "ans": 3,
             "hint": "Đồng xu có 2 mặt đồng khả năng.",
         },
         {

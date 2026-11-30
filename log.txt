@@ -391,3 +391,95 @@ Screen sizes: virtual=(1920, 1080) physical=(1366, 715) drawable=(1366, 715)
 Maximum texture size: 4096x4096
 Screen sizes: virtual=(1920, 1080) physical=(1366, 715) drawable=(1366, 715)
 Maximum texture size: 4096x4096
+Cleaning stores took 6 ms
+Load screen analysis took 61 ms
+Analyze screens took 0 ms
+Running _start took 12 ms
+Resetting cache.
+Early init took 1386 ms
+Loading error handling took 264 ms
+Loading script took 1129 ms
+Loading save slot metadata took 70 ms
+Loading persistent took 0 ms
+Running init code took 110 ms
+Loading analysis data took 25 ms
+Analyze and compile ATL took 2 ms
+Reloading save slot metadata took 63 ms
+Backing up script files to 'C:\\Users\\nguye\\AppData\\Roaming/RenPy/backups\\game_noel':
+Dump and make backups took 169 ms
+Cleaning cache took 0 ms
+Making clean stores took 1 ms
+Initial gc took 535 ms
+Creating interface object took 1 ms
+Init translation took 0 ms
+Cleaning stores took 0 ms
+Load screen analysis took 2 ms
+Analyze screens took 32 ms
+Save screen analysis took 26 ms
+Save pyanalysis took 12 ms
+Save bytecode took 41 ms
+Running _start took 1 ms
+Failed to get Prism default voice for UIA: Prism could not get the current voice for UIA.
+Interface start took 1031 ms
+
+Initializing gl2 renderer:
+primary display bounds: (0, 0, 1366, 768)
+swap interval: 1 frames
+Requesting OpenGL 3.3.
+Windowed mode.
+Vendor: 'ATI Technologies Inc.'
+Renderer: 'AMD Radeon(TM) Graphics'
+Version: '4.6.0 Compatibility Profile Context 25.8.1.250617'
+Shading language version: '4.60'
+Display Info: <Info({'bitsize': 32, 'bytesize': 4, 'masks': (16711680, 65280, 255, 0), 'shifts': (16, 8, 0, 0), 'losses': (0, 0, 0, 8), 'current_w': 1366, 'current_h': 768, 'refresh_rate': 40.0, 'hw': False, 'wm': True, 'video_mem': 268435456, 'blit_hw': False, 'blit_hw_CC': False, 'blit_hw_A': False, 'blit_sw': False, 'blit_sw_CC': False, 'blit_sw_A': False})>
+Emitting shaders as GLSL 330.
+Screen sizes: virtual=(1920, 1080) physical=(1366, 715) drawable=(1366, 715)
+Maximum texture size: 4096x4096
+Screen sizes: virtual=(1920, 1080) physical=(1366, 715) drawable=(1366, 715)
+Maximum texture size: 4096x4096
+Cleaning stores took 17 ms
+Load screen analysis took 179 ms
+Analyze screens took 0 ms
+Running _start took 52 ms
+Resetting cache.
+Early init took 51 ms
+Loading error handling took 105 ms
+Loading script took 594 ms
+Loading save slot metadata took 92 ms
+Loading persistent took 0 ms
+Running init code took 158 ms
+Loading analysis data took 26 ms
+Analyze and compile ATL took 3 ms
+Reloading save slot metadata took 49 ms
+Backing up script files to 'C:\\Users\\nguye\\AppData\\Roaming/RenPy/backups\\game_noel':
+Dump and make backups took 156 ms
+Cleaning cache took 0 ms
+Making clean stores took 1 ms
+Initial gc took 400 ms
+Creating interface object took 1 ms
+Init translation took 0 ms
+Cleaning stores took 0 ms
+Load screen analysis took 5 ms
+Analyze screens took 36 ms
+Save screen analysis took 53 ms
+Save pyanalysis took 0 ms
+Save bytecode took 70 ms
+Running _start took 3 ms
+Failed to get Prism default voice for UIA: Prism could not get the current voice for UIA.
+Interface start took 1445 ms
+
+Initializing gl2 renderer:
+primary display bounds: (0, 0, 1366, 768)
+swap interval: 1 frames
+Requesting OpenGL 3.3.
+Windowed mode.
+Vendor: 'ATI Technologies Inc.'
+Renderer: 'AMD Radeon(TM) Graphics'
+Version: '4.6.0 Compatibility Profile Context 25.8.1.250617'
+Shading language version: '4.60'
+Display Info: <Info({'bitsize': 32, 'bytesize': 4, 'masks': (16711680, 65280, 255, 0), 'shifts': (16, 8, 0, 0), 'losses': (0, 0, 0, 8), 'current_w': 1366, 'current_h': 768, 'refresh_rate': 40.0, 'hw': False, 'wm': True, 'video_mem': 268435456, 'blit_hw': False, 'blit_hw_CC': False, 'blit_hw_A': False, 'blit_sw': False, 'blit_sw_CC': False, 'blit_sw_A': False})>
+Emitting shaders as GLSL 330.
+Screen sizes: virtual=(1920, 1080) physical=(1366, 715) drawable=(1366, 715)
+Maximum texture size: 4096x4096
+Screen sizes: virtual=(1920, 1080) physical=(1366, 715) drawable=(1366, 715)
+Maximum texture size: 4096x4096
