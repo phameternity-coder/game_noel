@@ -118,8 +118,8 @@ label handle_room_loot(room_id):
         mc "Dưới gầm tủ thư viện có một bài kiểm tra cũ chỉ được 5 điểm, nét chữ run rẩy... Kèm theo một tờ đề cương sót lại!"
     elif room_id == "R10":
         $ collect_hidden_item("key_sedative")
-        $ give_item("tea", 3)
-        mc "Trong góc kho tối dưới cầu thang Dãy A có một lọ thuốc an thần cũ và một bình trà còn ấm một cách kỳ lạ..."
+        $ give_item("half_water", 1)
+        mc "Trong góc kho tối dưới cầu thang Dãy A có một lọ thuốc an thần cũ và chai nước uống dở ai đó bỏ quên..."
     elif room_id == "R22":
         if "key_id_card" not in found_hidden_items:
             $ collect_hidden_item("key_id_card")
@@ -129,18 +129,40 @@ label handle_room_loot(room_id):
     elif room_id == "R09":
         $ give_item("half_water", 2)
         mc "Tìm thấy chai nước đã uống của ai đó bỏ quên trên bồn rửa."
-    elif room_id in ("R03", "R04", "R05"):
-        $ give_item("milk", 2)
-        $ give_item("cheat_sheet", 1)
-        mc "Trong ngăn bàn thí nghiệm có 2 hộp sữa tươi và vài mảnh ghi chú ôn thi!"
-    elif room_id in ("R13", "R14", "R15"):
-        $ give_item("candy", 2)
-        $ give_item("cheat_sheet", 1)
-        mc "Tìm được ít kẹo ngọt trong hộc bàn học sinh cùng một tờ phao thi cũ."
-    elif room_id in ("R18", "R19", "R20", "R21"):
-        $ give_item("tea", 2)
+    elif room_id == "R03":
         $ give_item("milk", 1)
-        mc "Tìm thấy đồ uống tiếp sức để giữ tỉnh táo giữa đêm lạnh!"
+        mc "Trong ngăn bàn thí nghiệm Lý có 1 hộp sữa tươi còn hạn."
+    elif room_id == "R04":
+        $ give_item("cheat_sheet", 1)
+        mc "Trong tủ thực hành Hóa có kẹp một tờ đề cương ôn thi sót lại!"
+    elif room_id == "R05":
+        $ give_item("spoiled_milk", 1)
+        mc "Trên bàn phòng Sinh có 1 hộp sữa nhìn hơi phồng lên... hình như đã ôi thiu mất rồi."
+    elif room_id == "R11":
+        $ give_item("cheat_sheet", 1)
+        mc "Gần giỏ xe ở Nhà xe Dãy A có ai đánh rơi 1 tờ phao thi!"
+    elif room_id == "R13":
+        $ give_item("milk", 1)
+        $ give_item("candy", 1)
+        mc "Tìm được 1 hộp sữa tươi và viên kẹo ngọt trong hộc bàn Phòng 12."
+    elif room_id == "R14":
+        $ give_item("candy", 2)
+        mc "Tìm được ít kẹo ngọt trong hộc bàn Phòng 13."
+    elif room_id == "R15":
+        $ give_item("cheat_sheet", 1)
+        mc "Khe bàn máy tính ở Phòng Vi Tính có nhét 1 tờ phao cứu sinh!"
+    elif room_id == "R18":
+        $ give_item("cheat_sheet", 1)
+        mc "Sau tủ kỷ vật Phòng Truyền Thống có giấu 1 tờ đề cương ghi chú rất kỹ!"
+    elif room_id == "R19":
+        $ give_item("milk", 1)
+        mc "Trên bục giảng Phòng 24 có 1 hộp sữa tươi ai đó để quên."
+    elif room_id == "R20":
+        $ give_item("tea", 1)
+        mc "Trên bàn hậu trường Hội Trường B có đặt sẵn 1 bình trà ấm kỳ lạ!"
+    elif room_id == "R21":
+        $ give_item("candy", 2)
+        mc "Dưới hàng ghế Đại Thính Đường có vài viên kẹo ngọt giúp tỉnh táo."
     else:
         $ give_item("half_water", 1)
         mc "Nhặt được chút nước uống dự phòng."

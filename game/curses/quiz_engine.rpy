@@ -1,5 +1,19 @@
 ## Hệ thống giải lời nguyền môn học (Đếm ngược theo Stress + Hỗ trợ Phao thi)
 
+init python:
+    def calc_quiz_ingame_cost(total_seconds, remaining_seconds):
+        """Quy đổi % thời gian thực đã trôi qua sang (phút trong game, hunger giảm)."""
+        if total_seconds <= 0:
+            return 45, -20
+        elapsed_pct = max(0.0, min(1.0, (total_seconds - remaining_seconds) / float(total_seconds))) * 100.0
+        if elapsed_pct <= 10.0:
+            return 10, 0
+        if elapsed_pct <= 25.0:
+            return 20, -5
+        if elapsed_pct <= 50.0:
+            return 30, -10
+        return 45, -20
+
 screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score, eliminated, hint_shown):
     modal True
     zorder 90
@@ -104,6 +118,7 @@ label run_curse_quiz(subject_id):
         _questions = QUIZ_BANK.get(subject_id, [])
         _total_q = len(_questions)
         _q_time = 9999 if subject_id == "stem_tutorial" else get_quiz_realtime_seconds()
+        _total_q_time = _q_time
         _score = 0
         _aborted = False
         _timed_out = False
@@ -164,11 +179,14 @@ label run_curse_quiz(subject_id):
         return
 
     if _timed_out:
+        $ _time_spent, _hunger_cost = (10, 0) if subject_id == "stem_tutorial" else calc_quiz_ingame_cost(_total_q_time, 0)
         $ change_stress(25)
-        $ add_time(30, passive_hunger=False)
+        if _hunger_cost != 0:
+            $ change_hunger(_hunger_cost)
+        $ add_time(_time_spent, passive_hunger=False)
         if not persistent.reduce_motion:
             show layer master at stress_shake_heavy
-        mc "Hết giờ rồi! Xấp đề cương bùng lên luồng khí lạnh khiến tim mình đập thình thịch..."
+        mc "Hết giờ rồi! Xấp đề cương bùng lên luồng khí lạnh khiến tim mình đập thình thịch... (+[_time_spent] phút, [_hunger_cost]%% Hunger)"
         call check_vital_jump
         return
 
@@ -188,13 +206,16 @@ label run_curse_quiz(subject_id):
                 unlocked_rooms.add("R23")
             if all(s in solved_subjects for s in MANDATORY_SUBJECTS) and all(s in solved_subjects for s in ELECTIVE_SUBJECTS):
                 unlock_achievement("scholar")
-            _time_spent = 10 if subject_id == "stem_tutorial" else 30
+            _time_spent, _hunger_cost = (10, 0) if subject_id == "stem_tutorial" else calc_quiz_ingame_cost(_total_q_time, _q_time)
+            if _hunger_cost != 0:
+                change_hunger(_hunger_cost)
             add_time(_time_spent, passive_hunger=False)
+            _cost_note = "+{} phút{}".format(_time_spent, ", {}% Hunger".format(_hunger_cost) if _hunger_cost != 0 else "")
             _unlocked_names = ", ".join(SUBJECT_META[s]["name"] for s in _meta.get("unlocks_subjects", []))
             _digit_char = _meta.get("digit_char")
             _code_str = "[{}][{}][{}][{}]".format(gate_digits[0], gate_digits[1], gate_digits[2], gate_digits[3])
 
-        mc "Thành công rồi! Đạt [_score]/[_total_q] câu — phong ấn môn [_subj_name] đã vỡ tan!"
+        mc "Thành công rồi! Đạt [_score]/[_total_q] câu — phong ấn môn [_subj_name] đã vỡ tan! ([_cost_note])"
         if _digit_char:
             sys "Nhận được chữ số mật mã cổng chính: số [_digit_char]! Mã hiện tại: [_code_str]"
         if _unlocked_names:
@@ -203,9 +224,14 @@ label run_curse_quiz(subject_id):
             sys "Bạn đã thu thập đủ 4 chữ số! Cổng Chính (R23) đã sẵn sàng để nhập mã thoát!"
         call check_vital_jump
     else:
-        $ change_stress(15)
-        $ add_time(15, passive_hunger=False)
-        mc "Chỉ đúng [_score]/[_total_q] câu... Lời nguyền vẫn chưa bị phá vỡ. Mình cần tập trung hơn hoặc tìm thêm Phao thi!"
+        python:
+            _time_spent, _hunger_cost = (10, 0) if subject_id == "stem_tutorial" else calc_quiz_ingame_cost(_total_q_time, _q_time)
+            change_stress(15)
+            if _hunger_cost != 0:
+                change_hunger(_hunger_cost)
+            add_time(_time_spent, passive_hunger=False)
+            _cost_note = "+{} phút{}".format(_time_spent, ", {}% Hunger".format(_hunger_cost) if _hunger_cost != 0 else "")
+        mc "Chỉ đúng [_score]/[_total_q] câu... Lời nguyền vẫn chưa bị phá vỡ. Mình cần tập trung hơn hoặc tìm thêm Phao thi! ([_cost_note])"
         call check_vital_jump
 
     return

@@ -469,3 +469,27 @@ screen gate_keypad_screen():
                 text_size 22
                 text_color "#f3efe6"
                 text_hover_color "#ffe094"
+
+
+screen breathe_dialog_screen(line_text):
+    modal True
+    zorder 120
+
+    key "dismiss" action Hide("breathe_dialog_screen")
+
+    button:
+        xysize (1920, 1080)
+        padding (0, 0)
+        background None
+        action Hide("breathe_dialog_screen")
+
+        window:
+            style "window"
+
+            window:
+                style "namebox"
+                text "Bạn" style "say_label" color "#90e0ef" substitute False
+
+            text line_text style "say_dialogue" substitute False
+
+            text "[[Click hoặc bấm Space/Z để tiếp tục]" size 19 color "#9fb0bd" xpos 1680 xanchor 1.0 ypos 174 substitute False

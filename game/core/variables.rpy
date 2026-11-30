@@ -99,6 +99,14 @@ init -1 python:
             "hunger": 10,
             "consumable": True,
         },
+        "spoiled_milk": {
+            "name": "Hộp sữa ôi thiu",
+            "desc": "Sữa hết hạn uống vào bị đau bụng: -30% Hunger, +15% Stress (0 phút)",
+            "time": 0,
+            "stress": 15,
+            "hunger": -30,
+            "consumable": True,
+        },
         "mushroom": {
             "name": "Nấm lạ phát sáng",
             "desc": "Hên xui cực mạnh: -50%..+50% Stress, -10%..+10% Hunger (0 phút)",
@@ -309,9 +317,16 @@ init -1 python:
             add_time(item["time"], passive_hunger=False)
         renpy.restart_interaction()
 
+    BREATHE_DIALOG_LINES = [
+        "Hít thật sâu... thở ra chậm rãi... Đầu óc dịu lại một chút nhưng đồng hồ đã trôi qua 10 phút rồi (-5% Stress).",
+        "Cố bình tĩnh nào... Hít một hơi thật dài giữa hành lang lạnh buốt, mất 10 phút mới lấy lại nhịp thở (-5% Stress).",
+        "Hít vào... thở ra... Đứng trấn tĩnh lại mất hẳn 10 phút, mà cảm giác căng thẳng chỉ đỡ đi đôi chút (-5% Stress).",
+    ]
+
     def breathe_deep():
-        add_time(5, passive_hunger=False)
+        add_time(10, passive_hunger=False)
         change_stress(-5)
+        renpy.show_screen("breathe_dialog_screen", line_text=random.choice(BREATHE_DIALOG_LINES))
         renpy.restart_interaction()
 
     def count_mandatory_solved():
