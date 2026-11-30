@@ -6,4 +6,4 @@ Tên file chuẩn:
 
 Mấy cái này từ từ 
 
-- pipe_1.ogg .. pipe_5.ogg (Âm thanh đàn ống nhựa)
+- pipe_1.ogg .. pipe_7.ogg (Âm thanh đàn ống nhựa: ĐỒ, RÊ, MI, PHA, SOL, LA, SI)

@@ -154,7 +154,7 @@ screen pipe_piano_screen():
         background "#0f172af5"
         xalign 0.5
         yalign 0.5
-        xsize 920
+        xsize 980
         padding (36, 30)
 
         vbox:
@@ -162,22 +162,57 @@ screen pipe_piano_screen():
             xalign 0.5
 
             text "ĐÀN ỐNG NHỰA PHÒNG STEM" size 32 color "#f5c469" bold True xalign 0.5 substitute False
-            text "Bấm từng ống để gõ cho vui (không tốn thời gian in-game). Có thể bỏ file pipe_1..5.ogg vào audio/sfx/!" size 20 color "#94a3b8" xalign 0.5 substitute False
+            text "Bấm từng ống để gõ (không tốn thời gian in-game). Bỏ file pipe_1..7.ogg (hoặc .mp3/.wav) vào game/audio/sfx/!" size 19 color "#94a3b8" xalign 0.5 substitute False
 
-            hbox:
-                spacing 18
+            $ _pipe_notes = ["ĐỒ", "RÊ", "MI", "PHA", "SOL", "LA", "SI"]
+            fixed:
+                xsize 830
+                ysize 340
                 xalign 0.5
-                for idx, (note_name, col_hex) in enumerate([("ĐỒ", "#ef4444"), ("RÊ", "#f59e0b"), ("MI", "#22c55e"), ("PHA", "#38bdf8"), ("SOL", "#a855f7")], start=1):
-                    textbutton note_name:
-                        action [Function(play_sfx_safe, "pipe_{}".format(idx)), Notify("Boong~ Nốt {}!".format(note_name))]
-                        xysize (140, 220 - idx * 18)
-                        yalign 1.0
-                        background col_hex
-                        hover_background "#ffffff44"
-                        text_size 26
-                        text_color "#ffffff"
-                        text_xalign 0.5
-                        text_yalign 0.5
+
+                ## 7 ống nước tông màu xám, độ dài giảm dần từ cao đến thấp
+                hbox:
+                    spacing 18
+                    xalign 0.5
+                    yalign 1.0
+                    for idx, note_name in enumerate(_pipe_notes, start=1):
+                        $ pipe_h = 336 - (idx - 1) * 26
+                        button:
+                            action [Function(play_sfx_safe, "pipe_{}".format(idx)), Notify("Boong~ Nốt {}!".format(note_name))]
+                            xysize (96, pipe_h)
+                            yalign 1.0
+                            padding (0, 0)
+                            background "#6b7280"
+                            hover_background "#9ca3af"
+                            fixed:
+                                xysize (96, pipe_h)
+                                add Solid("#4b5563", xysize=(96, 12)) ypos 0
+                                add Solid("#e5e7eb28", xysize=(12, pipe_h)) xpos 12
+                                add Solid("#1f293744", xysize=(14, pipe_h)) xpos 82
+
+                ## Thanh gỗ ngang đi qua 7 ống nước, ghi tên từng nốt trên thanh gỗ
+                frame:
+                    xpos 0
+                    ypos 224
+                    xsize 830
+                    ysize 54
+                    padding (4, 4)
+                    background "#5c3415"
+
+                    frame:
+                        xfill True
+                        yfill True
+                        padding (0, 0)
+                        background "#8b5a2b"
+
+                        hbox:
+                            spacing 18
+                            xalign 0.5
+                            yalign 0.5
+                            for note_name in _pipe_notes:
+                                fixed:
+                                    xysize (96, 46)
+                                    text note_name size 24 color "#fef3c7" bold True xalign 0.5 yalign 0.5 substitute False
 
             textbutton "Cất dùi đàn":
                 action Return()
