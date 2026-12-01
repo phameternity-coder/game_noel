@@ -269,7 +269,7 @@ screen achievements_screen():
             spacing 16
             text "Đã mở khóa: {}/{}".format(len(persistent.achievements), len(ACHIEVEMENTS)) size 28 color "#f5c469" bold True substitute False
 
-            for aid, (atitle, adesc) in ACHIEVEMENTS.items():
+            for aid, (atitle, hint_desc, unlocked_desc) in ACHIEVEMENTS.items():
                 $ unlocked = aid in persistent.achievements
                 frame:
                     background ("#102d22" if unlocked else "#131d25")
@@ -277,8 +277,8 @@ screen achievements_screen():
                     xfill True
                     vbox:
                         spacing 6
-                        text (("[Đã mở] " if unlocked else "[Chưa mở] ") + atitle) size 26 color ("#7ad3a4" if unlocked else "#9fb0bd") bold True substitute False
-                        $ shown_desc = adesc if (unlocked or aid != "hidden_end") else "Khám phá bí mật ẩn giấu trong ngôi trường đêm Giáng sinh."
+                        text (("[🔓] " if unlocked else "[🔒] ") + atitle) size 26 color ("#7ad3a4" if unlocked else "#9fb0bd") bold True substitute False
+                        $ shown_desc = unlocked_desc if unlocked else hint_desc
                         text shown_desc size 21 color ("#f3efe6" if unlocked else "#60717f") substitute False
 
 

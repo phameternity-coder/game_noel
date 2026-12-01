@@ -133,14 +133,46 @@ init -1 python:
     }
 
     ACHIEVEMENTS = {
-        "true_end": ("Học sinh xuất sắc", "Đạt được True Ending (4 môn chính + ít nhất 4 môn phụ, thoát trước 6h45)."),
-        "survival_end": ("Học sinh khá", "Đạt được Survival Ending (4 môn chính, thoát trước 6h45)."),
-        "bad_end": ("Học sinh lưu ban", "Đạt được Bad Ending (không thoát kịp trước 6h45)."),
-        "stress_end": ("Thư giãn nào", "Đạt được Stress Ending (Stress đạt 100%)."),
-        "hunger_end": ("Đói quá", "Đạt được Hunger Ending (Hunger tụt về 0%)."),
-        "hidden_end": ("Vòng lặp đêm Giáng sinh", "Mở khóa và hoàn thành Hidden Ending."),
-        "scholar": ("Bác học tương lai", "Phá giải thành công toàn bộ 12/12 lời nguyền môn học."),
-        "speedrunner": ("Speedrunner", "Thoát khỏi trường trước 04h00 sáng."),
+        "true_end": (
+            "Học sinh xuất sắc",
+            "Thoát khỏi trường trước giờ thi, sau khi đã chinh phục cả những môn bắt buộc lẫn phần lớn các môn khác.",
+            "Đạt True Ending (4 môn chính + ít nhất 4 môn phụ, thoát trước 06:45).",
+        ),
+        "survival_end": (
+            "Học sinh khá",
+            "Chỉ cần giải được 4 mật mã để mở cổng trước bình minh — dù vẫn còn vài môn bạn đành bỏ ngỏ.",
+            "Đạt Survival Ending (4 môn chính, thoát trước 06:45).",
+        ),
+        "bad_end": (
+            "Học sinh lưu ban",
+            "Chần chừ quá mốc 06:45 sáng khi vẫn còn mắc kẹt trong trường...",
+            "Đạt Bad Ending (không thoát kịp trước 06:45).",
+        ),
+        "stress_end": (
+            "Thư giãn nào",
+            "Căng thẳng dồn nén đến mức không thể chịu nổi thêm nữa.",
+            "Đạt Stress Ending (Stress đạt 100%).",
+        ),
+        "hunger_end": (
+            "Đói quá",
+            "Chạy đua suốt đêm mà quên lót dạ cho cái bụng đang cồn cào.",
+            "Đạt Hunger Ending (Hunger tụt về 0%).",
+        ),
+        "hidden_end": (
+            "Vòng lặp đêm Giáng sinh",
+            "Chiếc gương bụi trên đỉnh cây thông, 3 kỷ vật bị bỏ quên và tâm trí bất ổn có thể mở ra một ngã rẽ khác ngay trước cánh cổng...",
+            "Mở khóa và hoàn thành Hidden Ending — quay lưng với lối thoát để trở thành người gác đêm mới.",
+        ),
+        "scholar": (
+            "Bác học tương lai",
+            "Không để sót bất kỳ lời nguyền môn học nào trong toàn bộ ngôi trường.",
+            "Phá giải thành công toàn bộ 12/12 lời nguyền môn học.",
+        ),
+        "speedrunner": (
+            "Speedrunner",
+            "Thoát ra khi thành phố vẫn còn say ngủ trước 04:00 sáng.",
+            "Thoát khỏi trường trước 04:00 sáng.",
+        ),
     }
 
     def reset_game_state():
