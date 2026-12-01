@@ -11,6 +11,4 @@ label check_vital_jump:
         jump ending_hunger
     elif pending_ending == "bad":
         jump ending_bad
-    elif pending_ending == "late":
-        jump ending_late
     return

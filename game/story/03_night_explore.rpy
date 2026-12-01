@@ -16,10 +16,7 @@ label night_explore_loop:
     call check_vital_jump
 
     if game_minutes >= 825:
-        if current_room == "R23" and gate_unlocked:
-            jump ending_late
-        else:
-            jump ending_bad
+        jump ending_bad
 
     scene expression get_room_bg(current_room)
     $ _action = renpy.call_screen("room_explore_hub", room_id=current_room)
@@ -56,7 +53,7 @@ label night_explore_loop:
         $ _gate_ok = renpy.call_screen("gate_keypad_screen")
         if _gate_ok:
             if game_minutes >= 825:
-                jump ending_late
+                jump ending_bad
             if can_trigger_hidden_ending():
                 scene expression get_room_bg("R23") with dissolve
                 mc "Cánh cổng trường từ từ hé mở... Ánh đèn đường ngoài kia đã gần lắm rồi."

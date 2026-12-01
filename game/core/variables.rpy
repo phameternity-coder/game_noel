@@ -300,10 +300,7 @@ init -1 python:
                 store.warned_630 = True
                 renpy.notify("CẢNH BÁO 06:30! Thời gian sắp hết, hãy mau thoát ra!")
             if store.game_minutes >= 825 and store.pending_ending is None:
-                if store.current_room == "R23" and store.gate_unlocked:
-                    store.pending_ending = "late"
-                else:
-                    store.pending_ending = "bad"
+                store.pending_ending = "bad"
 
     def advance_to_stage_time(target_minutes, next_phase=None):
         target = int(target_minutes)

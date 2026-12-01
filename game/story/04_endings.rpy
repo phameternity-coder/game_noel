@@ -1,4 +1,4 @@
-## Phần 4: 7 Kết cục (True, Survival, Late, Bad, Stress, Hunger, Hidden + Epilogue)
+## Phần 4: 6 Kết cục (True, Survival, Bad, Stress, Hunger, Hidden + Epilogue)
 
 screen ending_summary_screen(end_title, end_subtitle, end_color):
     modal True
@@ -74,20 +74,6 @@ label ending_survival:
     "Khi có điểm, ai cũng ngạc nhiên vì mấy môn chính cao chót vót còn mấy môn kia lại lè tè. Chỉ mình bạn ngước nhìn bầu trời Giáng sinh, khẽ mỉm cười vì vẫn còn sống sót trở về."
 
     call screen ending_summary_screen("SURVIVAL ENDING", "Sống sót trở về kịp giờ thi nhưng còn dang dở vài môn phụ.", "#38bdf8")
-    $ renpy.full_restart()
-
-
-label ending_late:
-    $ hud_visible = False
-    hide screen survival_hud
-    $ play_bgm_safe("ending_dawn")
-
-    scene cg ending_late with dissolve
-    "Bạn thoát được ra khỏi cánh cổng sắt khi đồng hồ đã vượt quá 06:45..."
-    "Tiếng trống vào phòng thi vang lên sau lưng khi cổng trường đóng sập lại. Áp lực và cơn đói cả đêm kéo ập tới khiến bạn gục xuống dưới hàng cây..."
-    "Khi tỉnh dậy trên giường bệnh viện, nhìn tờ lịch đã qua tuần thi cuối kỳ. Thở dài một hơi, bạn khẽ mỉm cười vì ít ra mình đã thoát khỏi nơi đó, rồi tiếp tục ngủ thiếp đi."
-
-    call screen ending_summary_screen("LATE ENDING", "Thoát khỏi ngôi trường nhưng lỡ mất kỳ thi cuối kỳ.", "#fbbf24")
     $ renpy.full_restart()
 
 

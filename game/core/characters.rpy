@@ -29,6 +29,5 @@ image cg noon_gate = DynamicDisplayable(_dyn_cg, "noon_gate", "Cảnh 3: Ra về
 image cg stem_zoom = DynamicDisplayable(_dyn_cg, "stem_zoom", "Chiều 17h: Bước vào phòng STEM", "Chuỗi tiến vào phòng STEM lộn xộn trước khi trang trí.", "afternoon")
 image cg ending_true = DynamicDisplayable(_dyn_cg, "ending_true", "TRUE ENDING — Ánh sáng phòng thi", "Thoát khỏi trường trước 6h45, vượt qua cả đề thi lẫn lời nguyền.", "morning")
 image cg ending_survival = DynamicDisplayable(_dyn_cg, "ending_survival", "SURVIVAL ENDING — Sống sót qua đêm", "Kịp ra khỏi trường, vượt qua các môn chính nhưng còn vài môn bỏ lỡ.", "morning")
-image cg ending_late = DynamicDisplayable(_dyn_cg, "ending_late", "LATE ENDING — Giấc ngủ bệnh viện", "Thoát ra khi trường đã đóng cổng thi, gục ngã dưới hàng cây.", "morning")
 image cg ending_bad = DynamicDisplayable(_dyn_cg, "ending_bad", "BAD ENDING — Mắc kẹt vĩnh viễn", "06h45 trong làn sương đỏ sẫm. Bàn tay lạnh ngắt đặt lên vai...", "horror")
 image cg ending_hidden = DynamicDisplayable(_dyn_cg, "ending_hidden", "HIDDEN ENDING — Người gác đêm mới", "Linh hồn năm xưa tan thành tuyết. Đôi mắt bạn ánh lên sắc đỏ...", "horror")

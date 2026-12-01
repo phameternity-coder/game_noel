@@ -1,6 +1,6 @@
 # Hướng dẫn Chèn Ảnh Nền Quốc Học, Nhân Vật & Âm Thanh (Ren'Py Demo)
 
-Dự án đã hoàn thiện toàn bộ **lõi gameplay** và chạy được hoàn chỉnh từ đầu đến 7 kết cục mà chưa cần ảnh thật. Khi nhóm Art & Âm thanh có file thật, **chỉ cần copy đúng tên file vào đúng thư mục** — code sẽ tự động nhận thay thế placeholder ngay lập tức.
+Dự án đã hoàn thiện toàn bộ **lõi gameplay** và chạy được hoàn chỉnh từ đầu đến 6 kết cục mà chưa cần ảnh thật. Khi nhóm Art & Âm thanh có file thật, **chỉ cần copy đúng tên file vào đúng thư mục** — code sẽ tự động nhận thay thế placeholder ngay lập tức.
 
 ---
 
@@ -66,7 +66,6 @@ Chụp người thật trên phông trơn, tách nền xuất `.png` hoặc `.we
 * `stem_zoom.webp` — Cảnh tiến vào phòng STEM lúc 17h
 * `ending_true.webp` — Bình minh & phòng thi (True Ending)
 * `ending_survival.webp` — Bình minh & bảng điểm lệch (Survival Ending)
-* `ending_late.webp` — Ngất dưới hàng cây / giường bệnh (Late Ending)
 * `ending_bad.webp` — Sương mù đỏ sẫm 06h45 (Bad Ending)
 * `ending_hidden.webp` — Ánh mắt đỏ rực trong phòng tối (Hidden Ending)
 
@@ -80,7 +79,7 @@ Chụp người thật trên phông trơn, tách nền xuất `.png` hoặc `.we
   * `morning_lofi.ogg` — Nhạc lofi lớp học buổi sáng & Epilogue
   * `xmas_duty.ogg` — Nhạc Giáng sinh sôi động khi trực nhật 17h–00h
   * `horror_drone.ogg` — Nhạc nền u ám sau 00h
-  * `ending_dawn.ogg` — Nhạc bình minh cho True / Survival / Late Ending
+  * `ending_dawn.ogg` — Nhạc bình minh cho True / Survival Ending
 * **SFX (`game/audio/sfx/`):**
   * `bell_midnight.ogg` — Tiếng chuông trường & trống lúc 00h00 / 06h45
   * `scream.ogg` — Tiếng thét oán khí / mất điện
