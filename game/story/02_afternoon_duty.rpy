@@ -78,8 +78,8 @@ label duty_stage1_loop:
             $ duty_done.add("throw_trash")
             call check_vital_jump
 
-        "Góc giải trí: Đánh đàn ống nhựa (0 phút)" if True:
-            call screen pipe_piano_screen
+        "Góc giải trí: Đánh đàn ống nhựa (+5 phút)" if True:
+            call play_pipe_piano_minigame
 
         "Góc giải trí: Chơi game máy tính (+15 phút, -10%% Stress)":
             call play_chrome_dino_minigame
@@ -153,8 +153,8 @@ label duty_stage2_loop:
             $ duty_done.add("phone_call")
             call check_vital_jump
 
-        "Góc giải trí: Đánh đàn ống nhựa (0 phút)":
-            call screen pipe_piano_screen
+        "Góc giải trí: Đánh đàn ống nhựa (+5 phút)":
+            call play_pipe_piano_minigame
 
     jump duty_stage2_loop
 
@@ -324,7 +324,7 @@ label stage_transition_choice(stage_desc, next_time_str, target_minutes, next_ph
             "stage_prompt_screen",
             prompt_fmt=_ft_prompt,
             choices=[
-                ("Góc giải trí: Đánh đàn ống nhựa (0 phút)", "piano"),
+                ("Góc giải trí: Đánh đàn ống nhựa (+5 phút)", "piano"),
                 ("Góc giải trí: Chơi game máy tính (+15 phút, -10% Stress)", "dino"),
                 ("Chuyển sang khung giờ tiếp theo ngay luôn ({})".format(next_time_str), "skip"),
             ],
@@ -332,7 +332,7 @@ label stage_transition_choice(stage_desc, next_time_str, target_minutes, next_ph
         )
 
         if _ft_choice == "piano":
-            call screen pipe_piano_screen
+            call play_pipe_piano_minigame
         elif _ft_choice == "dino":
             call play_chrome_dino_minigame
         elif _ft_choice == "skip":
