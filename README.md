@@ -19,7 +19,3 @@ Nhiệm vụ của bạn là hoàn thành các công việc trực nhật, đồ
   <img width="80%" alt="game" src="https://github.com/user-attachments/assets/bc8af09d-aad0-4599-8115-8572d8856bfb" /><br>
   <i>Game</i>
 </p>
-
-## Công dụng mỗi người trong team
-* Cow: train, tạo demo
-* Miku: phác thảo idea
