@@ -1,87 +1,148 @@
-2026-12-04 15:31:05 UTC
-Windows-11-10.0.26300-SP0
+2026-12-04 16:06:27 UTC
+Windows-10-10.0.19045-SP0
 Ren'Py 8.6.2.26112614
 
-Early init took 343 ms
-Loading error handling took 57 ms
-Loading script took 391 ms
-Loading save slot metadata took 140 ms
-Loading persistent took 0 ms
-Running init code took 266 ms
-Loading analysis data took 11 ms
-Analyze and compile ATL took 2 ms
-Reloading save slot metadata took 579 ms
-Dump and make backups took 136 ms
-Cleaning cache took 0 ms
-Making clean stores took 0 ms
-Initial gc took 52 ms
+Early init took 2727 ms
+Loading error handling took 4671 ms
+Loading script took 18524 ms
+Loading save slot metadata took 3183 ms
+Loading persistent took 521 ms
+ - Init at renpy/common/00obsolete.rpy:34 took 252 ms.
+ - Init at renpy/common/00console.rpy:126 took 2005 ms.
+ - Init at renpy/common/00textshader_ren.py:27 took 320 ms.
+ - Init at renpy/common/00updater.rpy:23 took 1034 ms.
+ - Init at renpy/common/00library.rpy:438 took 626 ms.
+Running init code took 6339 ms
+Loading analysis data took 468 ms
+Analyze and compile ATL took 31 ms
+Reloading save slot metadata took 495 ms
+Backing up script files to 'C:\\Users\\nguye\\AppData\\Roaming/RenPy/backups\\game_noel':
+Dump and make backups took 1112 ms
+Cleaning cache took 6 ms
+Making clean stores took 6 ms
+Initial gc took 1956 ms
 nvdrs: Loaded, about to disable thread optimizations.
-nvdrs: Disabled thread optimizations.
-Creating interface object took 386 ms
-Init translation took 0 ms
-Cleaning stores took 0 ms
-Load screen analysis took 18 ms
-Analyze screens took 1 ms
-Save screen analysis took 0 ms
+nvdrs: b"Couldn't load nvlib." (can be ignored)
+Creating interface object took 21 ms
+Init translation took 1 ms
+Cleaning stores took 1 ms
+Load screen analysis took 3 ms
+Analyze screens took 41 ms
+Save screen analysis took 47 ms
 Save pyanalysis took 0 ms
-Save bytecode took 0 ms
-Running _start took 1 ms
-Interface start took 1454 ms
+Save bytecode took 166 ms
+Running _start took 29 ms
+Interface start took 7597 ms
 
 Initializing gl2 renderer:
-primary display bounds: (0, 0, 1920, 1080)
+primary display bounds: (0, 0, 1366, 768)
 swap interval: 1 frames
 Requesting OpenGL 3.3.
 Windowed mode.
-Vendor: 'NVIDIA Corporation'
-Renderer: 'NVIDIA GeForce RTX 5050 Laptop GPU/PCIe/SSE2'
-Version: '4.6.0 NVIDIA 616.87'
-Shading language version: '4.60 NVIDIA'
-Display Info: <Info({'bitsize': 32, 'bytesize': 4, 'masks': (16711680, 65280, 255, 0), 'shifts': (16, 8, 0, 0), 'losses': (0, 0, 0, 8), 'current_w': 1920, 'current_h': 1080, 'refresh_rate': 144.0, 'hw': False, 'wm': True, 'video_mem': 268435456, 'blit_hw': False, 'blit_hw_CC': False, 'blit_hw_A': False, 'blit_sw': False, 'blit_sw_CC': False, 'blit_sw_A': False})>
+Vendor: 'ATI Technologies Inc.'
+Renderer: 'AMD Radeon(TM) Graphics'
+Version: '4.6.0 Compatibility Profile Context 25.8.1.250617'
+Shading language version: '4.60'
+Display Info: <Info({'bitsize': 32, 'bytesize': 4, 'masks': (16711680, 65280, 255, 0), 'shifts': (16, 8, 0, 0), 'losses': (0, 0, 0, 8), 'current_w': 1366, 'current_h': 768, 'refresh_rate': 40.0, 'hw': False, 'wm': True, 'video_mem': 268435456, 'blit_hw': False, 'blit_hw_CC': False, 'blit_hw_A': False, 'blit_sw': False, 'blit_sw_CC': False, 'blit_sw_A': False})>
 Emitting shaders as GLSL 330.
-Screen sizes: virtual=(1920, 1080) physical=(1733, 975) drawable=(1733, 975)
+Screen sizes: virtual=(1920, 1080) physical=(1366, 715) drawable=(1366, 715)
 Maximum texture size: 4096x4096
-Screen sizes: virtual=(1920, 1080) physical=(1733, 975) drawable=(1733, 975)
+Screen sizes: virtual=(1920, 1080) physical=(1366, 715) drawable=(1366, 715)
 Maximum texture size: 4096x4096
-Screen sizes: virtual=(1920, 1080) physical=(1733, 975) drawable=(1733, 975)
+
+Full traceback:
+  File "game/story/02_afternoon_duty.rpy", line 172, in script call
+    call run_tree_timing_minigame("tree")
+  File "game/minigames/mg_star_timing.rpy", line 11, in script
+    $ _hit = renpy.call_screen(
+  File "renpy/ast.py", line 1230, in execute
+    renpy.python.py_exec_bytecode(self.code.bytecode, self.hide, store=self.store)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "renpy/python.py", line 1262, in py_exec_bytecode
+    exec(bytecode, globals, locals)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "game/minigames/mg_star_timing.rpy", line 11, in <module>
+    $ _hit = renpy.call_screen(
+             ~~~~~~~~~~~~~~~~~^
+        "timing_bar_screen",
+        ^^^^^^^^^^^^^^^^^^^^
+    ...<6 lines>...
+        fails=_fails,
+        ^^^^^^^^^^^^^
+    )
+    ^
+  File "renpy/exports/statementexports.py", line 327, in call_screen
+    renpy.exports.show_screen(_screen_name, *args, _transient=True, **kwargs)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "renpy/display/screen.py", line 1378, in show_screen
+    raise ScreenNotFound(name[0])
+renpy.display.screen.ScreenNotFound: Screen 'timing_bar_screen' is not known.
+
+While running game code:
+  File "game/story/02_afternoon_duty.rpy", line 172, in script call
+    call run_tree_timing_minigame("tree")
+  File "game/minigames/mg_star_timing.rpy", line 11, in script
+    $ _hit = renpy.call_screen(
+  File "game/minigames/mg_star_timing.rpy", line 11, in <module>
+    $ _hit = renpy.call_screen(
+             ~~~~~~~~~~~~~~~~~^
+        "timing_bar_screen",
+        ^^^^^^^^^^^^^^^^^^^^
+    ...<6 lines>...
+        fails=_fails,
+        ^^^^^^^^^^^^^
+    )
+    ^
+renpy.display.screen.ScreenNotFound: Screen 'timing_bar_screen' is not known.
+Screen sizes: virtual=(1920, 1080) physical=(1366, 715) drawable=(1366, 715)
 Maximum texture size: 4096x4096
-Screen sizes: virtual=(1920, 1080) physical=(1733, 975) drawable=(1733, 975)
+Screen sizes: virtual=(1920, 1080) physical=(1366, 715) drawable=(1366, 715)
 Maximum texture size: 4096x4096
-Screen sizes: virtual=(1920, 1080) physical=(1733, 975) drawable=(1733, 975)
+Screen sizes: virtual=(1920, 1080) physical=(1366, 715) drawable=(1366, 715)
 Maximum texture size: 4096x4096
-Screen sizes: virtual=(1920, 1080) physical=(1733, 975) drawable=(1733, 975)
+Resetting cache.
+Early init took 42 ms
+Loading error handling took 89 ms
+Loading script took 447 ms
+Loading save slot metadata took 66 ms
+Loading persistent took 0 ms
+Running init code took 112 ms
+Loading analysis data took 10 ms
+Analyze and compile ATL took 4 ms
+Reloading save slot metadata took 43 ms
+Backing up script files to 'C:\\Users\\nguye\\AppData\\Roaming/RenPy/backups\\game_noel':
+Dump and make backups took 105 ms
+Cleaning cache took 0 ms
+Making clean stores took 1 ms
+Initial gc took 304 ms
+Creating interface object took 0 ms
+Init translation took 1 ms
+Cleaning stores took 0 ms
+Load screen analysis took 2 ms
+Analyze screens took 26 ms
+Save screen analysis took 27 ms
+Save pyanalysis took 0 ms
+Save bytecode took 47 ms
+Running _start took 2 ms
+Failed to get Prism default voice for UIA: Prism could not get the current voice for UIA.
+Interface start took 1095 ms
+
+Initializing gl2 renderer:
+primary display bounds: (0, 0, 1366, 768)
+swap interval: 1 frames
+Requesting OpenGL 3.3.
+Windowed mode.
+Vendor: 'ATI Technologies Inc.'
+Renderer: 'AMD Radeon(TM) Graphics'
+Version: '4.6.0 Compatibility Profile Context 25.8.1.250617'
+Shading language version: '4.60'
+Display Info: <Info({'bitsize': 32, 'bytesize': 4, 'masks': (16711680, 65280, 255, 0), 'shifts': (16, 8, 0, 0), 'losses': (0, 0, 0, 8), 'current_w': 1366, 'current_h': 768, 'refresh_rate': 40.0, 'hw': False, 'wm': True, 'video_mem': 268435456, 'blit_hw': False, 'blit_hw_CC': False, 'blit_hw_A': False, 'blit_sw': False, 'blit_sw_CC': False, 'blit_sw_A': False})>
+Emitting shaders as GLSL 330.
+Screen sizes: virtual=(1920, 1080) physical=(1366, 715) drawable=(1366, 715)
 Maximum texture size: 4096x4096
-Screen sizes: virtual=(1920, 1080) physical=(1733, 975) drawable=(1733, 975)
+Screen sizes: virtual=(1920, 1080) physical=(1366, 715) drawable=(1366, 715)
 Maximum texture size: 4096x4096
-Screen sizes: virtual=(1920, 1080) physical=(1733, 975) drawable=(1733, 975)
-Maximum texture size: 4096x4096
-Screen sizes: virtual=(1920, 1080) physical=(1733, 975) drawable=(1733, 975)
-Maximum texture size: 4096x4096
-Screen sizes: virtual=(1920, 1080) physical=(1733, 975) drawable=(1733, 975)
-Maximum texture size: 4096x4096
-Screen sizes: virtual=(1920, 1080) physical=(1733, 975) drawable=(1733, 975)
-Maximum texture size: 4096x4096
-Screen sizes: virtual=(1920, 1080) physical=(1733, 975) drawable=(1733, 975)
-Maximum texture size: 4096x4096
-Screen sizes: virtual=(1920, 1080) physical=(1733, 975) drawable=(1733, 975)
-Maximum texture size: 4096x4096
-Screen sizes: virtual=(1920, 1080) physical=(1733, 975) drawable=(1733, 975)
-Maximum texture size: 4096x4096
-Screen sizes: virtual=(1920, 1080) physical=(1733, 975) drawable=(1733, 975)
-Maximum texture size: 4096x4096
-Screen sizes: virtual=(1920, 1080) physical=(1733, 975) drawable=(1733, 975)
-Maximum texture size: 4096x4096
-Screen sizes: virtual=(1920, 1080) physical=(1733, 975) drawable=(1733, 975)
-Maximum texture size: 4096x4096
-Screen sizes: virtual=(1920, 1080) physical=(1733, 975) drawable=(1733, 975)
-Maximum texture size: 4096x4096
-Screen sizes: virtual=(1920, 1080) physical=(1733, 975) drawable=(1733, 975)
-Maximum texture size: 4096x4096
-Screen sizes: virtual=(1920, 1080) physical=(1733, 975) drawable=(1733, 975)
-Maximum texture size: 4096x4096
-Screen sizes: virtual=(1920, 1080) physical=(1733, 975) drawable=(1733, 975)
-Maximum texture size: 4096x4096
-Screen sizes: virtual=(1920, 1080) physical=(1733, 975) drawable=(1733, 975)
-Maximum texture size: 4096x4096
-Screen sizes: virtual=(1920, 1080) physical=(1733, 975) drawable=(1733, 975)
-Maximum texture size: 4096x4096
+Cleaning stores took 9 ms
+Load screen analysis took 159 ms
+Analyze screens took 0 ms
+Running _start took 39 ms
