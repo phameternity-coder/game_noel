@@ -39,7 +39,7 @@
 
 ## 3. Quy tắc Bảo Toàn Logic & Kịch Bản
 1. **Không tự ý đổi tên `label` và `screen` cốt lõi:**
-   - Giữ nguyên: `start`, `check_vital_jump`, `intro_morning`, `afternoon_duty_start`, `night_explore_start`, `night_explore_loop`, `run_curse_quiz`, `run_tree_timing_minigame`, và 7 label kết cục (`ending_true`, `ending_survival`, `ending_late`, `ending_bad`, `ending_stress`, `ending_hunger`, `ending_hidden`).
+   - Giữ nguyên: `start`, `check_vital_jump`, `intro_morning`, `afternoon_duty_start`, `night_explore_start`, `night_explore_loop`, `run_curse_quiz`, `run_tree_timing_minigame`, và 6 label kết cục (`ending_true`, `ending_survival`, `ending_bad`, `ending_stress`, `ending_hunger`, `ending_hidden`).
 2. **Bảo toàn cơ chế sinh tồn & điều kiện Ending:**
    - Không xóa các lời gọi `$ add_time(...)`, `$ change_stress(...)`, `$ change_hunger(...)`, `call check_vital_jump` khi chỉnh sửa lời thoại trong `game/story/*.rpy`.
    - Giữ nguyên 3 mã vật phẩm ẩn (`key_id_card`, `key_exam_5`, `key_sedative`), mã cổng `2512`, và điều kiện Hidden Ending (`cleaned_star` + 4 môn chính + 3 vật phẩm ẩn + `stress >= 65`).

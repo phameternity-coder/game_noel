@@ -28,3 +28,4 @@
 
 # Keystore files used for signing Android apps.
 /*.keystore
+log.txt
