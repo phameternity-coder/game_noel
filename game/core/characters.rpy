@@ -1,11 +1,28 @@
-## Khai báo nhân vật, phím tắt VN và ảnh CG/Sprite động
+## Khai báo nhân vật, âm thanh chạy chữ, phím tắt VN và ảnh CG/Sprite động
 
-define mc = Character("Bạn", color="#90e0ef")
-define gv = Character("Thầy giáo", color="#ffb703")
-define ban = Character("Bạn Cùng Bàn", color="#8ecae6")
-define ai_do = Character("???", color="#e63946", what_italic=True)
-define hs_moi = Character("Học sinh nào đó", color="#a8dadc")
-define sys = Character("Hệ Thống", color="#ffd166")
+init -1 python:
+    renpy.music.register_channel("textbleep", mixer="sfx", loop=True)
+
+    def _make_bleep_cb(bleep_name):
+        def _cb(event, interact=True, **kwargs):
+            if event in ("slow_done", "end"):
+                renpy.music.stop(channel="textbleep")
+                return
+            if not interact or event != "show":
+                return
+            if preferences.text_cps > 0 and not renpy.is_skipping():
+                path = resolve_asset("audio/sfx/textbleep/{}".format(bleep_name), AUDIO_EXTS)
+                if path:
+                    renpy.music.play(path, channel="textbleep", loop=True)
+        return _cb
+
+define mc = Character("Bạn", color="#90e0ef", callback=_make_bleep_cb("main_say"))
+define gv = Character("Thầy giáo", color="#ffb703", callback=_make_bleep_cb("teacher"))
+define ban = Character("Bạn Cùng Bàn", color="#8ecae6", callback=_make_bleep_cb("friend"))
+define ai_do = Character("???", color="#e63946", what_italic=True, callback=_make_bleep_cb("ghost"))
+define hs_moi = Character("Học sinh nào đó", color="#a8dadc", callback=_make_bleep_cb("new_student"))
+define sys = Character("Hệ Thống", color="#ffd166", callback=_make_bleep_cb("chung"))
+define narrator = Character(kind=_narrator, callback=_make_bleep_cb("main_think"))
 
 init python:
     if "K_z" not in config.keymap["dismiss"]:
