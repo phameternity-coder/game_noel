@@ -47,10 +47,12 @@ Cần 3 phiên bản màu sắc đặt **trùng tên file** trong 3 thư mục:
 Chụp người thật trên phông trơn, tách nền xuất `.png` hoặc `.webp` trong suốt:
 
 * `teacher_angry.png` — Thầy Giám Thị cau có, chỉ tay
+* `teacher_cross.png` — Thầy Giám Thị đứng khoanh tay nghe giải thích
 * `friend_normal.png` — Bạn Cùng Bàn bình thường
 * `friend_mad.png` — Bạn Cùng Bàn cay cú (nếu chọn đổ thừa LC3)
 * `friend_serious.png` — Bạn Cùng Bàn nghiêm túc kể lời đồn
-* `ghost_crying.png` — "Ai đó" ôm đề cương (đã giảm bão hòa/viền mờ)
+* `ghost_crying.png` — "Ai đó" ôm đề cương (lúc xuất hiện bình thường)
+* `ghost_jumpscare.png` — "Ai đó" hù dọa người chơi (lúc jumpscare)
 * `ghost_smile.png` — "Ai đó" mỉm cười tan thành tuyết (Hidden Ending)
 * `new_student_normal.png` — Học sinh mới ở Epilogue 1 năm sau
 

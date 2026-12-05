@@ -251,12 +251,14 @@ label duty_stage3_intro:
 label midnight_late_penalty:
     $ unfinished_duty_penalty = True
     $ play_sfx_safe("scream_noise_high")
+    show ghost jumpscare at center with vpunch
     if not persistent.reduce_motion:
         show layer master at stress_shake_heavy
     ai_do "MÀY LƯỜI BIẾNG GIỐNG HỆT BỌN CHÚNG!!"
     $ change_stress(50)
     $ change_hunger(-25)
     "00:00 đã điểm mà cây thông vẫn chưa hoàn thiện! Tiếng thét chói tai vang sát bên tai bạn khiến tim muốn ngừng đập!"
+    hide ghost with dissolve
     call check_vital_jump
     jump midnight_transformation
 

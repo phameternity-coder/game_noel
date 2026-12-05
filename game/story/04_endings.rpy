@@ -157,9 +157,8 @@ label ending_hidden:
     mc "Đủ rồi... Cậu đã làm rất tốt. Hãy nghỉ ngơi đi, từ giờ... để tôi làm thay cậu."
 
     show ghost smile at center with dissolve
-    hide ghost crying
     "Bóng ma sững sờ ngước lên. Cơ thể \"Ai đó\" dần tan biến thành những hạt tuyết lấp lánh, cuốn bay ra ngoài cửa sổ đón ánh bình minh."
-    hide ghost smile with dissolve
+    hide ghost with dissolve
 
     scene cg ending_hidden with dissolve
     "Căn phòng sáng bừng lên trong vài giây rồi đột ngột vụt tắt đen ngòm. Bạn đứng chôn chân trong bóng tối, khóe miệng khẽ cong lên, đôi mắt ánh lên sắc đỏ rực..."

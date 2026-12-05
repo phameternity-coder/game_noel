@@ -32,21 +32,24 @@ label intro_morning:
         "Thành thật nhận lỗi":
             $ morning_choice = 1
             $ change_stress(10)
+            show teacher cross at center with dissolve
             mc "Dạ em xin lỗi thầy, tối qua em ôn bài khuya quá nên lỡ thiếp đi..."
             gv "Thái độ nhận lỗi được, nhưng kỷ luật vẫn là kỷ luật. Chiều nay ở lại trực nhật và trang trí cây thông Noel ở phòng STEM cho tôi!"
 
         "Cố cãi ráng giữ sĩ diện":
             $ morning_choice = 2
             $ change_stress(5)
+            show teacher cross at center with dissolve
             mc "Dạ không phải ngủ đâu thầy, em đang nhắm mắt để tập trung suy nghĩ bài toán thôi ạ!"
             gv "Lý sự giỏi lắm! Vậy chiều nay ở lại phòng STEM vừa trực nhật vừa trang trí cây thông mà suy nghĩ tiếp nhé!"
 
         "Đổ thừa cho bạn ngồi cạnh":
             $ morning_choice = 3
+            show teacher cross at center with dissolve
             mc "Dạ tại bạn bên cạnh nói nhiều quá nên em bị nhức đầu, gục xuống một lát thôi ạ..."
             gv "Giỏi quá? Vậy chiều nay hai bạn ở lại phòng STEM trực nhật đi."
 
-    hide teacher angry with dissolve
+    hide teacher with dissolve
 
     ## Cảnh ra về lúc trưa tại cổng/sân trường
     scene cg noon_gate with dissolve

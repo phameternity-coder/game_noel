@@ -15,10 +15,12 @@ init python:
 
 ## Sprites người thật (CLB đóng) — tự động lấy ảnh thật nếu có
 image teacher angry = DynamicDisplayable(_dyn_sprite, "teacher", "angry", "Thầy Giám Thị", "#ffb703")
+image teacher cross = DynamicDisplayable(_dyn_sprite, "teacher", "cross", "Thầy Giám Thị (Khoanh tay)", "#ffb703")
 image friend normal = DynamicDisplayable(_dyn_sprite, "friend", "normal", "Bạn Cùng Bàn", "#8ecae6")
 image friend mad = DynamicDisplayable(_dyn_sprite, "friend", "mad", "Bạn Cùng Bàn (Cay cú)", "#f77f00")
 image friend serious = DynamicDisplayable(_dyn_sprite, "friend", "serious", "Bạn Cùng Bàn (Nghiêm túc)", "#a8dadc")
 image ghost crying = DynamicDisplayable(_dyn_sprite, "ghost", "crying", "??? (Linh hồn năm xưa)", "#e63946")
+image ghost jumpscare = DynamicDisplayable(_dyn_sprite, "ghost", "jumpscare", "??? (Hù dọa)", "#e63946")
 image ghost smile = DynamicDisplayable(_dyn_sprite, "ghost", "smile", "??? (Mỉm cười tan biến)", "#cbd5e1")
 image new_student normal = DynamicDisplayable(_dyn_sprite, "new_student", "normal", "Học Sinh Mới", "#a8dadc")
 
