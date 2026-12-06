@@ -1,6 +1,9 @@
 ## Hệ thống giải lời nguyền môn học (Đếm ngược theo Stress + Hỗ trợ Phao thi)
 
 init python:
+    import random
+    import re
+
     def calc_quiz_ingame_cost(total_seconds, remaining_seconds):
         """Quy đổi % thời gian thực đã trôi qua sang (phút trong game, hunger giảm)."""
         if total_seconds <= 0:
@@ -13,6 +16,57 @@ init python:
         if elapsed_pct <= 50.0:
             return 30, -10
         return 45, -20
+
+    def _clean_question_prefix(q_text):
+        """Bỏ tiền tố 'Môn X/Y:' hoặc 'Ngữ Văn:' gắn cứng để hiển thị 'Câu i/total:' động."""
+        return re.sub(
+            r'^(?:Ngữ Văn|Tiếng Anh|Lịch Sử|Toán Học|Vật Lý|Hóa Học|Sinh Học|Địa Lý|Tin Học|KT-PL|Công nghệ(?:\s*-\s*[^:]+)?|Bài nháp STEM)\s*(?:\d+/\d+\s*)?:\s*',
+            '',
+            q_text,
+        )
+
+    def select_quiz_questions(subject_id, sample_size=5):
+        """Chọn ngẫu nhiên 5 câu theo tỉ lệ (2 dễ, 2 vừa, 1 khó) và trộn ngẫu nhiên thứ tự."""
+        pool = QUIZ_BANK.get(subject_id, [])
+        if subject_id == "stem_tutorial" or len(pool) <= sample_size:
+            selected = []
+            for q in pool:
+                q_copy = dict(q)
+                q_copy["q"] = _clean_question_prefix(q_copy["q"])
+                selected.append(q_copy)
+            return selected
+
+        buckets = {"easy": [], "medium": [], "hard": []}
+        for idx, q in enumerate(pool):
+            lvl = q.get("level", "medium")
+            if lvl not in buckets:
+                lvl = "medium"
+            buckets[lvl].append(idx)
+
+        target_counts = (("easy", 2), ("medium", 2), ("hard", 1))
+        chosen_indices = []
+        for lvl, need in target_counts:
+            avail = buckets[lvl]
+            take = min(need, len(avail))
+            if take > 0:
+                chosen_indices.extend(random.sample(avail, take))
+
+        # Fallback nếu môn nào chưa phân đủ câu theo từng mức độ
+        if len(chosen_indices) < sample_size:
+            chosen_set = set(chosen_indices)
+            remaining = [i for i in range(len(pool)) if i not in chosen_set]
+            need_more = min(sample_size - len(chosen_indices), len(remaining))
+            if need_more > 0:
+                chosen_indices.extend(random.sample(remaining, need_more))
+
+        random.shuffle(chosen_indices)
+
+        selected = []
+        for idx in chosen_indices:
+            q_copy = dict(pool[idx])
+            q_copy["q"] = _clean_question_prefix(q_copy["q"])
+            selected.append(q_copy)
+        return selected
 
 screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score, eliminated, hint_shown):
     modal True
@@ -56,7 +110,7 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
                 background "#121b23"
                 padding (26, 22)
                 xfill True
-                text q_data["q"] size 28 color "#f3efe6" substitute False
+                text "Câu {}/{}: {}".format(q_index + 1, total_q, q_data["q"]) size 28 color "#f3efe6" substitute False
 
             if hint_shown:
                 frame:
@@ -115,7 +169,7 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
 label run_curse_quiz(subject_id):
     python:
         import random
-        _questions = QUIZ_BANK.get(subject_id, [])
+        _questions = select_quiz_questions(subject_id, 5)
         _total_q = len(_questions)
         _q_time = 9999 if subject_id == "stem_tutorial" else get_quiz_realtime_seconds()
         _total_q_time = _q_time

@@ -1,4 +1,10 @@
 {
+    "files.associations": {
+        "*.rpy": "renpy"
+    },
+    "python.analysis.exclude": [
+        "**/*.rpy"
+    ],
     "files.exclude": {
         "**/*.rpyc": true,
         "**/*.rpa": true,
