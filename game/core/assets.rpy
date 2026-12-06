@@ -15,7 +15,7 @@ init -2 python:
                 return candidate
         return None
 
-    def make_bg_placeholder(room_id, room_name, cur_phase, note=""):
+    def make_bg_placeholder(room_id, room_name, cur_phase, note="", fb_id=None):
         palettes = {
             "morning": ("#2b3d4f", "#e9c46a", "PHA BUỔI SÁNG — ÁNH SÁNG LỚP HỌC"),
             "afternoon": ("#4a2c18", "#f4a261", "PHA CHIỀU TỐI (17h-18h30) — HOÀNG HÔN ẤM"),
@@ -25,6 +25,8 @@ init -2 python:
         bg_hex, accent_hex, phase_title = palettes.get(cur_phase, palettes["afternoon"])
         target_folder = "morning" if cur_phase == "morning" else cur_phase
         hint_path = "game/images/bg/{}/{}.webp".format(target_folder, room_id)
+        if fb_id:
+            hint_path += "  (hoặc ảnh chung: {}.webp)".format(fb_id)
 
         children = [
             Solid(bg_hex, xysize=(1920, 1080)),
@@ -60,15 +62,14 @@ init -2 python:
         folder = "afternoon" if p == "morning" else p
         lookup_id = store.stem_view if room_id == "R57" else room_id
         real_path = resolve_asset("images/bg/{}/{}".format(folder, lookup_id), IMAGE_EXTS)
-        if not real_path and room_id in store.ROOMS:
-            fb = store.ROOMS[room_id].get("bg_fallback")
-            if fb:
-                real_path = resolve_asset("images/bg/{}/{}".format(folder, fb), IMAGE_EXTS)
+        fb = store.ROOMS[room_id].get("bg_fallback") if room_id in store.ROOMS else None
+        if not real_path and fb:
+            real_path = resolve_asset("images/bg/{}/{}".format(folder, fb), IMAGE_EXTS)
         if real_path:
             return Transform(real_path, xysize=(1920, 1080), fit="cover")
         meta = store.ROOMS.get(room_id) or store.PLACES.get(room_id) or {"name": lookup_id, "note": ""}
         note = meta.get("photo_note") or meta.get("note", "")
-        return make_bg_placeholder(lookup_id, meta.get("name", lookup_id), p, note)
+        return make_bg_placeholder(lookup_id, meta.get("name", lookup_id), p, note, fb_id=fb)
 
     def get_cg_displayable(cg_id, title, desc, cur_phase="morning"):
         real_path = resolve_asset("images/cg/{}".format(cg_id), IMAGE_EXTS)

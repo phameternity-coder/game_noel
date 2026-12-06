@@ -531,8 +531,8 @@ init -1 python:
             "R48": ("Phòng Vi tính Dãy B", "Dãy B", "locked_forever", (0.376, 0.646), None),
             "R49": ("Thư viện Dãy B", "Dãy B", "locked_forever", (0.376, 0.562), None),
             "R50": ("Hội trường B (KT-PL)", "Dãy B", "no_interior_curse", (0.376, 0.436), None),
-            "R51": ("Khu vệ sinh Dãy C", "Dãy D", "always_open", (0.105, 0.781), "wc_common"),
-            "R52": ("Khu vệ sinh Dãy D", "Dãy D", "always_open", (0.106, 0.188), "wc_common"),
+            "R51": ("Khu vệ sinh Dãy C", "Dãy D", "always_open", (0.105, 0.781), "PD1"),
+            "R52": ("Khu vệ sinh Dãy D", "Dãy D", "always_open", (0.106, 0.188), None),
             "R53": ("Đại Thính Đường (Toán)", "Dãy trên", "unlock_by_subject", (0.268, 0.188), None),
             "R54": ("Cổng Phụ", "Dãy trên", "door_only", (0.405, 0.153), None),
             "R55": ("Phòng Thí nghiệm Hóa", "Dãy trên", "unlock_by_subject", (0.516, 0.200), None),
@@ -540,7 +540,7 @@ init -1 python:
             "R57": ("Phòng STEM", "Dãy trên", "always_open", (0.586, 0.178), "R57_1"),
             "R58": ("Phòng Thí nghiệm Lý", "Dãy trên", "unlock_by_subject", (0.518, 0.178), None),
             "R59": ("Thư viện Dãy trên (Ngữ Văn)", "Dãy trên", "unlock_by_subject", (0.713, 0.178), None),
-            "R60": ("Khu vệ sinh Dãy A", "Cổng & Dãy A", "always_open", (0.893, 0.189), "wc_common"),
+            "R60": ("Khu vệ sinh Dãy A", "Cổng & Dãy A", "always_open", (0.893, 0.189), None),
         }
         for rid, (rname, rzone, raccess, rpos, rfb) in special_rooms.items():
             rooms[rid] = {

@@ -32,9 +32,9 @@ Cần 3 phiên bản màu sắc đặt **trùng tên file** trong 3 thư mục t
 | `R56.webp` | Phòng Thí nghiệm Sinh | Phòng giải lời nguyền Sinh Học |
 | `R58.webp` | Phòng Thí nghiệm Lý | Phòng giải lời nguyền Vật Lý & có 1 phao cứu sinh |
 | `R59.webp` | Thư viện Dãy trên (Ngữ Văn) | Giải Ngữ Văn & chứa **Bài kiểm tra 5 điểm** |
+| `R52.webp`, `R60.webp` | Khu vệ sinh Dãy D & Dãy A | Ảnh riêng từng khu WC (còn `R51` dùng chung ảnh với `PD1`) |
 | `classroom_a.webp` | Ảnh lớp học Dãy A dùng chung | Fallback tự động cho `R01..R11` (có thể chụp riêng `R03.webp`, `R08.webp` nếu muốn) |
 | `classroom_c.webp` | Ảnh lớp học Dãy C dùng chung | Fallback tự động cho `R14..R23, R25..R26` |
-| `wc_common.webp` | Ảnh khu WC dùng chung | Fallback tự động cho 3 khu WC (`R51`, `R52`, `R60` — có thể chụp riêng từng mã) |
 
 > **Các phòng đóng/chưa vào nội thất (`R27..R31`, `R41..R50`):** `R27..R31` (Dãy D) và `R41..R49` (Dãy B) luôn khóa suốt game; riêng `R50` (Hội trường B - KTPL) đứng giải lời nguyền ngay bên ngoài tại `PB5` nên chưa bắt buộc chụp bên trong.
 
