@@ -92,7 +92,7 @@ init -2 python:
     def get_sprite_displayable(char_id, expr, label_text, color_hex):
         real_path = resolve_asset("images/sprites/{}_{}".format(char_id, expr), IMAGE_EXTS)
         if real_path:
-            return Transform(real_path, ysize=840, fit="contain")
+            return Transform(real_path, xysize=(1400, 840), fit="contain")
         return Frame(
             VBox(
                 Solid(color_hex, xysize=(380, 10)),

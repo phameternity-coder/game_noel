@@ -39,7 +39,9 @@ image friend serious = DynamicDisplayable(_dyn_sprite, "friend", "serious", "B�
 image ghost crying = DynamicDisplayable(_dyn_sprite, "ghost", "crying", "??? (Linh hồn năm xưa)", "#e63946")
 image ghost jumpscare = DynamicDisplayable(_dyn_sprite, "ghost", "jumpscare", "??? (Hù dọa)", "#e63946")
 image ghost smile = DynamicDisplayable(_dyn_sprite, "ghost", "smile", "??? (Mỉm cười tan biến)", "#cbd5e1")
-image new_student normal = DynamicDisplayable(_dyn_sprite, "new_student", "normal", "Học Sinh Mới", "#a8dadc")
+image new_student sad = DynamicDisplayable(_dyn_sprite, "new_student", "sad", "Học Sinh Mới (Bị la)", "#a8dadc")
+image new_student look = DynamicDisplayable(_dyn_sprite, "new_student", "look", "Học Sinh Mới (Ngán ngẩm)", "#a8dadc")
+image new_student vuon_vai = DynamicDisplayable(_dyn_sprite, "new_student", "vuon_vai", "Học Sinh Mới (Vươn vai)", "#a8dadc")
 
 ## Event CGs & Ending CGs
 image cg morning_desk = DynamicDisplayable(_dyn_cg, "morning_desk", "Cảnh 1: Mơ màng tỉnh giấc", "Mặt bàn học mờ ảo lúc ngủ gật trong giờ ôn thi.", "morning")
@@ -50,3 +52,11 @@ image cg ending_true = DynamicDisplayable(_dyn_cg, "ending_true", "TRUE ENDING �
 image cg ending_survival = DynamicDisplayable(_dyn_cg, "ending_survival", "SURVIVAL ENDING — Sống sót qua đêm", "Kịp ra khỏi trường, vượt qua các môn chính nhưng còn vài môn bỏ lỡ.", "morning")
 image cg ending_bad = DynamicDisplayable(_dyn_cg, "ending_bad", "BAD ENDING — Mắc kẹt vĩnh viễn", "06h45 trong làn sương đỏ sẫm. Bàn tay lạnh ngắt đặt lên vai...", "horror")
 image cg ending_hidden = DynamicDisplayable(_dyn_cg, "ending_hidden", "HIDDEN ENDING — Người gác đêm mới", "Linh hồn năm xưa tan thành tuyết. Đôi mắt bạn ánh lên sắc đỏ...", "horror")
+image cg epilogue_stairs_b = DynamicDisplayable(_dyn_cg, "epilogue_stairs_b", "Epilogue: Trước cầu thang Dãy B", "Khung cảnh buổi sáng trước cầu thang Dãy B.", "morning")
+image cg epilogue_stem_front = DynamicDisplayable(_dyn_cg, "epilogue_stem_front", "Epilogue: Trước dãy phòng STEM", "Buổi chiều muộn trước dãy phòng STEM.", "afternoon")
+
+transform epilogue_left:
+    xpos 0.25 xanchor 0.5 ypos 1.0 yanchor 1.0
+
+transform epilogue_right:
+    xpos 0.75 xanchor 0.5 ypos 1.0 yanchor 1.0

@@ -160,8 +160,8 @@ init -1 python:
         ),
         "hidden_end": (
             "Vòng lặp đêm Giáng sinh",
-            "Chiếc gương bụi trên đỉnh cây thông, 3 kỷ vật bị bỏ quên và tâm trí bất ổn có thể mở ra một ngã rẽ khác ngay trước cánh cổng...",
-            "Mở khóa và hoàn thành Hidden Ending — quay lưng với lối thoát để trở thành người gác đêm mới.",
+            "Khi mọi lời nguyền trong trường đều đã bị phá giải, thử quay lại nơi mọi thứ bắt đầu thay vì bước qua cánh cổng...",
+            "Mở khóa và hoàn thành Hidden Ending (giải đủ 4 môn chính + 8 môn phụ và quay lại phòng STEM).",
         ),
         "scholar": (
             "Bác học tương lai",
@@ -366,8 +366,6 @@ init -1 python:
 
     def can_trigger_hidden_ending():
         return (
-            store.cleaned_star
-            and count_mandatory_solved() >= 4
-            and len(store.found_hidden_items) >= 3
-            and store.stress >= 65
+            count_mandatory_solved() >= 4
+            and count_electives_solved() >= 8
         )

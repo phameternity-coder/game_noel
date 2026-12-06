@@ -145,11 +145,7 @@ label ending_hidden:
     $ hud_visible = False
     hide screen survival_hud
     $ unlock_achievement("hidden_end")
-    $ current_room = "R02"
-
-    scene expression get_room_bg("R02") with dissolve
-    "Bạn quay lưng lại với lối thoát duy nhất, chậm rãi bước ngược lên cầu thang Dãy Phòng Bộ Môn Tầng 2."
-    "Bầu không khí tĩnh lặng đến rợn người, chỉ còn tiếng bước chân nặng nề của chính bạn vang vọng dọc hành lang."
+    $ current_room = "R01"
 
     scene expression get_room_bg("R01") with dissolve
     show ghost crying at center, ghost_fade
@@ -168,14 +164,26 @@ label ending_hidden:
     $ play_bgm_safe("morning_lofi")
     sys "Giáng Sinh năm 20##..."
 
-    scene cg morning_teacher with dissolve
-    gv "Trò kia! Chiều nay ở lại trực nhật và trang trí cây thông phòng STEM cho tôi!"
+    scene cg epilogue_stairs_b with dissolve
+    show teacher angry at epilogue_left with dissolve
+    show new_student sad at epilogue_right with dissolve
+    gv "Này trò kia! Cậu lại ngủ gật trong giờ của tôi lần thứ 7749 rồi đấy hả?!"
+    hs_moi "Dạ em xin lỗi thầy... tối qua em thức khuya ôn bài nên lỡ thiếp đi..."
+    show teacher cross at epilogue_left with dissolve
+    gv "Lần nào cũng lấy lý do đó! Chiều nay cậu ở lại trực nhật và trang trí cây thông Noel ở phòng STEM cho tôi!"
+    hide teacher with dissolve
+    hide new_student with dissolve
 
     $ phase = "afternoon"
-    scene expression get_room_bg("R01") with dissolve
-    show new_student normal at center with dissolve
-    hs_moi "Ủa... sao bước vào phòng này tự nhiên thấy lạnh sống lưng vậy nè..."
-    "Phía sau cậu học sinh mới, từ trong góc tối sau cây thông Noel, một bóng người quen thuộc khẽ nở nụ cười đáng sợ..."
+    $ play_bgm_safe("aternoon")
+    scene cg epilogue_stem_front with dissolve
+    show new_student look at center with dissolve
+    "Buổi chiều muộn trước dãy phòng STEM, ánh hoàng hôn phủ vàng cả hành lang vắng lặng."
+    hs_moi "Haizz... nhìn đống việc trực nhật này ngán ngẫm thật sự..."
+    show new_student vuon_vai at center with dissolve
+    "Cậu học sinh mới vươn vai một cái thật dài."
+    hs_moi "Thôi, bắt đầu dọn dẹp nhanh cho xong. Xong sớm nghỉ sớm!"
+    "Phía sau cánh cửa phòng STEM khép hờ trong bóng tối, một bóng người quen thuộc khẽ nở nụ cười đáng sợ..."
 
     call screen ending_summary_screen("HIDDEN ENDING", "Vòng lặp đêm Giáng sinh — Bạn đã trở thành người gác đêm mới.", "#e63946")
     $ renpy.full_restart()

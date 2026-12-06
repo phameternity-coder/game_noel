@@ -54,7 +54,9 @@ Chụp người thật trên phông trơn, tách nền xuất `.png` hoặc `.we
 * `ghost_crying.png` — "Ai đó" ôm đề cương (lúc xuất hiện bình thường)
 * `ghost_jumpscare.png` — "Ai đó" hù dọa người chơi (lúc jumpscare)
 * `ghost_smile.png` — "Ai đó" mỉm cười tan thành tuyết (Hidden Ending)
-* `new_student_normal.png` — Học sinh mới ở Epilogue 1 năm sau
+* `new_student_sad.png` — Học sinh mới cúi đầu xin lỗi lúc bị thầy la (Epilogue)
+* `new_student_look.png` — Học sinh mới nhìn ngán ngẫm trước dãy phòng STEM (Epilogue)
+* `new_student_vuon_vai.png` — Học sinh mới vươn vai (khổ ngang rộng, game tự co vừa khung)
 
 ---
 
@@ -70,6 +72,8 @@ Chụp người thật trên phông trơn, tách nền xuất `.png` hoặc `.we
 * `ending_survival.webp` — Bình minh & bảng điểm lệch (Survival Ending)
 * `ending_bad.webp` — Sương mù đỏ sẫm 06h45 (Bad Ending)
 * `ending_hidden.webp` — Ánh mắt đỏ rực trong phòng tối (Hidden Ending)
+* `epilogue_stairs_b.webp` — Trước cầu thang Dãy B buổi sáng (Epilogue Hidden Ending)
+* `epilogue_stem_front.webp` — Trước dãy phòng STEM buổi chiều (Epilogue Hidden Ending)
 
 ---
 

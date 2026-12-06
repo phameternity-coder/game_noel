@@ -18,6 +18,9 @@ label night_explore_loop:
     if game_minutes >= 825:
         jump ending_bad
 
+    if current_room == "R01" and can_trigger_hidden_ending():
+        jump ending_hidden
+
     scene expression get_room_bg(current_room)
     $ _action = renpy.call_screen("room_explore_hub", room_id=current_room)
     $ _act_type, _act_arg = _action
@@ -54,24 +57,17 @@ label night_explore_loop:
         if _gate_ok:
             if game_minutes >= 825:
                 jump ending_bad
-            if can_trigger_hidden_ending():
-                scene expression get_room_bg("R23") with dissolve
-                mc "Cánh cổng trường từ từ hé mở... Ánh đèn đường ngoài kia đã gần lắm rồi."
-                mc "Nhưng khoan đã... Trong túi mình có cả 3 món kỷ vật của người học sinh năm xưa, và hình bóng phản chiếu trên ngôi sao lúc nãy vẫn ám ảnh tâm trí mình..."
-                menu:
-                    "Bạn sẽ bước ra ngoài, hay quay ngược vào bóng tối?"
-                    "Bước qua Cổng Chính trốn thoát ngay!":
-                        if count_electives_solved() >= 4:
-                            jump ending_true
-                        else:
-                            jump ending_survival
-                    "[[Quay lại] — Bước ngược lên Tầng 2 Dãy Phòng Bộ Môn...":
-                        jump ending_hidden
-            else:
-                if count_electives_solved() >= 4:
-                    jump ending_true
-                else:
-                    jump ending_survival
+            scene expression get_room_bg("R23") with dissolve
+            mc "Cánh cổng trường từ từ hé mở... Ánh đèn đường ngoài kia đã gần lắm rồi."
+            menu:
+                "Bạn đã mở được Cổng Chính. Quyết định thế nào đây?"
+                "Trốn thoát khỏi trường":
+                    if count_electives_solved() >= 4:
+                        jump ending_true
+                    else:
+                        jump ending_survival
+                "Từ từ đã":
+                    mc "Mình vẫn còn việc muốn làm nốt trong trường trước khi rời đi..."
 
     jump night_explore_loop
 

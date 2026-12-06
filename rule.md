@@ -16,7 +16,7 @@
     - `hud_screens.rpy`: HUD sinh tồn, Bản đồ điện thoại, Túi đồ, Thành tựu, Hub khám phá phòng, Bàn phím cổng.
   - `game/story/`: Kịch bản chia 4 file: `01_intro_morning.rpy`, `02_afternoon_duty.rpy`, `03_night_explore.rpy`, `04_endings.rpy`.
   - `game/curses/`: `quiz_engine.rpy` (màn hình làm bài), `questions_main.rpy` (STEM Tutorial + Văn, Anh, Sử, Toán), `questions_sub.rpy` (8 môn phụ).
-  - `game/minigames/`: `mg_star_timing.rpy` (Timing lắp cây thông/gắn sao + Đàn ống nhựa).
+  - `game/minigames/`: `mg_star_timing.rpy` (Timing lắp cây thông/gắn sao).
   - `game/images/` & `game/audio/`: Tài nguyên ảnh (`.webp`/`.png`) và âm thanh (`.ogg`).
 
 ---
