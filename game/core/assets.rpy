@@ -18,9 +18,9 @@ init -2 python:
     def make_bg_placeholder(room_id, room_name, cur_phase, note=""):
         palettes = {
             "morning": ("#2b3d4f", "#e9c46a", "PHA BUỔI SÁNG — ÁNH SÁNG LỚP HỌC"),
-            "afternoon": ("#4a2c18", "#f4a261", "PHA CHIỀU TỐI (17h-19h) — HOÀNG HÔN ẤM"),
-            "night": ("#0d1b2a", "#4ea8de", "PHA BUỔI TỐI (19h-00h) — LẠNH LẼO"),
-            "horror": ("#1a090d", "#c1121f", "PHA KINH DỊ (00h-6h45) — ÁM ĐỎ/LAM"),
+            "afternoon": ("#4a2c18", "#f4a261", "PHA CHIỀU TỐI (17h-18h30) — HOÀNG HÔN ẤM"),
+            "night": ("#0d1b2a", "#4ea8de", "PHA BUỔI TỐI (18h30-00h) — LẠNH LẼO"),
+            "horror": ("#1a090d", "#c1121f", "PHA NỬA ĐÊM (00h-6h45) — ÁM ĐỎ/LAM"),
         }
         bg_hex, accent_hex, phase_title = palettes.get(cur_phase, palettes["afternoon"])
         target_folder = "morning" if cur_phase == "morning" else cur_phase
@@ -58,11 +58,17 @@ init -2 python:
     def get_room_bg(room_id, force_phase=None):
         p = force_phase or store.phase
         folder = "afternoon" if p == "morning" else p
-        real_path = resolve_asset("images/bg/{}/{}".format(folder, room_id), IMAGE_EXTS)
+        lookup_id = store.stem_view if room_id == "R57" else room_id
+        real_path = resolve_asset("images/bg/{}/{}".format(folder, lookup_id), IMAGE_EXTS)
+        if not real_path and room_id in store.ROOMS:
+            fb = store.ROOMS[room_id].get("bg_fallback")
+            if fb:
+                real_path = resolve_asset("images/bg/{}/{}".format(folder, fb), IMAGE_EXTS)
         if real_path:
             return Transform(real_path, xysize=(1920, 1080), fit="cover")
-        meta = store.ROOMS.get(room_id, {"name": room_id, "photo_note": ""})
-        return make_bg_placeholder(room_id, meta.get("name", room_id), p, meta.get("photo_note", ""))
+        meta = store.ROOMS.get(room_id) or store.PLACES.get(room_id) or {"name": lookup_id, "note": ""}
+        note = meta.get("photo_note") or meta.get("note", "")
+        return make_bg_placeholder(lookup_id, meta.get("name", lookup_id), p, note)
 
     def get_cg_displayable(cg_id, title, desc, cur_phase="morning"):
         real_path = resolve_asset("images/cg/{}".format(cg_id), IMAGE_EXTS)

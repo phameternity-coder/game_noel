@@ -52,6 +52,7 @@ image cg ending_true = DynamicDisplayable(_dyn_cg, "ending_true", "TRUE ENDING �
 image cg ending_survival = DynamicDisplayable(_dyn_cg, "ending_survival", "SURVIVAL ENDING — Sống sót qua đêm", "Kịp ra khỏi trường, vượt qua các môn chính nhưng còn vài môn bỏ lỡ.", "morning")
 image cg ending_bad = DynamicDisplayable(_dyn_cg, "ending_bad", "BAD ENDING — Mắc kẹt vĩnh viễn", "06h45 trong làn sương đỏ sẫm. Bàn tay lạnh ngắt đặt lên vai...", "horror")
 image cg ending_hidden = DynamicDisplayable(_dyn_cg, "ending_hidden", "HIDDEN ENDING — Người gác đêm mới", "Linh hồn năm xưa tan thành tuyết. Đôi mắt bạn ánh lên sắc đỏ...", "horror")
+image cg ending_h2so4 = DynamicDisplayable(_dyn_cg, "ending_h2so4", "H2SO4 ENDING — Hóa chất mất nhãn", "Đừng bao giờ uống thử dung dịch không nhãn trong phòng thí nghiệm Hóa...", "horror")
 image cg epilogue_stairs_b = DynamicDisplayable(_dyn_cg, "epilogue_stairs_b", "Epilogue: Trước cầu thang Dãy B", "Khung cảnh buổi sáng trước cầu thang Dãy B.", "morning")
 image cg epilogue_stem_front = DynamicDisplayable(_dyn_cg, "epilogue_stem_front", "Epilogue: Trước dãy phòng STEM", "Buổi chiều muộn trước dãy phòng STEM.", "afternoon")
 

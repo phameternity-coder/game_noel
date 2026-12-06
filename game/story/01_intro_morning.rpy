@@ -77,7 +77,9 @@ label intro_morning:
     scene black with dissolve
     $ phase = "afternoon"
     $ game_minutes = 0
-    $ current_room = "R01"
+    $ current_room = "R57"
+    $ last_place = "PT14"
+    $ stem_view = "R57_1"
     $ init_afternoon_supplies()
     $ hud_visible = True
     show screen survival_hud

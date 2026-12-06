@@ -1,42 +1,42 @@
-2026-12-06 00:50:38 UTC
+2026-12-06 07:31:24 UTC
 Windows-10-10.0.19045-SP0
 Ren'Py 8.6.2.26112614
 
-Early init took 276 ms
-Loading error handling took 162 ms
-Loading script took 779 ms
-Loading save slot metadata took 112 ms
-Loading persistent took 1 ms
-Running init code took 268 ms
-Loading analysis data took 31 ms
-Analyze and compile ATL took 6 ms
-Reloading save slot metadata took 53 ms
+Early init took 189 ms
+Loading error handling took 75 ms
+Loading script took 448 ms
+Loading save slot metadata took 59 ms
+Loading persistent took 0 ms
+Running init code took 160 ms
+Loading analysis data took 10 ms
+Analyze and compile ATL took 3 ms
+Reloading save slot metadata took 37 ms
 Backing up script files to 'C:\\Users\\nguye\\AppData\\Roaming/RenPy/backups\\game_noel':
-Dump and make backups took 19 ms
+Dump and make backups took 20 ms
 Cleaning cache took 0 ms
-Making clean stores took 1 ms
-Initial gc took 106 ms
+Making clean stores took 0 ms
+Initial gc took 75 ms
 nvdrs: Loaded, about to disable thread optimizations.
 nvdrs: b"Couldn't load nvlib." (can be ignored)
 Creating interface object took 3 ms
 Init translation took 1 ms
 Cleaning stores took 0 ms
-Load screen analysis took 15 ms
-Analyze screens took 47 ms
-Save screen analysis took 34 ms
-Save pyanalysis took 13 ms
-Save bytecode took 57 ms
-﻿Ren'Py 8.6.2.26112614 lint report, generated at: Sun Dec  6 07:50:40 2026
+Load screen analysis took 1 ms
+Analyze screens took 29 ms
+Save screen analysis took 30 ms
+Save pyanalysis took 10 ms
+Save bytecode took 50 ms
+﻿Ren'Py 8.6.2.26112614 lint report, generated at: Sun Dec  6 14:31:25 2026
 
 game/core/characters.rpy:24 'define sys' replaces a Ren'Py built-in name, which may cause problems.
 
 
 Statistics:
 
-The game contains 135 dialogue blocks, containing 2,297 words and 10,483
-characters, for an average of 17.0 words and 78 characters per block.
+The game contains 147 dialogue blocks, containing 2,547 words and 11,676
+characters, for an average of 17.3 words and 79 characters per block.
 
-The game contains 15 menus, 21 images, and 37 screens.
+The game contains 16 menus, 22 images, and 37 screens.
 
 
 Lint is not a substitute for thorough testing. Remember to update Ren'Py

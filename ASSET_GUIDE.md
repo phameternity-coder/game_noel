@@ -1,44 +1,56 @@
 # Hướng dẫn Chèn Ảnh Nền Quốc Học, Nhân Vật & Âm Thanh (Ren'Py Demo)
 
-Dự án đã hoàn thiện toàn bộ **lõi gameplay** và chạy được hoàn chỉnh từ đầu đến 6 kết cục mà chưa cần ảnh thật. Khi nhóm Art & Âm thanh có file thật, **chỉ cần copy đúng tên file vào đúng thư mục** — code sẽ tự động nhận thay thế placeholder ngay lập tức.
+Dự án đã hoàn thiện toàn bộ **lõi gameplay** và chạy được hoàn chỉnh từ đầu đến 7 kết cục (bao gồm True, Survival, Bad, Hidden, H2SO4 và 2 Dead-end Đói/Stress) mà chưa cần ảnh thật. Khi nhóm Art & Âm thanh có file thật, **chỉ cần copy đúng tên file vào đúng thư mục** — code sẽ tự động nhận thay thế placeholder ngay lập tức.
 
 ---
 
 ## 1. Ảnh nền Trường Quốc Học (`game/images/bg/`)
 
 Đặt ảnh kích thước khuyến nghị **1920×1080** (`.webp`, `.png`, hoặc `.jpg`). Nhớ chừa trống **1/3 phía dưới** cho hộp thoại!
-Cần 3 phiên bản màu sắc đặt **trùng tên file** trong 3 thư mục:
-* `game/images/bg/afternoon/` — Chiều tối (17h–19h, tông ấm)
-* `game/images/bg/night/` — Buổi tối (19h–00h, tông tối lạnh)
-* `game/images/bg/horror/` — Kinh dị (00h–6h45, tông ám đỏ/lam)
+Cần 3 phiên bản màu sắc đặt **trùng tên file** trong 3 thư mục theo khung giờ mới:
+* `game/images/bg/afternoon/` — Chiều (17h–18h30, tông ấm)
+* `game/images/bg/night/` — Tối (18h30–00h, tông tối lạnh)
+* `game/images/bg/horror/` — Nửa đêm kinh dị (00h–6h45, tông ám đỏ/lam)
 
-| Mã ảnh | Tên địa điểm trong game | Ghi chú góc chụp |
+### A. Ảnh Phòng (`R`) & Ảnh Dùng Chung (`bg_fallback`)
+
+| Mã ảnh | Tên địa điểm trong game | Ghi chú |
 |---|---|---|
-| `R01.webp` | Phòng STEM | 2 góc bao quát bàn ghế, bảng đen, cây thông |
-| `R02.webp` | Hành lang Dãy Bộ Môn (Tầng 2) | Thấy các cửa Lý-Hóa-Sinh-STEM & cầu thang |
-| `R03.webp` | Phòng Vật Lý | Đứng từ mép cửa chụp vào bàn thí nghiệm Lý |
-| `R04.webp` | Phòng Hóa Học | Tủ hóa chất và dãy bàn thực hành Hóa |
-| `R05.webp` | Phòng Sinh Học | Mô hình giải phẫu và kính hiển vi |
-| `R06.webp` | Sân trước Dãy Bộ Môn | Điểm nối Dãy Bộ Môn, ngã tư WC & Sân trường |
-| `R07.webp` | Thư Viện | Giá sách & góc gầm tủ (chứa Bài 5đ) |
-| `R08.webp` | Ngã tư WC & Thư Viện Dãy A | Thấy rõ cửa WC, lối Thư viện, Nhà xe & Dãy A |
-| `R09.webp` | Nhà vệ sinh Dãy A | Góc bồn rửa tay |
-| `R10.webp` | Kho dưới cầu thang Dãy A | Kho tối chứa Lọ thuốc an thần |
-| `R11.webp` | Nhà xe Dãy A | Khu nhà xe (chứa Công nghệ - CN) |
-| `R12.webp` | Hành lang Dãy A (Tầng 1) | Cửa Phòng 12, Phòng 13 & cầu thang Tầng 2 |
-| `R13.webp` | Phòng 12 (Tiếng Anh) | Bao quát bục giảng Phòng 12 |
-| `R14.webp` | Phòng 13 (Công nghệ - NN) | Bao quát Phòng 13 |
-| `R15.webp` | Phòng Vi Tính (Dãy A Tầng 2) | Dãy máy tính phòng Tin học |
-| `R16.webp` | Sân Trường Trung Tâm | Thấy lối Dãy C, Đại Thính Đường, Thùng rác & Cổng |
-| `R17.webp` | Hành lang Dãy C | Nối Phòng Truyền Thống, Phòng 24 & Hội trường B |
-| `R18.webp` | Phòng Truyền Thống | Tủ kỷ vật & bảng vàng Lịch sử |
-| `R19.webp` | Phòng 24 (Địa Lý) | Bản đồ treo tường và bục giảng |
-| `R20.webp` | Hội Trường B (KT-PL) | Khán phòng & sân khấu Hội trường B |
-| `R21.webp` | Đại Thính Đường (Toán) | Không gian rộng lớn của Đại Thính Đường |
-| `R22.webp` | Khu Thùng Rác Xa | Góc khuất thùng rác (Thẻ HS bị gạch tên) |
-| `R23.webp` | Cổng Chính Trường Quốc Học | Cổng chính nhìn ra đường |
+| `R57_1.webp` | Phòng STEM (Góc 1) | Ảnh chính trong Phòng STEM lúc trực/khám phá |
+| `R57_2.webp` | Phòng STEM (Góc 2) | Góc chụp phụ (cây thông/cửa sổ/gần kết thúc) |
+| `R12.webp` | Phòng 12 (Tiếng Anh) | Phòng giải lời nguyền Tiếng Anh & có 1 phao cứu sinh |
+| `R13.webp` | Phòng 13 (Công nghệ - NN) | Mở 17h–00h; giải lời nguyền CN-NN sau 00h |
+| `R24.webp` | Phòng 24 (Địa Lý) | Mở 17h–00h; giải lời nguyền Địa Lý & có 1 phao cứu sinh |
+| `R36.webp` | Phòng Kho | Ảnh đứng trước cửa Phòng Kho (`door_only`) |
+| `R37.webp` | Phòng Tin Dãy A | Phòng giải lời nguyền Tin Học & có 1 phao cứu sinh |
+| `R38.webp` | Phòng Bộ môn | Mở sau khi giải môn Tiếng Anh (chứa **Thuốc an thần**) |
+| `R39.webp` | Nhà xe Dãy A (CN-CN) | Mở 17h–00h; giải lời nguyền CN-CN sau 00h |
+| `R40.webp` | Phòng Truyền thống (Lịch Sử) | Phòng giải lời nguyền Lịch Sử |
+| `R53.webp` | Đại Thính Đường (Toán) | Phòng giải lời nguyền Toán Học |
+| `R54.webp` | Cổng Phụ | Ảnh đứng trước Cổng Phụ bị khóa xích (`door_only`) |
+| `R55.webp` | Phòng Thí nghiệm Hóa | Phòng giải lời nguyền Hóa Học (chứa **Lọ H2SO4 mất nhãn**) |
+| `R56.webp` | Phòng Thí nghiệm Sinh | Phòng giải lời nguyền Sinh Học |
+| `R58.webp` | Phòng Thí nghiệm Lý | Phòng giải lời nguyền Vật Lý & có 1 phao cứu sinh |
+| `R59.webp` | Thư viện Dãy trên (Ngữ Văn) | Giải Ngữ Văn & chứa **Bài kiểm tra 5 điểm** |
+| `classroom_a.webp` | Ảnh lớp học Dãy A dùng chung | Fallback tự động cho `R01..R11` (có thể chụp riêng `R03.webp`, `R08.webp` nếu muốn) |
+| `classroom_c.webp` | Ảnh lớp học Dãy C dùng chung | Fallback tự động cho `R14..R23, R25..R26` |
+| `wc_common.webp` | Ảnh khu WC dùng chung | Fallback tự động cho 3 khu WC (`R51`, `R52`, `R60` — có thể chụp riêng từng mã) |
 
-> **Mở rộng lên 44+ điểm chụp:** Khi có thêm điểm hành lang trung gian (`R24`..`R44`), chỉ cần thêm các phòng mới vào dictionary `ROOMS` trong [map_data.rpy](file:///C:/Users/hocsinh/Downloads/game_noel/game/core/map_data.rpy) và nối `connections` hai chiều là game tự hiển thị trên Bản đồ & Hub di chuyển.
+> **Các phòng đóng/chưa vào nội thất (`R27..R31`, `R41..R50`):** `R27..R31` (Dãy D) và `R41..R49` (Dãy B) luôn khóa suốt game; riêng `R50` (Hội trường B - KTPL) đứng giải lời nguyền ngay bên ngoài tại `PB5` nên chưa bắt buộc chụp bên trong.
+
+### B. Ảnh Địa điểm Hành lang / Sân trường (`P` — 49 điểm)
+
+Mỗi nút `P` trên sơ đồ nhận ảnh trùng tên (`PGATE.webp`, `PA1.webp`... `PT19.webp`):
+* **Cổng & Dãy A:** `PGATE`, `PA1`..`PA10` (`11` điểm)
+* **Dãy B & Bảng danh dự:** `PB1`..`PB6` (`6` điểm; `PB5` có lối ngoài vào giải lời nguyền `R50`)
+* **Dãy C & Thùng rác:** `PC1`..`PC7` (`7` điểm; `PC4` chứa Thẻ HS bị gạch tên)
+* **Dãy D & Hẻm phụ:** `PD1`..`PD6` (`6` điểm)
+* **Khu STEM / Thể chất / Đại Thính Đường:** `PT1`..`PT19` (`19` điểm; `PT14` trước cửa Phòng STEM)
+
+> Xem danh sách chi tiết tọa độ & kết nối trong [map_data.rpy](file:///c:/Users/nguye/Documents/GitHub/game_noel/game/core/map_data.rpy).
+
+### C. Bản đồ điện thoại (`game/images/ui/`)
+* `school_map.jpg` (`1024×780`) — Đã cài sẵn, game tự chấm điểm tọa độ phòng và gắn ghim đỏ vị trí hiện tại (`BẠN`).
 
 ---
 
@@ -72,6 +84,7 @@ Chụp người thật trên phông trơn, tách nền xuất `.png` hoặc `.we
 * `ending_survival.webp` — Bình minh & bảng điểm lệch (Survival Ending)
 * `ending_bad.webp` — Sương mù đỏ sẫm 06h45 (Bad Ending)
 * `ending_hidden.webp` — Ánh mắt đỏ rực trong phòng tối (Hidden Ending)
+* `ending_h2so4.webp` — Kết cục uống nhầm hóa chất H2SO4 trong Phòng Hóa
 * `epilogue_stairs_b.webp` — Trước cầu thang Dãy B buổi sáng (Epilogue Hidden Ending)
 * `epilogue_stem_front.webp` — Trước dãy phòng STEM buổi chiều (Epilogue Hidden Ending)
 

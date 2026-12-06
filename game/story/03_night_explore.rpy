@@ -1,9 +1,11 @@
 ## Phần 3: Khám phá ngôi trường kinh dị, giải 12 lời nguyền & đối đầu "Ai đó" (00h00 - 06h45)
 
 label night_explore_start:
-    $ current_room = "R01"
+    $ current_room = "R57"
+    $ last_place = "PT14"
+    $ stem_view = "R57_1"
     $ known_subjects.add("stem_tutorial")
-    scene expression get_room_bg("R01") with dissolve
+    scene expression get_room_bg("R57") with dissolve
 
     mc "Điện thoại của mình... nó tự chuyển thành bản đồ trường Quốc Học! Các phòng học đều bị bôi đen hết rồi."
     mc "Trên bàn STEM có một tờ đề cương nháp phát sáng mờ ảo kìa."
@@ -18,56 +20,74 @@ label night_explore_loop:
     if game_minutes >= 825:
         jump ending_bad
 
-    if current_room == "R01" and can_trigger_hidden_ending():
+    if current_room == "R57" and gate_code_entered and can_trigger_hidden_ending():
         jump ending_hidden
 
     scene expression get_room_bg(current_room)
-    $ _action = renpy.call_screen("room_explore_hub", room_id=current_room)
+    $ _action = renpy.call_screen("room_explore_hub", loc_id=current_room)
     $ _act_type, _act_arg = _action
 
-    if _act_type == "move":
-        $ add_time(2, passive_hunger=False)
+    if _act_type == "move_place":
+        $ add_time(1, passive_hunger=False)
         $ change_hunger(-1, silent=True)
         $ current_room = _act_arg
+        $ ghost_cooldown = max(0, ghost_cooldown - 1)
         call check_vital_jump
         call maybe_ghost_encounter
 
-    elif _act_type == "open_map":
-        $ _map_res = renpy.call_screen("phone_map_screen", allow_travel=True)
-        if isinstance(_map_res, tuple) and _map_res[0] == "travel":
-            python:
-                _dest = _map_res[1]
-                _hops = bfs_distance(current_room, _dest)
-                _t_cost = min(10, max(2, _hops * 2))
-                _h_cost = min(5, max(1, _hops))
-                add_time(_t_cost, passive_hunger=False)
-                change_hunger(-_h_cost, silent=True)
-                current_room = _dest
-            call check_vital_jump
-            call maybe_ghost_encounter
+    elif _act_type == "enter_room":
+        $ last_place = current_room
+        $ current_room = _act_arg
+
+    elif _act_type == "exit_room":
+        $ current_room = _act_arg
+
+    elif _act_type == "toggle_stem":
+        $ stem_view = "R57_2" if stem_view == "R57_1" else "R57_1"
+
+    elif _act_type == "locked_msg":
+        $ _locked_name = get_loc_name(_act_arg)
+        $ _locked_st = get_room_access_state(_act_arg)
+        if _locked_st == "locked_forever":
+            mc "Cửa [_locked_name] đã khóa chặt từ bên trong, không thể mở được."
+        else:
+            mc "Cửa [_locked_name] đang bị phong ấn. Mình cần tìm manh mối môn học liên quan trước!"
+
+    elif _act_type == "no_interior_msg":
+        mc "Phong ấn bên ngoài Hội trường đã tan biến, nhưng cánh cửa lớn vẫn đóng kín."
 
     elif _act_type == "curse":
-        call run_curse_quiz(_act_arg)
+        $ _c_subj, _c_room = _act_arg
+        call run_curse_quiz(_c_subj)
+        if _c_subj in solved_subjects and ROOMS[_c_room]["access"] != "no_interior_curse":
+            $ last_place = current_room
+            $ current_room = _c_room
 
     elif _act_type == "loot":
         call handle_room_loot(_act_arg)
 
     elif _act_type == "gate":
-        $ _gate_ok = renpy.call_screen("gate_keypad_screen")
-        if _gate_ok:
-            if game_minutes >= 825:
-                jump ending_bad
-            scene expression get_room_bg("R23") with dissolve
-            mc "Cánh cổng trường từ từ hé mở... Ánh đèn đường ngoài kia đã gần lắm rồi."
-            menu:
-                "Bạn đã mở được Cổng Chính. Quyết định thế nào đây?"
-                "Trốn thoát khỏi trường":
-                    if count_electives_solved() >= 4:
-                        jump ending_true
-                    else:
-                        jump ending_survival
-                "Từ từ đã":
-                    mc "Mình vẫn còn việc muốn làm nốt trong trường trước khi rời đi..."
+        if phase != "horror":
+            mc "Chưa thể ra về lúc này — bạn vẫn còn việc trực nhật và trang trí ở trường chưa xong!"
+        elif not gate_unlocked:
+            mc "Cổng chính đã bị khóa chặt bằng ổ khóa mật mã 4 số! Cần giải đủ 4 môn bắt buộc (Văn, Anh, Sử, Toán) để lấy đủ 4 chữ số."
+        else:
+            $ _gate_ok = renpy.call_screen("gate_keypad_screen")
+            if _gate_ok:
+                if game_minutes >= 825:
+                    jump ending_bad
+                $ gate_code_entered = True
+                scene expression get_room_bg("PGATE") with dissolve
+                mc "Cánh cổng trường từ từ hé mở... Ánh đèn đường ngoài kia đã gần lắm rồi."
+                menu:
+                    "Bạn đã mở được Cổng Chính. Quyết định thế nào đây?"
+                    "Trốn thoát khỏi trường":
+                        if count_electives_solved() >= 4:
+                            jump ending_true
+                        else:
+                            jump ending_survival
+                    "Từ từ đã":
+                        mc "Mình vẫn còn việc muốn làm nốt trong trường trước khi rời đi..."
 
     jump night_explore_loop
 
@@ -75,20 +95,25 @@ label night_explore_loop:
 label maybe_ghost_encounter:
     python:
         import random
+        _rate = PLACES.get(current_room, {}).get("ghost_rate", 0.0)
         _should_appear = (
-            current_room in ("R02", "R06", "R08", "R12", "R16", "R17")
-            and ghost_encounters < 4
-            and random.random() < 0.28
+            phase == "horror"
+            and current_room in PLACES
+            and ghost_encounters < 5
+            and ghost_cooldown <= 0
+            and _rate > 0.0
+            and random.random() < _rate
         )
 
     if _should_appear:
         $ ghost_encounters += 1
+        $ ghost_cooldown = 4
         $ play_sfx_safe("footsteps")
         scene expression get_room_bg(current_room)
         show ghost crying at center, ghost_fade
         ai_do "...Cạch... cạch... Đã đến giờ kiểm tra rồi... Sao cậu vẫn còn lang thang..."
         menu:
-            "Một bóng người mờ ảo ôm xấp đề cương đang tiến lại gần hành lang!"
+            "Một bóng người mờ ảo ôm xấp đề cương đang tiến lại gần!"
             "Nín thở nép vào góc tối chờ đi qua (+5 phút, +10%% Stress)":
                 $ add_time(5, passive_hunger=False)
                 $ change_stress(10)
@@ -102,63 +127,61 @@ label maybe_ghost_encounter:
 
 
 label handle_room_loot(room_id):
+    if room_id == "R54":
+        mc "Cổng phụ đã bị khóa xích sắt nặng nề từ bên ngoài. Không có đường nào thoát qua đây cả!"
+        return
+
     $ add_time(5, passive_hunger=False)
     $ looted_spots.add(room_id)
 
-    if room_id == "R07":
+    if room_id == "R55":
+        $ give_item("h2so4", 1)
+        mc "Trên bàn thí nghiệm Hóa có một lọ hóa chất không nhãn, chất lỏng không màu sánh như dầu... Vài giọt rò rỉ làm mặt gỗ bên dưới sủi bọt cháy đen!"
+    elif room_id == "R36":
+        mc "Trên kệ Phòng Kho có một mẩu giấy gấp gọn. Mở ra đọc: \"Nếu bạn đang đọc những dòng này thì bạn đang công nhận rằng tôi rất đẹp trai\"..."
+        mc "Trời đất ơi... Bạn vo cục tờ giấy lại rồi vứt thẳng vào góc phòng."
+    elif room_id == "R56":
+        $ give_item("mushroom", 2)
+        mc "Gần chậu mẫu vật Phòng Thí nghiệm Sinh mọc lên 2 cây nấm phát sáng kỳ quái."
+    elif room_id == "R40":
+        $ give_item("tea", 1)
+        mc "Trên bàn trưng bày Phòng Truyền thống có đặt sẵn 1 ấm trà còn ấm một cách kỳ lạ!"
+    elif room_id == "R39":
+        $ give_item("water", 2)
+        mc "Trong giỏ xe ở Nhà xe Dãy A có 2 chai nước lọc còn nguyên."
+    elif room_id == "R59":
         $ collect_hidden_item("key_exam_5")
         $ give_item("cheat_sheet", 1)
-        mc "Dưới gầm tủ thư viện có một bài kiểm tra cũ chỉ được 5 điểm, nét chữ run rẩy... Kèm theo một tờ đề cương sót lại!"
-    elif room_id == "R10":
+        mc "Dưới gầm tủ Thư viện Dãy trên có một bài kiểm tra cũ chỉ được 5 điểm, nét chữ run rẩy... Kèm theo 1 tờ đề cương sót lại!"
+    elif room_id == "R38":
         $ collect_hidden_item("key_sedative")
-        $ give_item("half_water", 1)
-        mc "Trong góc kho tối dưới cầu thang Dãy A có một lọ thuốc an thần cũ và chai nước uống dở ai đó bỏ quên..."
-    elif room_id == "R22":
-        if "key_id_card" not in found_hidden_items:
-            $ collect_hidden_item("key_id_card")
-            mc "Trong góc thùng rác có chiếc thẻ học sinh bị gạch tên từ nhiều năm trước..."
-        $ give_item("mushroom", 1)
-        mc "Gần bụi cây cạnh thùng rác mọc lên một cây nấm phát sáng kỳ quái."
-    elif room_id == "R09":
-        $ give_item("half_water", 2)
-        mc "Tìm thấy chai nước đã uống của ai đó bỏ quên trên bồn rửa."
-    elif room_id == "R03":
-        $ give_item("milk", 1)
-        mc "Trong ngăn bàn thí nghiệm Lý có 1 hộp sữa tươi còn hạn."
-    elif room_id == "R04":
+        mc "Trong ngăn tủ Phòng Bộ môn có một lọ thuốc an thần cũ..."
+    elif room_id == "R58":
         $ give_item("cheat_sheet", 1)
-        mc "Trong tủ thực hành Hóa có kẹp một tờ đề cương ôn thi sót lại!"
-    elif room_id == "R05":
+        mc "Trong ngăn bàn Phòng Thí nghiệm Lý có 1 tờ phao cứu sinh!"
+    elif room_id == "R12":
+        $ give_item("cheat_sheet", 1)
+        mc "Dưới hộc bàn Phòng 12 có kẹp sẵn 1 tờ đề cương tiếng Anh sót lại."
+    elif room_id == "R37":
+        $ give_item("cheat_sheet", 1)
+        mc "Khe bàn máy tính Phòng Tin Dãy A có nhét 1 tờ phao cứu sinh!"
+    elif room_id == "R24":
+        $ give_item("cheat_sheet", 1)
+        mc "Trên bục giảng Phòng 24 có kẹp 1 tờ phao cứu sinh!"
+    elif room_id in ("R03", "R15", "R22"):
+        $ give_item("milk", 1)
+        mc "Tìm thấy 1 hộp sữa tươi còn hạn trong hộc bàn!"
+    elif room_id == "R08":
         $ give_item("spoiled_milk", 1)
-        mc "Trên bàn phòng Sinh có 1 hộp sữa nhìn hơi phồng lên... hình như đã ôi thiu mất rồi."
-    elif room_id == "R11":
-        $ give_item("cheat_sheet", 1)
-        mc "Gần giỏ xe ở Nhà xe Dãy A có ai đánh rơi 1 tờ phao thi!"
-    elif room_id == "R13":
-        $ give_item("milk", 1)
-        $ give_item("candy", 1)
-        mc "Tìm được 1 hộp sữa tươi và viên kẹo ngọt trong hộc bàn Phòng 12."
-    elif room_id == "R14":
-        $ give_item("candy", 2)
-        mc "Tìm được ít kẹo ngọt trong hộc bàn Phòng 13."
-    elif room_id == "R15":
-        $ give_item("cheat_sheet", 1)
-        mc "Khe bàn máy tính ở Phòng Vi Tính có nhét 1 tờ phao cứu sinh!"
-    elif room_id == "R18":
-        $ give_item("cheat_sheet", 1)
-        mc "Sau tủ kỷ vật Phòng Truyền Thống có giấu 1 tờ đề cương ghi chú rất kỹ!"
-    elif room_id == "R19":
-        $ give_item("milk", 1)
-        mc "Trên bục giảng Phòng 24 có 1 hộp sữa tươi ai đó để quên."
-    elif room_id == "R20":
-        $ give_item("tea", 1)
-        mc "Trên bàn hậu trường Hội Trường B có đặt sẵn 1 bình trà ấm kỳ lạ!"
-    elif room_id == "R21":
-        $ give_item("candy", 2)
-        mc "Dưới hàng ghế Đại Thính Đường có vài viên kẹo ngọt giúp tỉnh táo."
-    else:
+        mc "Trong ngăn bàn Phòng 8 có 1 hộp sữa hơi phồng lên... hình như đã ôi thiu mất rồi."
+    elif room_id in ("R51", "R52", "R60"):
         $ give_item("half_water", 1)
-        mc "Nhặt được chút nước uống dự phòng."
+        mc "Tìm thấy chai nước uống dở ai đó bỏ quên trên bồn rửa."
+    elif room_id in ("R16", "R25"):
+        $ give_item("candy", 2)
+        mc "Tìm được ít kẹo ngọt trong hộc bàn học sinh giúp tỉnh táo!"
+    else:
+        mc "Phòng này trống trơn, chẳng tìm thấy vật dụng gì hữu ích."
 
     call check_vital_jump
     return

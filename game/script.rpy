@@ -11,4 +11,6 @@ label check_vital_jump:
         jump ending_hunger
     elif pending_ending == "bad":
         jump ending_bad
+    elif pending_ending == "h2so4":
+        jump ending_h2so4
     return
