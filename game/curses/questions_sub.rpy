@@ -291,7 +291,7 @@ init -2 python:
             "hint": "Các dãy núi ở Bình Định chủ yếu chạy theo hướng Bắc – Nam.",
         },
         {
-            "q": "Thắng cảnh "Eo Gió" với những vách đá dựng đứng kỳ vĩ bị sóng biển bào mòn thuộc xã nào của thành phố Quy Nhơn?",
+            "q": "Thắng cảnh Eo Gió với những vách đá dựng đứng kỳ vĩ bị sóng biển bào mòn thuộc xã nào của thành phố Quy Nhơn?",
             "choices": ["A. Xã Nhơn Hải", "B. Xã Nhơn Châu", "C. Xã Nhơn Hội", "D. Xã Nhơn Lý"],
             "ans": 3,
             "level": "medium",

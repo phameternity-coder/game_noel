@@ -163,7 +163,7 @@ init -2 python:
             "hint": "Sau chỗ trống có từ \"than\" và câu đang so sánh hai đối tượng (\"this book\" và \"the one I read last week\" - quyển sách đọc tuần trước), nên ta dùng cấu trúc so sánh hơn.",
         },
         {
-            "q": "What is the adjective form of "replace"?",
+            "q": "What is the adjective form of replace?",
             "choices": ["A. replaceable/ irreplaceable", "B. replacement", "C. irreplaceably", "D. replaceability"],
             "ans": 0,
             "level": "hard",
