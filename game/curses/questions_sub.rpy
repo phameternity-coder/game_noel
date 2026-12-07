@@ -77,7 +77,7 @@ init -2 python:
                 "D. Quãng đường vật đi được trong một đơn vị thời gian.",
             ],
             "ans": 1,
-            "level": "medium",
+            "level": "easy",
             "hint": "Gia tốc đo mức độ thay đổi của vận tốc theo thời gian.",
         },
     ]
