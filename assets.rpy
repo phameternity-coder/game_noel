@@ -1,0 +1,180 @@
+## Quản lý tài nguyên & Placeholder tự động cho nhóm Art/Audio
+## Khi đội ngũ bỏ ảnh thật (.webp/.png/.jpg) hoặc nhạc thật (.ogg/.mp3/.wav) vào đúng thư mục,
+## hệ thống sẽ tự động ưu tiên dùng file thật thay cho placeholder.
+
+init -2 python:
+    import os
+
+    IMAGE_EXTS = (".webp", ".png", ".jpg", ".jpeg")
+    AUDIO_EXTS = (".ogg", ".mp3", ".wav", ".opus")
+
+    def resolve_asset(rel_no_ext, exts):
+        for ext in exts:
+            candidate = rel_no_ext + ext
+            if renpy.loadable(candidate):
+                return candidate
+        return None
+
+    def make_bg_placeholder(room_id, room_name, cur_phase, note=""):
+        palettes = {
+            "morning": ("#2b3d4f", "#e9c46a", "PHA BUỔI SÁNG — ÁNH SÁNG LỚP HỌC"),
+            "afternoon": ("#4a2c18", "#f4a261", "PHA CHIỀU TỐI (17h-18h30) — HOÀNG HÔN ẤM"),
+            "night": ("#0d1b2a", "#4ea8de", "PHA BUỔI TỐI (18h30-00h) — LẠNH LẼO"),
+            "horror": ("#1a090d", "#c1121f", "PHA NỬA ĐÊM (00h-6h45) — ÁM ĐỎ/LAM"),
+        }
+        bg_hex, accent_hex, phase_title = palettes.get(cur_phase, palettes["afternoon"])
+        target_folder = "morning" if cur_phase == "morning" else cur_phase
+        hint_path = "game/images/bg/{}/{}.webp".format(target_folder, room_id)
+
+        children = [
+            Solid(bg_hex, xysize=(1920, 1080)),
+            Solid(accent_hex, xysize=(1920, 10)),
+            # Vùng an toàn phía trên (tránh vùng chết 1/3 dưới cùng y >= 720 dành cho textbox)
+            Frame(
+                VBox(
+                    Text(phase_title, size=24, color=accent_hex, bold=True, substitute=False),
+                    Text("{} — {}".format(room_id, room_name), size=44, color="#f8fafc", bold=True, substitute=False),
+                    Text("Chưa có ảnh chụp trường Quốc Học. Bỏ ảnh vào: {}".format(hint_path), size=24, color="#cbd5e1", substitute=False),
+                    Text("Ghi chú góc chụp: {}".format(note if note else "Giữ cao độ 1m50-1m60, chừa 1/3 đáy cho hộp thoại."), size=22, color="#94a3b8", substitute=False),
+                    spacing=10,
+                ),
+                background=Solid("#090f1ecc"),
+                padding=(36, 28),
+                xpos=120,
+                ypos=135,
+                xsize=1680,
+            ),
+            # Khung đánh dấu vùng chết 1/3 đáy để đội chụp ảnh dễ hình dung
+            Frame(
+                Text("VÙNG CHẾT 1/3 DƯỚI (Chừa trống cho Textbox)", size=20, color="#64748b", xalign=0.5, yalign=0.5, substitute=False),
+                background=Solid("#00000044"),
+                xpos=0,
+                ypos=760,
+                xysize=(1920, 320),
+            ),
+        ]
+        return Fixed(*children, xysize=(1920, 1080))
+
+    def get_room_bg(room_id, force_phase=None):
+        p = force_phase or store.phase
+        folder = "afternoon" if p == "morning" else p
+        lookup_id = store.stem_view if room_id == "R57" else room_id
+        real_path = resolve_asset("images/bg/{}/{}".format(folder, lookup_id), IMAGE_EXTS)
+        if not real_path and room_id in store.ROOMS:
+            fb = store.ROOMS[room_id].get("bg_fallback")
+            if fb:
+                real_path = resolve_asset("images/bg/{}/{}".format(folder, fb), IMAGE_EXTS)
+        if real_path:
+            return Transform(real_path, xysize=(1920, 1080), fit="cover")
+        meta = store.ROOMS.get(room_id) or store.PLACES.get(room_id) or {"name": lookup_id, "note": ""}
+        note = meta.get("photo_note") or meta.get("note", "")
+        return make_bg_placeholder(lookup_id, meta.get("name", lookup_id), p, note)
+
+    def get_cg_displayable(cg_id, title, desc, cur_phase="morning"):
+        real_path = resolve_asset("images/cg/{}".format(cg_id), IMAGE_EXTS)
+        if real_path:
+            return Transform(real_path, xysize=(1920, 1080), fit="cover")
+        bg_hex = "#1e293b" if cur_phase == "morning" else ("#3b2314" if cur_phase == "afternoon" else "#12070b")
+        accent = "#fbbf24" if cur_phase in ("morning", "afternoon") else "#ef4444"
+        return Fixed(
+            Solid(bg_hex, xysize=(1920, 1080)),
+            Frame(
+                VBox(
+                    Text("[EVENT CG PLACEHOLDER]", size=24, color=accent, bold=True, substitute=False),
+                    Text(title, size=46, color="#ffffff", bold=True, substitute=False),
+                    Text(desc, size=28, color="#e2e8f0", substitute=False),
+                    Text("Đặt ảnh thật tại: game/images/cg/{}.webp".format(cg_id), size=22, color="#94a3b8", substitute=False),
+                    spacing=14,
+                ),
+                background=Solid("#090f1ed9"),
+                padding=(42, 32),
+                xpos=160,
+                ypos=160,
+                xsize=1600,
+            ),
+            xysize=(1920, 1080),
+        )
+
+    def get_sprite_displayable(char_id, expr, label_text, color_hex):
+        real_path = resolve_asset("images/sprites/{}_{}".format(char_id, expr), IMAGE_EXTS)
+        if real_path:
+            return Transform(real_path, xysize=(1400, 840), fit="contain")
+        return Frame(
+            VBox(
+                Solid(color_hex, xysize=(380, 10)),
+                Text(label_text, size=34, color=color_hex, bold=True, xalign=0.5, substitute=False),
+                Text("Biểu cảm: {}".format(expr), size=24, color="#e2e8f0", xalign=0.5, substitute=False),
+                Text("Ảnh tách nền tại:\ngame/images/sprites/{}_{}.png".format(char_id, expr), size=19, color="#94a3b8", xalign=0.5, text_align=0.5, substitute=False),
+                spacing=18,
+            ),
+            background=Solid("#0f172ad0"),
+            padding=(28, 36),
+            xysize=(440, 680),
+        )
+
+    def play_bgm_safe(track_name, fadein=1.0):
+        real_path = resolve_asset("audio/bgm/{}".format(track_name), AUDIO_EXTS)
+        if real_path:
+            renpy.music.play(real_path, channel="music", fadein=fadein, loop=True)
+
+    def stop_bgm_safe(fadeout=1.0):
+        renpy.music.stop(channel="music", fadeout=fadeout)
+
+    def play_sfx_safe(sfx_name):
+        real_path = resolve_asset("audio/sfx/{}".format(sfx_name), AUDIO_EXTS)
+        if real_path:
+            renpy.sound.play(real_path, channel="sound")
+
+    def _dyn_room_bg(st, at, room_id, force_phase=None):
+        return get_room_bg(room_id, force_phase), None
+
+    def _dyn_cg(st, at, cg_id, title, desc, cur_phase):
+        return get_cg_displayable(cg_id, title, desc, cur_phase), None
+
+    def _dyn_sprite(st, at, char_id, expr, label_text, color_hex):
+        return get_sprite_displayable(char_id, expr, label_text, color_hex), None
+
+## Hiệu ứng chuyển động ATL (tôn trọng thiết lập persistent.reduce_motion)
+transform stress_shake_light:
+    linear 0.06 xoffset -4 yoffset 2
+    linear 0.06 xoffset 4 yoffset -2
+    linear 0.06 xoffset 0 yoffset 0
+
+transform stress_shake_heavy:
+    block:
+        linear 0.04 xoffset -10 yoffset 4
+        linear 0.04 xoffset 10 yoffset -4
+        linear 0.04 xoffset -6 yoffset -3
+        linear 0.04 xoffset 6 yoffset 3
+        repeat 3
+    linear 0.04 xoffset 0 yoffset 0
+
+transform blackout_blink:
+    alpha 1.0
+    linear 0.08 alpha 0.05
+    pause 0.12
+    linear 0.06 alpha 0.85
+    linear 0.08 alpha 0.02
+    pause 0.35
+    linear 0.25 alpha 1.0
+
+transform vital_text_distort:
+    alpha 0.96
+    xoffset 0
+    linear 0.18 alpha 0.78 xoffset 1
+    linear 0.18 alpha 0.94 xoffset -1
+    repeat
+
+transform ghost_fade:
+    alpha 0.0
+    linear 0.8 alpha 0.82
+    block:
+        linear 1.6 alpha 0.65
+        linear 1.6 alpha 0.88
+        repeat
+
+transform snow_drift:
+    alpha 0.35
+    ypos -40
+    linear 6.0 ypos 1080
+    repeat
