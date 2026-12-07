@@ -6,7 +6,7 @@ init -1 python:
     PLACES = {
         # --- Cổng chính & Dãy A ---
         "PGATE": {
-            "name": "Cổng Chính Trường Quốc Học",
+            "name": "Cổng Chính",
             "zone": "Cổng & Dãy A",
             "connections": ["PA1", "PB3"],
             "rooms": [],
@@ -15,16 +15,16 @@ init -1 python:
             "note": "Trước cổng chính trường nhìn ra đường lớn.",
         },
         "PA1": {
-            "name": "Đầu dưới Dãy A",
+            "name": "Chân cầu thang cuối Dãy A",
             "zone": "Cổng & Dãy A",
             "connections": ["PGATE", "PA2", "PA7", "PA8"],
             "rooms": [],
             "pos": (0.7457, 0.6320),
             "ghost_rate": 0.15,
-            "note": "Chân cầu thang đầu dưới Dãy A, gần cổng chính.",
+            "note": "Chân cầu thang cuối Dãy A, gần cổng chính.",
         },
         "PA2": {
-            "name": "Hành lang Trệt Dãy A (P.01–P.06)",
+            "name": "Hành lang tầng 1 Dãy A (P.01–P.06)",
             "zone": "Cổng & Dãy A",
             "connections": ["PA1", "PA3"],
             "rooms": ["R01", "R02", "R03", "R04", "R05", "R06"],
@@ -33,16 +33,16 @@ init -1 python:
             "note": "Dọc hành lang tầng trệt Dãy A trước dãy phòng 12A1–12A7.",
         },
         "PA3": {
-            "name": "Đầu trên Trệt Dãy A",
+            "name": "Chân cầu thang đầu Dãy A",
             "zone": "Cổng & Dãy A",
             "connections": ["PA2", "PA4", "PT4", "PT6"],
             "rooms": ["R36"],
             "pos": (0.7453, 0.3292),
             "ghost_rate": 0.15,
-            "note": "Góc cầu thang trên Dãy A, trước Phòng Kho và lối ra sân bóng.",
+            "note": "Góc cầu thang đầu Dãy A, trước Phòng Kho và lối ra sân bóng.",
         },
         "PA4": {
-            "name": "Chiếu nghỉ Lầu trên Dãy A",
+            "name": "Trên cầu thang đầu Dãy A",
             "zone": "Cổng & Dãy A",
             "connections": ["PA3", "PA5"],
             "rooms": [],
@@ -60,22 +60,22 @@ init -1 python:
             "note": "Đầu hành lang lầu Dãy A ngay cửa Phòng Vi Tính.",
         },
         "PA6": {
-            "name": "Hành lang Lầu Dãy A (P.07–P.12)",
+            "name": "Hành lang tầng 2 Dãy A (P.07–P.12)",
             "zone": "Cổng & Dãy A",
             "connections": ["PA5", "PA7"],
             "rooms": ["R07", "R08", "R09", "R10", "R11", "R12"],
             "pos": (0.8054, 0.5763),
             "ghost_rate": 0.15,
-            "note": "Hành lang tầng lầu Dãy A trước các phòng 12A6–12A12.",
+            "note": "Hành lang tầng 2 Dãy A trước các phòng 12A6–12A12.",
         },
         "PA7": {
-            "name": "Đầu dưới Lầu Dãy A",
+            "name": "Trên cầu thang cuối Dãy A",
             "zone": "Cổng & Dãy A",
             "connections": ["PA1", "PA6"],
             "rooms": ["R38"],
             "pos": (0.8048, 0.6671),
             "ghost_rate": 0.15,
-            "note": "Cuối hành lang lầu Dãy A, trước Phòng Bộ môn.",
+            "note": "Trên cầu thang cuối Dãy A, trước Phòng Bộ môn.",
         },
         "PA8": {
             "name": "Lối vào Nhà xe Dãy A (Phía dưới)",
@@ -107,16 +107,16 @@ init -1 python:
 
         # --- Dãy B ---
         "PB1": {
-            "name": "Đầu dưới Trệt Dãy B",
+            "name": "Cuối tầng 1 Dãy B",
             "zone": "Dãy B",
             "connections": ["PB2"],
             "rooms": ["R45", "R46", "R47"],
             "pos": (0.4777, 0.5957),
             "ghost_rate": 0.30,
-            "note": "Khu hành chính tầng trệt Dãy B (Phòng KT, PHT, Giáo vụ).",
+            "note": "Khu hành chính cuối Dãy B (Phòng KT, PHT, Giáo vụ).",
         },
         "PB2": {
-            "name": "Giữa Trệt Dãy B",
+            "name": "Giữa tầng 1 Dãy B",
             "zone": "Dãy B",
             "connections": ["PB1", "PB3"],
             "rooms": ["R42", "R43", "R44"],
@@ -125,7 +125,7 @@ init -1 python:
             "note": "Trước khu Phòng Y tế, Phòng Hiệu trưởng và VP Đảng ủy.",
         },
         "PB3": {
-            "name": "Ngã tư Cầu thang Dãy B",
+            "name": "Chân cầu thang Dãy B",
             "zone": "Dãy B",
             "connections": ["PGATE", "PB2", "PB4", "PB5", "PC3"],
             "rooms": [],
@@ -134,7 +134,7 @@ init -1 python:
             "note": "Ngã tư trung tâm trước cầu thang Dãy B, nối cổng chính và Dãy C.",
         },
         "PB4": {
-            "name": "Đầu trên Trệt Dãy B",
+            "name": "Đầu tầng 1 Dãy B",
             "zone": "Dãy B",
             "connections": ["PB3"],
             "rooms": ["R40", "R41"],
@@ -143,7 +143,7 @@ init -1 python:
             "note": "Trước Phòng Truyền thống và Phòng Hội đồng.",
         },
         "PB5": {
-            "name": "Hành lang Lầu trên Dãy B",
+            "name": "Trên cầu thang Dãy B",
             "zone": "Dãy B",
             "connections": ["PB3", "PB6"],
             "rooms": ["R50"],
@@ -152,7 +152,7 @@ init -1 python:
             "note": "Khu vực tầng lầu Dãy B ngay trước cửa Hội trường.",
         },
         "PB6": {
-            "name": "Hành lang Lầu dưới Dãy B",
+            "name": "Cuối tầng 2 Dãy B",
             "zone": "Dãy B",
             "connections": ["PB5"],
             "rooms": ["R48", "R49"],

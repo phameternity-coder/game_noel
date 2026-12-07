@@ -16,8 +16,9 @@ Cần 3 phiên bản màu sắc đặt **trùng tên file** trong 3 thư mục t
 
 | Mã ảnh | Tên địa điểm trong game | Ghi chú |
 |---|---|---|
-| `R57_1.webp` | Phòng STEM (Góc 1) | Ảnh chính trong Phòng STEM lúc trực/khám phá |
-| `R57_2.webp` | Phòng STEM (Góc 2) | Góc chụp phụ (cây thông/cửa sổ/gần kết thúc) |
+| `R57_1.webp`, `R57_2_1.png`, `R57_2_2.png` | Phòng STEM (`afternoon/`) | `R57_2_1` trước khi lau bảng, `R57_2_2` sau khi lau bảng |
+| `R57_1_1..2.png`, `R57_2_1..3` | Phòng STEM (`night/`) | `R57_1_1→2` sau xếp hộp; `R57_2_1→2→3` sau dán poster & dựng xong cây thông |
+| `R57_1.webp`, `R57_2.webp` | Phòng STEM (`horror/`) | 2 góc chụp nửa đêm (có cây thông Noel hoàn chỉnh) |
 | `R12.webp` | Phòng 12 (Tiếng Anh) | Phòng giải lời nguyền Tiếng Anh & có 1 phao cứu sinh |
 | `R13.webp` | Phòng 13 (Công nghệ - NN) | Mở 17h–00h; giải lời nguyền CN-NN sau 00h |
 | `R24.webp` | Phòng 24 (Địa Lý) | Mở 17h–00h; giải lời nguyền Địa Lý & có 1 phao cứu sinh |
@@ -76,17 +77,13 @@ Chụp người thật trên phông trơn, tách nền xuất `.png` hoặc `.we
 
 Đặt file `.webp` / `.png` / `.jpg` (1920×1080):
 
-* `morning_desk.webp` — Cảnh ngủ gật mặt bàn mờ
-* `morning_teacher.webp` — Góc nhìn từ ghế ngước lên bục giảng
-* `noon_gate.webp` — Sân/cổng trường buổi trưa nắng gắt
-* `stem_zoom.webp` — Cảnh tiến vào phòng STEM lúc 17h
-* `ending_true.webp` — Bình minh & phòng thi (True Ending)
-* `ending_survival.webp` — Bình minh & bảng điểm lệch (Survival Ending)
+* `classroom_morning.webp` — Lớp học buổi sáng (đoạn ngủ gật/bị thầy gọi & lúc xem điểm True/Survival Ending)
+* `gate_noon.webp` — Cổng trường buổi trưa nắng gắt
+* `gate_dawn.webp` — Cổng trường lúc bình minh (khi thoát khỏi trường trong True/Survival Ending)
+* `PB3_morning.webp` — Trước cầu thang Dãy B buổi sáng (Epilogue Hidden Ending)
 * `ending_bad.webp` — Sương mù đỏ sẫm 06h45 (Bad Ending)
 * `ending_hidden.webp` — Ánh mắt đỏ rực trong phòng tối (Hidden Ending)
 * `ending_h2so4.webp` — Kết cục uống nhầm hóa chất H2SO4 trong Phòng Hóa
-* `epilogue_stairs_b.webp` — Trước cầu thang Dãy B buổi sáng (Epilogue Hidden Ending)
-* `epilogue_stem_front.webp` — Trước dãy phòng STEM buổi chiều (Epilogue Hidden Ending)
 
 ---
 

@@ -57,17 +57,54 @@ init -2 python:
         ]
         return Fixed(*children, xysize=(1920, 1080))
 
+    def get_stem_bg_candidates(room_id, folder):
+        if room_id == "R57_1":
+            angle = "1"
+        elif room_id == "R57_2":
+            angle = "2"
+        else:
+            angle = "1" if store.stem_view == "R57_1" else "2"
+
+        done = getattr(store, "duty_done", set())
+        tree_ok = getattr(store, "tree_decorated", False)
+        if folder == "afternoon":
+            if angle == "1":
+                return ["R57_1", "R57_1_2", "R57_1_1"]
+            return ["R57_2_2", "R57_2"] if "clean_board" in done else ["R57_2_1", "R57_2"]
+        elif folder == "night":
+            if angle == "1":
+                return ["R57_1_2", "R57_1"] if "sort_boxes" in done else ["R57_1_1", "R57_1"]
+            if tree_ok:
+                return ["R57_2_3", "R57_2_2", "R57_2"]
+            return ["R57_2_2", "R57_2"] if "decor_room" in done else ["R57_2_1", "R57_2"]
+        else:
+            if angle == "1":
+                return ["R57_1", "R57_1_2", "R57_1_1"]
+            return ["R57_2", "R57_2_2", "R57_2_1"]
+
     def get_room_bg(room_id, force_phase=None):
         p = force_phase or store.phase
         folder = "afternoon" if p == "morning" else p
-        lookup_id = store.stem_view if room_id == "R57" else room_id
-        real_path = resolve_asset("images/bg/{}/{}".format(folder, lookup_id), IMAGE_EXTS)
-        fb = store.ROOMS[room_id].get("bg_fallback") if room_id in store.ROOMS else None
-        if not real_path and fb:
-            real_path = resolve_asset("images/bg/{}/{}".format(folder, fb), IMAGE_EXTS)
+        real_path = None
+        fb = None
+
+        if room_id in ("R57", "R57_1", "R57_2"):
+            candidates = get_stem_bg_candidates(room_id, folder)
+            lookup_id = candidates[0]
+            for cid in candidates:
+                real_path = resolve_asset("images/bg/{}/{}".format(folder, cid), IMAGE_EXTS)
+                if real_path:
+                    break
+        else:
+            lookup_id = room_id
+            real_path = resolve_asset("images/bg/{}/{}".format(folder, lookup_id), IMAGE_EXTS)
+            fb = store.ROOMS[room_id].get("bg_fallback") if room_id in store.ROOMS else None
+            if not real_path and fb:
+                real_path = resolve_asset("images/bg/{}/{}".format(folder, fb), IMAGE_EXTS)
+
         if real_path:
             return Transform(real_path, xysize=(1920, 1080), fit="cover")
-        meta = store.ROOMS.get(room_id) or store.PLACES.get(room_id) or {"name": lookup_id, "note": ""}
+        meta = store.ROOMS.get("R57" if room_id in ("R57_1", "R57_2") else room_id) or store.PLACES.get(room_id) or {"name": lookup_id, "note": ""}
         note = meta.get("photo_note") or meta.get("note", "")
         return make_bg_placeholder(lookup_id, meta.get("name", lookup_id), p, note, fb_id=fb)
 

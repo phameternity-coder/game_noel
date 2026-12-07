@@ -50,9 +50,11 @@ label ending_true:
     if game_minutes < 660:
         $ unlock_achievement("speedrunner")
 
-    scene cg ending_true with dissolve
+    scene cg gate_dawn with dissolve
     "Bạn bấm đúng mật mã 2-5-1-2. Cánh cổng sắt trường Quốc Học bật mở!"
     "Chỉ trong chớp mắt, màn sương đêm tan biến, ánh bình minh rực rỡ ùa vào cùng tiếng nói cười của học sinh đến trường."
+
+    scene cg classroom_morning with dissolve
     "Bạn chạy vội vào phòng thi cuối kỳ I. Khi lật tờ đề thi lên, bạn sững người — từng câu hỏi trong đề giống hệt những lời nguyền bạn vừa phá giải suốt đêm qua!"
     "Một thời gian sau, bảng điểm được công bố với kết quả rực rỡ. Bạn mỉm cười mãn nguyện, tự nhủ từ nay sẽ không bao giờ lười biếng trước kỳ thi nữa."
 
@@ -68,8 +70,10 @@ label ending_survival:
     if game_minutes < 660:
         $ unlock_achievement("speedrunner")
 
-    scene cg ending_survival with dissolve
+    scene cg gate_dawn with dissolve
     "Bạn nhập mã 2-5-1-2 và lao qua cổng trường ngay trước giờ thi."
+
+    scene cg classroom_morning with dissolve
     "Vào phòng thi, 4 môn chính bạn làm trôi chảy nhờ những lời nguyền đã phá giải trong đêm. Nhưng ở những môn lựa chọn chưa kịp giải, bạn đành cắn bút suy đoán."
     "Khi có điểm, ai cũng ngạc nhiên vì mấy môn chính cao chót vót còn mấy môn kia lại lè tè. Chỉ mình bạn ngước nhìn bầu trời Giáng sinh, khẽ mỉm cười vì vẫn còn sống sót trở về."
 
@@ -165,7 +169,7 @@ label ending_hidden:
     $ play_bgm_safe("morning_lofi")
     sys "Giáng Sinh năm 20##..."
 
-    scene cg epilogue_stairs_b with dissolve
+    scene cg PB3_morning with dissolve
     show teacher angry at epilogue_left with dissolve
     show new_student sad at epilogue_right with dissolve
     gv "Này trò kia! Cậu lại ngủ gật trong giờ của tôi lần thứ 7749 rồi đấy hả?!"
@@ -177,14 +181,14 @@ label ending_hidden:
 
     $ phase = "afternoon"
     $ play_bgm_safe("aternoon")
-    scene cg epilogue_stem_front with dissolve
+    scene expression get_room_bg("PT10") with dissolve
     show new_student look at center with dissolve
-    "Buổi chiều muộn trước dãy phòng STEM, ánh hoàng hôn phủ vàng cả hành lang vắng lặng."
+    "Buổi chiều muộn trước lối lên dãy phòng STEM, ánh hoàng hôn phủ vàng cả sân trường vắng lặng."
     hs_moi "Haizz... nhìn đống việc trực nhật này ngán ngẫm thật sự..."
     show new_student vuon_vai at center with dissolve
     "Cậu học sinh mới vươn vai một cái thật dài."
     hs_moi "Thôi, bắt đầu dọn dẹp nhanh cho xong. Xong sớm nghỉ sớm!"
-    "Phía sau cánh cửa phòng STEM khép hờ trong bóng tối, một bóng người quen thuộc khẽ nở nụ cười đáng sợ..."
+    "Phía trên dãy phòng STEM khép hờ trong bóng tối, một bóng người quen thuộc khẽ nở nụ cười đáng sợ..."
 
     call screen ending_summary_screen("HIDDEN ENDING", "Vòng lặp đêm Giáng sinh — Bạn đã trở thành người gác đêm mới.", "#e63946")
     $ renpy.full_restart()

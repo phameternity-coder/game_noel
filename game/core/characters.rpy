@@ -44,17 +44,15 @@ image new_student look = DynamicDisplayable(_dyn_sprite, "new_student", "look", 
 image new_student vuon_vai = DynamicDisplayable(_dyn_sprite, "new_student", "vuon_vai", "Học Sinh Mới (Vươn vai)", "#a8dadc")
 
 ## Event CGs & Ending CGs
-image cg morning_desk = DynamicDisplayable(_dyn_cg, "morning_desk", "Cảnh 1: Mơ màng tỉnh giấc", "Mặt bàn học mờ ảo lúc ngủ gật trong giờ ôn thi.", "morning")
-image cg morning_teacher = DynamicDisplayable(_dyn_cg, "morning_teacher", "Cảnh 2: Thầy giáo gọi dậy", "Ngước lên bục giảng kín công thức, thầy đang chỉ tay cau có.", "morning")
-image cg noon_gate = DynamicDisplayable(_dyn_cg, "noon_gate", "Cảnh 3: Ra về lúc giữa trưa", "Cổng trường nắng gắt, học sinh đeo balo ra về.", "morning")
-image cg stem_zoom = DynamicDisplayable(_dyn_cg, "stem_zoom", "Chiều 17h: Bước vào phòng STEM", "Chuỗi tiến vào phòng STEM lộn xộn trước khi trang trí.", "afternoon")
+image cg classroom_morning = DynamicDisplayable(_dyn_cg, "classroom_morning", "Phòng học buổi sáng", "Lớp học trường Quốc Học buổi sáng 24/12 và ngày thi.", "morning")
+image cg gate_noon = DynamicDisplayable(_dyn_cg, "gate_noon", "Cổng trường buổi trưa", "Cổng trường Quốc Học nắng gắt lúc tan học buổi trưa.", "morning")
+image cg gate_dawn = DynamicDisplayable(_dyn_cg, "gate_dawn", "Cổng trường lúc bình minh", "Ánh bình minh rực rỡ trước cổng trường Quốc Học.", "morning")
+image cg PB3_morning = DynamicDisplayable(_dyn_cg, "PB3_morning", "Trước cầu thang Dãy B buổi sáng", "Khung cảnh buổi sáng trước cầu thang Dãy B.", "morning")
 image cg ending_true = DynamicDisplayable(_dyn_cg, "ending_true", "TRUE ENDING — Ánh sáng phòng thi", "Thoát khỏi trường trước 6h45, vượt qua cả đề thi lẫn lời nguyền.", "morning")
 image cg ending_survival = DynamicDisplayable(_dyn_cg, "ending_survival", "SURVIVAL ENDING — Sống sót qua đêm", "Kịp ra khỏi trường, vượt qua các môn chính nhưng còn vài môn bỏ lỡ.", "morning")
 image cg ending_bad = DynamicDisplayable(_dyn_cg, "ending_bad", "BAD ENDING — Mắc kẹt vĩnh viễn", "06h45 trong làn sương đỏ sẫm. Bàn tay lạnh ngắt đặt lên vai...", "horror")
 image cg ending_hidden = DynamicDisplayable(_dyn_cg, "ending_hidden", "HIDDEN ENDING — Người gác đêm mới", "Linh hồn năm xưa tan thành tuyết. Đôi mắt bạn ánh lên sắc đỏ...", "horror")
 image cg ending_h2so4 = DynamicDisplayable(_dyn_cg, "ending_h2so4", "H2SO4 ENDING — Hóa chất mất nhãn", "Đừng bao giờ uống thử dung dịch không nhãn trong phòng thí nghiệm Hóa...", "horror")
-image cg epilogue_stairs_b = DynamicDisplayable(_dyn_cg, "epilogue_stairs_b", "Epilogue: Trước cầu thang Dãy B", "Khung cảnh buổi sáng trước cầu thang Dãy B.", "morning")
-image cg epilogue_stem_front = DynamicDisplayable(_dyn_cg, "epilogue_stem_front", "Epilogue: Trước dãy phòng STEM", "Buổi chiều muộn trước dãy phòng STEM.", "afternoon")
 
 transform epilogue_left:
     xpos 0.25 xanchor 0.5 ypos 1.0 yanchor 1.0

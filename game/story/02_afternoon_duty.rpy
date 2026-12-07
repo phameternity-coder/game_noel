@@ -55,7 +55,7 @@ label afternoon_roam_loop(target_minutes):
 label afternoon_duty_start:
     $ current_room = "R57"
     $ last_place = "PT14"
-    $ stem_view = "R57_1"
+    $ stem_view = "R57_2"
     scene expression get_room_bg("R57") with dissolve
     mc "Rồi, bắt đầu dọn dẹp giai đoạn đầu (17h-18h30) thôi. Xong sớm nghỉ sớm!"
 
@@ -67,7 +67,6 @@ label duty_stage1_loop:
         jump duty_stage2_intro
 
     $ current_room = "R57"
-    $ stem_view = "R57_1"
     scene expression get_room_bg("R57")
     menu:
         "Việc trực nhật (17h-18h30) — Chọn công việc tiếp theo:"
@@ -105,20 +104,23 @@ label duty_stage1_loop:
                 "Giặt kỹ sạch sẽ (15 phút)":
                     $ add_time(15, passive_hunger=False)
                     $ change_stress(5)
+                    $ duty_done.add("clean_board")
                     $ current_room = "R57"
+                    $ stem_view = "R57_2"
                     scene expression get_room_bg("R57") with dissolve
                     $ add_time(10, passive_hunger=False)
                     mc "Khăn sạch nên lau bảng rất nhanh (tốn thêm 10 phút)."
 
                 "Nhúng nước qua loa rồi vắt lên luôn (5 phút)":
                     $ add_time(5, passive_hunger=False)
+                    $ duty_done.add("clean_board")
                     $ current_room = "R57"
+                    $ stem_view = "R57_2"
                     scene expression get_room_bg("R57") with dissolve
                     $ add_time(15, passive_hunger=False)
                     $ change_stress(10)
                     mc "Khăn còn dính phấn nên lau mãi mới xong (+15 phút, +10%% Stress)."
             $ renpy.notify("Hoàn thành việc lau bảng")
-            $ duty_done.add("clean_board")
             call check_vital_jump
 
         "Đem rác đi vứt" if "throw_trash" not in duty_done:
@@ -178,7 +180,9 @@ label duty_stage2_loop:
             $ add_time(45, passive_hunger=True)
             $ change_stress(15)
             $ duty_done.add("sort_boxes")
-            mc "Mấy con ốc vít, dây điện rối tung cả lên. Xếp xong cả 3 hộp mà mỏi nhừ."
+            $ stem_view = "R57_1"
+            scene expression get_room_bg("R57") with dissolve
+            mc "Mấy con ốc vít, dây điện rối tung cả lên. Xếp xong cả 3 hộp lên kệ mà mỏi nhừ."
             call check_vital_jump
 
         "Lấy thùng đồ trang trí Giáng sinh trên kệ cao" if "get_decor_box" not in duty_done:
@@ -197,6 +201,8 @@ label duty_stage2_loop:
             call check_vital_jump
 
         "Trang trí cửa sổ, treo dây kim tuyến & dán poster" if "decor_room" not in duty_done:
+            $ stem_view = "R57_2"
+            scene expression get_room_bg("R57") with dissolve
             $ add_time(45, passive_hunger=True)
             $ change_hunger(-10)
             $ change_stress(10)
@@ -208,6 +214,8 @@ label duty_stage2_loop:
                 "Dán nhanh bằng băng dính thường (3 phút)":
                     $ add_time(3, passive_hunger=True)
             $ duty_done.add("decor_room")
+            scene expression get_room_bg("R57") with dissolve
+            mc "Ghim xong poster và trang trí lại góc bảng rồi, nhìn phòng có không khí Giáng sinh hẳn!"
             call check_vital_jump
 
         "Điện thoại rung lên — Có cuộc gọi đến!" if "phone_call" not in duty_done:
@@ -295,6 +303,7 @@ label duty_stage3_intro:
             mc "Gắn xong ngôi sao rồi!"
 
     $ tree_decorated = True
+    scene expression get_room_bg("R57_2") with dissolve
 
     if game_minutes >= 420:
         jump midnight_late_penalty

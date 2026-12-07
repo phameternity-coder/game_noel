@@ -4,7 +4,7 @@ label intro_morning:
     $ phase = "morning"
     $ hud_visible = False
 
-    scene cg morning_desk with dissolve
+    scene cg classroom_morning with dissolve
     $ stop_bgm_safe()
     $ player_name = renpy.input("Tên của bạn là gì?", length=20)
     $ player_name = player_name.strip()
@@ -17,11 +17,14 @@ label intro_morning:
     "Ngày mai đã là ngày kiểm tra cuối kỳ I, nhưng đêm qua thức khuya ôn bài khiến mí mắt tôi nặng trĩu..."
     "Không gian ồn ào xung quanh bỗng mờ dần đi..."
 
-    gv "Này! Trò kia! Đứng dậy ngay cho tôi!"
+    scene black with Dissolve(1.8)
+    $ renpy.pause(0.4, hard=False)
 
     $ stop_bgm_safe()
-    scene cg morning_teacher with vpunch
-    show teacher angry at center with dissolve
+    scene cg classroom_morning
+    show teacher angry at center
+    with vpunch
+    gv "Này! Trò kia! Đứng dậy ngay cho tôi!"
 
     mc "Á...! Dạ... có em ạ!"
     gv "Mai thi học kỳ đến nơi rồi mà còn ngủ trong giờ của tôi à?!"
@@ -52,8 +55,8 @@ label intro_morning:
     hide teacher with dissolve
 
     ## Cảnh ra về lúc trưa tại cổng/sân trường
-    scene cg noon_gate with dissolve
-    "Tiếng trống tan học vang lên giữa cái nắng gắt buổi trưa. Bạn vác balo ra tới sân, đi bộ với bạn cùng bạn."
+    scene cg gate_noon with dissolve
+    "Tiếng trống tan học vang lên giữa cái nắng gắt buổi trưa. Bạn vác balo ra tới cổng trường, đi bộ cùng bạn cùng bàn."
 
     if morning_choice == 3:
         show friend mad at center with dissolve
@@ -73,21 +76,21 @@ label intro_morning:
             renpy.notify("Bạn nhận được 5 viên kẹo từ bạn cùng bàn!")
         hide friend serious with dissolve
 
-    ## Chuyển cảnh sang 17h00 chiều
+    ## Chuyển cảnh sang 17h00 chiều tại PT10 rồi tự đi bộ lên R57
     scene black with dissolve
     $ phase = "afternoon"
     $ game_minutes = 0
-    $ current_room = "R57"
-    $ last_place = "PT14"
-    $ stem_view = "R57_1"
+    $ current_room = "PT10"
+    $ last_place = "PT10"
+    $ stem_view = "R57_2"
     $ init_afternoon_supplies()
     $ hud_visible = True
     show screen survival_hud
     $ play_bgm_safe("aternoon")
 
-    scene cg stem_zoom with dissolve
-    "17:00 — Cả ngôi trường đã vắng lặng không một bóng người. Hoàng hôn cam vàng rọi qua hành lang dẫn lên Dãy Phòng Bộ Môn."
-    "Bạn đẩy cửa bước vào Phòng STEM — nơi ngổn ngang bàn ghế và đồ đạc."
+    scene expression get_room_bg("PT10") with dissolve
+    "17:00 — Cả ngôi trường đã vắng lặng không một bóng người. Hoàng hôn cam vàng rọi qua dãy sân bóng chuyền dẫn lên Khu Phòng Bộ Môn."
+    mc "Thôi, tranh thủ đi thẳng lên Phòng STEM dọn dẹp sớm cho xong vậy."
 
     sys "HƯỚNG DẪN NHANH:"
     sys "• Phím tắt thoại: [[Z] hoặc Click để đọc tiếp | [[Tab] tua nhanh | [[C] xem lịch sử thoại | [[Esc] Mở menu"
@@ -95,5 +98,20 @@ label intro_morning:
     sys "• Hunger Meter là độ no của bạn, hãy cố giữ nó trên 0%%"
     sys "• Bạn có thể mở Túi đồ để xem vật phẩm hiện có hoặc bấm Hít thở ở thanh trên bất cứ lúc nào (mỗi lần hít thở tương ứng 10p)."
     sys "• Cố gắng hoàn thành các việc trực nhật trước 00:00!"
+
+    ## Tự động đi lần lượt PT10 -> PT15 -> PT14 -> R57 như đang bước thật
+    $ play_sfx_safe("foot_step")
+    $ renpy.pause(0.5, hard=False)
+    $ current_room = "PT13"
+    scene expression get_room_bg("PT13") with Dissolve(0.6)
+    $ renpy.pause(0.85, hard=False)
+    $ play_sfx_safe("foot_step")
+    $ current_room = "PT14"
+    scene expression get_room_bg("PT14") with Dissolve(0.6)
+    $ renpy.pause(0.85, hard=False)
+    $ current_room = "R57"
+    $ last_place = "PT14"
+    scene expression get_room_bg("R57") with dissolve
+    "Bạn đẩy cửa bước vào Phòng STEM — nơi ngổn ngang bàn ghế và đồ đạc."
 
     jump afternoon_duty_start
