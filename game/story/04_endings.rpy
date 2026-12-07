@@ -145,9 +145,10 @@ label ending_hidden:
     $ hud_visible = False
     hide screen survival_hud
     $ unlock_achievement("hidden_end")
-    $ current_room = "R01"
+    $ current_room = "R57"
+    $ stem_view = "R57_2"
 
-    scene expression get_room_bg("R01") with dissolve
+    scene expression get_room_bg("R57_2") with dissolve
     show ghost crying at center, ghost_fade
     "Đẩy cửa bước vào phòng STEM, ở góc tối dưới gốc cây thông, \"Ai đó\" đang thu mình run rẩy ôm chặt xấp đề cương."
     mc "Đủ rồi... Cậu đã làm rất tốt. Hãy nghỉ ngơi đi, từ giờ... để tôi làm thay cậu."
@@ -186,4 +187,19 @@ label ending_hidden:
     "Phía sau cánh cửa phòng STEM khép hờ trong bóng tối, một bóng người quen thuộc khẽ nở nụ cười đáng sợ..."
 
     call screen ending_summary_screen("HIDDEN ENDING", "Vòng lặp đêm Giáng sinh — Bạn đã trở thành người gác đêm mới.", "#e63946")
+    $ renpy.full_restart()
+
+
+label ending_h2so4:
+    $ hud_visible = False
+    hide screen survival_hud
+    $ play_sfx_safe("scream_noise_high")
+    $ unlock_achievement("h2so4_end")
+
+    scene cg ending_h2so4 with vpunch
+    "Bạn mở nắp lọ hóa chất mất nhãn và uống thử một ngụm... Ngay lập tức, cổ họng và thực quản như bị lửa thiêu đốt dữ dội!"
+    "Chất lỏng sánh nặng đó là axit sunfuric (H2SO4) đậm đặc! Bạn ngã quỵ xuống sàn phòng thí nghiệm, không thể thở nổi khi màn đêm nuốt chửng mọi thứ..."
+    sys "Mẹo: Đừng bao giờ đụng hay uống thử hóa chất lạ không nhãn mác trong phòng thí nghiệm!"
+
+    call screen ending_summary_screen("H2SO4 ENDING", "Đừng nhờn với hoá chất mất nhãn — Ngộ độc axit sunfuric đậm đặc.", "#ef4444")
     $ renpy.full_restart()

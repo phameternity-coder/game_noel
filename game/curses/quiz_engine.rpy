@@ -257,7 +257,6 @@ label run_curse_quiz(subject_id):
                 gate_digits[_meta["digit_idx"]] = _meta["digit_char"]
             if all(s in solved_subjects for s in MANDATORY_SUBJECTS):
                 gate_unlocked = True
-                unlocked_rooms.add("R23")
             if all(s in solved_subjects for s in MANDATORY_SUBJECTS) and all(s in solved_subjects for s in ELECTIVE_SUBJECTS):
                 unlock_achievement("scholar")
             _time_spent, _hunger_cost = (10, 0) if subject_id == "stem_tutorial" else calc_quiz_ingame_cost(_total_q_time, _q_time)
@@ -275,7 +274,7 @@ label run_curse_quiz(subject_id):
         if _unlocked_names:
             sys "Trên bản đồ điện thoại xuất hiện dấu (!) mới: [_unlocked_names]."
         if gate_unlocked and subject_id == "toan":
-            sys "Bạn đã thu thập đủ 4 chữ số! Cổng Chính (R23) đã sẵn sàng để nhập mã thoát!"
+            sys "Bạn đã thu thập đủ 4 chữ số! Cổng Chính (PGATE) đã sẵn sàng để nhập mã thoát!"
         call check_vital_jump
     else:
         python:

@@ -5,7 +5,11 @@ default hunger = 100
 default game_minutes = 0
 default phase = "morning"
 default hud_visible = False
-default current_room = "R01"
+default current_room = "R57"
+default last_place = "PT14"
+default stem_view = "R57_1"
+default gate_code_entered = False
+default ghost_cooldown = 0
 default morning_choice = 0
 default cleaned_star = False
 default slept_before_midnight = False
@@ -124,6 +128,15 @@ init -1 python:
             "hunger": 0,
             "consumable": False,
         },
+        "h2so4": {
+            "name": "Lọ hóa chất mất nhãn",
+            "desc": "Dung dịch lạ không màu, sánh như dầu và nặng hơn nước. Vài giọt rò rỉ ra ngoài đã làm mặt gỗ bên dưới sủi bọt và cháy đen thành than.",
+            "time": 0,
+            "stress": 100,
+            "hunger": -100,
+            "consumable": True,
+            "ending": "h2so4",
+        },
     }
 
     HIDDEN_ITEM_LABELS = {
@@ -160,8 +173,13 @@ init -1 python:
         ),
         "hidden_end": (
             "Vòng lặp đêm Giáng sinh",
-            "Khi mọi lời nguyền trong trường đều đã bị phá giải, thử quay lại nơi mọi thứ bắt đầu thay vì bước qua cánh cổng...",
-            "Mở khóa và hoàn thành Hidden Ending (giải đủ 4 môn chính + 8 môn phụ và quay lại phòng STEM).",
+            "Khi mọi lời nguyền trong trường đều đã bị phá giải, thử mở cổng rồi quay lại nơi mọi thứ bắt đầu thay vì rời đi...",
+            "Mở khóa và hoàn thành Hidden Ending (giải đủ 4 môn chính + 8 môn phụ, nhập mã cổng rồi quay lại Phòng STEM).",
+        ),
+        "h2so4_end": (
+            "Đừng nhờn với hoá chất mất nhãn",
+            "Trong phòng thí nghiệm Hóa có một lọ chất lỏng không màu, sánh như dầu... Đừng dại mà thử xem nó có vị gì.",
+            "Đạt H2SO4 Ending (uống nhầm lọ H2SO4 mất nhãn trong Phòng thí nghiệm Hóa).",
         ),
         "scholar": (
             "Bác học tương lai",
@@ -181,7 +199,11 @@ init -1 python:
         store.game_minutes = 0
         store.phase = "morning"
         store.hud_visible = False
-        store.current_room = "R01"
+        store.current_room = "R57"
+        store.last_place = "PT14"
+        store.stem_view = "R57_1"
+        store.gate_code_entered = False
+        store.ghost_cooldown = 0
         store.morning_choice = 0
         store.cleaned_star = False
         store.slept_before_midnight = False
@@ -197,7 +219,7 @@ init -1 python:
         store.looted_spots = set()
         store.solved_subjects = set()
         store.known_subjects = set()
-        store.unlocked_rooms = {"R01", "R02", "R06", "R08", "R09", "R10", "R12", "R16", "R17", "R22"}
+        store.unlocked_rooms = {"R36", "R51", "R52", "R54", "R57", "R60"}
         store.gate_digits = [" ", " ", " ", " "]
         store.gate_unlocked = False
         store.duty_done = set()
@@ -222,9 +244,9 @@ init -1 python:
     def get_phase_label():
         return {
             "morning": "Buổi sáng",
-            "afternoon": "Chiều tối (17h-19h)",
-            "night": "Buổi tối (19h-00h)",
-            "horror": "Đêm kinh dị (00h-6h45)",
+            "afternoon": "Chiều tối (17h-18h30)",
+            "night": "Buổi tối (18h30-00h)",
+            "horror": "Nửa đêm (00h-6h45)",
         }.get(store.phase, "Không rõ")
 
     def get_quiz_realtime_seconds():
@@ -268,8 +290,8 @@ init -1 python:
         store.game_minutes += mins
 
         # --- Chuyển pha theo mốc thời gian ---
-        # Chiều -> Tối lúc 19:00 (120 phút)
-        if store.phase == "afternoon" and store.game_minutes >= 120:
+        # Chiều -> Tối lúc 18:30 (90 phút)
+        if store.phase == "afternoon" and store.game_minutes >= 90:
             store.phase = "night"
 
         # --- Passive drain: hunger/stress tự thay đổi theo khung giờ ---
@@ -328,6 +350,14 @@ init -1 python:
         store.inventory[item_id] = count - 1
         if store.inventory[item_id] <= 0:
             del store.inventory[item_id]
+
+        if item.get("ending") == "h2so4":
+            store.stress = 100
+            store.hunger = 0
+            store.pending_ending = "h2so4"
+            renpy.hide_screen("inventory_screen")
+            renpy.restart_interaction()
+            return
 
         if item.get("random_effect"):
             ds = random.randint(-50, 50)

@@ -1,19 +1,76 @@
 ## Phần 2: Trực nhật & Trang trí cây thông (17h00 - 00h00)
 
+label auto_navigate_to_target(target_place, target_desc):
+    python:
+        _nav_path = bfs_path("PT14", target_place)
+        _nav_str = " → ".join(_nav_path)
+
+    $ current_room = "PT14"
+    scene expression get_room_bg("PT14") with dissolve
+    "Bạn bước ra khỏi Phòng STEM, men theo lối đi ([_nav_str]) để tới [target_desc]."
+    $ current_room = target_place
+    return
+
+
+label afternoon_roam_loop(target_minutes):
+    while True:
+        call check_vital_jump
+        if game_minutes >= 420:
+            $ current_room = "R57"
+            $ last_place = "PT14"
+            jump midnight_late_penalty
+        if game_minutes >= target_minutes:
+            $ current_room = "R57"
+            $ last_place = "PT14"
+            return
+
+        scene expression get_room_bg(current_room)
+        $ _r_action = renpy.call_screen("room_explore_hub", loc_id=current_room, roam_target=target_minutes)
+        $ _r_type, _r_arg = _r_action
+
+        if _r_type == "end_roam":
+            $ current_room = "R57"
+            $ last_place = "PT14"
+            return
+        elif _r_type == "move_place":
+            $ add_time(1, passive_hunger=False)
+            $ change_hunger(-1, silent=True)
+            $ current_room = _r_arg
+        elif _r_type == "enter_room":
+            $ last_place = current_room
+            $ current_room = _r_arg
+        elif _r_type == "exit_room":
+            $ current_room = _r_arg
+        elif _r_type == "toggle_stem":
+            $ stem_view = "R57_2" if stem_view == "R57_1" else "R57_1"
+        elif _r_type == "locked_msg":
+            $ _lname = get_loc_name(_r_arg)
+            mc "Cửa [_lname] đang bị khóa chặt."
+        elif _r_type == "loot":
+            call handle_room_loot(_r_arg)
+        elif _r_type == "gate":
+            mc "Chưa thể ra về lúc này — bạn vẫn còn việc trực nhật và trang trí ở trường chưa xong!"
+
+
 label afternoon_duty_start:
-    scene expression get_room_bg("R01") with dissolve
-    mc "Rồi, bắt đầu dọn dẹp giai đoạn đầu (17h-19h) thôi. Xong sớm nghỉ sớm!"
+    $ current_room = "R57"
+    $ last_place = "PT14"
+    $ stem_view = "R57_1"
+    scene expression get_room_bg("R57") with dissolve
+    mc "Rồi, bắt đầu dọn dẹp giai đoạn đầu (17h-18h30) thôi. Xong sớm nghỉ sớm!"
 
 label duty_stage1_loop:
     if game_minutes >= 420:
         jump midnight_late_penalty
     if {"push_tables", "clean_board", "throw_trash"}.issubset(duty_done):
-        call stage_transition_choice("việc trực nhật (17h-19h)", "19:00", 120, "night")
+        call stage_transition_choice("việc trực nhật (17h-18h30)", "18:30", 90, "night")
         jump duty_stage2_intro
 
-    scene expression get_room_bg("R01")
+    $ current_room = "R57"
+    $ stem_view = "R57_1"
+    scene expression get_room_bg("R57")
     menu:
-        "Việc trực nhật (17h-19h) — Chọn công việc tiếp theo:"
+        "Việc trực nhật (17h-18h30) — Chọn công việc tiếp theo:"
 
         "Đẩy bàn ghế mở rộng không gian" if "push_tables" not in duty_done:
             menu:
@@ -30,23 +87,33 @@ label duty_stage1_loop:
             $ duty_done.add("push_tables")
             call check_vital_jump
 
-        "Xuống nhà vệ sinh giặt khăn và lau bảng" if "clean_board" not in duty_done:
-            $ current_room = "R09"
-            scene expression get_room_bg("R09") with dissolve
-            mc "Xuống Nhà vệ sinh Dãy A giặt khăn lau bảng thôi."
+        "Ra ngoài tìm khu vệ sinh giặt khăn và lau bảng" if "clean_board" not in duty_done:
+            menu:
+                "Chọn khu vệ sinh để đi giặt khăn:"
+                "Đi tới Khu vệ sinh Dãy A (R60 — gần nhất)":
+                    $ _wc_place, _wc_room = "PT6", "R60"
+                "Đi tới Khu vệ sinh Dãy C (R51)":
+                    $ _wc_place, _wc_room = "PD1", "R51"
+                "Đi tới Khu vệ sinh Dãy D (R52)":
+                    $ _wc_place, _wc_room = "PD5", "R52"
+
+            call auto_navigate_to_target(_wc_place, get_loc_name(_wc_room))
+            $ current_room = _wc_room
+            scene expression get_room_bg(_wc_room) with dissolve
+            mc "Xuống [get_loc_name(_wc_room)] giặt khăn lau bảng thôi."
             menu:
                 "Giặt kỹ sạch sẽ (15 phút)":
                     $ add_time(15, passive_hunger=False)
                     $ change_stress(5)
-                    $ current_room = "R01"
-                    scene expression get_room_bg("R01") with dissolve
+                    $ current_room = "R57"
+                    scene expression get_room_bg("R57") with dissolve
                     $ add_time(10, passive_hunger=False)
                     mc "Khăn sạch nên lau bảng rất nhanh (tốn thêm 10 phút)."
 
                 "Nhúng nước qua loa rồi vắt lên luôn (5 phút)":
                     $ add_time(5, passive_hunger=False)
-                    $ current_room = "R01"
-                    scene expression get_room_bg("R01") with dissolve
+                    $ current_room = "R57"
+                    scene expression get_room_bg("R57") with dissolve
                     $ add_time(15, passive_hunger=False)
                     $ change_stress(10)
                     mc "Khăn còn dính phấn nên lau mãi mới xong (+15 phút, +10%% Stress)."
@@ -60,12 +127,12 @@ label duty_stage1_loop:
                     $ add_time(10, passive_hunger=False)
                     $ change_stress(15)
                     mc "Mùi rác ngoài hành lang làm mình thấy khó chịu..."
-                "Chịu khó đi tới Khu thùng rác xa R22 (20 phút)":
-                    $ current_room = "R22"
-                    scene expression get_room_bg("R22") with dissolve
+                "Chịu khó mang ra khu tập kết rác ở Dãy C (PC4, 20 phút)":
+                    call auto_navigate_to_target("PC4", "Khu vực Dãy C (PC4)")
+                    scene expression get_room_bg("PC4") with dissolve
                     $ add_time(20, passive_hunger=False)
                     $ change_hunger(-5)
-                    mc "Tới khu thùng rác cuối sân rồi. Khoan... có vật gì lấp ló trong góc thùng rác?"
+                    mc "Tới khu Dãy C rồi. Khoan... có vật gì lấp ló trong góc thùng rác?"
                     menu:
                         "Cúi xuống kiểm tra (5 phút)":
                             $ add_time(5, passive_hunger=False)
@@ -73,7 +140,7 @@ label duty_stage1_loop:
                             mc "Một chiếc thẻ học sinh từ niên khóa rất lâu rồi... phần tên đã bị gạch nát bằng bút đỏ."
                         "Thôi kệ, quay về phòng STEM":
                             mc "Chắc là rác của ai đó bỏ đi thôi."
-                    $ current_room = "R01"
+                    $ current_room = "R57"
             $ renpy.notify("Hoàn thành việc vứt rác")
             $ duty_done.add("throw_trash")
             call check_vital_jump
@@ -89,8 +156,9 @@ label duty_stage1_loop:
 
 label duty_stage2_intro:
     $ phase = "night"
-    $ current_room = "R01"
-    scene expression get_room_bg("R01") with dissolve
+    $ current_room = "R57"
+    $ stem_view = "R57_1"
+    scene expression get_room_bg("R57") with dissolve
     $ play_bgm_safe("lamp_noise")
     mc "Trời đã tối hẳn rồi. Bụng bắt đầu cồn cào."
 
@@ -98,12 +166,13 @@ label duty_stage2_loop:
     if game_minutes >= 420:
         jump midnight_late_penalty
     if {"sort_boxes", "get_decor_box", "decor_room", "phone_call"}.issubset(duty_done):
-        call stage_transition_choice("việc trang trí buổi tối (19h-22h30)", "22:30", 330, "night")
+        call stage_transition_choice("việc trang trí buổi tối (18h30-22h30)", "22:30", 330, "night")
         jump duty_stage3_intro
 
-    scene expression get_room_bg("R01")
+    $ current_room = "R57"
+    scene expression get_room_bg("R57")
     menu:
-        "Việc trang trí buổi tối (19h-22h30) — Chọn công việc:"
+        "Việc trang trí buổi tối (18h30-22h30) — Chọn công việc:"
 
         "Sắp xếp 3 hộp dụng cụ STEM vào tủ (45 phút, +15%% Stress)" if "sort_boxes" not in duty_done:
             $ add_time(45, passive_hunger=True)
@@ -160,8 +229,9 @@ label duty_stage2_loop:
 
 
 label duty_stage3_intro:
-    $ current_room = "R01"
-    scene expression get_room_bg("R01") with dissolve
+    $ current_room = "R57"
+    $ stem_view = "R57_2"
+    scene expression get_room_bg("R57_2") with dissolve
     $ play_bgm_safe("wind_noise_gradually")
     $ change_stress(10)
     mc "Cũng khuya rồi, mí mắt bắt đầu sụp xuống (+10%% Stress buồn ngủ). Chỉ còn bước dựng cây thông Noel và gắn ngôi sao thôi!"
@@ -196,10 +266,10 @@ label duty_stage3_intro:
     mc "Giờ chỉ còn gắn ngôi sao vàng lên đỉnh cây thông là hoàn thành!"
     $ play_sfx_safe("foot_step")
     if not persistent.reduce_motion:
-        scene expression get_room_bg("R01") at blackout_blink
+        scene expression get_room_bg("R57_2") at blackout_blink
     else:
         scene black with dissolve
-        scene expression get_room_bg("R01") with dissolve
+        scene expression get_room_bg("R57_2") with dissolve
 
     mc "Á?! Đèn phòng cứ tắt rồi bật... Khoan! Ngôi sao trên bàn biến mất rồi, chỉ còn 5 mảnh ghép rơi vãi khắp phòng!"
     $ add_time(10, passive_hunger=False)
@@ -266,10 +336,13 @@ label midnight_late_penalty:
 label midnight_transformation:
     $ game_minutes = max(game_minutes, 420)
     $ phase = "horror"
+    $ current_room = "R57"
+    $ stem_view = "R57_1"
+    $ last_place = "PT14"
     $ play_sfx_safe("bell_midnight")
     $ play_bgm_safe("winterwind_noise_cold")
 
-    scene expression get_room_bg("R01") with vpunch
+    scene expression get_room_bg("R57") with vpunch
 
     if not slept_before_midnight and not unfinished_duty_penalty:
         $ change_stress(15)
@@ -298,7 +371,7 @@ label stage_transition_choice(stage_desc, next_time_str, target_minutes, next_ph
         "stage_prompt_screen",
         prompt_fmt=_intro_prompt,
         choices=[
-            ("Khám phá phòng một chút (Tự do đến khung giờ tiếp theo)", "explore"),
+            ("Khám phá trường / Giải trí một chút (Tự do đến khung giờ tiếp theo)", "explore"),
             ("Ngủ chút nào (Chuyển sang khung giờ tiếp theo ngay luôn)", "skip"),
         ],
         target_minutes=target_minutes,
@@ -320,12 +393,14 @@ label stage_transition_choice(stage_desc, next_time_str, target_minutes, next_ph
             $ advance_to_stage_time(target_minutes, next_phase)
             return
 
-        scene expression get_room_bg("R01")
+        $ current_room = "R57"
+        scene expression get_room_bg("R57")
         $ _ft_prompt = "Thời gian tự do ({{cur}} → {}) — Chọn hoạt động:".format(next_time_str)
         $ _ft_choice = renpy.call_screen(
             "stage_prompt_screen",
             prompt_fmt=_ft_prompt,
             choices=[
+                ("Đi dạo quanh trường (+1 phút/bước)", "roam"),
                 ("Góc giải trí: Đánh đàn ống nhựa (+5 phút)", "piano"),
                 ("Góc giải trí: Chơi game máy tính (+15 phút, -10% Stress)", "dino"),
                 ("Chuyển sang khung giờ tiếp theo ngay luôn ({})".format(next_time_str), "skip"),
@@ -333,7 +408,9 @@ label stage_transition_choice(stage_desc, next_time_str, target_minutes, next_ph
             target_minutes=target_minutes,
         )
 
-        if _ft_choice == "piano":
+        if _ft_choice == "roam":
+            call afternoon_roam_loop(target_minutes)
+        elif _ft_choice == "piano":
             call play_pipe_piano_minigame
         elif _ft_choice == "dino":
             call play_chrome_dino_minigame
