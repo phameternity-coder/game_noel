@@ -449,7 +449,7 @@ init -2 python:
             "choices": ["A. Lãi suất", "B. Cổ tức", "C. Thuế giá trị gia tăng", "D. Phí bảo hiểm"],
             "ans": 0,
             "level": "medium",
-            "hint": "Đây là "chi phí" hoặc "giá" của việc sử dụng tiền vay từ ngân hàng.",
+            "hint": "Đây là chi phí hoặc giá của việc sử dụng tiền vay từ ngân hàng.",
         },
         {
             "q": "Cơ quan nào sau đây có thẩm quyền ban hành Hiến pháp và Luật ở nước Cộng hòa xã hội chủ nghĩa Việt Nam?",
