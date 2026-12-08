@@ -108,7 +108,7 @@ label maybe_ghost_encounter:
     if _should_appear:
         $ ghost_encounters += 1
         $ ghost_cooldown = 4
-        $ play_sfx_safe("footsteps")
+        $ play_sfx_safe("foot_step")
         scene expression get_room_bg(current_room)
         show ghost crying at center, ghost_fade
         ai_do "...Cạch... cạch... Đã đến giờ kiểm tra rồi... Sao cậu vẫn còn lang thang..."

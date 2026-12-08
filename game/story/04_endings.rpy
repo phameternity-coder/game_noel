@@ -45,7 +45,7 @@ screen ending_summary_screen(end_title, end_subtitle, end_color):
 label ending_true:
     $ hud_visible = False
     hide screen survival_hud
-    $ play_bgm_safe("ending_dawn")
+    $ play_bgm_safe("birdchirping_noise")
     $ unlock_achievement("true_end")
     if game_minutes < 540:
         $ unlock_achievement("speedrunner")
@@ -65,7 +65,7 @@ label ending_true:
 label ending_survival:
     $ hud_visible = False
     hide screen survival_hud
-    $ play_bgm_safe("ending_dawn")
+    $ play_bgm_safe("birdchirping_noise")
     $ unlock_achievement("survival_end")
     if game_minutes < 540:
         $ unlock_achievement("speedrunner")
@@ -166,7 +166,7 @@ label ending_hidden:
 
     ## Epilogue — Nhiều năm sau
     scene black with dissolve
-    $ play_bgm_safe("morning_lofi")
+    $ play_bgm_safe("school_noise1")
     sys "Giáng Sinh năm 20##..."
 
     scene cg PB3_morning with dissolve

@@ -1,28 +1,220 @@
-2026-12-08 05:40:08 UTC
+2026-12-08 14:51:14 UTC
 Windows-10-10.0.19045-SP0
 Ren'Py 8.6.2.26112614
 
-Early init took 163 ms
-Loading error handling took 72 ms
-Loading script took 445 ms
-Loading save slot metadata took 74 ms
-Loading persistent took 0 ms
-Running init code took 164 ms
-Loading analysis data took 8 ms
+Early init took 532 ms
+Loading error handling took 86 ms
+Loading script took 593 ms
+Loading save slot metadata took 94 ms
+Loading persistent took 1 ms
+Running init code took 159 ms
+Loading analysis data took 7 ms
 Analyze and compile ATL took 3 ms
-Reloading save slot metadata took 52 ms
+Reloading save slot metadata took 45 ms
 Backing up script files to 'C:\\Users\\nguye\\AppData\\Roaming/RenPy/backups\\game_noel':
-Dump and make backups took 122 ms
+Dump and make backups took 104 ms
 Cleaning cache took 0 ms
 Making clean stores took 0 ms
-Initial gc took 90 ms
+Initial gc took 72 ms
 nvdrs: Loaded, about to disable thread optimizations.
 nvdrs: b"Couldn't load nvlib." (can be ignored)
 Creating interface object took 3 ms
 Init translation took 0 ms
-Cleaning stores took 1 ms
-Load screen analysis took 1 ms
-Analyze screens took 28 ms
-Save screen analysis took 34 ms
+Cleaning stores took 0 ms
+Load screen analysis took 18 ms
+Analyze screens took 22 ms
+Save screen analysis took 29 ms
 Save pyanalysis took 0 ms
-Save bytecode took 54 ms
+Save bytecode took 50 ms
+Running _start took 3 ms
+Interface start took 1836 ms
+
+Initializing gl2 renderer:
+primary display bounds: (0, 0, 1366, 768)
+swap interval: 1 frames
+Requesting OpenGL 3.3.
+Windowed mode.
+Vendor: 'ATI Technologies Inc.'
+Renderer: 'AMD Radeon(TM) Graphics'
+Version: '4.6.0 Compatibility Profile Context 25.8.1.250617'
+Shading language version: '4.60'
+Display Info: <Info({'bitsize': 32, 'bytesize': 4, 'masks': (16711680, 65280, 255, 0), 'shifts': (16, 8, 0, 0), 'losses': (0, 0, 0, 8), 'current_w': 1366, 'current_h': 768, 'refresh_rate': 40.0, 'hw': False, 'wm': True, 'video_mem': 268435456, 'blit_hw': False, 'blit_hw_CC': False, 'blit_hw_A': False, 'blit_sw': False, 'blit_sw_CC': False, 'blit_sw_A': False})>
+Emitting shaders as GLSL 330.
+Screen sizes: virtual=(1920, 1080) physical=(1366, 715) drawable=(1366, 715)
+Maximum texture size: 4096x4096
+Screen sizes: virtual=(1920, 1080) physical=(1366, 715) drawable=(1366, 715)
+Maximum texture size: 4096x4096
+Resetting cache.
+Early init took 33 ms
+Loading error handling took 56 ms
+Loading script took 463 ms
+Loading save slot metadata took 61 ms
+Loading persistent took 0 ms
+Running init code took 130 ms
+Loading analysis data took 10 ms
+Analyze and compile ATL took 3 ms
+Reloading save slot metadata took 37 ms
+Backing up script files to 'C:\\Users\\nguye\\AppData\\Roaming/RenPy/backups\\game_noel':
+Dump and make backups took 115 ms
+Cleaning cache took 0 ms
+Making clean stores took 1 ms
+Initial gc took 290 ms
+Creating interface object took 1 ms
+Init translation took 1 ms
+Cleaning stores took 0 ms
+Load screen analysis took 2 ms
+Analyze screens took 32 ms
+Save screen analysis took 42 ms
+Save pyanalysis took 0 ms
+Save bytecode took 61 ms
+Running _start took 2 ms
+Failed to get Prism default voice for UIA: Prism could not get the current voice for UIA.
+Interface start took 1479 ms
+
+Initializing gl2 renderer:
+primary display bounds: (0, 0, 1366, 768)
+swap interval: 1 frames
+Requesting OpenGL 3.3.
+Windowed mode.
+Vendor: 'ATI Technologies Inc.'
+Renderer: 'AMD Radeon(TM) Graphics'
+Version: '4.6.0 Compatibility Profile Context 25.8.1.250617'
+Shading language version: '4.60'
+Display Info: <Info({'bitsize': 32, 'bytesize': 4, 'masks': (16711680, 65280, 255, 0), 'shifts': (16, 8, 0, 0), 'losses': (0, 0, 0, 8), 'current_w': 1366, 'current_h': 768, 'refresh_rate': 40.0, 'hw': False, 'wm': True, 'video_mem': 268435456, 'blit_hw': False, 'blit_hw_CC': False, 'blit_hw_A': False, 'blit_sw': False, 'blit_sw_CC': False, 'blit_sw_A': False})>
+Emitting shaders as GLSL 330.
+Screen sizes: virtual=(1920, 1080) physical=(1366, 715) drawable=(1366, 715)
+Maximum texture size: 4096x4096
+Screen sizes: virtual=(1920, 1080) physical=(1366, 715) drawable=(1366, 715)
+Maximum texture size: 4096x4096
+Screen sizes: virtual=(1920, 1080) physical=(1366, 715) drawable=(1366, 715)
+Maximum texture size: 4096x4096
+Screen sizes: virtual=(1920, 1080) physical=(1366, 715) drawable=(1366, 715)
+Maximum texture size: 4096x4096
+Screen sizes: virtual=(1920, 1080) physical=(1366, 715) drawable=(1366, 715)
+Maximum texture size: 4096x4096
+Resetting cache.
+Early init took 39 ms
+Loading error handling took 70 ms
+Loading script took 508 ms
+Loading save slot metadata took 64 ms
+Loading persistent took 0 ms
+Running init code took 135 ms
+Loading analysis data took 9 ms
+Analyze and compile ATL took 3 ms
+Reloading save slot metadata took 48 ms
+Backing up script files to 'C:\\Users\\nguye\\AppData\\Roaming/RenPy/backups\\game_noel':
+Dump and make backups took 126 ms
+Cleaning cache took 0 ms
+Making clean stores took 1 ms
+Initial gc took 249 ms
+Creating interface object took 0 ms
+Init translation took 1 ms
+Cleaning stores took 0 ms
+Load screen analysis took 1 ms
+Analyze screens took 27 ms
+Save screen analysis took 36 ms
+Save pyanalysis took 0 ms
+Save bytecode took 66 ms
+Running _start took 3 ms
+Failed to get Prism default voice for UIA: Prism could not get the current voice for UIA.
+Interface start took 1024 ms
+
+Initializing gl2 renderer:
+primary display bounds: (0, 0, 1366, 768)
+swap interval: 1 frames
+Requesting OpenGL 3.3.
+Windowed mode.
+Vendor: 'ATI Technologies Inc.'
+Renderer: 'AMD Radeon(TM) Graphics'
+Version: '4.6.0 Compatibility Profile Context 25.8.1.250617'
+Shading language version: '4.60'
+Display Info: <Info({'bitsize': 32, 'bytesize': 4, 'masks': (16711680, 65280, 255, 0), 'shifts': (16, 8, 0, 0), 'losses': (0, 0, 0, 8), 'current_w': 1366, 'current_h': 768, 'refresh_rate': 40.0, 'hw': False, 'wm': True, 'video_mem': 268435456, 'blit_hw': False, 'blit_hw_CC': False, 'blit_hw_A': False, 'blit_sw': False, 'blit_sw_CC': False, 'blit_sw_A': False})>
+Emitting shaders as GLSL 330.
+Screen sizes: virtual=(1920, 1080) physical=(1366, 715) drawable=(1366, 715)
+Maximum texture size: 4096x4096
+Screen sizes: virtual=(1920, 1080) physical=(1366, 715) drawable=(1366, 715)
+Maximum texture size: 4096x4096
+Resetting cache.
+Early init took 25 ms
+Loading error handling took 51 ms
+Loading script took 278 ms
+Loading save slot metadata took 45 ms
+Loading persistent took 0 ms
+Running init code took 114 ms
+Loading analysis data took 8 ms
+Analyze and compile ATL took 3 ms
+Reloading save slot metadata took 28 ms
+Backing up script files to 'C:\\Users\\nguye\\AppData\\Roaming/RenPy/backups\\game_noel':
+Dump and make backups took 87 ms
+Cleaning cache took 1 ms
+Making clean stores took 0 ms
+Initial gc took 120 ms
+Creating interface object took 0 ms
+Init translation took 1 ms
+Cleaning stores took 0 ms
+Load screen analysis took 0 ms
+Analyze screens took 27 ms
+Save screen analysis took 32 ms
+Save pyanalysis took 0 ms
+Save bytecode took 40 ms
+Running _start took 1 ms
+Failed to get Prism default voice for UIA: Prism could not get the current voice for UIA.
+Interface start took 724 ms
+
+Initializing gl2 renderer:
+primary display bounds: (0, 0, 1366, 768)
+swap interval: 1 frames
+Requesting OpenGL 3.3.
+Windowed mode.
+Vendor: 'ATI Technologies Inc.'
+Renderer: 'AMD Radeon(TM) Graphics'
+Version: '4.6.0 Compatibility Profile Context 25.8.1.250617'
+Shading language version: '4.60'
+Display Info: <Info({'bitsize': 32, 'bytesize': 4, 'masks': (16711680, 65280, 255, 0), 'shifts': (16, 8, 0, 0), 'losses': (0, 0, 0, 8), 'current_w': 1366, 'current_h': 768, 'refresh_rate': 40.0, 'hw': False, 'wm': True, 'video_mem': 268435456, 'blit_hw': False, 'blit_hw_CC': False, 'blit_hw_A': False, 'blit_sw': False, 'blit_sw_CC': False, 'blit_sw_A': False})>
+Emitting shaders as GLSL 330.
+Screen sizes: virtual=(1920, 1080) physical=(1366, 715) drawable=(1366, 715)
+Maximum texture size: 4096x4096
+Screen sizes: virtual=(1920, 1080) physical=(1366, 715) drawable=(1366, 715)
+Maximum texture size: 4096x4096
+Resetting cache.
+Early init took 29 ms
+Loading error handling took 45 ms
+Loading script took 390 ms
+Loading save slot metadata took 56 ms
+Loading persistent took 0 ms
+Running init code took 330 ms
+Loading analysis data took 10 ms
+Analyze and compile ATL took 2 ms
+Reloading save slot metadata took 42 ms
+Backing up script files to 'C:\\Users\\nguye\\AppData\\Roaming/RenPy/backups\\game_noel':
+Dump and make backups took 88 ms
+Cleaning cache took 0 ms
+Making clean stores took 1 ms
+Initial gc took 110 ms
+Creating interface object took 0 ms
+Init translation took 1 ms
+Cleaning stores took 0 ms
+Load screen analysis took 0 ms
+Analyze screens took 23 ms
+Save screen analysis took 26 ms
+Save pyanalysis took 0 ms
+Save bytecode took 59 ms
+Running _start took 1 ms
+Failed to get Prism default voice for UIA: Prism could not get the current voice for UIA.
+Interface start took 761 ms
+
+Initializing gl2 renderer:
+primary display bounds: (0, 0, 1366, 768)
+swap interval: 1 frames
+Requesting OpenGL 3.3.
+Windowed mode.
+Vendor: 'ATI Technologies Inc.'
+Renderer: 'AMD Radeon(TM) Graphics'
+Version: '4.6.0 Compatibility Profile Context 25.8.1.250617'
+Shading language version: '4.60'
+Display Info: <Info({'bitsize': 32, 'bytesize': 4, 'masks': (16711680, 65280, 255, 0), 'shifts': (16, 8, 0, 0), 'losses': (0, 0, 0, 8), 'current_w': 1366, 'current_h': 768, 'refresh_rate': 40.0, 'hw': False, 'wm': True, 'video_mem': 268435456, 'blit_hw': False, 'blit_hw_CC': False, 'blit_hw_A': False, 'blit_sw': False, 'blit_sw_CC': False, 'blit_sw_A': False})>
+Emitting shaders as GLSL 330.
+Screen sizes: virtual=(1920, 1080) physical=(1366, 715) drawable=(1366, 715)
+Maximum texture size: 4096x4096
+Screen sizes: virtual=(1920, 1080) physical=(1366, 715) drawable=(1366, 715)
+Maximum texture size: 4096x4096

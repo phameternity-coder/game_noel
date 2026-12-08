@@ -24,7 +24,7 @@ label intro_morning:
     scene cg classroom_morning
     show teacher angry at center
     with vpunch
-    gv "Này! Trò kia! Đứng dậy ngay cho tôi!"
+    gv "Này! Trò [player_name]! Đứng dậy ngay cho tôi!"
 
     mc "Á...! Dạ... có em ạ!"
     gv "Mai thi học kỳ đến nơi rồi mà còn ngủ trong giờ của tôi à?!"
