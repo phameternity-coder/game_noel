@@ -57,7 +57,7 @@ label afternoon_duty_start:
     $ last_place = "PT14"
     $ stem_view = "R57_2"
     scene expression get_room_bg("R57") with dissolve
-    mc "Rồi, bắt đầu dọn dẹp giai đoạn đầu (17h-18h30) thôi. Xong sớm nghỉ sớm!"
+    mc "Rồi, bắt đầu dọn dẹp thôi. Xong sớm nghỉ sớm!"
 
 label duty_stage1_loop:
     if game_minutes >= 420:
