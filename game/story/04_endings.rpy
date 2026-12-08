@@ -47,7 +47,7 @@ label ending_true:
     hide screen survival_hud
     $ play_bgm_safe("ending_dawn")
     $ unlock_achievement("true_end")
-    if game_minutes < 660:
+    if game_minutes < 540:
         $ unlock_achievement("speedrunner")
 
     scene cg gate_dawn with dissolve
@@ -67,7 +67,7 @@ label ending_survival:
     hide screen survival_hud
     $ play_bgm_safe("ending_dawn")
     $ unlock_achievement("survival_end")
-    if game_minutes < 660:
+    if game_minutes < 540:
         $ unlock_achievement("speedrunner")
 
     scene cg gate_dawn with dissolve

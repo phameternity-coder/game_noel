@@ -24,13 +24,13 @@ init -1 python:
             "note": "Chân cầu thang cuối Dãy A, gần cổng chính.",
         },
         "PA2": {
-            "name": "Hành lang tầng 1 Dãy A (P.01–P.06)",
+            "name": "Hành lang tầng 1 Dãy A",
             "zone": "Cổng & Dãy A",
             "connections": ["PA1", "PA3"],
             "rooms": ["R01", "R02", "R03", "R04", "R05", "R06"],
             "pos": (0.7453, 0.5408),
             "ghost_rate": 0.15,
-            "note": "Dọc hành lang tầng trệt Dãy A trước dãy phòng 12A1–12A7.",
+            "note": "Dọc hành lang tầng 1 Dãy A trước dãy phòng 1 – 6.",
         },
         "PA3": {
             "name": "Chân cầu thang đầu Dãy A",
@@ -48,7 +48,7 @@ init -1 python:
             "rooms": [],
             "pos": (0.8037, 0.3305),
             "ghost_rate": 0.15,
-            "note": "Khu vực cầu thang lên tầng lầu Dãy A.",
+            "note": "Khu vực cầu thang lên tầng 2 Dãy A.",
         },
         "PA5": {
             "name": "Trước Phòng Tin Dãy A",
@@ -66,7 +66,7 @@ init -1 python:
             "rooms": ["R07", "R08", "R09", "R10", "R11", "R12"],
             "pos": (0.8054, 0.5763),
             "ghost_rate": 0.15,
-            "note": "Hành lang tầng 2 Dãy A trước các phòng 12A6–12A12.",
+            "note": "Hành lang tầng 2 Dãy A trước các phòng 7 – 12.",
         },
         "PA7": {
             "name": "Trên cầu thang cuối Dãy A",
@@ -84,7 +84,7 @@ init -1 python:
             "rooms": ["R39"],
             "pos": (0.8618, 0.6324),
             "ghost_rate": 0.15,
-            "note": "Lối đi bên hông phải Dãy A hướng vào nhà xe học sinh.",
+            "note": "Lối đi ở cầu thang cuối Dãy A hướng vào nhà xe học sinh.",
         },
         "PA9": {
             "name": "Lối bên Nhà xe Dãy A (Phía trên)",
@@ -93,7 +93,7 @@ init -1 python:
             "rooms": ["R39"],
             "pos": (0.8736, 0.3255),
             "ghost_rate": 0.15,
-            "note": "Đoạn hông phía trên cạnh Nhà xe Dãy A.",
+            "note": "Đuòng đi phía trên cạnh Nhà xe Dãy A.",
         },
         "PA10": {
             "name": "Góc Khu vệ sinh Dãy A",
@@ -131,7 +131,7 @@ init -1 python:
             "rooms": [],
             "pos": (0.4768, 0.4953),
             "ghost_rate": 0.30,
-            "note": "Ngã tư trung tâm trước cầu thang Dãy B, nối cổng chính và Dãy C.",
+            "note": "Trước cầu thang dãy B, có thể đến dãy C và Cổng chính.",
         },
         "PB4": {
             "name": "Đầu tầng 1 Dãy B",
@@ -163,25 +163,25 @@ init -1 python:
 
         # --- Dãy C ---
         "PC1": {
-            "name": "Lối dưới Dãy C",
+            "name": "Cuối tầng 1 Dãy C",
             "zone": "Dãy C",
             "connections": ["PC2", "PD1"],
             "rooms": [],
             "pos": (0.3363, 0.7241),
             "ghost_rate": 0.15,
-            "note": "Đoạn đường phía dưới nối Dãy C với Dãy D.",
+            "note": "Đoạn đường phía cuối dãy C.",
         },
         "PC2": {
-            "name": "Hành lang Dưới Trệt Dãy C (P.13–P.15)",
+            "name": "Giữa tầng 1 Dãy C",
             "zone": "Dãy C",
             "connections": ["PC1", "PC3"],
             "rooms": ["R15", "R14", "R13"],
             "pos": (0.3363, 0.5531),
             "ghost_rate": 0.15,
-            "note": "Trước các phòng 10A1–10A3 tầng trệt Dãy C.",
+            "note": "Trước các phòng 13 - 15 tầng 1 Dãy C.",
         },
         "PC3": {
-            "name": "Cầu thang Giữa Dãy C",
+            "name": "Chân Cầu thang giữa Dãy C",
             "zone": "Dãy C",
             "connections": ["PC2", "PC4", "PB3", "PC6", "PD2"],
             "rooms": ["R16"],
@@ -190,25 +190,25 @@ init -1 python:
             "note": "Điểm giao cầu thang Dãy C nối sang Dãy B và Dãy D.",
         },
         "PC4": {
-            "name": "Hành lang Trên Dãy C (P.17–P.20)",
+            "name": "Chân cầu thang đầu Dãy C",
             "zone": "Dãy C",
             "connections": ["PC3", "PC5", "PT2"],
             "rooms": ["R20", "R19", "R18", "R17"],
             "pos": (0.3376, 0.2821),
             "ghost_rate": 0.15,
-            "note": "Góc trên Dãy C (khu tập kết rác), trước dãy phòng 10A5–10A8.",
+            "note": "Góc trên Dãy C, trước dãy phòng 17 – 20.",
         },
         "PC5": {
-            "name": "Hành lang Lầu trên Dãy C (P.21–P.23)",
+            "name": "Giữa tầng 2 Dãy C",
             "zone": "Dãy C",
             "connections": ["PC4", "PC6"],
             "rooms": ["R23", "R22", "R21"],
             "pos": (0.2691, 0.4392),
             "ghost_rate": 0.15,
-            "note": "Hành lang tầng lầu phía trên Dãy C.",
+            "note": "Hành lang tầng 2 phía trên Dãy C.",
         },
         "PC6": {
-            "name": "Chiếu nghỉ Lầu giữa Dãy C",
+            "name": "Trên cầu thang giữa Dãy C",
             "zone": "Dãy C",
             "connections": ["PC3", "PC5", "PC7"],
             "rooms": ["R24"],
@@ -217,7 +217,7 @@ init -1 python:
             "note": "Cầu thang lầu Dãy C ngay trước cửa Phòng 24.",
         },
         "PC7": {
-            "name": "Hành lang Lầu dưới Dãy C (P.25–P.26)",
+            "name": "Cuối tầng 2 Dãy C",
             "zone": "Dãy C",
             "connections": ["PC6"],
             "rooms": ["R26", "R25"],
@@ -228,7 +228,7 @@ init -1 python:
 
         # --- Dãy D ---
         "PD1": {
-            "name": "Góc Khu vệ sinh Dãy C",
+            "name": "Khu vệ sinh Dãy C",
             "zone": "Dãy D",
             "connections": ["PD2", "PC1"],
             "rooms": ["R51"],
@@ -237,7 +237,7 @@ init -1 python:
             "note": "Góc dưới bên trái sân trường gần Khu vệ sinh Dãy C.",
         },
         "PD2": {
-            "name": "Hành lang Dưới Dãy D (P.30–P.32)",
+            "name": "Chân cầu thang dãy D",
             "zone": "Dãy D",
             "connections": ["PD1", "PD3", "PC3"],
             "rooms": ["R29", "R28", "R27"],
@@ -246,7 +246,7 @@ init -1 python:
             "note": "Hành lang phía dưới Dãy D.",
         },
         "PD3": {
-            "name": "Hành lang Trên Dãy D (P.33–P.34)",
+            "name": "Đầu tầng 1 Dãy D",
             "zone": "Dãy D",
             "connections": ["PD2", "PD6", "PD4"],
             "rooms": ["R31", "R30"],
@@ -255,7 +255,7 @@ init -1 python:
             "note": "Hành lang phía trên Dãy D.",
         },
         "PD4": {
-            "name": "Ngã ba Phía trên Dãy D",
+            "name": "Lối vào Dãy D",
             "zone": "Dãy D",
             "connections": ["PD3", "PD6", "PT2"],
             "rooms": [],
@@ -273,7 +273,7 @@ init -1 python:
             "note": "Góc trên bên trái trường, ngay trước Khu vệ sinh Dãy D.",
         },
         "PD6": {
-            "name": "Ngã ba Góc trên Trái",
+            "name": "Lối đến Nhà xe và Khu vệ sinh Dãy D",
             "zone": "Dãy D",
             "connections": ["PD3", "PD4", "PD5"],
             "rooms": [],
@@ -293,7 +293,7 @@ init -1 python:
             "note": "Khoảng sân trước Đại Thính Đường và Cổng phụ.",
         },
         "PT2": {
-            "name": "Ngã tư Phía Tây Dãy trên",
+            "name": "Ngã ba ra Nhà xe Dãy D và Cổng phụ",
             "zone": "Dãy trên",
             "connections": ["PT1", "PT3", "PC4", "PD4"],
             "rooms": [],
@@ -302,7 +302,7 @@ init -1 python:
             "note": "Ngã tư nối Dãy C, Dãy D với khu vực Dãy trên.",
         },
         "PT3": {
-            "name": "Đầu trái Sân Bóng Chuyền",
+            "name": "Bên trái Sân Bóng Chuyền 1",
             "zone": "Dãy trên",
             "connections": ["PT2", "PT4", "PT10"],
             "rooms": [],
@@ -311,7 +311,7 @@ init -1 python:
             "note": "Góc trái sân bóng chuyền trước khu phòng thí nghiệm.",
         },
         "PT4": {
-            "name": "Giữa Sân Bóng Chuyền",
+            "name": "Giữa hai Sân Bóng Chuyền",
             "zone": "Dãy trên",
             "connections": ["PT3", "PT5", "PT8", "PT10", "PA3"],
             "rooms": [],
@@ -320,7 +320,7 @@ init -1 python:
             "note": "Giữa sân bóng chuyền, có lối lên cầu thang Dãy trên và sang Dãy A.",
         },
         "PT5": {
-            "name": "Đầu phải Sân Bóng Chuyền",
+            "name": "Bên phải Sân Bóng Chuyền 2",
             "zone": "Dãy trên",
             "connections": ["PT4", "PT6", "PT7"],
             "rooms": [],
@@ -329,7 +329,7 @@ init -1 python:
             "note": "Góc phải sân bóng chuyền phía dưới Thư viện Dãy trên.",
         },
         "PT6": {
-            "name": "Ngã ba Giữa Dãy A & Dãy trên",
+            "name": "Trước Khu vệ sinh Dãy A",
             "zone": "Dãy trên",
             "connections": ["PT5", "PT17", "PA3", "PA10"],
             "rooms": ["R60"],
@@ -338,7 +338,7 @@ init -1 python:
             "note": "Điểm nối giữa Dãy trên, Dãy A và Khu vệ sinh Dãy A.",
         },
         "PT7": {
-            "name": "Lối phải Thư viện Dãy trên",
+            "name": "Chân cầu thang lên Thư viện",
             "zone": "Dãy trên",
             "connections": ["PT5", "PT8", "PT16"],
             "rooms": [],
@@ -347,7 +347,7 @@ init -1 python:
             "note": "Đoạn đường bên phải khu Thư viện / Phòng đa chức năng.",
         },
         "PT8": {
-            "name": "Cầu thang Giữa Dãy trên",
+            "name": "Chân cầu thang thoát hiểm lên Thư viên",
             "zone": "Dãy trên",
             "connections": ["PT4", "PT7", "PT9", "PT15", "PT18"],
             "rooms": [],
@@ -365,7 +365,7 @@ init -1 python:
             "note": "Hành lang trệt trước cửa Phòng Thí nghiệm Sinh.",
         },
         "PT10": {
-            "name": "Giữa Hành lang Trệt Thí Nghiệm",
+            "name": "Chân cầu thang Dãy Phòng Thí nghiệm",
             "zone": "Dãy trên",
             "connections": ["PT3", "PT4", "PT9", "PT11", "PT13"],
             "rooms": [],
@@ -392,7 +392,7 @@ init -1 python:
             "note": "Hành lang lầu bên trái khu Thí nghiệm, trước Phòng TN Lý.",
         },
         "PT13": {
-            "name": "Hành lang Lầu Giữa (Lý – STEM)",
+            "name": "Trên cầu thang Dãy Phòng Thí nghiệm",
             "zone": "Dãy trên",
             "connections": ["PT10", "PT12", "PT14"],
             "rooms": [],
@@ -410,7 +410,7 @@ init -1 python:
             "note": "Hành lang tầng lầu ngay trước cửa Phòng STEM.",
         },
         "PT15": {
-            "name": "Đầu trái Thư viện Dãy trên",
+            "name": "Trên cầu thang thoát hiểm Thư viện",
             "zone": "Dãy trên",
             "connections": ["PT8", "PT16"],
             "rooms": ["R59"],
@@ -419,7 +419,7 @@ init -1 python:
             "note": "Hành lang tầng lầu đầu trái Thư viện Dãy trên.",
         },
         "PT16": {
-            "name": "Đầu phải Thư viện Dãy trên",
+            "name": "Trên cầu thang Thư viện",
             "zone": "Dãy trên",
             "connections": ["PT7", "PT15"],
             "rooms": ["R59"],
@@ -428,7 +428,7 @@ init -1 python:
             "note": "Hành lang tầng lầu đầu phải Thư viện Dãy trên.",
         },
         "PT17": {
-            "name": "Lối sau Góc Phải Dãy trên",
+            "name": "Góc sân bóng",
             "zone": "Dãy trên",
             "connections": ["PT6", "PT18"],
             "rooms": [],
@@ -437,7 +437,7 @@ init -1 python:
             "note": "Hành lang phía sau khu Thư viện Dãy trên.",
         },
         "PT18": {
-            "name": "Lối sau Giữa Dãy trên",
+            "name": "Đằng sau Dãy phòng Thư viện",
             "zone": "Dãy trên",
             "connections": ["PT8", "PT17", "PT19"],
             "rooms": [],
@@ -446,7 +446,7 @@ init -1 python:
             "note": "Lối đi phía sau nối thẳng ra dãy Thí nghiệm và Cổng phụ.",
         },
         "PT19": {
-            "name": "Lối sau Phía Tây Dãy trên",
+            "name": "Đằng sau Dãy phòng Thí nghiệm",
             "zone": "Dãy trên",
             "connections": ["PT1", "PT18"],
             "rooms": [],
@@ -463,7 +463,7 @@ init -1 python:
         for i in range(1, 7):
             rid = "R{:02d}".format(i)
             rooms[rid] = {
-                "name": "Phòng {} (Dãy A Trệt)".format(i),
+                "name": "Phòng {}".format(i),
                 "zone": "Cổng & Dãy A",
                 "access": "unlock_by_subject",
                 "pos": (0.774, a_left_y[i - 1]),
@@ -473,7 +473,7 @@ init -1 python:
         for i in range(7, 13):
             rid = "R{:02d}".format(i)
             rooms[rid] = {
-                "name": "Phòng {} (Dãy A Lầu)".format(i) if i != 12 else "Phòng 12 (Tiếng Anh)",
+                "name": "Phòng {}".format(i),
                 "zone": "Cổng & Dãy A",
                 "access": "unlock_by_subject",
                 "pos": (0.833, a_right_y[i - 7]),
@@ -485,7 +485,7 @@ init -1 python:
         for i in range(13, 21):
             rid = "R{:02d}".format(i)
             rooms[rid] = {
-                "name": "Phòng {} (Dãy C Trệt)".format(i) if i != 13 else "Phòng 13 (Công nghệ - NN)",
+                "name": "Phòng {}".format(i),
                 "zone": "Dãy C",
                 "access": "day_only",
                 "pos": (0.297, c_right_y[i - 13]),
@@ -495,7 +495,7 @@ init -1 python:
         for i in range(21, 27):
             rid = "R{:02d}".format(i)
             rooms[rid] = {
-                "name": "Phòng {} (Dãy C Lầu)".format(i) if i != 24 else "Phòng 24 (Địa Lý)",
+                "name": "Phòng {}".format(i),
                 "zone": "Dãy C",
                 "access": "day_only",
                 "pos": (0.239, c_left_y[i - 21]),
@@ -507,7 +507,7 @@ init -1 python:
         for idx, i in enumerate(range(27, 32)):
             rid = "R{:02d}".format(i)
             rooms[rid] = {
-                "name": "Phòng {} (Dãy D)".format(30 + idx),
+                "name": "Phòng {}".format(30 + idx),
                 "zone": "Dãy D",
                 "access": "locked_forever",
                 "pos": (0.164, d_right_y[idx]),
@@ -519,8 +519,8 @@ init -1 python:
             "R36": ("Phòng Kho", "Cổng & Dãy A", "door_only", (0.774, 0.295), None),
             "R37": ("Phòng Tin Dãy A", "Cổng & Dãy A", "unlock_by_subject", (0.833, 0.298), None),
             "R38": ("Phòng Bộ môn", "Cổng & Dãy A", "unlock_by_subject", (0.832, 0.667), None),
-            "R39": ("Nhà xe Dãy A (CN-CN)", "Cổng & Dãy A", "day_only", (0.905, 0.468), None),
-            "R40": ("Phòng Truyền thống (Lịch Sử)", "Dãy B", "unlock_by_subject", (0.434, 0.414), None),
+            "R39": ("Nhà xe Dãy A", "Cổng & Dãy A", "day_only", (0.905, 0.468), None),
+            "R40": ("Phòng Truyền thống", "Dãy B", "unlock_by_subject", (0.434, 0.414), None),
             "R41": ("Phòng Hội đồng", "Dãy B", "locked_forever", (0.434, 0.460), None),
             "R42": ("Phòng Y tế", "Dãy B", "locked_forever", (0.434, 0.542), None),
             "R43": ("Phòng Hiệu trưởng", "Dãy B", "locked_forever", (0.434, 0.566), None),
@@ -530,16 +530,16 @@ init -1 python:
             "R47": ("Phòng Giáo vụ", "Dãy B", "locked_forever", (0.434, 0.667), None),
             "R48": ("Phòng Vi tính Dãy B", "Dãy B", "locked_forever", (0.376, 0.646), None),
             "R49": ("Thư viện Dãy B", "Dãy B", "locked_forever", (0.376, 0.562), None),
-            "R50": ("Hội trường B (KT-PL)", "Dãy B", "no_interior_curse", (0.376, 0.436), None),
+            "R50": ("Hội trường B", "Dãy B", "no_interior_curse", (0.376, 0.436), None),
             "R51": ("Khu vệ sinh Dãy C", "Dãy D", "always_open", (0.105, 0.781), "PD1"),
             "R52": ("Khu vệ sinh Dãy D", "Dãy D", "always_open", (0.106, 0.188), None),
-            "R53": ("Đại Thính Đường (Toán)", "Dãy trên", "unlock_by_subject", (0.268, 0.188), None),
+            "R53": ("Đại Thính Đường", "Dãy trên", "unlock_by_subject", (0.268, 0.188), None),
             "R54": ("Cổng Phụ", "Dãy trên", "door_only", (0.405, 0.153), None),
             "R55": ("Phòng Thí nghiệm Hóa", "Dãy trên", "unlock_by_subject", (0.516, 0.200), None),
             "R56": ("Phòng Thí nghiệm Sinh", "Dãy trên", "unlock_by_subject", (0.588, 0.200), None),
             "R57": ("Phòng STEM", "Dãy trên", "always_open", (0.586, 0.178), "R57_1"),
             "R58": ("Phòng Thí nghiệm Lý", "Dãy trên", "unlock_by_subject", (0.518, 0.178), None),
-            "R59": ("Thư viện Dãy trên (Ngữ Văn)", "Dãy trên", "unlock_by_subject", (0.713, 0.178), None),
+            "R59": ("Thư viện", "Dãy trên", "unlock_by_subject", (0.713, 0.178), None),
             "R60": ("Khu vệ sinh Dãy A", "Cổng & Dãy A", "always_open", (0.893, 0.189), None),
         }
         for rid, (rname, rzone, raccess, rpos, rfb) in special_rooms.items():
@@ -559,7 +559,7 @@ init -1 python:
 
     SUBJECT_META = {
         "stem_tutorial": {
-            "name": "Bài kiểm tra nháp (STEM)",
+            "name": "Bài kiểm tra nháp",
             "room": "R57",
             "mandatory": False,
             "digit_idx": None,

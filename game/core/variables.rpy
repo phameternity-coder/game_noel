@@ -188,8 +188,8 @@ init -1 python:
         ),
         "speedrunner": (
             "Speedrunner",
-            "Thoát ra khi thành phố vẫn còn say ngủ trước 04:00 sáng.",
-            "Thoát khỏi trường trước 04:00 sáng.",
+            "Thoát ra giữa đêm khuya vắng lặng trước 02:00 sáng.",
+            "Thoát khỏi trường trước 02:00 sáng.",
         ),
     }
 
