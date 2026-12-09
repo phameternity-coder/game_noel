@@ -138,8 +138,9 @@ label duty_stage1_loop:
                     menu:
                         "Cúi xuống kiểm tra (5 phút)":
                             $ add_time(5, passive_hunger=False)
-                            $ collect_hidden_item("key_id_card")
                             mc "Một chiếc thẻ học sinh từ niên khóa rất lâu rồi... phần tên đã bị gạch nát bằng bút đỏ."
+                            mc "Hmm cứ giữ xem sao"
+                            $ collect_hidden_item("key_id_card")
                         "Thôi kệ, quay về phòng STEM":
                             mc "Chắc là rác của ai đó bỏ đi thôi."
                     $ current_room = "R57"

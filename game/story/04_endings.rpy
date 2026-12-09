@@ -155,9 +155,12 @@ label ending_hidden:
     scene expression get_room_bg("R57_2") with dissolve
     show ghost crying at center, ghost_fade
     "Đẩy cửa bước vào phòng STEM, ở góc tối dưới gốc cây thông, \"Ai đó\" đang thu mình run rẩy ôm chặt xấp đề cương."
+    ai_do "...Hức... Chưa xong... Mình vẫn chưa thể rời đi..."
     mc "Đủ rồi... Cậu đã làm rất tốt. Hãy nghỉ ngơi đi, từ giờ... để tôi làm thay cậu."
 
+    $ ai_do_name = "???"
     show ghost smile at center with dissolve
+    ai_do "Cảm ơn cậu... Cuối cùng... cũng đến sáng rồi."
     "Bóng ma sững sờ ngước lên. Cơ thể \"Ai đó\" dần tan biến thành những hạt tuyết lấp lánh, cuốn bay ra ngoài cửa sổ đón ánh bình minh."
     hide ghost with dissolve
 

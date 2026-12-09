@@ -10,6 +10,7 @@ default last_place = "PT14"
 default stem_view = "R57_1"
 default gate_code_entered = False
 default ghost_cooldown = 0
+default ai_do_name = "?̴̢̬̫̩͈͍̭͇̜͙̭̗̈͂͌̀͜͝?̷̱̯̝̪̼͎̜̫̪̏̽̾́̆͆̊͋̑̕?̷̛̱̹̹͎̠̻̦̬̊̆̿̍͆̀͘͝"
 default morning_choice = 0
 default cleaned_star = False
 default slept_before_midnight = False
@@ -72,7 +73,7 @@ init -1 python:
             "consumable": True,
         },
         "candy": {
-            "name": "Viên kẹo bạn cho",
+            "name": "Viên kẹo",
             "desc": "Ăn 1 viên: -5% Stress, +5% Hunger (0 phút)",
             "time": 0,
             "stress": -5,
@@ -121,7 +122,7 @@ init -1 python:
             "random_effect": True,
         },
         "cheat_sheet": {
-            "name": "Phao thi / Đề cương sót",
+            "name": "Phao thi",
             "desc": "Dùng trong lúc giải lời nguyền để loại 2 đáp án sai và xem gợi ý.",
             "time": 0,
             "stress": 0,
@@ -141,7 +142,7 @@ init -1 python:
 
     HIDDEN_ITEM_LABELS = {
         "key_id_card": "Thẻ học sinh bị gạch tên",
-        "key_exam_5": "Bài kiểm tra 5 điểm dưới gầm tủ",
+        "key_exam_5": "Bài kiểm tra 5 điểm",
         "key_sedative": "Lọ thuốc an thần cũ",
     }
 
@@ -204,6 +205,7 @@ init -1 python:
         store.stem_view = "R57_1"
         store.gate_code_entered = False
         store.ghost_cooldown = 0
+        store.ai_do_name = "?̴̢̬̫̩͈͍̭͇̜͙̭̗̈͂͌̀͜͝?̷̱̯̝̪̼͎̜̫̪̏̽̾́̆͆̊͋̑̕?̷̛̱̹̹͎̠̻̦̬̊̆̿̍͆̀͘͝"
         store.morning_choice = 0
         store.cleaned_star = False
         store.slept_before_midnight = False
@@ -377,9 +379,9 @@ init -1 python:
         renpy.restart_interaction()
 
     BREATHE_DIALOG_LINES = [
-        "Hít thật sâu... thở ra chậm rãi... Đầu óc dịu lại một chút nhưng đồng hồ đã trôi qua 10 phút rồi (-5% Stress).",
-        "Cố bình tĩnh nào... Hít một hơi thật dài giữa hành lang lạnh buốt, mất 10 phút mới lấy lại nhịp thở (-5% Stress).",
-        "Hít vào... thở ra... Đứng trấn tĩnh lại mất hẳn 10 phút, mà cảm giác căng thẳng chỉ đỡ đi đôi chút (-5% Stress).",
+        "Hít thật sâu... thở ra chậm rãi... Đầu óc dịu lại một chút nhưng đồng hồ đã trôi qua 10 phút rồi.",
+        "Cố bình tĩnh nào... Hít một hơi thật dài giữa hành lang lạnh buốt, mất 10 phút mới lấy lại nhịp thở.",
+        "Hít vào... thở ra... Đứng trấn tĩnh lại mất hẳn 10 phút, mà cảm giác căng thẳng chỉ đỡ đi đôi chút.",
     ]
 
     def breathe_deep():
