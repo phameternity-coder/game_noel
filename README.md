@@ -12,10 +12,10 @@ Nhiệm vụ của bạn là hoàn thành các công việc trực nhật, đồ
 ## Screenshot (demo)
 
 <p align="center">
-  <img width="80%" alt="main-menu" src="https://github.com/user-attachments/assets/0fcdd9fc-2c4a-4374-90e2-c5a7cc237413" /><br>
+  <img width="80%" alt="main_menu" src="https://github.com/user-attachments/assets/2b29cc5c-de77-42b2-b237-566d83ee2045" /><br>
   <i>Menu chính</i><br><br>
-  <img width="80%" alt="tutorial" src="https://github.com/user-attachments/assets/6112883e-8ea0-47f3-8bc5-2ef3c29d379a" /><br>
-  <i>Hướng dẫn</i><br><br>
-  <img width="80%" alt="game" src="https://github.com/user-attachments/assets/bc8af09d-aad0-4599-8115-8572d8856bfb" /><br>
+  <img width="80%" alt="setting" src="https://github.com/user-attachments/assets/6de25f9b-0e04-4a29-bae5-d37b8b583bba" /><br>
+  <i>Cài đặt</i><br><br>
+  <img width="80%" alt="morning" src="https://github.com/user-attachments/assets/ae6691ec-5f9f-44dc-8723-9cf90712d98b" /><br>
   <i>Game</i>
 </p>

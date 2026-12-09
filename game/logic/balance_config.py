@@ -29,7 +29,7 @@ RESENTMENT_HUNGER = -25
 
 WARNING_SHAKE_MIN = 810   # 06:30
 EXAM_DEADLINE_MIN = 825   # 06:45
-BAD_DEADLINE_MIN = 855    # TẠM 07:15, chờ chốt
+BAD_DEADLINE_MIN = 825    # TẠM 07:15, chờ chốt (chốt rồi)
 
 # Time Dilation: 30p in-game = ? giây thực, theo stress (stress_tối_đa, giây)
 CURSE_INGAME_MINUTES = 30
