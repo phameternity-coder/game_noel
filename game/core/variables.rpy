@@ -173,8 +173,8 @@ init -1 python:
         ),
         "hidden_end": (
             "Vòng lặp đêm Giáng sinh",
-            "Khi mọi lời nguyền trong trường đều đã bị phá giải, thử mở cổng rồi quay lại nơi mọi thứ bắt đầu thay vì rời đi...",
-            "Mở khóa và hoàn thành Hidden Ending (giải đủ 4 môn chính + 8 môn phụ, nhập mã cổng rồi quay lại Phòng STEM).",
+            "Chiếc gương bụi trên đỉnh cây thông, 3 kỷ vật bị bỏ quên và tâm trí bất ổn có thể mở ra một ngã rẽ khác ngay trước cánh cổng...",
+            "Mở khóa và hoàn thành Hidden Ending — quay lưng với lối thoát để trở thành người gác đêm mới.",
         ),
         "h2so4_end": (
             "Đừng nhờn với hoá chất mất nhãn",
@@ -398,4 +398,6 @@ init -1 python:
         return (
             count_mandatory_solved() >= 4
             and count_electives_solved() >= 8
+            and len(store.found_hidden_items) >= 3
+            and store.stress > 65
         )

@@ -78,7 +78,11 @@ label night_explore_loop:
                     jump ending_bad
                 $ gate_code_entered = True
                 scene expression get_room_bg("PGATE") with dissolve
-                mc "Cánh cổng trường từ từ hé mở... Ánh đèn đường ngoài kia đã gần lắm rồi."
+                mc "Vậy là xong, chuẩn bị thoát khỏi trường thôi!!!"
+                if can_trigger_hidden_ending():
+                    $ play_sfx_safe("crying")
+                    "{i}...Hức... hức... Tiếng khóc thút thít khe khẽ bỗng vang lên giữa sân trường vắng lặng...{/i}"
+                    mc "Hả?! Tiếng gì vậy...?! Nghe kỹ thì có vẻ như tiếng khóc đó phát ra từ phía dãy phòng STEM trên kia!"
                 menu:
                     "Bạn đã mở được Cổng Chính. Quyết định thế nào đây?"
                     "Trốn thoát khỏi trường":
@@ -87,7 +91,7 @@ label night_explore_loop:
                         else:
                             jump ending_survival
                     "Từ từ đã":
-                        mc "Mình vẫn còn việc muốn làm nốt trong trường trước khi rời đi..."
+                        mc "Mình vẫn còn việc muốn quay lại kiểm tra trong trường trước khi rời đi..."
 
     jump night_explore_loop
 

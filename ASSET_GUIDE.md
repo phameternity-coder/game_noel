@@ -98,9 +98,10 @@ Chụp người thật trên phông trơn, tách nền xuất `.png` hoặc `.we
   * `ending_dawn.ogg` — Nhạc bình minh cho True / Survival Ending
 * **SFX (`game/audio/sfx/`):**
   * `bell_midnight.ogg` — Tiếng chuông trường & trống lúc 00h00 / 06h45
-  * `scream.ogg` — Tiếng thét oán khí / mất điện
-  * `footsteps.ogg` — Tiếng bước chân trên hành lang khi chạm trán "Ai đó"
-  * `pipe_1.ogg` đến `pipe_5.ogg` — 5 nốt đàn ống nhựa Đồ-Rê-Mi-Pha-Sol
+  * `scream_noise_high.ogg` — Tiếng thét oán khí / mất điện
+  * `foot_step.ogg` — Tiếng bước chân trên hành lang khi chạm trán "Ai đó"
+  * `crying.ogg` — Tiếng khóc thút thít sau khi mở khóa Cổng Chính
+  * `pipe_1.ogg` đến `pipe_7.ogg` — 7 nốt đàn ống nhựa Đồ-Rê-Mi-Pha-Sol-La-Si
 
 ---
 

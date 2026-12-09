@@ -1,8 +1,9 @@
 Thư mục chứa hiệu ứng âm thanh (.ogg hoặc .mp3/.wav).
 Tên file chuẩn:
 - bell_midnight.ogg (Chuông 00h)
-- scream.ogg (Tiếng hét oán khí)
-- footsteps.ogg (Tiếng bước chân)
+- scream_noise_high.ogg (Tiếng hét oán khí)
+- foot_step.ogg (Tiếng bước chân)
+- crying.ogg (Tiếng khóc thút thít vọng lại sau khi nhập mã cổng)
 
 Mấy cái này từ từ 
 
