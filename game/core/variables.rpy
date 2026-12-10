@@ -11,6 +11,7 @@ default last_place = "PT14"
 default stem_view = "R57_1"
 default gate_code_entered = False
 default ghost_cooldown = 0
+default epilogue_calm_text = False
 default ai_do_name = "?̴̢̬̫̩͈͍̭͇̜͙̭̗̈͂͌̀͜͝?̷̱̯̝̪̼͎̜̫̪̏̽̾́̆͆̊͋̑̕?̷̛̱̹̹͎̠̻̦̬̊̆̿̍͆̀͘͝"
 default morning_choice = 0
 default cleaned_star = False
@@ -207,6 +208,7 @@ init -1 python:
         store.stem_view = "R57_1"
         store.gate_code_entered = False
         store.ghost_cooldown = 0
+        store.epilogue_calm_text = False
         store.ai_do_name = "?̴̢̬̫̩͈͍̭͇̜͙̭̗̈͂͌̀͜͝?̷̱̯̝̪̼͎̜̫̪̏̽̾́̆͆̊͋̑̕?̷̛̱̹̹͎̠̻̦̬̊̆̿̍͆̀͘͝"
         store.morning_choice = 0
         store.cleaned_star = False
@@ -416,4 +418,5 @@ init -1 python:
             and count_electives_solved() >= 8
             and len(store.found_hidden_items) >= 3
             and store.stress > 65
+            and store.cleaned_star
         )

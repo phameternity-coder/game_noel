@@ -17,7 +17,7 @@ Cần 3 phiên bản màu sắc đặt **trùng tên file** trong 3 thư mục t
 | Mã ảnh | Tên địa điểm trong game | Ghi chú |
 |---|---|---|
 | `R57_1.webp`, `R57_2_1.png`, `R57_2_2.png` | Phòng STEM (`afternoon/`) | `R57_2_1` trước khi lau bảng, `R57_2_2` sau khi lau bảng |
-| `R57_1_1..2.png`, `R57_2_1..3` | Phòng STEM (`night/`) | `R57_1_1→2` sau xếp hộp; `R57_2_1→2→3` sau dán poster & dựng xong cây thông |
+| `R57_1_1..2`, `R57_2_1..3`, `R57_before`, `R57_after` | Phòng STEM (`night/`) | `R57_1_1→2` sau xếp hộp; `R57_2_1→2→3` sau dán poster & dựng xong cây thông; `before`/`after` lúc lắp cây |
 | `R57_1.webp`, `R57_2.webp` | Phòng STEM (`horror/`) | 2 góc chụp nửa đêm (có cây thông Noel hoàn chỉnh) |
 | `R12.webp` | Phòng 12 (Tiếng Anh) | Phòng giải lời nguyền Tiếng Anh & có 1 phao cứu sinh |
 | `R13.webp` | Phòng 13 (Công nghệ - NN) | Mở 17h–00h; giải lời nguyền CN-NN sau 00h |
@@ -82,7 +82,6 @@ Chụp người thật trên phông trơn, tách nền xuất `.png` hoặc `.we
 * `gate_dawn.webp` — Cổng trường lúc bình minh (khi thoát khỏi trường trong True/Survival Ending)
 * `PB3_morning.webp` — Trước cầu thang Dãy B buổi sáng (Epilogue Hidden Ending)
 * `ending_bad.webp` — Sương mù đỏ sẫm 06h45 (Bad Ending)
-* `ending_hidden.webp` — Ánh mắt đỏ rực trong phòng tối (Hidden Ending)
 * `ending_h2so4.webp` — Kết cục uống nhầm hóa chất H2SO4 trong Phòng Hóa
 
 ---
@@ -100,6 +99,7 @@ Chụp người thật trên phông trơn, tách nền xuất `.png` hoặc `.we
   * `bell_midnight.ogg` — Tiếng chuông trường & trống lúc 00h00 / 06h45
   * `scream_noise_high.ogg` — Tiếng thét oán khí / mất điện
   * `foot_step.ogg` — Tiếng bước chân trên hành lang khi chạm trán "Ai đó"
+  * `ringtone.ogg` — Tiếng chuông điện thoại reo lặp trong pha tối
   * `crying.ogg` — Tiếng khóc thút thít sau khi mở khóa Cổng Chính
   * `pipe_1.ogg` đến `pipe_7.ogg` — 7 nốt đàn ống nhựa Đồ-Rê-Mi-Pha-Sol-La-Si
 

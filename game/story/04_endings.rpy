@@ -164,11 +164,12 @@ label ending_hidden:
     "Bóng ma sững sờ ngước lên. Cơ thể \"Ai đó\" dần tan biến thành những hạt tuyết lấp lánh, cuốn bay ra ngoài cửa sổ đón ánh bình minh."
     hide ghost with dissolve
 
-    scene cg ending_hidden with dissolve
-    "Căn phòng sáng bừng lên trong vài giây rồi đột ngột vụt tắt đen ngòm. Bạn đứng chôn chân trong bóng tối, khóe miệng khẽ cong lên, đôi mắt ánh lên sắc đỏ rực..."
+    "Căn phòng sáng bừng lên trong vài giây rồi dần chìm vào bóng tối tĩnh mịch. Bạn đứng yên dưới gốc cây thông, khóe miệng khẽ cong lên đầy mãn nguyện..."
+    mc "Từ nay... đến lượt mình trông coi ngôi trường này rồi."
 
     ## Epilogue — Nhiều năm sau
     scene black with dissolve
+    $ epilogue_calm_text = True
     $ play_bgm_safe("school_noise1")
     sys "Giáng Sinh năm 20##..."
 

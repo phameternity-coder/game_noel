@@ -76,7 +76,7 @@ init -2 python:
                 return ["R57_1_2", "R57_1"] if "sort_boxes" in done else ["R57_1_1", "R57_1"]
             if tree_ok:
                 return ["R57_2_3", "R57_2_2", "R57_2"]
-            return ["R57_2_2", "R57_2"] if "decor_room" in done else ["R57_2_1", "R57_2"]
+            return ["R57_2_2", "R57_2"] if ("pin_poster" in done or "decor_room" in done) else ["R57_2_1", "R57_2"]
         else:
             if angle == "1":
                 return ["R57_1", "R57_1_2", "R57_1_1"]
@@ -162,6 +162,14 @@ init -2 python:
         real_path = resolve_asset("audio/sfx/{}".format(sfx_name), AUDIO_EXTS)
         if real_path:
             renpy.sound.play(real_path, channel="sound")
+
+    def play_sfx_loop_safe(sfx_name):
+        real_path = resolve_asset("audio/sfx/{}".format(sfx_name), AUDIO_EXTS)
+        if real_path:
+            renpy.music.play(real_path, channel="sound", loop=True)
+
+    def stop_sfx_safe(fadeout=0.2):
+        renpy.music.stop(channel="sound", fadeout=fadeout)
 
     def _dyn_room_bg(st, at, room_id, force_phase=None):
         return get_room_bg(room_id, force_phase), None

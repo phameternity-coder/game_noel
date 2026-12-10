@@ -107,7 +107,7 @@ screen say(who, what):
                 style "namebox"
                 text who id "who"
 
-        if (stress >= 75 or hunger <= 25) and not persistent.reduce_motion:
+        if (stress >= 75 or hunger <= 25) and not persistent.reduce_motion and not epilogue_calm_text:
             text what id "what" at vital_text_distort
         else:
             text what id "what"
