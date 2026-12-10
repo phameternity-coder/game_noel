@@ -91,10 +91,11 @@ screen survival_hud():
             xysize (64, 64)
             idle_background "gui/custom/btn_circle_idle.png"
             hover_background "gui/custom/btn_circle_hover.png"
-            action Function(breathe_deep)
+            insensitive_background Transform("gui/custom/btn_circle_idle.png", alpha=0.35)
+            action (Function(breathe_deep) if stress > 0 else None)
             hovered SetScreenVariable("hud_hover_tip", "breathe")
             unhovered SetScreenVariable("hud_hover_tip", None)
-            add "gui/custom/icon_wind.png" xalign 0.5 yalign 0.5
+            add ("gui/custom/icon_wind.png" if stress > 0 else Transform("gui/custom/icon_wind.png", alpha=0.35)) xalign 0.5 yalign 0.5
 
     if hud_hover_tip:
         $ _tip_map = {"phone": "Điện thoại (Bản đồ)", "bag": "Balo (Túi đồ)", "breathe": "Hít thở (-5% Stress, +10 phút)"}
@@ -722,7 +723,7 @@ screen breathe_dialog_screen(line_text):
 screen stage_prompt_screen(prompt_fmt, choices, target_minutes):
     zorder 20
 
-    if (game_minutes >= target_minutes or game_minutes >= 420 or pending_ending is not None) and not renpy.get_screen("breathe_dialog_screen") and not renpy.get_screen("inventory_screen"):
+    if (game_minutes >= target_minutes or game_minutes >= 420 or pending_ending is not None) and not renpy.get_screen("breathe_dialog_screen") and not renpy.get_screen("inventory_screen") and not renpy.get_screen("phone_map_screen"):
         timer 0.01 action Return("time_up")
 
     $ _prompt_txt = prompt_fmt.format(cur=format_game_time())
@@ -734,4 +735,5 @@ screen stage_prompt_screen(prompt_fmt, choices, target_minutes):
         style_prefix "choice"
         for label_txt, ret_val in choices:
             textbutton label_txt:
+                substitute False
                 action Return(ret_val)
