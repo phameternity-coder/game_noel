@@ -74,10 +74,12 @@ label duty_stage1_loop:
         "Đẩy bàn ghế mở rộng không gian" if "push_tables" not in duty_done:
             menu:
                 "Bưng bàn cẩn thận (30 phút)":
+                    call run_push_table_minigame("careful")
                     $ add_time(30, passive_hunger=False)
                     $ change_hunger(-10)
                     mc "Phù... hơi nặng nhưng không làm trầy sàn nhà."
                 "Đẩy bàn mạnh bạo cho nhanh (15 phút)":
+                    call run_push_table_minigame("rough")
                     $ add_time(15, passive_hunger=False)
                     $ change_hunger(-5)
                     $ change_stress(10)

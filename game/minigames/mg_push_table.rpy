@@ -1,0 +1,142 @@
+## Minigame Đẩy bàn (khung 17h-19h): bấm 10 lần để đẩy bàn vào đúng chỗ
+##  - mode "careful" (Bưng bàn cẩn thận): mỗi lần bấm cách nhau 1 giây
+##  - mode "rough"   (Đẩy bàn mạnh bạo):   bấm liên tục, không delay
+## Minigame chỉ lo phần chơi. Thời gian, hunger, stress vẫn do story gọi như cũ.
+
+init python:
+    import time
+
+    PUSH_TABLE_TARGET = 10                                  # số lần bấm cần đạt
+    PUSH_TABLE_COOLDOWN = {"careful": 1.0, "rough": 0.0}    # giây chờ giữa 2 lần bấm
+
+    class PushTableState(object):
+        def __init__(self, mode):
+            self.mode = mode if mode in PUSH_TABLE_COOLDOWN else "rough"
+            self.presses = 0
+            self.last_press = -999.0
+
+        def cooldown(self):
+            return PUSH_TABLE_COOLDOWN[self.mode]
+
+        def remaining(self):
+            # Số giây còn phải chờ trước khi bấm được tiếp (0 nếu bấm được ngay)
+            left = self.cooldown() - (time.time() - self.last_press)
+            return max(0.0, left)
+
+        def ready(self):
+            return self.remaining() <= 0.0
+
+        def done(self):
+            return self.presses >= PUSH_TABLE_TARGET
+
+        def press(self):
+            # Trả True nếu lần bấm được tính
+            if self.done() or not self.ready():
+                return False
+            self.presses += 1
+            self.last_press = time.time()
+            return True
+
+    def push_table_press(st):
+        st.press()
+        if st.done():
+            return True     # trả giá trị -> kết thúc call_screen
+        return None         # trả None -> Ren'Py chỉ vẽ lại màn hình
+
+    def push_table_tick():
+        # Chạy 20 lần/giây để thanh chờ (cooldown) được vẽ lại mượt
+        return None
+
+
+screen push_table_screen(st):
+    modal True
+    zorder 95
+
+    timer 0.05 repeat True action Function(push_table_tick)
+    key "K_SPACE" action Function(push_table_press, st)
+
+    add Solid("#050811d9")
+
+    frame:
+        background Frame("gui/custom/panel_glass.png", Borders(24, 24, 24, 24))
+        xalign 0.5
+        yalign 0.5
+        xsize 1100
+        padding (42, 34)
+
+        vbox:
+            spacing 20
+            xalign 0.5
+
+            if st.mode == "careful":
+                text "Bưng bàn cẩn thận" size 32 color "#fde047" bold True xalign 0.5 substitute False
+                text "Mỗi lần bưng phải nghỉ 1 giây cho vững tay. Bấm SPACE hoặc nút BƯNG!" size 22 color "#86efac" xalign 0.5 substitute False
+            else:
+                text "Đẩy bàn mạnh bạo" size 32 color "#fde047" bold True xalign 0.5 substitute False
+                text "Không cần nghỉ, cứ bấm SPACE hoặc nút ĐẨY liên tục cho nhanh!" size 22 color "#fca5a5" xalign 0.5 substitute False
+
+            text "Đã đẩy: {}/{}".format(st.presses, PUSH_TABLE_TARGET) size 26 color "#cbd5e1" xalign 0.5 substitute False
+
+            ## Đường trượt: cái bàn chạy dần sang phải theo số lần bấm
+            $ track_w = 900
+            $ table_w = 140
+            $ table_x = int((track_w - table_w) * st.presses / float(PUSH_TABLE_TARGET))
+
+            fixed:
+                xsize track_w
+                ysize 90
+                xalign 0.5
+
+                add Solid("#1e293b", xysize=(track_w, 14)) ypos 70
+                fixed:
+                    xpos table_x
+                    ypos 0
+                    xsize table_w
+                    ysize 70
+                    add Solid("#8b5a2b", xysize=(table_w, 70))
+                    text "BÀN" size 28 color "#fef3c7" bold True xalign 0.5 yalign 0.5 substitute False
+
+            ## 10 ô tiến độ
+            hbox:
+                spacing 8
+                xalign 0.5
+                for i in range(PUSH_TABLE_TARGET):
+                    if i < st.presses:
+                        add Solid("#22c55e", xysize=(60, 20))
+                    else:
+                        add Solid("#334155", xysize=(60, 20))
+
+            ## Thanh chờ (chỉ hiện ở chế độ cẩn thận)
+            if st.cooldown() > 0:
+                $ cd_w = 400
+                $ cd_fill = max(1, int(cd_w * (1.0 - st.remaining() / st.cooldown())))
+                fixed:
+                    xsize cd_w
+                    ysize 16
+                    xalign 0.5
+                    add Solid("#1e293b", xysize=(cd_w, 16))
+                    add Solid("#f59e0b", xysize=(cd_fill, 16))
+                if st.ready():
+                    text "Sẵn sàng!" size 20 color "#4ade80" xalign 0.5 substitute False
+                else:
+                    text "Đang lấy sức..." size 20 color "#facc15" xalign 0.5 substitute False
+
+            textbutton ("BƯNG! (Phím SPACE)" if st.mode == "careful" else "ĐẨY! (Phím SPACE)"):
+                action Function(push_table_press, st)
+                sensitive st.ready()
+                xalign 0.5
+                padding (46, 16)
+                idle_background Frame("gui/custom/btn_success_idle.png", Borders(14, 14, 14, 14))
+                hover_background Frame("gui/custom/btn_success_hover.png", Borders(14, 14, 14, 14))
+                insensitive_background Frame("gui/custom/btn_success_idle.png", Borders(14, 14, 14, 14))
+                text_size 26
+                text_color "#ffffff"
+                text_insensitive_color "#64748b"
+
+
+label run_push_table_minigame(mode="rough"):
+    $ _pt = PushTableState(mode)
+    $ renpy.call_screen("push_table_screen", _pt)
+    $ _pt = None
+    $ renpy.notify("Bàn ghế đã vào đúng chỗ!")
+    return
