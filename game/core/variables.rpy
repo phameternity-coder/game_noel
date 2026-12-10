@@ -1,5 +1,6 @@
 ## Trạng thái trò chơi, vật phẩm, thành tựu và hàm tính toán sinh tồn
 
+default player_name = "A"
 default stress = 0
 default hunger = 100
 default game_minutes = 0
@@ -122,12 +123,13 @@ init -1 python:
             "random_effect": True,
         },
         "cheat_sheet": {
-            "name": "Phao thi",
-            "desc": "Dùng trong lúc giải lời nguyền để loại 2 đáp án sai và xem gợi ý.",
+            "name": "Phao cứu sinh / Đề cương sót",
+            "desc": "Tài liệu ôn tập viết tay nhỏ xíu. Dùng trong lúc giải lời nguyền môn học để loại 2 đáp án sai và xem gợi ý.",
             "time": 0,
             "stress": 0,
             "hunger": 0,
             "consumable": False,
+            "show_in_inventory": True,
         },
         "h2so4": {
             "name": "Lọ hóa chất mất nhãn",
@@ -246,9 +248,9 @@ init -1 python:
     def get_phase_label():
         return {
             "morning": "Buổi sáng",
-            "afternoon": "Chiều tối (17h-18h30)",
-            "night": "Buổi tối (18h30-00h)",
-            "horror": "Nửa đêm (00h-6h45)",
+            "afternoon": "Chiều tối",
+            "night": "Tối",
+            "horror": "Đêm khuya",
         }.get(store.phase, "Không rõ")
 
     def get_quiz_realtime_seconds():
@@ -344,10 +346,22 @@ init -1 python:
             label = HIDDEN_ITEM_LABELS.get(key_id, key_id)
             renpy.notify("Nhặt vật phẩm bí ẩn: {} ({}/3)".format(label, len(store.found_hidden_items)))
 
+    CHEAT_SHEET_DIALOG_LINES = [
+        "Đây là phao cứu sinh quý giá của mình... Phải giữ kỹ để dùng lúc giải lời nguyền môn học, không thể dùng bừa lúc này được!",
+        "Mình liếc nhanh qua tờ đề cương viết tay... Chữ nhỏ li ti nhưng đủ để cứu nguy khi gặp câu hỏi khó trong phòng bị nguyền.",
+        "Gấp gọn tờ phao cứu sinh lại thôi. Chỉ khi chạm vào đề cương bị nguyền rủa thì nó mới phát huy tác dụng.",
+    ]
+
     def use_item(item_id):
         count = store.inventory.get(item_id, 0)
         item = ITEM_DEFS.get(item_id)
-        if not item or not item.get("consumable") or count <= 0:
+        if not item or count <= 0:
+            return
+        if item_id == "cheat_sheet":
+            renpy.show_screen("breathe_dialog_screen", line_text=random.choice(CHEAT_SHEET_DIALOG_LINES))
+            renpy.restart_interaction()
+            return
+        if not item.get("consumable"):
             return
         store.inventory[item_id] = count - 1
         if store.inventory[item_id] <= 0:

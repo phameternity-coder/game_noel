@@ -196,6 +196,13 @@ transform blackout_blink:
     pause 0.35
     linear 0.25 alpha 1.0
 
+transform vital_text_distort:
+    alpha 0.96
+    xoffset 0
+    linear 0.18 alpha 0.78 xoffset 1
+    linear 0.18 alpha 0.94 xoffset -1
+    repeat
+
 transform ghost_fade:
     alpha 0.0
     linear 0.8 alpha 0.82

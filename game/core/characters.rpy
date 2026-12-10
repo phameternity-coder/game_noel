@@ -19,7 +19,7 @@ init -1 python:
 define mc = Character("Bạn", color="#90e0ef", callback=_make_bleep_cb("main_say"))
 define gv = Character("Thầy giáo", color="#ffb703", callback=_make_bleep_cb("teacher"))
 define ban = Character("Bạn Cùng Bàn", color="#8ecae6", callback=_make_bleep_cb("friend"))
-define ai_do = Character("ai_do_name", dynamic=True, color="#e63946", what_italic=True, callback=_make_bleep_cb("ghost"))
+define ai_do = Character("ai_do_name", dynamic=True, who_font="DejaVuSans.ttf", color="#e63946", what_italic=True, callback=_make_bleep_cb("ghost"))
 define hs_moi = Character("Học sinh nào đó", color="#a8dadc", callback=_make_bleep_cb("new_student"))
 define sys = Character("Hệ Thống", color="#ffd166", callback=_make_bleep_cb("chung"))
 define narrator = Character(kind=_narrator, callback=_make_bleep_cb("main_think"))

@@ -1,4 +1,4 @@
-﻿################################################################################
+################################################################################
 ## Initialization
 ################################################################################
 
@@ -107,7 +107,10 @@ screen say(who, what):
                 style "namebox"
                 text who id "who"
 
-        text what id "what"
+        if (stress >= 75 or hunger <= 25) and not persistent.reduce_motion:
+            text what id "what" at vital_text_distort
+        else:
+            text what id "what"
 
 
     ## If there's a side image, display it above the text. Do not display on the
@@ -162,13 +165,15 @@ style namebox:
     xanchor gui.name_xalign
     xsize gui.namebox_width
     ypos gui.name_ypos
+    yanchor 0.5
     ysize gui.namebox_height
 
     background Frame("gui/custom/namebox_glass.png", Borders(18, 12, 18, 12))
-    padding (24, 10, 24, 10)
+    padding (24, 8, 24, 8)
 
 style say_label:
     properties gui.text_properties("name", accent=True)
+    bold True
     xalign gui.name_xalign
     yalign 0.5
 
@@ -329,7 +334,40 @@ screen navigation():
 
         if main_menu:
 
-            textbutton _("Bắt đầu chơi") action Start()
+            textbutton _("Bắt đầu chơi"):
+                action Start()
+                xsize 356
+                ysize 78
+                padding (24, 14, 24, 14)
+                text_font "fonts/Merriweather-Bold.ttf"
+                text_size 30
+                text_bold True
+                text_xalign 0.5
+                text_color "#ffe094"
+
+            null height 4
+
+            textbutton _("Tải game"):
+                action ShowMenu("load")
+                xsize 356
+                ysize 56
+                text_font "fonts/Merriweather-Regular.ttf"
+                text_size 24
+
+            textbutton _("Cài đặt"):
+                action ShowMenu("preferences")
+                xsize 356
+                ysize 56
+                text_font "fonts/Merriweather-Regular.ttf"
+                text_size 24
+
+            if renpy.variant("pc"):
+                textbutton _("Thoát game"):
+                    action Quit(confirm=False)
+                    xsize 356
+                    ysize 56
+                    text_font "fonts/Merriweather-Regular.ttf"
+                    text_size 24
 
         else:
 
@@ -337,32 +375,32 @@ screen navigation():
 
             textbutton _("Lưu game") action ShowMenu("save")
 
-        textbutton _("Tải game") action ShowMenu("load")
+            textbutton _("Tải game") action ShowMenu("load")
 
-        textbutton _("Cài đặt") action ShowMenu("preferences")
+            textbutton _("Cài đặt") action ShowMenu("preferences")
 
-        textbutton _("Thành tựu") action ShowMenu("achievements_screen")
+            textbutton _("Thành tựu") action ShowMenu("achievements_screen")
 
-        if _in_replay:
+            if _in_replay:
 
-            textbutton _("Kết thúc Replay") action EndReplay(confirm=True)
+                textbutton _("Kết thúc Replay") action EndReplay(confirm=True)
 
-        elif not main_menu:
+            else:
 
-            textbutton _("Về Menu chính") action MainMenu()
+                textbutton _("Về Menu chính") action MainMenu()
 
-        textbutton _("Thông tin") action ShowMenu("about")
+            textbutton _("Thông tin") action ShowMenu("about")
 
-        if renpy.variant("pc") or (renpy.variant("web") and not renpy.variant("mobile")):
+            if renpy.variant("pc") or (renpy.variant("web") and not renpy.variant("mobile")):
 
-            ## Help isn't necessary or relevant to mobile devices.
-            textbutton _("Hướng dẫn") action ShowMenu("help")
+                ## Help isn't necessary or relevant to mobile devices.
+                textbutton _("Hướng dẫn") action ShowMenu("help")
 
-        if renpy.variant("pc"):
+            if renpy.variant("pc"):
 
-            ## The quit button is banned on iOS and unnecessary on Android and
-            ## Web.
-            textbutton _("Thoát game") action Quit(confirm=not main_menu)
+                ## The quit button is banned on iOS and unnecessary on Android and
+                ## Web.
+                textbutton _("Thoát game") action Quit(confirm=True)
 
 
 style navigation_button is gui_button
@@ -406,25 +444,56 @@ screen main_menu():
     frame:
         background Frame("gui/custom/panel_glass.png", Borders(24, 24, 24, 24))
         xpos 24
-        ypos 32
-        xsize 396
-        ysize 1016
+        ypos 16
+        xsize 412
+        ysize 1048
         padding (0, 0)
 
     if gui.show_name:
         vbox:
             xpos 44
-            ypos 74
-            xsize 332
+            ypos 64
+            xsize 368
             spacing 10
 
-            text "EPIC 2.0 x AIoT  |  24/12" size 18 color "#f5c469" bold True substitute False
-            text "[config.name!t]" size 36 color "#f3efe6" bold True
-            text "Visual Novel Kinh dị / Sinh tồn" size 19 color "#8ecae6" substitute False
+            text "EPIC 2.0 x AIoT" font "fonts/Merriweather-Bold.ttf" size 18 color "#f5c469" bold True substitute False
+            text "[config.name!t]" font "fonts/Lora-Bold.ttf" size 40 color "#f3efe6" bold True
             null height 4
-            add Solid("#f5c46966") xsize 332 ysize 2
+            add Solid("#f5c46966") xsize 356 ysize 2
 
     use navigation
+
+    ## Nút tròn Thành tựu & Thông tin ở đáy thanh bên
+    hbox:
+        xpos 44
+        xsize 372
+        ypos 966
+        spacing 28
+
+        hbox:
+            xalign 0.5
+            spacing 28
+            vbox:
+                spacing 4
+                button:
+                    action ShowMenu("achievements_screen")
+                    xysize (64, 64)
+                    idle_background "gui/custom/btn_circle_idle.png"
+                    hover_background "gui/custom/btn_circle_hover.png"
+                    xalign 0.5
+                    add "gui/custom/icon_trophy.png" xalign 0.5 yalign 0.5
+                text _("Thành tựu") font "fonts/Merriweather-Regular.ttf" size 14 color "#9fb0bd" xalign 0.5
+
+            vbox:
+                spacing 4
+                button:
+                    action ShowMenu("about")
+                    xysize (64, 64)
+                    idle_background "gui/custom/btn_circle_idle.png"
+                    hover_background "gui/custom/btn_circle_hover.png"
+                    xalign 0.5
+                    add "gui/custom/icon_info.png" xalign 0.5 yalign 0.5
+                text _("Thông tin") font "fonts/Merriweather-Regular.ttf" size 14 color "#9fb0bd" xalign 0.5
 
     frame:
         background Frame("gui/custom/panel_glass.png", Borders(18, 12, 18, 12))
@@ -433,13 +502,14 @@ screen main_menu():
         padding (16, 8)
         hbox:
             spacing 10
-            text "Ngôn ngữ" size 18 color "#9fb0bd" yalign 0.5 substitute False
+            add "gui/custom/icon_globe.png" yalign 0.5
             textbutton "Tiếng Việt":
                 action Language(None)
                 padding (16, 7)
                 idle_background Frame("gui/custom/btn_pill_idle.png", Borders(10, 8, 10, 8))
                 hover_background Frame("gui/custom/btn_pill_hover.png", Borders(10, 8, 10, 8))
                 selected_background Frame("gui/custom/btn_nav_selected.png", Borders(10, 8, 10, 8))
+                text_font "fonts/Merriweather-Regular.ttf"
                 text_size 18
                 text_color "#d8e2ea"
                 text_hover_color "#ffe094"
@@ -450,17 +520,11 @@ screen main_menu():
                 idle_background Frame("gui/custom/btn_pill_idle.png", Borders(10, 8, 10, 8))
                 hover_background Frame("gui/custom/btn_pill_hover.png", Borders(10, 8, 10, 8))
                 selected_background Frame("gui/custom/btn_nav_selected.png", Borders(10, 8, 10, 8))
+                text_font "fonts/Merriweather-Regular.ttf"
                 text_size 18
                 text_color "#d8e2ea"
                 text_hover_color "#ffe094"
                 text_selected_color "#f5c469"
-
-    frame:
-        background Frame("gui/custom/panel_glass.png", Borders(18, 12, 18, 12))
-        xalign 0.98
-        yalign 0.97
-        padding (22, 10)
-        text _("v[config.version]  |  [[Z] Tiếp  |  [[Tab] Tua  |  [[C] Lịch sử") size 19 color "#c7d3dc"
 
 
 style main_menu_frame is empty
