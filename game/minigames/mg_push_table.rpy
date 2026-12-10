@@ -121,7 +121,7 @@ screen push_table_screen(st):
                 else:
                     text "Đang lấy sức..." size 20 color "#facc15" xalign 0.5 substitute False
 
-            textbutton ("BƯNG! (Phím SPACE)" if st.mode == "careful" else "ĐẨY! (Phím SPACE)"):
+            textbutton ("BƯNG!" if st.mode == "careful" else "ĐẨY!"):
                 action Function(push_table_press, st)
                 sensitive st.ready()
                 xalign 0.5
