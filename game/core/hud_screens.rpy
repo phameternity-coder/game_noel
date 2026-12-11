@@ -378,118 +378,177 @@ screen room_explore_hub(loc_id, roam_target=None):
 
     $ is_place = loc_id in PLACES
     $ ldata = PLACES[loc_id] if is_place else ROOMS[loc_id]
+    $ _here_rooms = ldata.get("rooms", []) if is_place else []
+    $ _show_bottom = (not is_place) or bool(_here_rooms) or (loc_id == "PGATE") or (roam_target is not None)
 
-    ## Khung trái: Hành động tại vị trí hiện tại / Các cửa phòng (siêu gọn, căn giữa theo chiều cao)
+    ## Khung trên bên phải: Di chuyển giữa các điểm P hoặc bước ra khỏi phòng R (cố định vị trí)
     frame:
         background Frame("gui/custom/panel_glass.png", Borders(24, 24, 24, 24))
-        xpos 20
-        yalign 0.5
+        xpos 1560
+        ypos 136
         xsize 340
-        ysize 520
-        padding (14, 14)
+        ysize 360
+        padding (14, 12)
 
         vbox:
-            spacing 8
+            spacing 6
             xfill True
 
-            text "{} ({})".format(ldata["name"], loc_id) size 19 color "#f5c469" bold True substitute False
-            if is_place:
-                text ldata.get("note", "") size 14 color "#c7d3dc" substitute False
-            else:
-                text "Bạn đang ở trong {}.".format(ldata["name"]) size 14 color "#c7d3dc" substitute False
+            text "{} ({})".format(ldata["name"], loc_id) size 17 color "#f5c469" bold True substitute False
 
-            $ _left_vp_h = 335 if roam_target is not None else 385
-            viewport:
-                scrollbars "vertical"
-                mousewheel True
-                vscrollbar_unscrollable "hide"
-                vscrollbar_xsize 8
-                ysize _left_vp_h
+            if is_place:
+                text "DI CHUYỂN (+1p, -1% Hunger)" size 14 color "#8ecae6" bold True substitute False
+                viewport:
+                    scrollbars "vertical"
+                    mousewheel True
+                    vscrollbar_unscrollable "hide"
+                    vscrollbar_xsize 8
+                    ysize 262
+                    xfill True
+                    vbox:
+                        spacing 6
+                        xfill True
+                        for nid in ldata["connections"]:
+                            $ ndata = PLACES[nid]
+                            $ _has_curse_here = any(get_room_access_state(rr) == "curse" for rr in ndata.get("rooms", []))
+                            $ _tag = " [!]" if _has_curse_here else ""
+                            $ btn_idle = "gui/custom/btn_danger_idle.png" if _has_curse_here else "gui/custom/btn_pill_idle.png"
+                            $ btn_hov = "gui/custom/btn_danger_hover.png" if _has_curse_here else "gui/custom/btn_pill_hover.png"
+                            textbutton "→ {}: {}{}".format(nid, ndata["name"], _tag):
+                                substitute False
+                                action Return(("move_place", nid))
+                                padding (10, 7)
+                                xfill True
+                                idle_background Frame(btn_idle, Borders(12, 10, 12, 10))
+                                hover_background Frame(btn_hov, Borders(12, 10, 12, 10))
+                                text_size 15
+                                text_color ("#ffe094" if _has_curse_here else "#f3efe6")
+                                text_hover_color "#ffe094"
+            else:
+                text "LỐI RA NGOÀI (0 phút)" size 14 color "#8ecae6" bold True substitute False
+                viewport:
+                    scrollbars "vertical"
+                    mousewheel True
+                    vscrollbar_unscrollable "hide"
+                    vscrollbar_xsize 8
+                    ysize 262
+                    xfill True
+                    vbox:
+                        spacing 6
+                        xfill True
+                        $ _exits = ldata.get("exits", [])
+                        for eid in _exits:
+                            $ edata = PLACES[eid]
+                            textbutton "← Ra: {} ({})".format(edata["name"], eid):
+                                substitute False
+                                action Return(("exit_room", eid))
+                                padding (10, 7)
+                                xfill True
+                                idle_background Frame("gui/custom/btn_pill_idle.png", Borders(12, 10, 12, 10))
+                                hover_background Frame("gui/custom/btn_pill_hover.png", Borders(12, 10, 12, 10))
+                                text_size 15
+                                text_color "#f3efe6"
+                                text_hover_color "#ffe094"
+
+    ## Khung dưới bên phải: Vào phòng R / Hành động tại chỗ (ẩn khi ở P không có phòng, cố định vị trí)
+    if _show_bottom:
+        frame:
+            background Frame("gui/custom/panel_glass.png", Borders(24, 24, 24, 24))
+            xpos 1560
+            ypos 510
+            xsize 340
+            ysize 360
+            padding (14, 12)
+
+            vbox:
+                spacing 8
                 xfill True
 
-                frame:
-                    background None
-                    padding (0, 0)
+                if is_place:
+                    text ("CÁC PHÒNG TẠI ĐÂY" if _here_rooms else "HÀNH ĐỘNG TẠI ĐÂY") size 15 color "#8ecae6" bold True substitute False
+                else:
+                    text "TRONG PHÒNG" size 15 color "#8ecae6" bold True substitute False
+
+                $ _bot_vp_h = 250 if roam_target is not None else 296
+                viewport:
+                    scrollbars "vertical"
+                    mousewheel True
+                    vscrollbar_unscrollable "hide"
+                    vscrollbar_xsize 8
+                    ysize _bot_vp_h
                     xfill True
-                    yminimum _left_vp_h
 
                     vbox:
-                        spacing 7
+                        spacing 6
                         xfill True
-                        yalign 0.5
 
                         if is_place:
                             if loc_id == "PGATE":
                                 textbutton "Kiểm tra Cổng Chính":
                                     action Return(("gate", None))
-                                    padding (12, 9)
+                                    padding (12, 8)
                                     xfill True
                                     idle_background Frame("gui/custom/btn_success_idle.png" if (phase == "horror" and gate_unlocked) else "gui/custom/btn_pill_idle.png", Borders(14, 12, 14, 12))
                                     hover_background Frame("gui/custom/btn_success_hover.png" if (phase == "horror" and gate_unlocked) else "gui/custom/btn_pill_hover.png", Borders(14, 12, 14, 12))
-                                    text_size 16
+                                    text_size 15
                                     text_color "#f3efe6"
                                     text_hover_color "#ffffff"
 
-                            $ _here_rooms = ldata.get("rooms", [])
-                            if _here_rooms:
-                                text "CÁC PHÒNG TẠI ĐÂY:" size 15 color "#8ecae6" bold True substitute False
-                                for rid in _here_rooms:
-                                    $ rmeta = ROOMS[rid]
-                                    $ rst = get_room_access_state(rid)
-                                    $ rsubj = ROOM_TO_SUBJECT.get(rid)
-                                    if rst == "curse":
-                                        textbutton "Giải Lời Nguyền ({}): {}".format(rid, SUBJECT_META[rsubj]["name"]):
-                                            substitute False
-                                            action Return(("curse", (rsubj, rid)))
-                                            padding (10, 8)
-                                            xfill True
-                                            idle_background Frame("gui/custom/btn_danger_idle.png", Borders(14, 12, 14, 12))
-                                            hover_background Frame("gui/custom/btn_danger_hover.png", Borders(14, 12, 14, 12))
-                                            text_size 15
-                                            text_color "#ffe094"
-                                            text_hover_color "#ffffff"
-                                    elif rst in ("unlocked", "door_only"):
-                                        $ _door_tag = " [Xem cửa]" if rst == "door_only" else ""
-                                        textbutton "Vào {}: {}{}".format(rid, rmeta["name"], _door_tag):
-                                            substitute False
-                                            action Return(("enter_room", rid))
-                                            padding (10, 8)
-                                            xfill True
-                                            idle_background Frame("gui/custom/btn_pill_idle.png", Borders(14, 12, 14, 12))
-                                            hover_background Frame("gui/custom/btn_pill_hover.png", Borders(14, 12, 14, 12))
-                                            text_size 15
-                                            text_color "#dcfce7"
-                                            text_hover_color "#ffe094"
-                                    elif rst == "locked_no_interior":
-                                        textbutton "{}: {} [Cửa đóng]".format(rid, rmeta["name"]):
-                                            substitute False
-                                            action Return(("no_interior_msg", rid))
-                                            padding (10, 8)
-                                            xfill True
-                                            idle_background Frame("gui/custom/btn_pill_idle.png", Borders(14, 12, 14, 12))
-                                            hover_background Frame("gui/custom/btn_pill_hover.png", Borders(14, 12, 14, 12))
-                                            text_size 15
-                                            text_color "#94a3b8"
-                                            text_hover_color "#cbd5e1"
-                                    else:
-                                        textbutton "{}: {} [Khóa]".format(rid, rmeta["name"]):
-                                            substitute False
-                                            action Return(("locked_msg", rid))
-                                            padding (10, 8)
-                                            xfill True
-                                            idle_background Frame("gui/custom/btn_pill_idle.png", Borders(14, 12, 14, 12))
-                                            hover_background Frame("gui/custom/btn_pill_hover.png", Borders(14, 12, 14, 12))
-                                            text_size 15
-                                            text_color "#64748b"
-                                            text_hover_color "#94a3b8"
-                            elif loc_id != "PGATE":
-                                text "Lối đi ngoài trời. Chọn hướng di chuyển ở bảng bên phải." size 15 color "#9fb0bd" xalign 0.5 text_align 0.5 substitute False
+                            for rid in _here_rooms:
+                                $ rmeta = ROOMS[rid]
+                                $ rst = get_room_access_state(rid)
+                                $ rsubj = ROOM_TO_SUBJECT.get(rid)
+                                if rst == "curse":
+                                    textbutton "Giải Lời Nguyền ({}): {}".format(rid, SUBJECT_META[rsubj]["name"]):
+                                        substitute False
+                                        action Return(("curse", (rsubj, rid)))
+                                        padding (10, 7)
+                                        xfill True
+                                        idle_background Frame("gui/custom/btn_danger_idle.png", Borders(14, 12, 14, 12))
+                                        hover_background Frame("gui/custom/btn_danger_hover.png", Borders(14, 12, 14, 12))
+                                        text_size 15
+                                        text_color "#ffe094"
+                                        text_hover_color "#ffffff"
+                                elif rst in ("unlocked", "door_only"):
+                                    $ _door_tag = " [Xem cửa]" if rst == "door_only" else ""
+                                    textbutton "Vào {}: {}{}".format(rid, rmeta["name"], _door_tag):
+                                        substitute False
+                                        action Return(("enter_room", rid))
+                                        padding (10, 7)
+                                        xfill True
+                                        idle_background Frame("gui/custom/btn_pill_idle.png", Borders(14, 12, 14, 12))
+                                        hover_background Frame("gui/custom/btn_pill_hover.png", Borders(14, 12, 14, 12))
+                                        text_size 15
+                                        text_color "#dcfce7"
+                                        text_hover_color "#ffe094"
+                                elif rst == "locked_no_interior":
+                                    textbutton "{}: {} [Cửa đóng]".format(rid, rmeta["name"]):
+                                        substitute False
+                                        action Return(("no_interior_msg", rid))
+                                        padding (10, 7)
+                                        xfill True
+                                        idle_background Frame("gui/custom/btn_pill_idle.png", Borders(14, 12, 14, 12))
+                                        hover_background Frame("gui/custom/btn_pill_hover.png", Borders(14, 12, 14, 12))
+                                        text_size 15
+                                        text_color "#94a3b8"
+                                        text_hover_color "#cbd5e1"
+                                else:
+                                    textbutton "{}: {} [Khóa]".format(rid, rmeta["name"]):
+                                        substitute False
+                                        action Return(("locked_msg", rid))
+                                        padding (10, 7)
+                                        xfill True
+                                        idle_background Frame("gui/custom/btn_pill_idle.png", Borders(14, 12, 14, 12))
+                                        hover_background Frame("gui/custom/btn_pill_hover.png", Borders(14, 12, 14, 12))
+                                        text_size 15
+                                        text_color "#64748b"
+                                        text_hover_color "#94a3b8"
                         else:
                             if loc_id == "R57":
                                 textbutton "Đổi góc nhìn ({})".format("Góc 1" if stem_view == "R57_1" else "Góc 2 — Cây thông"):
                                     substitute False
                                     action Return(("toggle_stem", None))
-                                    padding (10, 8)
+                                    padding (10, 7)
                                     xfill True
                                     idle_background Frame("gui/custom/btn_pill_idle.png", Borders(14, 12, 14, 12))
                                     hover_background Frame("gui/custom/btn_pill_hover.png", Borders(14, 12, 14, 12))
@@ -500,7 +559,7 @@ screen room_explore_hub(loc_id, roam_target=None):
                             if loc_id == "R54":
                                 textbutton "Kiểm tra Cổng Phụ":
                                     action Return(("loot", loc_id))
-                                    padding (10, 9)
+                                    padding (10, 8)
                                     xfill True
                                     idle_background Frame("gui/custom/btn_pill_idle.png", Borders(14, 12, 14, 12))
                                     hover_background Frame("gui/custom/btn_pill_hover.png", Borders(14, 12, 14, 12))
@@ -510,7 +569,7 @@ screen room_explore_hub(loc_id, roam_target=None):
                             elif loc_id in LOOTABLE_ROOMS and loc_id not in looted_spots:
                                 textbutton "Lục tìm vật phẩm (+5 phút)":
                                     action Return(("loot", loc_id))
-                                    padding (10, 9)
+                                    padding (10, 8)
                                     xfill True
                                     idle_background Frame("gui/custom/btn_pill_idle.png", Borders(14, 12, 14, 12))
                                     hover_background Frame("gui/custom/btn_pill_hover.png", Borders(14, 12, 14, 12))
@@ -522,94 +581,16 @@ screen room_explore_hub(loc_id, roam_target=None):
                             else:
                                 text "Trong phòng chỉ có bàn ghế trống, không có gì đặc biệt." size 15 color "#9fb0bd" xalign 0.5 text_align 0.5 substitute False
 
-            if roam_target is not None:
-                textbutton "Về Phòng STEM":
-                    action Return(("end_roam", None))
-                    xfill True
-                    padding (12, 8)
-                    idle_background Frame("gui/custom/btn_success_idle.png", Borders(12, 10, 12, 10))
-                    hover_background Frame("gui/custom/btn_success_hover.png", Borders(12, 10, 12, 10))
-                    text_size 16
-                    text_color "#f3efe6"
-                    text_hover_color "#ffffff"
-
-    ## Khung phải: Di chuyển giữa các điểm P hoặc bước ra khỏi phòng R (siêu gọn, căn giữa theo chiều cao)
-    frame:
-        background Frame("gui/custom/panel_glass.png", Borders(24, 24, 24, 24))
-        xpos 1560
-        yalign 0.5
-        xsize 340
-        ysize 520
-        padding (14, 14)
-
-        vbox:
-            spacing 8
-            xfill True
-            if is_place:
-                text "DI CHUYỂN (+1p, -1% Hunger)" size 16 color "#8ecae6" bold True substitute False
-                viewport:
-                    scrollbars "vertical"
-                    mousewheel True
-                    vscrollbar_unscrollable "hide"
-                    vscrollbar_xsize 8
-                    ysize 445
-                    xfill True
-                    frame:
-                        background None
-                        padding (0, 0)
+                if roam_target is not None:
+                    textbutton "Về Phòng STEM":
+                        action Return(("end_roam", None))
                         xfill True
-                        yminimum 445
-                        vbox:
-                            spacing 7
-                            xfill True
-                            yalign 0.5
-                            for nid in ldata["connections"]:
-                                $ ndata = PLACES[nid]
-                                $ _has_curse_here = any(get_room_access_state(rr) == "curse" for rr in ndata.get("rooms", []))
-                                $ _tag = " [!]" if _has_curse_here else ""
-                                $ btn_idle = "gui/custom/btn_danger_idle.png" if _has_curse_here else "gui/custom/btn_pill_idle.png"
-                                $ btn_hov = "gui/custom/btn_danger_hover.png" if _has_curse_here else "gui/custom/btn_pill_hover.png"
-                                textbutton "→ {}: {}{}".format(nid, ndata["name"], _tag):
-                                    substitute False
-                                    action Return(("move_place", nid))
-                                    padding (10, 8)
-                                    xfill True
-                                    idle_background Frame(btn_idle, Borders(12, 10, 12, 10))
-                                    hover_background Frame(btn_hov, Borders(12, 10, 12, 10))
-                                    text_size 15
-                                    text_color ("#ffe094" if _has_curse_here else "#f3efe6")
-                                    text_hover_color "#ffe094"
-            else:
-                text "LỐI RA NGOÀI (0 phút)" size 16 color "#8ecae6" bold True substitute False
-                viewport:
-                    scrollbars "vertical"
-                    mousewheel True
-                    vscrollbar_unscrollable "hide"
-                    vscrollbar_xsize 8
-                    ysize 445
-                    xfill True
-                    frame:
-                        background None
-                        padding (0, 0)
-                        xfill True
-                        yminimum 445
-                        vbox:
-                            spacing 7
-                            xfill True
-                            yalign 0.5
-                            $ _exits = ldata.get("exits", [])
-                            for eid in _exits:
-                                $ edata = PLACES[eid]
-                                textbutton "← Ra: {} ({})".format(edata["name"], eid):
-                                    substitute False
-                                    action Return(("exit_room", eid))
-                                    padding (10, 8)
-                                    xfill True
-                                    idle_background Frame("gui/custom/btn_pill_idle.png", Borders(12, 10, 12, 10))
-                                    hover_background Frame("gui/custom/btn_pill_hover.png", Borders(12, 10, 12, 10))
-                                    text_size 15
-                                    text_color "#f3efe6"
-                                    text_hover_color "#ffe094"
+                        padding (12, 8)
+                        idle_background Frame("gui/custom/btn_success_idle.png", Borders(12, 10, 12, 10))
+                        hover_background Frame("gui/custom/btn_success_hover.png", Borders(12, 10, 12, 10))
+                        text_size 16
+                        text_color "#f3efe6"
+                        text_hover_color "#ffffff"
 
 
 screen gate_keypad_screen():
