@@ -13,17 +13,6 @@ screen game_menu(title, scroll=None, yinitial=0.0, spacing=0):
     else:
         add gui.game_menu_background
 
-    ## Sidebar kính mờ bên trái chứa tiêu đề màn hình, menu điều hướng & nút Quay lại
-    frame:
-        style "game_menu_sidebar"
-
-    vbox:
-        xpos 44
-        ypos 48
-        spacing 12
-        label title
-        add Solid("#f3c96988") xsize 304 ysize 2
-
     frame:
         style "game_menu_outer_frame"
 
@@ -72,6 +61,17 @@ screen game_menu(title, scroll=None, yinitial=0.0, spacing=0):
                 else:
 
                     transclude
+
+    ## Sidebar kính mờ bên trái chứa tiêu đề màn hình, menu điều hướng & nút Quay lại
+    frame:
+        style "game_menu_sidebar"
+
+    vbox:
+        xpos 44
+        ypos 48
+        spacing 12
+        label title
+        add Solid("#f3c96988") xsize 304 ysize 2
 
     use navigation
 

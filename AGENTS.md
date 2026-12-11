@@ -15,8 +15,8 @@
   - `tests/`: Automated suite (`test_advance_time.py`, `test_gameplay_logic.py`, `test_project_integrity.py`).
 - **`game/` Root:**
   - `script.rpy`: Entrypoint only (`label start`, `label check_vital_jump`). Never place long scenes here.
-  - `options.rpy`: Game metadata, RAM/VRAM cache caps (`64`/`128 MB`), `.rpa` archive rules, dev-file exclusions.
-  - `gui.rpy`: (`init offset = -2`) Editorial Winter Noir color tokens, `FontGroup` typography (`FONT_LORA_FALLBACK`, `FONT_MERRI_FALLBACK` with `DejaVuSans.ttf` symbol fallback), sizing, and `touch`/`small` variants.
+  - `options.rpy`: Game metadata, mixers & audio hooks (`config.main_menu_music`, `config.sample_sound`), RAM/VRAM cache caps (`64`/`128 MB`), `.rpa` archive rules, dev-file exclusions.
+  - `gui.rpy`: (`init offset = -2`) Editorial Winter Noir color tokens, `FontGroup` typography (`FONT_LORA_FALLBACK`, `FONT_MERRI_FALLBACK` with `DejaVuSans.ttf` symbol fallback), sizing, `history_text_width` (`980`), and `touch`/`small` variants.
 - **`game/core/` (Engine, State & Campus Map):**
   - `assets.rpy`: (`init -2`) Asset resolver with `_ASSET_CACHE`, auto-fallback placeholders, ATL motion/stress transforms.
   - `characters.rpy`: (`init -1`) `Character(...)` definitions (including `ai_do` Zalgo name with `DejaVuSans.ttf`), textbleep callbacks, `[Z]`/`[X]` dismiss keymap, dynamic sprite/CG defs.
@@ -29,8 +29,8 @@
 - **`game/logic/` (Pure Python, No `renpy` Import, Python 3.9+ Compatible):**
   - `balance_config.py`, `models.py`, `advance_time.py`: Immutable dataclasses, passive drain windows, time dilation math.
 - **`game/ui/` (Editorial Winter Noir Dual-Atmosphere UI):**
-  - `screens/` (`init offset = -1`): `styles.rpy` (base styles + `reduce_motion`-aware ATL transforms `ui_modal_pop`, `ui_choice_fade`, `horror_vignette_pulse`), `dialogue.rpy` (normal/horror adaptive `say`, `input`, `choice`, `quick_menu`), `main_menu.rpy` (left-rail editorial layout leaving `main_menu.jpg` faces clear), `game_menu.rpy` (sidebar split `game_menu`, `file_slots`, `about`), `preferences_history.rpy`, `help_system.rpy` (`help`, `confirm`, `skip_indicator`, `notify`), `mobile.rpy`.
-  - `hud/` (offset `0`): `styles.rpy` (`hud_panel`/`hud_panel_horror`, `hud_card*`, `hud_btn_*`, `hud_circle_btn`), `survival_hud.rpy`, `phone_map.rpy`, `inventory_achievements.rpy`, `explore_hub.rpy`, `dialogs_keypad.rpy`.
+  - `screens/` (`init offset = -1`): `styles.rpy` (base styles + `reduce_motion`-aware ATL transforms `ui_modal_pop`, `ui_choice_fade`, `horror_vignette_pulse`), `dialogue.rpy` (normal/horror adaptive `say`, `input`, `choice`, `quick_menu`), `main_menu.rpy` (left-rail editorial layout leaving `main_menu.jpg` faces clear + icon `alt` labels), `game_menu.rpy` (sidebar layered above scrim + `file_slots`, `about`), `preferences_history.rpy` (`<= 1280px` width, `check_vbox` `560px`, sound-test button), `help_system.rpy` (`help`, `confirm`, `skip_indicator`, `notify`), `mobile.rpy`.
+  - `hud/` (offset `0`): `styles.rpy` (`hud_panel`/`hud_panel_horror`, `hud_card*`, `hud_btn_*`, `hud_circle_btn`), `survival_hud.rpy` (`alt` icon buttons), `phone_map.rpy`, `inventory_achievements.rpy`, `explore_hub.rpy`, `dialogs_keypad.rpy`.
 - **`game/curses/` (Curse Quiz System):**
   - `quiz_engine.rpy`: Time-cost scaling, question sampling, `curse_quiz_screen` (authentic THPT Quoc Hoc exam sheet), `run_curse_quiz`.
   - `questions/`: (`init -2`) `main_subjects.rpy`, `science_tech.rpy`, `social_applied.rpy` (13 subjects, 123 questions).
@@ -58,7 +58,7 @@
 - **Pure Python (`game/logic/`):** No `renpy` imports; Python 3.9+ compatible (no `match/case`, no `X | Y` type unions).
 - **Asset Budgets:** `bg/`/`cg/` WebP lossy scaled to cover `1920x1080`; `school_map.jpg` exact `1024x780`; `images/items/*.png` exact `64x64 RGBA`; audio OGG Vorbis `<= 44.1 kHz`. Optimize PNGs/media via `tools/optimize_assets.py`.
 - **Verification Commands:**
-  - Pytest (43+ tests, 0 warnings): `python -m pytest -v`
+  - Pytest (44+ tests, 0 warnings): `python -m pytest -v`
   - Ren'Py 8.3.7 SDK (`C:\Users\kishikuun\Tools\renpy-sdk\renpy-8.3.7-sdk`):
     ```powershell
     $py = "C:\Users\kishikuun\Tools\renpy-sdk\renpy-8.3.7-sdk\lib\py3-windows-x86_64\python.exe"
@@ -66,4 +66,4 @@
     & $py $rpy . compile; & $py $rpy . lint
     $env:SDL_VIDEODRIVER="dummy"; $env:SDL_AUDIODRIVER="dummy"; & $py $rpy . quit
     ```
-- **Known Benign Items & Pre-Push Cleanup:** `03_night_explore.rpy` calls `play_sfx_safe("crying")` (optional SFX, skipped safely), and `define sys` in `characters.rpy` yields a benign Ren'Py lint notice. Before committing/pushing, remove `game/cache/`, `*.rpyc`, `*.rpymc`, `errors.txt`, `log.txt`, and `**/__pycache__/`, then verify `pytest` and Ren'Py `compile`/`lint`/`quit` pass 100%.
+- **Audio & Pre-Push Notes:** Keep `AGENTS.md` at repo root (`test_agents_md_constraints`). If a Windows player reports no sound, verify active playback device & Volume Mixer, test via Preferences `"Thử"` (`config.sample_sound`), or launch with `SDL_AUDIODRIVER=directsound`/`winmm`. Known benign items: `03_night_explore.rpy` calls `play_sfx_safe("crying")` (optional SFX, skipped safely), and `define sys` in `characters.rpy` yields a benign Ren'Py lint notice. Before committing/pushing, remove `game/cache/`, `*.rpyc`, `*.rpymc`, `errors.txt`, `log.txt`, `traceback.txt`, `.pytest_cache/`, and `**/__pycache__/`, then verify `pytest` and Ren'Py `compile`/`lint`/`quit` pass 100%.

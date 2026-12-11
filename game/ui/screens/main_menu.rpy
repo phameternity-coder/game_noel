@@ -187,6 +187,7 @@ screen main_menu():
             spacing 10
             button:
                 style "main_menu_sfx_button"
+                alt _("Thông tin")
                 action ShowMenu("about")
                 xysize (64, 64)
                 idle_background "gui/custom/btn_circle_idle.png"
@@ -201,6 +202,7 @@ screen main_menu():
             spacing 10
             button:
                 style "main_menu_sfx_button"
+                alt _("Hướng dẫn")
                 action ShowMenu("help")
                 xysize (64, 64)
                 idle_background "gui/custom/btn_circle_idle.png"
@@ -265,6 +267,7 @@ screen main_menu():
                 text "AIoT × EPIC" font "fonts/Merriweather-Bold.ttf" size 15 color "#c7d0dc" substitute False
         button:
             style "main_menu_sfx_button"
+            alt "GitHub"
             xysize (64, 64)
             idle_background "gui/custom/btn_circle_idle.png"
             hover_background "gui/custom/btn_circle_hover.png"

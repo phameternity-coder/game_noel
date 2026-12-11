@@ -68,6 +68,9 @@ translate english strings:
     old "Tải nhanh"
     new "Q.Load"
 
+    old "Phiên bản [config.version!t]"
+    new "Version [config.version!t]"
+
     old "Phiên bản [config.version!t]\n"
     new "Version [config.version!t]\n"
 
@@ -211,6 +214,3 @@ translate english strings:
 
     old "[Z] Tiếp  ·  [X] Hiện ngay"
     new "[Z] Next  ·  [X] Instant"
-
-    old "v[config.version]  |  [[Z] Tiếp  |  [[Tab] Tua  |  [[C] Lịch sử"
-    new "v[config.version]  |  [[Z] Next  |  [[Tab] Skip  |  [[C] History"

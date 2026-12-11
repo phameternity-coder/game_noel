@@ -121,6 +121,8 @@ screen pipe_piano_screen():
     modal True
     zorder 95
 
+    key "K_ESCAPE" action Return()
+
     default piano_state = PipePianoState()
     $ _pipe_notes = ["ĐỒ", "RÊ", "MI", "PHA", "SOL", "LA", "SI"]
 

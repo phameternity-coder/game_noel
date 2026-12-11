@@ -375,7 +375,7 @@ define gui.history_name_xalign = 1.0
 ## The position, width, and alignment of the dialogue text.
 define gui.history_text_xpos = 248
 define gui.history_text_ypos = 2
-define gui.history_text_width = 1040
+define gui.history_text_width = 980
 define gui.history_text_xalign = 0.0
 
 

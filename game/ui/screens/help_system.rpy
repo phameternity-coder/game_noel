@@ -15,7 +15,7 @@ screen help():
 
         vbox:
             spacing 16
-            xsize 1320
+            xsize 1280
 
             hbox:
                 spacing 12
@@ -26,7 +26,7 @@ screen help():
                 if GamepadExists():
                     textbutton _("Tay cầm") action SetScreenVariable("device", "gamepad")
 
-            add Solid("#94a3b828") xsize 1320 ysize 1
+            add Solid("#94a3b828") xsize 1280 ysize 1
 
             if device == "keyboard":
                 use keyboard_help

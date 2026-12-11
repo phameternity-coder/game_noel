@@ -343,3 +343,12 @@ class TestAssetsIntegrity(unittest.TestCase):
             self.assertGreaterEqual(len(out), 2, f"Thiếu metadata audio: {path.name}")
             self.assertEqual(out[0].strip(), "vorbis", f"Không phải vorbis: {path.name}")
             self.assertGreater(float(out[1].strip()), 0.0, f"Duration <= 0: {path.name}")
+
+    def test_options_audio_paths_exist(self):
+        options_txt = (GAME_DIR / "options.rpy").read_text(encoding="utf-8")
+        for key in ("sample_sound", "main_menu_music"):
+            m = re.search(rf'^define\s+config\.{key}\s*=\s*"([^"]+)"', options_txt, flags=re.M)
+            self.assertIsNotNone(m, f"Thiếu define config.{key} trong options.rpy")
+            rel_path = m.group(1)
+            self.assertTrue(rel_path.endswith(".ogg"), f"config.{key} không phải .ogg: {rel_path}")
+            self.assertTrue((GAME_DIR / rel_path).is_file(), f"File audio không tồn tại cho config.{key}: {rel_path}")

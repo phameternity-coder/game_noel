@@ -11,12 +11,12 @@ screen preferences():
 
         hbox:
             spacing 24
-            xsize 1380
+            xsize 1280
 
             ## Cột trái: Hiển thị, Ngôn ngữ, Tua nhanh & Hiệu ứng
             vbox:
                 spacing 20
-                xsize 660
+                xsize 610
 
                 frame:
                     background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
@@ -50,7 +50,7 @@ screen preferences():
                             textbutton _("Sau lựa chọn") action Preference("after choices", "toggle")
                             textbutton _("Hiệu ứng chuyển cảnh") action InvertSelected(Preference("transitions", "toggle"))
 
-                        add Solid("#94a3b828") xsize 604 ysize 1
+                        add Solid("#94a3b828") xsize 554 ysize 1
 
                         vbox:
                             style_prefix "check"
@@ -61,7 +61,7 @@ screen preferences():
             vbox:
                 style_prefix "slider"
                 spacing 20
-                xsize 690
+                xsize 646
 
                 frame:
                     background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
@@ -165,6 +165,7 @@ style radio_button_text:
 
 style check_vbox:
     spacing 6
+    xsize 560
 
 style check_button:
     properties gui.button_properties("check_button")
@@ -178,18 +179,27 @@ style check_button_text:
     size 22
 
 style slider_slider:
-    xsize 525
+    xsize 460
 
 style slider_button:
     properties gui.button_properties("slider_button")
     yalign 0.5
-    left_margin 15
+    left_margin 14
+    padding (18, 6)
+    idle_background Frame("gui/custom/btn_pill_idle.png", Borders(12, 10, 12, 10))
+    hover_background Frame("gui/custom/btn_pill_hover.png", Borders(12, 10, 12, 10))
+    hover_sound "audio/sfx/hover.ogg"
+    activate_sound "audio/sfx/click.ogg"
 
 style slider_button_text:
     properties gui.text_properties("slider_button")
+    font gui.interface_text_font
+    size 19
+    color "#f5f1e8"
+    hover_color "#ffe5a3"
 
 style slider_vbox:
-    xsize 620
+    xsize 590
 
 
 ## History screen ##############################################################
@@ -210,7 +220,7 @@ screen history():
             frame:
                 background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
                 padding (26, 18)
-                xsize 1340
+                xsize 1280
 
                 has fixed:
                     yfit True
@@ -232,7 +242,7 @@ screen history():
             frame:
                 background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
                 padding (36, 28)
-                xsize 1340
+                xsize 1280
                 label _("Chưa có lịch sử hội thoại nào.")
 
 

@@ -54,7 +54,7 @@ define config.has_voice = True
 ## To allow the user to play a test sound on the sound or voice channel,
 ## uncomment a line below and use it to set a sample sound to play.
 
-# define config.sample_sound = "sample-sound.ogg"
+define config.sample_sound = "audio/sfx/click.ogg"
 # define config.sample_voice = "sample-voice.ogg"
 
 
@@ -200,7 +200,6 @@ init python:
     build.classify('README.md', None)
     build.classify('pytest.ini', None)
     build.classify('AGENTS.md', None)
-    build.classify('.unslop-anything/**', None)
 
     ## To archive files, classify them as 'archive'.
 

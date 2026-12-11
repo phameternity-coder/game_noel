@@ -97,6 +97,7 @@ screen survival_hud():
 
         button:
             style "hud_circle_btn"
+            alt "Điện thoại (Bản đồ)"
             idle_background _c_idle
             hover_background _c_hover
             action Show("phone_map_screen", allow_travel=False)
@@ -106,6 +107,7 @@ screen survival_hud():
 
         button:
             style "hud_circle_btn"
+            alt "Balo (Túi đồ)"
             idle_background _c_idle
             hover_background _c_hover
             action Show("inventory_screen")
@@ -115,6 +117,7 @@ screen survival_hud():
 
         button:
             style "hud_circle_btn"
+            alt "Hít thở sâu"
             idle_background _c_idle
             hover_background _c_hover
             insensitive_background Transform(_c_idle, alpha=0.35)
