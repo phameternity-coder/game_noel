@@ -12,23 +12,21 @@ init offset = -1
 ## parameters, who and what, which are the name of the speaking character and
 ## the text to be displayed, respectively. (The who parameter can be None if no
 ## name is given.)
-##
-## This screen must create a text displayable with id "what", as Ren'Py uses
-## this to manage text display. It can also create displayables with id "who"
-## and id "window" to apply style properties.
-##
-## https://www.renpy.org/doc/html/screen_special.html#say
 
 screen say(who, what):
 
+    $ _is_horror = (phase == "horror")
+
     window:
         id "window"
+        background Frame("gui/custom/textbox_horror.png" if _is_horror else "gui/custom/textbox_normal.png", Borders(28, 28, 28, 28))
 
         if who is not None:
 
             window:
                 id "namebox"
                 style "namebox"
+                background Frame("gui/custom/namebox_horror.png" if _is_horror else "gui/custom/namebox_normal.png", Borders(20, 12, 20, 12))
                 text who id "who"
 
         if (stress >= 75 or hunger <= 25) and not persistent.reduce_motion and not epilogue_calm_text:
@@ -44,22 +42,14 @@ screen say(who, what):
 
     key "c" action ShowMenu("history")
 
-    hbox:
-        xpos 1820
-        xanchor 1.0
-        ypos 1032
-        spacing 16
-
-        text "[Z] Tiếp" size 19 color "#9fb0bd" substitute False yalign 0.5
-        text "[X] Hiện ngay" size 19 color "#9fb0bd" substitute False yalign 0.5
-        button:
-            action Skip()
-            padding (6, 2)
-            text "[Tab] Tua" size 19 color "#c7d3dc" hover_color "#ffe094" substitute False
-        button:
-            action ShowMenu("history")
-            padding (6, 2)
-            text "[C] Lịch sử" size 19 color "#c7d3dc" hover_color "#ffe094" substitute False
+    if not renpy.variant("touch"):
+        frame:
+            background Frame("gui/custom/btn_nav_idle.png", Borders(14, 10, 14, 10))
+            xpos 1824
+            xanchor 1.0
+            ypos 1026
+            padding (16, 6)
+            text _("[Z] Tiếp  ·  [X] Hiện ngay") font gui.interface_text_font size 17 color "#9aa6b5" substitute False yalign 0.5
 
 
 ## Make the namebox available for styling through the Character object.
@@ -77,59 +67,55 @@ style namebox_label is say_label
 
 style window:
     xalign 0.5
-    xsize 1720
-    ypos 802
+    xsize 1740
+    ypos 794
     yanchor 0.0
-    ysize 216
+    ysize 222
 
-    background "gui/custom/textbox_glass.png"
+    background Frame("gui/custom/textbox_normal.png", Borders(28, 28, 28, 28))
 
 style namebox:
-    xpos gui.name_xpos
-    xanchor gui.name_xalign
+    xpos 34
+    xanchor 0.0
     xsize gui.namebox_width
-    ypos gui.name_ypos
+    ypos 0
     yanchor 0.5
     ysize gui.namebox_height
 
-    background Frame("gui/custom/namebox_glass.png", Borders(18, 12, 18, 12))
-    padding (24, 8, 24, 8)
+    background Frame("gui/custom/namebox_normal.png", Borders(20, 12, 20, 12))
+    padding (26, 8, 24, 8)
 
 style say_label:
     properties gui.text_properties("name", accent=True)
     bold True
-    xalign gui.name_xalign
+    xalign 0.0
     yalign 0.5
 
 style say_dialogue:
     properties gui.text_properties("dialogue")
 
     xpos gui.dialogue_xpos
-    xsize gui.dialogue_width
+    xsize 1644
     ypos gui.dialogue_ypos
+    line_spacing 6
 
     adjust_spacing False
 
 ## Input screen ################################################################
-##
-## This screen is used to display renpy.input. The prompt parameter is used to
-## pass a text prompt in.
-##
-## This screen must create an input displayable with id "input" to accept the
-## various input parameters.
-##
-## https://www.renpy.org/doc/html/screen_special.html#input
 
 screen input(prompt):
     style_prefix "input"
+    $ _is_horror = (phase == "horror")
 
     window:
+        background Frame("gui/custom/textbox_horror.png" if _is_horror else "gui/custom/textbox_normal.png", Borders(28, 28, 28, 28))
 
         vbox:
             xanchor gui.dialogue_text_xalign
             xpos gui.dialogue_xpos
-            xsize gui.dialogue_width
+            xsize 1644
             ypos gui.dialogue_ypos
+            spacing 10
 
             text prompt style "input_prompt"
             input id "input"
@@ -142,23 +128,24 @@ style input_prompt:
 
 style input:
     xalign gui.dialogue_text_xalign
-    xmaximum gui.dialogue_width
+    xmaximum 1644
 
 
 ## Choice screen ###############################################################
-##
-## This screen is used to display the in-game choices presented by the menu
-## statement. The one parameter, items, is a list of objects, each with caption
-## and action fields.
-##
-## https://www.renpy.org/doc/html/screen_special.html#choice
 
 screen choice(items):
     style_prefix "choice"
+    $ _is_horror = (phase == "horror")
 
-    vbox:
+    add Solid("#07030678" if _is_horror else "#05090f55")
+
+    vbox at (ui_choice_fade if not persistent.reduce_motion else ui_no_motion):
         for i in items:
-            textbutton i.caption action i.action
+            textbutton i.caption:
+                action i.action
+                idle_background Frame("gui/custom/btn_choice_horror_idle.png" if _is_horror else "gui/custom/btn_choice_idle.png", Borders(24, 16, 24, 16))
+                hover_background Frame("gui/custom/btn_choice_horror_hover.png" if _is_horror else "gui/custom/btn_choice_hover.png", Borders(24, 16, 24, 16))
+                text_hover_color ("#ffd2d7" if _is_horror else "#ffe5a3")
 
 
 style choice_vbox is vbox
@@ -170,27 +157,27 @@ style choice_vbox:
     ypos 405
     yanchor 0.5
 
-    spacing gui.choice_spacing
+    spacing 22
 
 style choice_button is default:
     properties gui.button_properties("choice_button")
     xsize 1060
-    padding (36, 18)
-    idle_background Frame("gui/custom/btn_choice_idle.png", Borders(18, 14, 18, 14))
-    hover_background Frame("gui/custom/btn_choice_hover.png", Borders(18, 14, 18, 14))
+    padding (42, 18)
+    idle_background Frame("gui/custom/btn_choice_idle.png", Borders(24, 16, 24, 16))
+    hover_background Frame("gui/custom/btn_choice_hover.png", Borders(24, 16, 24, 16))
+    hover_sound "audio/sfx/hover.ogg"
+    activate_sound "audio/sfx/click.ogg"
 
 style choice_button_text is default:
     properties gui.text_properties("choice_button")
-    size 28
-    color "#f3efe6"
-    hover_color "#ffe094"
+    font gui.text_font
+    size 27
+    color "#f5f1e8"
+    hover_color "#ffe5a3"
     xalign 0.5
 
 
 ## Quick Menu screen ###########################################################
-##
-## The quick menu is displayed in-game to provide easy access to the out-of-game
-## menus.
 
 screen quick_menu():
 
@@ -199,18 +186,20 @@ screen quick_menu():
 
     if quick_menu:
 
-        hbox:
-            style_prefix "quick"
-            style "quick_menu"
+        frame:
+            style "quick_menu_bar"
+            hbox:
+                style_prefix "quick"
+                style "quick_menu"
 
-            textbutton _("Lùi") action Rollback()
-            textbutton _("Lịch sử") action ShowMenu('history')
-            textbutton _("Tua") action Skip() alternate Skip(fast=True, confirm=True)
-            textbutton _("Tự động") action Preference("auto-forward", "toggle")
-            textbutton _("Lưu") action ShowMenu('save')
-            textbutton _("Lưu nhanh") action QuickSave()
-            textbutton _("Tải nhanh") action QuickLoad()
-            textbutton _("Cài đặt") action ShowMenu('preferences')
+                textbutton _("Lùi") action Rollback()
+                textbutton _("Lịch sử") action ShowMenu('history')
+                textbutton _("Tua") action Skip() alternate Skip(fast=True, confirm=True)
+                textbutton _("Tự động") action Preference("auto-forward", "toggle")
+                textbutton _("Lưu") action ShowMenu('save')
+                textbutton _("Lưu nhanh") action QuickSave()
+                textbutton _("Tải nhanh") action QuickLoad()
+                textbutton _("Cài đặt") action ShowMenu('preferences')
 
 
 ## This code ensures that the quick_menu screen is displayed in-game, whenever
@@ -219,19 +208,30 @@ define config.overlay_screens += [ "quick_menu" ]
 
 default quick_menu = True
 
+style quick_menu_bar is empty
 style quick_menu is hbox
 style quick_button is default
 style quick_button_text is button_text
 
+style quick_menu_bar:
+    xpos 96
+    ypos 1026
+    background Frame("gui/custom/btn_nav_idle.png", Borders(14, 10, 14, 10))
+    padding (16, 5)
+
 style quick_menu:
-    xpos 100
-    xalign 0.0
-    ypos 1028
-    yalign 0.0
-    spacing 6
+    spacing 12
 
 style quick_button:
     properties gui.button_properties("quick_button")
+    padding (8, 2)
+    hover_sound "audio/sfx/hover.ogg"
+    activate_sound "audio/sfx/click.ogg"
 
 style quick_button_text:
     properties gui.text_properties("quick_button")
+    font gui.interface_text_font
+    size 17
+    color "#9aa6b5"
+    hover_color "#ffe5a3"
+    selected_color "#f3c969"

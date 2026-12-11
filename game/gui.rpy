@@ -25,68 +25,82 @@ define config.check_conflicting_properties = True
 ## The colors of text in the interface.
 
 ## An accent color used throughout the interface to label and highlight text.
-define gui.accent_color = '#f5c469'
+define gui.accent_color = '#f3c969'
 
 ## The color used for a text button when it is neither selected nor hovered.
-define gui.idle_color = '#9fb0bd'
+define gui.idle_color = '#9aa6b5'
 
 ## The small color is used for small text, which needs to be brighter/darker to
 ## achieve the same effect.
-define gui.idle_small_color = '#c7d3dc'
+define gui.idle_small_color = '#c7d0dc'
 
 ## The color that is used for buttons and bars that are hovered.
-define gui.hover_color = '#ffe094'
+define gui.hover_color = '#ffe5a3'
 
 ## The color used for a text button when it is selected but not focused. A
 ## button is selected if it is the current screen or preference value.
-define gui.selected_color = '#f3efe6'
+define gui.selected_color = '#fff8e7'
 
 ## The color used for a text button when it cannot be selected.
-define gui.insensitive_color = '#60717f7f'
+define gui.insensitive_color = '#5b67767f'
 
 ## Colors used for the portions of bars that are not filled in. These are not
 ## used directly, but are used when re-generating bar image files.
-define gui.muted_color = '#141e26'
-define gui.hover_muted_color = '#243542'
+define gui.muted_color = '#121822'
+define gui.hover_muted_color = '#1f2937'
 
 ## The colors used for dialogue and menu choice text.
-define gui.text_color = '#f3efe6'
-define gui.interface_text_color = '#f3efe6'
+define gui.text_color = '#f5f1e8'
+define gui.interface_text_color = '#f5f1e8'
 
 
 ## Fonts and Font Sizes ########################################################
-
-## The font used for in-game text.
-define gui.text_font = "DejaVuSans.ttf"
-
-## The font used for character names.
-define gui.name_text_font = "DejaVuSans.ttf"
-
-## The font used for out-of-game text.
-define gui.interface_text_font = "DejaVuSans.ttf"
 
 init python:
     config.font_replacement_map["fonts/Lora-Regular.ttf", True, False] = ("fonts/Lora-Bold.ttf", False, False)
     config.font_replacement_map["fonts/Lora-Regular.ttf", False, True] = ("fonts/Lora-Italic.ttf", False, False)
     config.font_replacement_map["fonts/Merriweather-Regular.ttf", True, False] = ("fonts/Merriweather-Bold.ttf", False, False)
 
+    FONT_LORA_FALLBACK = (
+        FontGroup()
+        .add("DejaVuSans.ttf", 0x0370, 0x03FF)
+        .add("DejaVuSans.ttf", 0x2190, 0x27BF)
+        .add("fonts/Lora-Regular.ttf", None, None)
+    )
+    FONT_MERRI_FALLBACK = (
+        FontGroup()
+        .add("DejaVuSans.ttf", 0x0370, 0x03FF)
+        .add("DejaVuSans.ttf", 0x21BB, 0x21BB)
+        .add("DejaVuSans.ttf", 0x2500, 0x27BF)
+        .add("fonts/Merriweather-Regular.ttf", None, None)
+    )
+
+## The font used for in-game text.
+define gui.text_font = FONT_LORA_FALLBACK
+
+## The font used for character names.
+define gui.name_text_font = "fonts/Lora-Bold.ttf"
+
+## The font used for out-of-game text.
+define gui.interface_text_font = FONT_MERRI_FALLBACK
+
 ## The size of normal dialogue text.
-define gui.text_size = 34
+define gui.text_size = 33
 
 ## The size of character names.
-define gui.name_text_size = 28
+define gui.name_text_size = 27
 
 ## The size of text in the game's user interface.
-define gui.interface_text_size = 30
+define gui.interface_text_size = 26
 
 ## The size of labels in the game's user interface.
-define gui.label_text_size = 36
+define gui.label_text_size = 32
 
 ## The size of text on the notify screen.
-define gui.notify_text_size = 25
+define gui.notify_text_size = 22
 
 ## The size of the game's title.
-define gui.title_text_size = 75
+define gui.title_text_size = 72
 
 
 ## Main and Game Menus #########################################################
@@ -289,16 +303,16 @@ define gui.main_menu_text_xalign = 1.0
 ## components when an overlay or window is not present.
 
 ## Generic frames.
-define gui.frame_borders = Borders(6, 6, 6, 6)
+define gui.frame_borders = Borders(18, 18, 18, 18)
 
 ## The frame that is used as part of the confirm screen.
-define gui.confirm_frame_borders = Borders(60, 60, 60, 60)
+define gui.confirm_frame_borders = Borders(36, 36, 36, 36)
 
 ## The frame that is used as part of the skip screen.
-define gui.skip_frame_borders = Borders(24, 8, 75, 8)
+define gui.skip_frame_borders = Borders(24, 10, 24, 10)
 
 ## The frame that is used as part of the notify screen.
-define gui.notify_frame_borders = Borders(24, 8, 60, 8)
+define gui.notify_frame_borders = Borders(24, 10, 24, 10)
 
 ## Should frame backgrounds be tiled?
 define gui.frame_tile = False
@@ -346,22 +360,22 @@ define config.history_length = 250
 
 ## The height of a history screen entry, or None to make the height variable at
 ## the cost of performance.
-define gui.history_height = 210
+define gui.history_height = None
 
 ## Additional space to add between history screen entries.
-define gui.history_spacing = 0
+define gui.history_spacing = 14
 
 ## The position, width, and alignment of the label giving the name of the
 ## speaking character.
-define gui.history_name_xpos = 233
+define gui.history_name_xpos = 220
 define gui.history_name_ypos = 0
-define gui.history_name_width = 233
+define gui.history_name_width = 210
 define gui.history_name_xalign = 1.0
 
 ## The position, width, and alignment of the dialogue text.
-define gui.history_text_xpos = 255
-define gui.history_text_ypos = 3
-define gui.history_text_width = 1110
+define gui.history_text_xpos = 248
+define gui.history_text_ypos = 2
+define gui.history_text_width = 1040
 define gui.history_text_xalign = 0.0
 
 
@@ -393,30 +407,30 @@ init python:
     def small():
 
         ## Font sizes.
-        gui.text_size = 45
-        gui.name_text_size = 54
-        gui.notify_text_size = 38
-        gui.interface_text_size = 45
-        gui.button_text_size = 45
-        gui.label_text_size = 51
+        gui.text_size = 42
+        gui.name_text_size = 46
+        gui.notify_text_size = 32
+        gui.interface_text_size = 38
+        gui.button_text_size = 38
+        gui.label_text_size = 46
 
         ## Adjust the location of the textbox.
-        gui.textbox_height = 360
-        gui.name_xpos = 120
-        gui.dialogue_xpos = 135
-        gui.dialogue_width = 1650
+        gui.textbox_height = 320
+        gui.name_xpos = 48
+        gui.dialogue_xpos = 64
+        gui.dialogue_width = 1612
 
         ## Change the size and spacing of various things.
         gui.slider_size = 54
 
-        gui.choice_button_width = 1860
-        gui.choice_button_text_size = 45
+        gui.choice_button_width = 1680
+        gui.choice_button_text_size = 40
 
-        gui.navigation_spacing = 30
+        gui.navigation_spacing = 24
         gui.pref_button_spacing = 15
 
-        gui.history_height = 285
-        gui.history_text_width = 1035
+        gui.history_height = None
+        gui.history_text_width = 960
 
         gui.quick_button_text_size = 30
 

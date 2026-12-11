@@ -17,19 +17,37 @@ screen quick_menu():
 
     if quick_menu:
 
-        hbox:
-            style "quick_menu"
-            style_prefix "quick"
+        frame:
+            style "quick_menu_bar"
+            hbox:
+                style "quick_menu"
+                style_prefix "quick"
 
-            textbutton _("Lùi") action Rollback()
-            textbutton _("Tua") action Skip() alternate Skip(fast=True, confirm=True)
-            textbutton _("Tự động") action Preference("auto-forward", "toggle")
-            textbutton _("Menu") action ShowMenu()
+                textbutton _("Lùi") action Rollback()
+                textbutton _("Tua") action Skip() alternate Skip(fast=True, confirm=True)
+                textbutton _("Tự động") action Preference("auto-forward", "toggle")
+                textbutton _("Menu") action ShowMenu()
 
 
 style window:
     variant "small"
-    background "gui/phone/textbox.png"
+    xsize 1740
+    ypos 728
+    ysize 276
+
+style say_dialogue:
+    variant "small"
+    xsize 1612
+
+style quick_menu_bar:
+    variant "touch"
+    xpos 96
+    ypos 1018
+    padding (20, 8)
+
+style quick_button_text:
+    variant "touch"
+    size 24
 
 style radio_button:
     variant "small"
@@ -47,9 +65,13 @@ style game_menu_outer_frame:
     variant "small"
     background "gui/phone/overlay/game_menu.png"
 
+style game_menu_sidebar:
+    variant "small"
+    xsize 430
+
 style game_menu_navigation_frame:
     variant "small"
-    xsize 510
+    xsize 470
 
 style game_menu_content_frame:
     variant "small"
@@ -61,7 +83,7 @@ style game_menu_viewport:
 
 style pref_vbox:
     variant "small"
-    xsize 600
+    xsize 580
 
 style bar:
     variant "small"

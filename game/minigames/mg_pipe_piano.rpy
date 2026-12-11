@@ -129,21 +129,21 @@ screen pipe_piano_screen():
         key "K_{}".format(idx) action _key_act
         key "K_KP{}".format(idx) action _key_act
 
-    add Solid("#050811d9")
+    add Solid("#05080fd6")
 
-    frame:
-        background "#0f172af5"
+    frame at (ui_modal_pop if not persistent.reduce_motion else ui_no_motion):
+        style "hud_panel"
         xalign 0.5
         yalign 0.5
         xsize 980
-        padding (36, 30)
+        padding (40, 32)
 
         vbox:
             spacing 18
             xalign 0.5
 
-            text "ĐÀN ỐNG NHỰA PHÒNG STEM" size 32 color "#f5c469" bold True xalign 0.5 substitute False
-            text "Bấm từng ống để gõ — Phím tắt: 1 - 7" size 19 color "#94a3b8" xalign 0.5 substitute False
+            text "ĐÀN ỐNG NHỰA PHÒNG STEM" font "fonts/Lora-Bold.ttf" size 32 color "#f3c969" bold True xalign 0.5 substitute False
+            text "Bấm từng ống để gõ — Phím tắt: 1 - 7" font gui.interface_text_font size 18 color "#9aa6b5" xalign 0.5 substitute False
 
             fixed:
                 xsize 830
@@ -198,13 +198,11 @@ screen pipe_piano_screen():
                                         text "[{}]".format(idx) size 16 color "#fde68a" xalign 0.5 substitute False
 
             textbutton "Không chơi nữa":
+                style "hud_btn_pill"
                 action Return()
                 xalign 0.5
-                padding (28, 12)
-                background "#334155"
-                hover_background "#475569"
-                text_size 22
-                text_color "#ffffff"
+                padding (30, 12)
+                text_size 20
 
 
 label play_pipe_piano_minigame:

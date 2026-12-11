@@ -2,13 +2,6 @@
 init offset = -1
 
 ## Game Menu screen ############################################################
-##
-## This lays out the basic common structure of a game menu screen. It's called
-## with the screen title, and displays the background, title, and navigation.
-##
-## The scroll parameter can be None, or one of "viewport" or "vpgrid".
-## This screen is intended to be used with one or more children, which are
-## transcluded (placed) inside it.
 
 screen game_menu(title, scroll=None, yinitial=0.0, spacing=0):
 
@@ -16,15 +9,27 @@ screen game_menu(title, scroll=None, yinitial=0.0, spacing=0):
 
     if main_menu:
         add gui.main_menu_background
+        add Solid("#060a10d8")
     else:
         add gui.game_menu_background
+
+    ## Sidebar kính mờ bên trái chứa tiêu đề màn hình, menu điều hướng & nút Quay lại
+    frame:
+        style "game_menu_sidebar"
+
+    vbox:
+        xpos 44
+        ypos 48
+        spacing 12
+        label title
+        add Solid("#f3c96988") xsize 304 ysize 2
 
     frame:
         style "game_menu_outer_frame"
 
         hbox:
 
-            ## Reserve space for the navigation section.
+            ## Reserve space for the navigation sidebar.
             frame:
                 style "game_menu_navigation_frame"
 
@@ -72,19 +77,19 @@ screen game_menu(title, scroll=None, yinitial=0.0, spacing=0):
 
     textbutton _("Quay lại"):
         style "return_button"
-        xpos 44
+        xsize 316
+        ysize 52
         padding (22, 10)
-        idle_background Frame("gui/custom/btn_pill_idle.png", Borders(12, 10, 12, 10))
-        hover_background Frame("gui/custom/btn_pill_hover.png", Borders(12, 10, 12, 10))
-
+        idle_background Frame("gui/custom/btn_pill_idle.png", Borders(14, 12, 14, 12))
+        hover_background Frame("gui/custom/btn_pill_hover.png", Borders(14, 12, 14, 12))
+        text_xalign 0.5
         action Return()
-
-    label title
 
     if main_menu:
         key "game_menu" action ShowMenu("main_menu")
 
 
+style game_menu_sidebar is empty
 style game_menu_outer_frame is empty
 style game_menu_navigation_frame is empty
 style game_menu_content_frame is empty
@@ -98,73 +103,85 @@ style game_menu_label_text is gui_label_text
 style return_button is navigation_button
 style return_button_text is navigation_button_text
 
+style game_menu_sidebar:
+    xpos 24
+    ypos 24
+    xsize 356
+    ysize 1032
+    background Frame("gui/custom/panel_glass.png", Borders(24, 24, 24, 24))
+
 style game_menu_outer_frame:
-    bottom_padding 45
-    top_padding 180
+    top_padding 40
+    bottom_padding 40
 
     background "gui/overlay/game_menu.png"
 
 style game_menu_navigation_frame:
-    xsize 420
+    xsize 396
     yfill True
 
 style game_menu_content_frame:
-    left_margin 60
-    right_margin 30
-    top_margin 15
+    left_margin 36
+    right_margin 36
+    top_margin 12
 
 style game_menu_viewport:
-    xsize 1380
+    xsize 1420
 
 style game_menu_vscrollbar:
     unscrollable gui.unscrollable
 
 style game_menu_side:
-    spacing 15
+    spacing 16
 
 style game_menu_label:
-    xpos 75
-    ysize 180
+    ysize 70
 
 style game_menu_label_text:
-    size 75
+    font "fonts/Lora-Bold.ttf"
+    size 40
     color gui.accent_color
     yalign 0.5
 
 style return_button:
-    xpos gui.navigation_xpos
+    xpos 44
     yalign 1.0
-    yoffset -45
+    yoffset -44
 
 
 ## About screen ################################################################
-##
-## This screen gives credit and copyright information about the game and Ren'Py.
-##
-## There's nothing special about this screen, and hence it also serves as an
-## example of how to make a custom screen.
 
 screen about():
 
     tag menu
 
-    ## This use statement includes the game_menu screen inside this one. The
-    ## vbox child is then included inside the viewport inside the game_menu
-    ## screen.
     use game_menu(_("Thông tin"), scroll="viewport"):
 
         style_prefix "about"
 
         vbox:
+            spacing 20
+            xsize 1200
 
-            label "[config.name!t]"
-            text _("Phiên bản [config.version!t]\n")
+            frame:
+                background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
+                padding (32, 28)
+                xfill True
+                vbox:
+                    spacing 12
+                    label "[config.name!t]"
+                    text _("Phiên bản [config.version!t]") size 20 color "#f3c969"
 
-            ## gui.about is usually set in options.rpy.
-            if gui.about:
-                text "[gui.about!t]\n"
+                    add Solid("#94a3b828") xsize 1136 ysize 1
 
-            text _("Phát triển bằng {a=https://www.renpy.org/}Ren'Py{/a} [renpy.version_only].\n\n[renpy.license!t]")
+                    if gui.about:
+                        text "[gui.about!t]" size 24 color "#e2e8f0" line_spacing 6
+
+            frame:
+                background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
+                padding (32, 24)
+                xfill True
+                text _("Phát triển bằng {a=https://www.renpy.org/}Ren'Py{/a} [renpy.version_only].\n\n[renpy.license!t]") size 20 color "#9aa6b5" line_spacing 5
 
 
 style about_label is gui_label
@@ -172,17 +189,12 @@ style about_label_text is gui_label_text
 style about_text is gui_text
 
 style about_label_text:
-    size gui.label_text_size
+    font "fonts/Lora-Bold.ttf"
+    size 34
+    color "#f8fafc"
 
 
 ## Load and Save screens #######################################################
-##
-## These screens are responsible for letting the player save the game and load
-## it again. Since they share nearly everything in common, both are implemented
-## in terms of a third screen, file_slots.
-##
-## https://www.renpy.org/doc/html/screen_special.html#save https://
-## www.renpy.org/doc/html/screen_special.html#load
 
 screen save():
 
@@ -216,6 +228,7 @@ screen file_slots(title):
 
                 key_events True
                 xalign 0.5
+                ypos 8
                 action page_name_value.Toggle()
 
                 input:
@@ -227,9 +240,9 @@ screen file_slots(title):
                 style_prefix "slot"
 
                 xalign 0.5
-                yalign 0.5
+                yalign 0.48
 
-                spacing gui.slot_spacing
+                spacing 22
 
                 for i in range(gui.file_slot_cols * gui.file_slot_rows):
 
@@ -239,6 +252,7 @@ screen file_slots(title):
                         action FileAction(slot)
 
                         has vbox
+                        spacing 6
 
                         add FileScreenshot(slot) xalign 0.5
 
@@ -255,12 +269,13 @@ screen file_slots(title):
                 style_prefix "page"
 
                 xalign 0.5
-                yalign 1.0
+                yalign 0.96
+                spacing 10
 
                 hbox:
                     xalign 0.5
 
-                    spacing gui.page_spacing
+                    spacing 8
 
                     textbutton _("<") action FilePagePrevious()
                     key "save_page_prev" action FilePagePrevious()
@@ -300,23 +315,48 @@ style slot_time_text is slot_button_text
 style slot_name_text is slot_button_text
 
 style page_label:
-    xpadding 75
-    ypadding 5
+    xpadding 36
+    ypadding 10
     xalign 0.5
+    background Frame("gui/custom/card_surface.png", Borders(14, 10, 14, 10))
 
 style page_label_text:
+    font "fonts/Lora-Bold.ttf"
+    size 26
+    color "#f3c969"
     textalign 0.5
     layout "subtitle"
     hover_color gui.hover_color
 
 style page_button:
     properties gui.button_properties("page_button")
+    padding (16, 8)
+    idle_background Frame("gui/custom/btn_pill_idle.png", Borders(10, 8, 10, 8))
+    hover_background Frame("gui/custom/btn_pill_hover.png", Borders(10, 8, 10, 8))
+    selected_background Frame("gui/custom/btn_nav_selected.png", Borders(10, 8, 10, 8))
+    hover_sound "audio/sfx/hover.ogg"
+    activate_sound "audio/sfx/click.ogg"
 
 style page_button_text:
     properties gui.text_properties("page_button")
+    font gui.interface_text_font
+    size 20
+    color "#c7d0dc"
+    hover_color "#ffe5a3"
+    selected_color "#f3c969"
 
 style slot_button:
     properties gui.button_properties("slot_button")
+    hover_sound "audio/sfx/hover.ogg"
+    activate_sound "audio/sfx/click.ogg"
 
 style slot_button_text:
     properties gui.text_properties("slot_button")
+    font gui.interface_text_font
+    size 18
+
+style slot_time_text:
+    color "#e2e8f0"
+
+style slot_name_text:
+    color "#f3c969"

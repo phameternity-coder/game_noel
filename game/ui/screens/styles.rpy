@@ -6,6 +6,35 @@ init offset = -1
 
 
 ################################################################################
+## Shared Motion Transforms (respect persistent.reduce_motion)
+################################################################################
+
+transform ui_no_motion:
+    alpha 1.0
+
+transform ui_modal_pop:
+    alpha 0.0
+    yoffset 10
+    easeout 0.16 alpha 1.0 yoffset 0
+
+transform ui_fade_in:
+    alpha 0.0
+    linear 0.16 alpha 1.0
+
+transform ui_choice_fade:
+    alpha 0.0
+    yoffset 8
+    easeout 0.16 alpha 1.0 yoffset 0
+
+transform horror_vignette_pulse:
+    alpha 0.55
+    block:
+        easein_quad 1.4 alpha 0.92
+        easeout_quad 1.4 alpha 0.55
+        repeat
+
+
+################################################################################
 ## Styles
 ################################################################################
 
@@ -58,7 +87,7 @@ style scrollbar:
 style vscrollbar:
     xsize gui.scrollbar_size
     base_bar Frame("gui/scrollbar/vertical_[prefix_]bar.png", gui.vscrollbar_borders, tile=gui.scrollbar_tile)
-    thumb Frame("gui/scrollbar/vertical_[prefix_]thumb.png", gui.vscrollbar_borders, tile=gui.scrollbar_tile)
+    thumb Frame("gui/scrollbar/vertical_[prefix_]thumb.png", gui.scrollbar_borders, tile=gui.scrollbar_tile)
 
 style slider:
     ysize gui.slider_size

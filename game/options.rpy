@@ -199,7 +199,6 @@ init python:
     build.classify('ASSET_GUIDE.md', None)
     build.classify('README.md', None)
     build.classify('pytest.ini', None)
-    build.classify('OPTIMIZATION_REPORT.md', None)
     build.classify('AGENTS.md', None)
     build.classify('.unslop-anything/**', None)
 

@@ -3,43 +3,82 @@
 screen ending_summary_screen(end_title, end_subtitle, end_color):
     modal True
     zorder 120
+    $ _is_good_end = end_color in ("#4ade80", "#38bdf8")
 
-    add Solid("#020617e6")
+    add Solid("#04070ee6")
 
-    frame:
-        background Frame("gui/custom/panel_glass.png", Borders(24, 24, 24, 24))
+    frame at (ui_modal_pop if not persistent.reduce_motion else ui_no_motion):
+        style ("hud_panel" if _is_good_end else "hud_panel_horror")
         xalign 0.5
         yalign 0.5
-        xsize 980
-        padding (44, 36)
+        xsize 960
+        padding (46, 38)
 
         vbox:
-            spacing 16
+            spacing 18
             xalign 0.5
 
-            text end_title size 44 color end_color bold True xalign 0.5 substitute False
-            text end_subtitle size 24 color "#e2e8f0" xalign 0.5 text_align 0.5 substitute False
+            add Solid(end_color) xsize 280 ysize 3 xalign 0.5
+            text end_title font "fonts/Lora-Bold.ttf" size 46 color end_color bold True xalign 0.5 substitute False
+            text end_subtitle font "fonts/Lora-Italic.ttf" size 23 color "#e2e8f0" xalign 0.5 text_align 0.5 substitute False
 
-            frame:
-                background "#1e293b"
-                padding (24, 18)
-                xfill True
-                vbox:
-                    spacing 8
-                    text "Thời gian kết thúc: {}".format(format_game_time()) size 22 color "#fde047" substitute False
-                    text "Stress cuối: {}%   |   Hunger cuối: {}%".format(stress, hunger) size 22 color "#93c5fd" substitute False
-                    text "Lời nguyền đã giải: {}/4 môn chính, {}/8 môn phụ".format(count_mandatory_solved(), count_electives_solved()) size 22 color "#86efac" substitute False
-                    text "Vật phẩm bí ẩn: {}/3   |   Thành tựu đã mở: {}/{}".format(len(found_hidden_items), len(persistent.achievements), len(ACHIEVEMENTS)) size 22 color "#cbd5e1" substitute False
+            grid 2 2:
+                spacing 14
+                xalign 0.5
+
+                frame:
+                    style "hud_card"
+                    xsize 420
+                    padding (22, 16)
+                    vbox:
+                        spacing 4
+                        text "THỜI GIAN KẾT THÚC" font "fonts/Merriweather-Bold.ttf" size 13 kerning 1 color "#9aa6b5" substitute False
+                        text format_game_time() font "fonts/Lora-Bold.ttf" size 24 color "#fde047" substitute False
+
+                frame:
+                    style "hud_card"
+                    xsize 420
+                    padding (22, 16)
+                    vbox:
+                        spacing 4
+                        text "CHỈ SỐ SINH TỒN CUỐI" font "fonts/Merriweather-Bold.ttf" size 13 kerning 1 color "#9aa6b5" substitute False
+                        text "Stress {}%   ·   Hunger {}%".format(stress, hunger) font "fonts/Lora-Bold.ttf" size 22 color "#93c5fd" substitute False
+
+                frame:
+                    style "hud_card"
+                    xsize 420
+                    padding (22, 16)
+                    vbox:
+                        spacing 4
+                        text "LỜI NGUYỀN ĐÃ GIẢI" font "fonts/Merriweather-Bold.ttf" size 13 kerning 1 color "#9aa6b5" substitute False
+                        text "{}/4 môn chính   ·   {}/8 môn phụ".format(count_mandatory_solved(), count_electives_solved()) font "fonts/Lora-Bold.ttf" size 21 color "#86efac" substitute False
+
+                frame:
+                    style "hud_card"
+                    xsize 420
+                    padding (22, 16)
+                    vbox:
+                        spacing 4
+                        text "VẬT PHẨM & THÀNH TỰU" font "fonts/Merriweather-Bold.ttf" size 13 kerning 1 color "#9aa6b5" substitute False
+                        text "Bí ẩn {}/3   ·   Thành tựu {}/{}".format(len(found_hidden_items), len(persistent.achievements), len(ACHIEVEMENTS)) font "fonts/Lora-Bold.ttf" size 21 color "#e2e8f0" substitute False
+
+            null height 4
 
             textbutton "Quay về Menu Chính":
                 action Return()
                 xalign 0.5
-                padding (38, 14)
-                idle_background Frame("gui/custom/btn_pill_idle.png", Borders(14, 14, 14, 14))
-                hover_background Frame("gui/custom/btn_pill_hover.png", Borders(14, 14, 14, 14))
-                text_size 24
-                text_color "#ffffff"
-                text_hover_color "#fde047"
+                xsize 360
+                ysize 62
+                idle_background Frame("gui/custom/btn_nav_primary_idle.png", Borders(18, 14, 18, 14))
+                hover_background Frame("gui/custom/btn_nav_primary_hover.png", Borders(18, 14, 18, 14))
+                hover_sound "audio/sfx/hover.ogg"
+                activate_sound "audio/sfx/click.ogg"
+                text_font "fonts/Lora-Bold.ttf"
+                text_size 23
+                text_color "#fff7db"
+                text_hover_color "#ffffff"
+                text_xalign 0.5
+                text_yalign 0.5
 
 
 label ending_true:

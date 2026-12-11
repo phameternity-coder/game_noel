@@ -38,6 +38,12 @@ translate english strings:
     old "Thoát game"
     new "Quit"
 
+    old "Thoát"
+    new "Quit"
+
+    old "THPT QUỐC HỌC QUY NHƠN  •  25.12.2026"
+    new "QUOC HOC QUY NHON HIGH SCHOOL  •  25.12.2026"
+
     old "Quay lại"
     new "Return"
 
@@ -202,6 +208,9 @@ translate english strings:
 
     old "Đang tua"
     new "Skipping"
+
+    old "[Z] Tiếp  ·  [X] Hiện ngay"
+    new "[Z] Next  ·  [X] Instant"
 
     old "v[config.version]  |  [[Z] Tiếp  |  [[Tab] Tua  |  [[C] Lịch sử"
     new "v[config.version]  |  [[Z] Next  |  [[Tab] Skip  |  [[C] History"

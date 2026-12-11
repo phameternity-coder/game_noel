@@ -2,11 +2,6 @@
 init offset = -1
 
 ## Preferences screen ##########################################################
-##
-## The preferences screen allows the player to configure the game to better suit
-## themselves.
-##
-## https://www.renpy.org/doc/html/screen_special.html#preferences
 
 screen preferences():
 
@@ -14,89 +9,105 @@ screen preferences():
 
     use game_menu(_("Cài đặt"), scroll="viewport"):
 
-        vbox:
+        hbox:
+            spacing 24
+            xsize 1380
 
-            hbox:
-                box_wrap True
+            ## Cột trái: Hiển thị, Ngôn ngữ, Tua nhanh & Hiệu ứng
+            vbox:
+                spacing 20
+                xsize 660
 
-                if renpy.variant("pc") or renpy.variant("web"):
+                frame:
+                    background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
+                    padding (28, 22)
+                    xfill True
+                    hbox:
+                        spacing 32
+                        if renpy.variant("pc") or renpy.variant("web"):
+                            vbox:
+                                style_prefix "radio"
+                                label _("Hiển thị")
+                                textbutton _("Cửa sổ") action Preference("display", "window")
+                                textbutton _("Toàn màn hình") action Preference("display", "fullscreen")
 
+                        vbox:
+                            style_prefix "radio"
+                            label _("Ngôn ngữ / Language")
+                            textbutton "Tiếng Việt" action Language(None)
+                            textbutton "English" action Language("english")
+
+                frame:
+                    background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
+                    padding (28, 22)
+                    xfill True
                     vbox:
-                        style_prefix "radio"
-                        label _("Hiển thị")
-                        textbutton _("Cửa sổ") action Preference("display", "window")
-                        textbutton _("Toàn màn hình") action Preference("display", "fullscreen")
+                        spacing 14
+                        vbox:
+                            style_prefix "check"
+                            label _("Tua nhanh")
+                            textbutton _("Chữ chưa đọc") action Preference("skip", "toggle")
+                            textbutton _("Sau lựa chọn") action Preference("after choices", "toggle")
+                            textbutton _("Hiệu ứng chuyển cảnh") action InvertSelected(Preference("transitions", "toggle"))
 
-                vbox:
-                    style_prefix "check"
-                    label _("Tua nhanh")
-                    textbutton _("Chữ chưa đọc") action Preference("skip", "toggle")
-                    textbutton _("Sau lựa chọn") action Preference("after choices", "toggle")
-                    textbutton _("Hiệu ứng chuyển cảnh") action InvertSelected(Preference("transitions", "toggle"))
+                        add Solid("#94a3b828") xsize 604 ysize 1
 
-                ## Additional vboxes of type "radio_pref" or "check_pref" can be
-                ## added here, to add additional creator-defined preferences.
-                vbox:
-                    style_prefix "check"
-                    label _("Hiệu ứng & Trải nghiệm")
-                    textbutton _("Giảm hiệu ứng nhấp nháy") action ToggleField(persistent, "reduce_motion")
+                        vbox:
+                            style_prefix "check"
+                            label _("Hiệu ứng & Trải nghiệm")
+                            textbutton _("Giảm hiệu ứng nhấp nháy") action ToggleField(persistent, "reduce_motion")
 
-                vbox:
-                    style_prefix "radio"
-                    label _("Ngôn ngữ / Language")
-                    textbutton "Tiếng Việt" action Language(None)
-                    textbutton "English" action Language("english")
-
-            null height (4 * gui.pref_spacing)
-
-            hbox:
+            ## Cột phải: Tốc độ chữ & Âm lượng
+            vbox:
                 style_prefix "slider"
-                box_wrap True
+                spacing 20
+                xsize 690
 
-                vbox:
+                frame:
+                    background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
+                    padding (28, 22)
+                    xfill True
+                    vbox:
+                        spacing 8
 
-                    label _("Tốc độ chữ")
+                        label _("Tốc độ chữ")
+                        bar value Preference("text speed")
 
-                    bar value Preference("text speed")
+                        null height 6
+                        label _("Thời gian tự chuyển")
+                        bar value Preference("auto-forward time")
 
-                    label _("Thời gian tự chuyển")
+                frame:
+                    background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
+                    padding (28, 22)
+                    xfill True
+                    vbox:
+                        spacing 8
 
-                    bar value Preference("auto-forward time")
+                        if config.has_music:
+                            label _("Âm lượng nhạc nền")
+                            hbox:
+                                bar value Preference("music volume")
 
-                vbox:
+                        if config.has_sound:
+                            label _("Âm lượng hiệu ứng")
+                            hbox:
+                                bar value Preference("sound volume")
+                                if config.sample_sound:
+                                    textbutton _("Thử") action Play("sound", config.sample_sound)
 
-                    if config.has_music:
-                        label _("Âm lượng nhạc nền")
+                        if config.has_voice:
+                            label _("Âm lượng giọng nói")
+                            hbox:
+                                bar value Preference("voice volume")
+                                if config.sample_voice:
+                                    textbutton _("Thử") action Play("voice", config.sample_voice)
 
-                        hbox:
-                            bar value Preference("music volume")
-
-                    if config.has_sound:
-
-                        label _("Âm lượng hiệu ứng")
-
-                        hbox:
-                            bar value Preference("sound volume")
-
-                            if config.sample_sound:
-                                textbutton _("Thử") action Play("sound", config.sample_sound)
-
-
-                    if config.has_voice:
-                        label _("Âm lượng giọng nói")
-
-                        hbox:
-                            bar value Preference("voice volume")
-
-                            if config.sample_voice:
-                                textbutton _("Thử") action Play("voice", config.sample_voice)
-
-                    if config.has_music or config.has_sound or config.has_voice:
-                        null height gui.pref_spacing
-
-                        textbutton _("Tắt toàn bộ âm"):
-                            action Preference("all mute", "toggle")
-                            style "mute_all_button"
+                        if config.has_music or config.has_sound or config.has_voice:
+                            null height 10
+                            textbutton _("Tắt toàn bộ âm"):
+                                action Preference("all mute", "toggle")
+                                style "mute_all_button"
 
 
 style pref_label is gui_label
@@ -126,34 +137,45 @@ style mute_all_button is check_button
 style mute_all_button_text is check_button_text
 
 style pref_label:
-    top_margin gui.pref_spacing
-    bottom_margin 3
+    top_margin 4
+    bottom_margin 6
 
 style pref_label_text:
+    font "fonts/Lora-Bold.ttf"
+    size 24
+    color "#f3c969"
     yalign 1.0
 
 style pref_vbox:
-    xsize 338
+    xsize 280
 
 style radio_vbox:
-    spacing gui.pref_button_spacing
+    spacing 6
 
 style radio_button:
     properties gui.button_properties("radio_button")
     foreground "gui/button/radio_[prefix_]foreground.png"
+    hover_sound "audio/sfx/hover.ogg"
+    activate_sound "audio/sfx/click.ogg"
 
 style radio_button_text:
     properties gui.text_properties("radio_button")
+    font gui.interface_text_font
+    size 22
 
 style check_vbox:
-    spacing gui.pref_button_spacing
+    spacing 6
 
 style check_button:
     properties gui.button_properties("check_button")
     foreground "gui/button/check_[prefix_]foreground.png"
+    hover_sound "audio/sfx/hover.ogg"
+    activate_sound "audio/sfx/click.ogg"
 
 style check_button_text:
     properties gui.text_properties("check_button")
+    font gui.interface_text_font
+    size 22
 
 style slider_slider:
     xsize 525
@@ -167,16 +189,10 @@ style slider_button_text:
     properties gui.text_properties("slider_button")
 
 style slider_vbox:
-    xsize 675
+    xsize 620
 
 
 ## History screen ##############################################################
-##
-## This is a screen that displays the dialogue history to the player. While
-## there isn't anything special about this screen, it does have to access the
-## dialogue history stored in _history_list.
-##
-## https://www.renpy.org/doc/html/history.html
 
 screen history():
 
@@ -191,9 +207,11 @@ screen history():
 
         for h in _history_list:
 
-            window:
+            frame:
+                background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
+                padding (26, 18)
+                xsize 1340
 
-                ## This lays things out properly if history_height is None.
                 has fixed:
                     yfit True
 
@@ -203,8 +221,6 @@ screen history():
                         style "history_name"
                         substitute False
 
-                        ## Take the color of the who text from the Character, if
-                        ## set.
                         if "color" in h.who_args:
                             text_color h.who_args["color"]
 
@@ -213,7 +229,11 @@ screen history():
                     substitute False
 
         if not _history_list:
-            label _("Chưa có lịch sử hội thoại nào.")
+            frame:
+                background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
+                padding (36, 28)
+                xsize 1340
+                label _("Chưa có lịch sử hội thoại nào.")
 
 
 ## This determines what tags are allowed to be displayed on the history screen.
@@ -241,10 +261,15 @@ style history_name:
     xsize gui.history_name_width
 
 style history_name_text:
+    font "fonts/Lora-Bold.ttf"
+    size 24
     min_width gui.history_name_width
     textalign gui.history_name_xalign
 
 style history_text:
+    font gui.text_font
+    size 26
+    line_spacing 5
     xpos gui.history_text_xpos
     ypos gui.history_text_ypos
     xanchor gui.history_text_xalign
@@ -258,3 +283,4 @@ style history_label:
 
 style history_label_text:
     xalign 0.5
+    color "#9aa6b5"

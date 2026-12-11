@@ -2,10 +2,6 @@
 init offset = -1
 
 ## Help screen #################################################################
-##
-## A screen that gives information about key and mouse bindings. It uses other
-## screens (keyboard_help, mouse_help, and gamepad_help) to display the actual
-## help.
 
 screen help():
 
@@ -18,15 +14,19 @@ screen help():
         style_prefix "help"
 
         vbox:
-            spacing 23
+            spacing 16
+            xsize 1320
 
             hbox:
+                spacing 12
 
                 textbutton _("Bàn phím") action SetScreenVariable("device", "keyboard")
                 textbutton _("Chuột") action SetScreenVariable("device", "mouse")
 
                 if GamepadExists():
                     textbutton _("Tay cầm") action SetScreenVariable("device", "gamepad")
+
+            add Solid("#94a3b828") xsize 1320 ysize 1
 
             if device == "keyboard":
                 use keyboard_help
@@ -36,105 +36,55 @@ screen help():
                 use gamepad_help
 
 
+screen help_row(key_label, desc_text):
+    frame:
+        background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
+        padding (22, 14)
+        xfill True
+        hbox:
+            spacing 24
+            frame:
+                background Frame("gui/custom/card_locked.png", Borders(12, 10, 12, 10))
+                padding (16, 8)
+                xsize 300
+                yalign 0.5
+                text key_label font "fonts/Merriweather-Bold.ttf" size 20 color "#f3c969" xalign 0.5 text_align 0.5
+            text desc_text font gui.interface_text_font size 22 color "#e2e8f0" yalign 0.5
+
+
 screen keyboard_help():
 
-    hbox:
-        label _("Enter / Z / X")
-        text _("Chuyển sang lời thoại tiếp theo hoặc bấm nút.")
-
-    hbox:
-        label _("Space")
-        text _("Chuyển lời thoại mà không chọn đáp án.")
-
-    hbox:
-        label _("Phím mũi tên")
-        text _("Di chuyển qua các nút trên giao diện.")
-
-    hbox:
-        label _("Escape")
-        text _("Mở menu trò chơi.")
-
-    hbox:
-        label _("Ctrl")
-        text _("Giữ để tua nhanh lời thoại.")
-
-    hbox:
-        label _("Tab")
-        text _("Bật / tắt chế độ tua nhanh.")
-
-    hbox:
-        label _("Page Up / Lăn lên")
-        text _("Quay lại lời thoại trước đó.")
-
-    hbox:
-        label _("Page Down / Lăn xuống")
-        text _("Đi tiếp tới lời thoại sau.")
-
-    hbox:
-        label "H"
-        text _("Ẩn / hiện giao diện.")
-
-    hbox:
-        label "S"
-        text _("Chụp ảnh màn hình.")
-
-    hbox:
-        label "V"
-        text _("Bật / tắt {a=https://www.renpy.org/l/voicing}đọc hỗ trợ{/a}.")
-
-    hbox:
-        label "Shift+A"
-        text _("Mở menu trợ năng.")
+    use help_row(_("Enter / Z / X"), _("Chuyển sang lời thoại tiếp theo hoặc bấm nút."))
+    use help_row(_("Space"), _("Chuyển lời thoại mà không chọn đáp án."))
+    use help_row(_("Phím mũi tên"), _("Di chuyển qua các nút trên giao diện."))
+    use help_row(_("Escape"), _("Mở menu trò chơi."))
+    use help_row(_("Ctrl"), _("Giữ để tua nhanh lời thoại."))
+    use help_row(_("Tab"), _("Bật / tắt chế độ tua nhanh."))
+    use help_row(_("Page Up / Lăn lên"), _("Quay lại lời thoại trước đó."))
+    use help_row(_("Page Down / Lăn xuống"), _("Đi tiếp tới lời thoại sau."))
+    use help_row("H", _("Ẩn / hiện giao diện."))
+    use help_row("S", _("Chụp ảnh màn hình."))
+    use help_row("V", _("Bật / tắt {a=https://www.renpy.org/l/voicing}đọc hỗ trợ{/a}."))
+    use help_row("Shift+A", _("Mở menu trợ năng."))
 
 
 screen mouse_help():
 
-    hbox:
-        label _("Chuột trái")
-        text _("Chuyển sang lời thoại tiếp theo hoặc bấm nút.")
-
-    hbox:
-        label _("Chuột giữa")
-        text _("Ẩn / hiện giao diện.")
-
-    hbox:
-        label _("Chuột phải")
-        text _("Mở menu trò chơi.")
-
-    hbox:
-        label _("Cuộn lên")
-        text _("Quay lại lời thoại trước đó.")
-
-    hbox:
-        label _("Cuộn xuống")
-        text _("Đi tiếp tới lời thoại sau.")
+    use help_row(_("Chuột trái"), _("Chuyển sang lời thoại tiếp theo hoặc bấm nút."))
+    use help_row(_("Chuột giữa"), _("Ẩn / hiện giao diện."))
+    use help_row(_("Chuột phải"), _("Mở menu trò chơi."))
+    use help_row(_("Cuộn lên"), _("Quay lại lời thoại trước đó."))
+    use help_row(_("Cuộn xuống"), _("Đi tiếp tới lời thoại sau."))
 
 
 screen gamepad_help():
 
-    hbox:
-        label _("Right Trigger\nA/Bottom Button")
-        text _("Advances dialogue and activates the interface.")
-
-    hbox:
-        label _("Left Trigger\nLeft Shoulder")
-        text _("Rolls back to earlier dialogue.")
-
-    hbox:
-        label _("Right Shoulder")
-        text _("Rolls forward to later dialogue.")
-
-    hbox:
-        label _("D-Pad, Sticks")
-        text _("Navigate the interface.")
-
-    hbox:
-        label _("Start, Guide, B/Right Button")
-        text _("Accesses the game menu.")
-
-    hbox:
-        label _("Y/Top Button")
-        text _("Hides the user interface.")
+    use help_row(_("Right Trigger\nA/Bottom Button"), _("Advances dialogue and activates the interface."))
+    use help_row(_("Left Trigger\nLeft Shoulder"), _("Rolls back to earlier dialogue."))
+    use help_row(_("Right Shoulder"), _("Rolls forward to later dialogue."))
+    use help_row(_("D-Pad, Sticks"), _("Navigate the interface."))
+    use help_row(_("Start, Guide, B/Right Button"), _("Accesses the game menu."))
+    use help_row(_("Y/Top Button"), _("Hides the user interface."))
 
     textbutton _("Calibrate") action GamepadCalibrate()
 
@@ -147,10 +97,20 @@ style help_text is gui_text
 
 style help_button:
     properties gui.button_properties("help_button")
-    xmargin 12
+    padding (24, 10)
+    idle_background Frame("gui/custom/btn_pill_idle.png", Borders(12, 10, 12, 10))
+    hover_background Frame("gui/custom/btn_pill_hover.png", Borders(12, 10, 12, 10))
+    selected_background Frame("gui/custom/btn_nav_selected.png", Borders(12, 10, 12, 10))
+    hover_sound "audio/sfx/hover.ogg"
+    activate_sound "audio/sfx/click.ogg"
 
 style help_button_text:
     properties gui.text_properties("help_button")
+    font gui.interface_text_font
+    size 21
+    color "#c7d0dc"
+    hover_color "#ffe5a3"
+    selected_color "#f3c969"
 
 style help_label:
     xsize 375
@@ -162,18 +122,12 @@ style help_label_text:
     textalign 1.0
 
 
-
 ################################################################################
 ## Additional screens
 ################################################################################
 
 
 ## Confirm screen ##############################################################
-##
-## The confirm screen is called when Ren'Py wants to ask the player a yes or no
-## question.
-##
-## https://www.renpy.org/doc/html/screen_special.html#confirm
 
 screen confirm(message, yes_action, no_action):
 
@@ -186,23 +140,43 @@ screen confirm(message, yes_action, no_action):
 
     add "gui/overlay/confirm.png"
 
-    frame:
+    frame at (ui_modal_pop if not persistent.reduce_motion else ui_no_motion):
 
         vbox:
             xalign .5
             yalign .5
-            spacing 45
+            spacing 28
+            xsize 660
 
             label _(message):
                 style "confirm_prompt"
                 xalign 0.5
 
+            add Solid("#f3c96944") xsize 480 ysize 1 xalign 0.5
+
             hbox:
                 xalign 0.5
-                spacing 150
+                spacing 48
 
-                textbutton _("Có") action yes_action
-                textbutton _("Không") action no_action
+                textbutton _("Có"):
+                    action yes_action
+                    xsize 200
+                    ysize 54
+                    idle_background Frame("gui/custom/btn_nav_primary_idle.png", Borders(14, 12, 14, 12))
+                    hover_background Frame("gui/custom/btn_nav_primary_hover.png", Borders(14, 12, 14, 12))
+                    text_color "#fff7db"
+                    text_hover_color "#ffffff"
+                    text_xalign 0.5
+
+                textbutton _("Không"):
+                    action no_action
+                    xsize 200
+                    ysize 54
+                    idle_background Frame("gui/custom/btn_pill_idle.png", Borders(14, 12, 14, 12))
+                    hover_background Frame("gui/custom/btn_pill_hover.png", Borders(14, 12, 14, 12))
+                    text_color "#e2e8f0"
+                    text_hover_color "#ffe5a3"
+                    text_xalign 0.5
 
     ## Right-click and escape answer "no".
     key "game_menu" action no_action
@@ -215,28 +189,30 @@ style confirm_button is gui_medium_button
 style confirm_button_text is gui_medium_button_text
 
 style confirm_frame:
-    background Frame([ "gui/confirm_frame.png", "gui/frame.png"], gui.confirm_frame_borders, tile=gui.frame_tile)
-    padding gui.confirm_frame_borders.padding
+    background Frame("gui/custom/panel_glass.png", Borders(24, 24, 24, 24))
+    padding (48, 38)
     xalign .5
     yalign .5
 
 style confirm_prompt_text:
+    font "fonts/Lora-Bold.ttf"
+    size 28
+    color "#f8fafc"
     textalign 0.5
     layout "subtitle"
 
 style confirm_button:
     properties gui.button_properties("confirm_button")
+    hover_sound "audio/sfx/hover.ogg"
+    activate_sound "audio/sfx/click.ogg"
 
 style confirm_button_text:
     properties gui.text_properties("confirm_button")
+    font gui.interface_text_font
+    size 22
 
 
 ## Skip indicator screen #######################################################
-##
-## The skip_indicator screen is displayed to indicate that skipping is in
-## progress.
-##
-## https://www.renpy.org/doc/html/screen_special.html#skip-indicator
 
 screen skip_indicator():
 
@@ -274,12 +250,15 @@ style skip_text is gui_text
 style skip_triangle is skip_text
 
 style skip_frame:
-    ypos gui.skip_ypos
+    xpos 368
+    ypos 18
     background Frame("gui/skip.png", gui.skip_frame_borders, tile=gui.frame_tile)
-    padding gui.skip_frame_borders.padding
+    padding (26, 10, 20, 10)
 
 style skip_text:
+    font gui.interface_text_font
     size gui.notify_text_size
+    color "#ffe5a3"
 
 style skip_triangle:
     ## We have to use a font that has the BLACK RIGHT-POINTING SMALL TRIANGLE
@@ -288,18 +267,13 @@ style skip_triangle:
 
 
 ## Notify screen ###############################################################
-##
-## The notify screen is used to show the player a message. (For example, when
-## the game is quicksaved or a screenshot has been taken.)
-##
-## https://www.renpy.org/doc/html/screen_special.html#notify-screen
 
 screen notify(message):
 
     zorder 100
     style_prefix "notify"
 
-    frame at notify_appear:
+    frame at (ui_no_motion if persistent.reduce_motion else notify_appear):
         text "[message!tq]"
 
     timer 3.25 action Hide('notify')
@@ -317,10 +291,13 @@ style notify_frame is empty
 style notify_text is gui_text
 
 style notify_frame:
-    ypos gui.notify_ypos
+    xpos 24
+    ypos 126
 
     background Frame("gui/notify.png", gui.notify_frame_borders, tile=gui.frame_tile)
-    padding gui.notify_frame_borders.padding
+    padding (26, 10, 24, 10)
 
 style notify_text:
     properties gui.text_properties("notify")
+    font gui.interface_text_font
+    color "#f5f1e8"

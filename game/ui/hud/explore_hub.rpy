@@ -9,24 +9,31 @@ screen room_explore_hub(loc_id, roam_target=None):
     $ ldata = PLACES[loc_id] if is_place else ROOMS[loc_id]
     $ _here_rooms = ldata.get("rooms", []) if is_place else []
     $ _show_bottom = (not is_place) or bool(_here_rooms) or (loc_id == "PGATE") or (roam_target is not None)
+    $ _is_horror = (phase == "horror")
 
-    ## Khung trên bên phải: Di chuyển giữa các điểm P hoặc bước ra khỏi phòng R (cố định vị trí)
+    ## Khung trên bên phải: Di chuyển giữa các điểm P hoặc bước ra khỏi phòng R
     frame:
-        style "hud_panel"
-        xpos 1560
+        style ("hud_panel_horror" if _is_horror else "hud_panel")
+        xpos 1554
         ypos 136
-        xsize 340
+        xsize 344
         ysize 360
-        padding (14, 12)
+        padding (18, 14)
 
         vbox:
-            spacing 6
+            spacing 7
             xfill True
 
-            text "{} ({})".format(ldata["name"], loc_id) size 17 color "#f5c469" bold True substitute False
+            text "{} ({})".format(ldata["name"], loc_id) font "fonts/Lora-Bold.ttf" size 18 color ("#ff8c99" if _is_horror else "#f3c969") bold True substitute False
 
             if is_place:
-                text "DI CHUYỂN (+1p, -1% Hunger)" size 14 color "#8ecae6" bold True substitute False
+                text "DI CHUYỂN (+1p, -1% Hunger)" font "fonts/Merriweather-Bold.ttf" size 12 kerning 1 color "#93c5fd" substitute False
+            else:
+                text "LỐI RA NGOÀI (0 phút)" font "fonts/Merriweather-Bold.ttf" size 12 kerning 1 color "#93c5fd" substitute False
+
+            add Solid("#94a3b828") xsize 308 ysize 1
+
+            if is_place:
                 viewport:
                     scrollbars "vertical"
                     mousewheel True
@@ -45,11 +52,10 @@ screen room_explore_hub(loc_id, roam_target=None):
                                 style ("hud_btn_danger" if _has_curse_here else "hud_btn_pill")
                                 substitute False
                                 action Return(("move_place", nid))
-                                padding (10, 7)
+                                padding (12, 8)
                                 xfill True
                                 text_size 15
             else:
-                text "LỐI RA NGOÀI (0 phút)" size 14 color "#8ecae6" bold True substitute False
                 viewport:
                     scrollbars "vertical"
                     mousewheel True
@@ -67,30 +73,32 @@ screen room_explore_hub(loc_id, roam_target=None):
                                 style "hud_btn_pill"
                                 substitute False
                                 action Return(("exit_room", eid))
-                                padding (10, 7)
+                                padding (12, 8)
                                 xfill True
                                 text_size 15
 
-    ## Khung dưới bên phải: Vào phòng R / Hành động tại chỗ (ẩn khi ở P không có phòng, cố định vị trí)
+    ## Khung dưới bên phải: Vào phòng R / Hành động tại chỗ
     if _show_bottom:
         frame:
-            style "hud_panel"
-            xpos 1560
+            style ("hud_panel_horror" if _is_horror else "hud_panel")
+            xpos 1554
             ypos 510
-            xsize 340
+            xsize 344
             ysize 360
-            padding (14, 12)
+            padding (18, 14)
 
             vbox:
-                spacing 8
+                spacing 7
                 xfill True
 
                 if is_place:
-                    text ("CÁC PHÒNG TẠI ĐÂY" if _here_rooms else "HÀNH ĐỘNG TẠI ĐÂY") size 15 color "#8ecae6" bold True substitute False
+                    text ("CÁC PHÒNG TẠI ĐÂY" if _here_rooms else "HÀNH ĐỘNG TẠI ĐÂY") font "fonts/Merriweather-Bold.ttf" size 13 kerning 1 color "#93c5fd" substitute False
                 else:
-                    text "TRONG PHÒNG" size 15 color "#8ecae6" bold True substitute False
+                    text "TRONG PHÒNG" font "fonts/Merriweather-Bold.ttf" size 13 kerning 1 color "#93c5fd" substitute False
 
-                $ _bot_vp_h = 250 if roam_target is not None else 296
+                add Solid("#94a3b828") xsize 308 ysize 1
+
+                $ _bot_vp_h = 236 if roam_target is not None else 284
                 viewport:
                     scrollbars "vertical"
                     mousewheel True
@@ -121,7 +129,7 @@ screen room_explore_hub(loc_id, roam_target=None):
                                         style "hud_btn_danger"
                                         substitute False
                                         action Return(("curse", (rsubj, rid)))
-                                        padding (10, 7)
+                                        padding (12, 8)
                                         xfill True
                                         text_size 15
                                 elif rst in ("unlocked", "door_only"):
@@ -130,7 +138,7 @@ screen room_explore_hub(loc_id, roam_target=None):
                                         style "hud_btn_pill"
                                         substitute False
                                         action Return(("enter_room", rid))
-                                        padding (10, 7)
+                                        padding (12, 8)
                                         xfill True
                                         text_size 15
                                         text_color "#dcfce7"
@@ -139,7 +147,7 @@ screen room_explore_hub(loc_id, roam_target=None):
                                         style "hud_btn_pill"
                                         substitute False
                                         action Return(("no_interior_msg", rid))
-                                        padding (10, 7)
+                                        padding (12, 8)
                                         xfill True
                                         text_size 15
                                         text_color "#94a3b8"
@@ -149,7 +157,7 @@ screen room_explore_hub(loc_id, roam_target=None):
                                         style "hud_btn_pill"
                                         substitute False
                                         action Return(("locked_msg", rid))
-                                        padding (10, 7)
+                                        padding (12, 8)
                                         xfill True
                                         text_size 15
                                         text_color "#64748b"
@@ -160,7 +168,7 @@ screen room_explore_hub(loc_id, roam_target=None):
                                     style "hud_btn_pill"
                                     substitute False
                                     action Return(("toggle_stem", None))
-                                    padding (10, 7)
+                                    padding (12, 8)
                                     xfill True
                                     text_size 15
 
@@ -168,20 +176,28 @@ screen room_explore_hub(loc_id, roam_target=None):
                                 textbutton "Kiểm tra Cổng Phụ":
                                     style "hud_btn_pill"
                                     action Return(("loot", loc_id))
-                                    padding (10, 8)
+                                    padding (12, 8)
                                     xfill True
                                     text_size 15
                             elif loc_id in LOOTABLE_ROOMS and loc_id not in looted_spots:
                                 textbutton "Lục tìm vật phẩm (+5 phút)":
                                     style "hud_btn_pill"
                                     action Return(("loot", loc_id))
-                                    padding (10, 8)
+                                    padding (12, 8)
                                     xfill True
                                     text_size 15
                             elif loc_id in looted_spots:
-                                text "Bạn đã kiểm tra kỹ phòng này rồi." size 15 color "#7ad3a4" xalign 0.5 text_align 0.5 substitute False
+                                frame:
+                                    style "hud_card_active"
+                                    padding (12, 10)
+                                    xfill True
+                                    text "Bạn đã kiểm tra kỹ phòng này rồi." size 14 color "#7ad3a4" xalign 0.5 text_align 0.5 substitute False
                             else:
-                                text "Trong phòng chỉ có bàn ghế trống, không có gì đặc biệt." size 15 color "#9fb0bd" xalign 0.5 text_align 0.5 substitute False
+                                frame:
+                                    style "hud_card_locked"
+                                    padding (12, 10)
+                                    xfill True
+                                    text "Trong phòng chỉ có bàn ghế trống, không có gì đặc biệt." size 14 color "#9aa6b5" xalign 0.5 text_align 0.5 substitute False
 
                 if roam_target is not None:
                     textbutton "Về Phòng STEM":

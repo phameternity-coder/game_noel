@@ -76,21 +76,20 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
     if subject_id != "stem_tutorial":
         timer 1.0 repeat True action If(remaining > 1, SetScreenVariable("remaining", remaining - 1), Return(("timeout", None, 0)))
 
-    add Solid("#050a14e6")
+    add Solid("#04070ee6")
 
-    ## Tờ đề thi giấy kiểm tra trắng xanh (A4 dọc)
-    frame:
-        background "#93abc2"
+    ## Tờ đề thi giấy kiểm tra trắng ngà có đổ bóng (THPT Quốc Học)
+    frame at (ui_modal_pop if not persistent.reduce_motion else ui_no_motion):
+        background Solid("#02061799")
         xalign 0.5
         yalign 0.5
-        xsize 920
-        yminimum 860
-        padding (3, 3)
+        padding (6, 6)
 
         frame:
-            background "#edf3f9"
-            xfill True
-            padding (42, 30)
+            background Frame("gui/custom/exam_paper_bg.png", Borders(24, 24, 24, 24))
+            xsize 940
+            yminimum 860
+            padding (46, 30)
 
             vbox:
                 spacing 12
@@ -101,95 +100,113 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
                     xfill True
                     vbox:
                         spacing 3
-                        text "TRƯỜNG THPT QUỐC HỌC" font "fonts/Lora-Bold.ttf" size 16 color "#475569" bold True substitute False
+                        text "TRƯỜNG THPT QUỐC HỌC" font "fonts/Lora-Bold.ttf" size 15 color "#475569" bold True substitute False
                         text "ĐỀ KIỂM TRA HỌC KỲ I" font "fonts/Lora-Bold.ttf" size 19 color "#1e3a8a" bold True substitute False
-                        add Solid("#64748b") xsize 215 ysize 1
+                        add Solid("#64748b") xsize 220 ysize 1
                     vbox:
                         spacing 3
                         xalign 1.0
                         $ sname = SUBJECT_META[subject_id]["name"]
-                        text "MÔN: {}".format(sname.upper()) font "fonts/Lora-Bold.ttf" size 26 color "#991b1b" bold True xalign 1.0 substitute False
+                        text "MÔN: {}".format(sname.upper()) font "fonts/Lora-Bold.ttf" size 25 color "#991b1b" bold True xalign 1.0 substitute False
                         text "Thí sinh: {}   |   Mã đề: 2412".format(player_name) font "fonts/Lora-Regular.ttf" size 16 color "#475569" xalign 1.0 substitute False
 
                 ## Đường kẻ mực đôi dưới tiêu đề
                 vbox:
                     spacing 2
                     xfill True
-                    add Solid("#1e3a8a") xsize 830 ysize 2
-                    add Solid("#94a3b8") xsize 830 ysize 1
+                    add Solid("#1e3a8a") xsize 848 ysize 2
+                    add Solid("#94a3b8") xsize 848 ysize 1
 
                 ## Thanh trạng thái đồng hồ, mục tiêu & ô điểm chấm bài
+                $ _urgent_time = (subject_id != "stem_tutorial" and remaining <= 30)
                 frame:
-                    background "#e1ebf5"
+                    background ("#fee2e2" if _urgent_time else "#e6eef7")
                     padding (16, 10)
                     xfill True
                     hbox:
                         xfill True
                         $ _need_score = 2 if subject_id == "stem_tutorial" else 3
-                        text "Câu {}/{}  (Cần tối thiểu {}/{})".format(q_index + 1, total_q, _need_score, total_q) size 19 color "#1e3a8a" bold True yalign 0.5 substitute False
+                        text "Câu {}/{}  (Cần tối thiểu {}/{})".format(q_index + 1, total_q, _need_score, total_q) font "fonts/Merriweather-Bold.ttf" size 16 color "#1e3a8a" bold True yalign 0.5 substitute False
 
                         hbox:
                             spacing 16
                             xalign 1.0
                             yalign 0.5
                             if subject_id == "stem_tutorial":
-                                text "Bài nháp (Không giới hạn)" size 19 color "#15803d" bold True yalign 0.5 substitute False
+                                text "Bài nháp (Không giới hạn)" font "fonts/Merriweather-Bold.ttf" size 16 color "#15803d" bold True yalign 0.5 substitute False
                             else:
                                 $ mm = remaining // 60
                                 $ ss = remaining % 60
-                                $ tcol = "#dc2626" if remaining <= 30 else "#0f172a"
-                                text "Còn: {:02d}:{:02d}  |  Stress {}%".format(mm, ss, stress) size 19 color tcol bold True yalign 0.5 substitute False
+                                $ tcol = "#b91c1c" if remaining <= 30 else "#0f172a"
+                                text "Còn: {:02d}:{:02d}  |  Stress {}%".format(mm, ss, stress) font "fonts/Merriweather-Bold.ttf" size 16 color tcol bold True yalign 0.5 substitute False
 
                             frame:
-                                background "#f6fafe"
-                                padding (12, 4)
+                                background "#991b1b"
+                                padding (2, 2)
                                 yalign 0.5
-                                text "Đúng: {}/{}".format(score, total_q) size 18 color "#991b1b" bold True substitute False
+                                frame:
+                                    background "#fffaf8"
+                                    padding (12, 3)
+                                    text "Đúng: {}/{}".format(score, total_q) font "fonts/Merriweather-Bold.ttf" size 15 color "#991b1b" bold True substitute False
 
                 ## Khung câu hỏi có vạch mực xanh bên trái
                 frame:
                     background "#1e3a8a"
-                    padding (6, 0, 0, 0)
+                    padding (5, 0, 0, 0)
                     xfill True
                     frame:
-                        background "#f5f9fd"
-                        padding (20, 16)
+                        background "#fbfdff"
+                        padding (22, 16)
                         xfill True
-                        yminimum 120
-                        text "Câu {}: {}".format(q_index + 1, q_data["q"]) font "fonts/Lora-Regular.ttf" size 25 color "#0f172a" substitute False
+                        yminimum 124
+                        text "Câu {}: {}".format(q_index + 1, q_data["q"]) font gui.text_font size 25 color "#0f172a" line_spacing 5 substitute False
 
                 if hint_shown:
                     frame:
-                        background "#e3f4ec"
-                        padding (16, 10)
+                        background "#059669"
+                        padding (4, 0, 0, 0)
                         xfill True
-                        text "Gợi ý từ Phao: {}".format(q_data["hint"]) font "fonts/Lora-Regular.ttf" size 18 color "#065f46" substitute False
+                        frame:
+                            background "#e4f5ec"
+                            padding (16, 10)
+                            xfill True
+                            text "Gợi ý từ Phao: {}".format(q_data["hint"]) font gui.text_font size 18 color "#065f46" substitute False
 
-                ## Các lựa chọn A / B / C / D trên nền trắng xanh
+                ## Các lựa chọn A / B / C / D trên giấy thi
                 vbox:
                     spacing 10
                     xfill True
                     for idx, choice_txt in enumerate(q_data["choices"]):
                         if idx in eliminated:
                             frame:
-                                background "#d9e4ef"
-                                padding (18, 12)
+                                background "#cbd5e1"
+                                padding (1, 1)
                                 xfill True
-                                text "{}  (Đã loại bởi Phao)".format(choice_txt) font "fonts/Lora-Regular.ttf" size 20 color "#64748b" substitute False
+                                frame:
+                                    background "#e2e8f0"
+                                    padding (18, 12)
+                                    xfill True
+                                    text "{}  (Đã loại bởi Phao)".format(choice_txt) font gui.text_font size 20 color "#64748b" substitute False
                         else:
-                            textbutton choice_txt:
-                                substitute False
-                                action Return(("answer", idx, remaining))
-                                padding (18, 12)
+                            frame:
+                                background "#cbd5e1"
+                                padding (1, 1)
                                 xfill True
-                                idle_background "#f4f9fe"
-                                hover_background "#d2e5fa"
-                                text_font "fonts/Lora-Regular.ttf"
-                                text_size 22
-                                text_color "#1e293b"
-                                text_hover_color "#1e3a8a"
+                                textbutton choice_txt:
+                                    substitute False
+                                    action Return(("answer", idx, remaining))
+                                    padding (18, 12)
+                                    xfill True
+                                    idle_background "#f8fbff"
+                                    hover_background "#d8e9fc"
+                                    hover_sound "audio/sfx/hover.ogg"
+                                    activate_sound "audio/sfx/click.ogg"
+                                    text_font gui.text_font
+                                    text_size 22
+                                    text_color "#1e293b"
+                                    text_hover_color "#1e3a8a"
 
-                add Solid("#cbd5e1") xsize 830 ysize 1
+                add Solid("#cbd5e1") xsize 848 ysize 1
 
                 ## Chân trang: Nút Phao cứu sinh, Rút lui & ghi chú cuối đề
                 hbox:
@@ -199,23 +216,29 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
                         textbutton "Dùng Phao (Còn: {})".format(inventory.get("cheat_sheet", 0)):
                             substitute False
                             action Return(("cheat", None, remaining))
-                            padding (18, 10)
+                            padding (20, 10)
                             idle_background "#15803d"
                             hover_background "#16a34a"
-                            text_size 19
+                            hover_sound "audio/sfx/hover.ogg"
+                            activate_sound "audio/sfx/click.ogg"
+                            text_font gui.interface_text_font
+                            text_size 18
                             text_color "#ffffff"
                             text_hover_color "#ffffff"
                     elif not hint_shown:
-                        text "Không có Phao cứu sinh." size 18 color "#64748b" yalign 0.5 substitute False
+                        text "Không có Phao cứu sinh." font gui.interface_text_font size 17 color "#64748b" yalign 0.5 substitute False
 
                     textbutton "Rút lui (+10% Stress)":
                         substitute False
                         action Return(("retreat", None, remaining))
                         xalign 1.0
-                        padding (18, 10)
-                        idle_background "#dbe5f0"
+                        padding (20, 10)
+                        idle_background "#e2e8f0"
                         hover_background "#fecaca"
-                        text_size 19
+                        hover_sound "audio/sfx/hover.ogg"
+                        activate_sound "audio/sfx/click.ogg"
+                        text_font gui.interface_text_font
+                        text_size 18
                         text_color "#334155"
                         text_hover_color "#991b1b"
 

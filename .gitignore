@@ -34,4 +34,3 @@ __pycache__/
 
 # Keystore files used for signing Android apps.
 /*.keystore
-log.txt
