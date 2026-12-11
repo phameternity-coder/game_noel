@@ -224,10 +224,28 @@ label maybe_trigger_phone_call:
             "Điện thoại bất ngờ đổ chuông vang dội trong phòng STEM tối om!"
             "Bắt máy nghe bạn nói chuyện (20 phút, +10%% Stress)":
                 $ stop_sfx_safe()
+                ban "He-lô cu, đang làm gì đó"
+                mc "Đang trực nhật trong phòng chớ làm gì?! Thế gọi tao làm gì đấy?"
+                ban "Tao muốn gọi mày để kể mày nghe chuyện này thôi"
+                menu:
+                    ban "Thì là á, nhớ chuyện sáng nay tao kể không?"
+
+                    "Hả chuyện gì cơ?":
+                        ban "Chuyện đó mà cũng không nhớ, cái vụ có học sinh mất tích bí ẩn ở trường mình đó."
+                        mc "À à nhớ rồi, mà vậy thì sao?"
+                        ban "Thì là á, sau khi tao tìm hiểu kĩ thì cái người mà tao nói ấy, ảnh mất tích cũng vì bị phạt trực nhật, và..."
+
+                    "Nhớ mày, mà có chuyện gì á":
+                        ban "Thì là á, sau khi tao tìm hiểu kĩ thì cái người mà tao nói ấy, ảnh mất tích cũng vì bị phạt trực nhật, và..."
+            
+                mc "Và..."
+                ban "... cũng là vào ngày giáng sinh này luôn..."
+                mc "Mày đùa tao à???"
+                ban "Tao nói thật mà. Lần cuối mọi người thấy anh ấy là khi anh ấy trong phòng bộ môn làm gì đó, và sau đó đi đến Thư viện để..."
+                mc "Thôi, bớt đi cu. Đừng có dọa ma giờ này nữa! Tắt máy đây!"
+                
                 $ add_time(20, passive_hunger=True)
                 $ change_stress(10)
-                ban "Ê, đừng nói là cậu vẫn ngồi một mình ở phòng STEM đấy nhé? Coi chừng sau lưng..."
-                mc "Đừng có dọa ma giờ này nữa! Tắt máy đây!"
             "Không bắt máy, tập trung làm tiếp":
                 $ stop_sfx_safe()
                 mc "Giờ này nghe điện thoại thì chỉ mất thời gian."
@@ -290,7 +308,7 @@ label duty_stage2_loop:
         if stem_view == "R57_2" and not _got_box:
             _s2_prompt = "Trang trí (18h30-22h00 | Hiện tại: {cur}) — Cần sang bên kia lấy thùng đồ trang trí trước!"
         else:
-            _s2_prompt = "Trang trí (18h30-22h00 | Hiện tại: {cur}) — Chọn việc:".format(stem_view)
+            _s2_prompt = "Trang trí (18h30-22h00 | Hiện tại: {cur}) — Chọn việc:"
 
     $ _s2_act = renpy.call_screen(
         "stage_prompt_screen",

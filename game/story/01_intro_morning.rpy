@@ -63,13 +63,13 @@ label intro_morning:
         ban "Này... ban nãy mày đổ thừa cho tao hay lắm nhỉ?"
         mc "À ừ... lúc đó tao hoảng quá..."
         ban "Thôi, chiều nay mày ở lại trực phòng STEM một mình nha." 
-        ban "À mà nhắc trước, người ta đồn nhiều năm trước có học sinh từng mất tích sau đêm Giáng sinh ở trường mình. Tự lo thân đi nhé."
+        ban "À mà nhắc trước, người ta đồn nhiều năm trước có học sinh từng mất tích ở trường mình đó. Tự lo thân đi nhé."
         hide friend mad with dissolve
     else:
         show friend normal at center with dissolve
         ban "Khổ thân bạn tao quá, mai thi rồi mà còn bị phạt trực phòng STEM."
         show friend serious at center
-        ban "À mà nhớ cẩn thận đấy... Trường mình từng có lời đồn về một học sinh biến mất bí ẩn sau đêm Giáng sinh nhiều năm trước."
+        ban "À mà nhớ cẩn thận đấy... Trường mình từng có lời đồn về một học sinh biến mất bí ẩn nhiều năm trước á nha."
         mc "Xời, chuyện đồn nhảm thôi mà. Tao làm nhanh rồi ngủ một giấc là sáng mai thi luôn."
         ban "Ừ, giữ sức đấy. Cầm lấy mấy viên kẹo này ăn cho đỡ tụt đường huyết."
         python:
