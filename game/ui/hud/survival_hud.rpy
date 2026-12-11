@@ -21,51 +21,61 @@ screen survival_hud():
             padding (24, 8)
             text "CẢNH BÁO 06:30 — SẮP HẾT GIỜ! Hãy nhập mã thoát ra Cổng Chính trước 06:45!" font "fonts/Merriweather-Bold.ttf" size 18 color "#ffe5a3" xalign 0.5 substitute False
 
-    ## Trái: Viên nang chỉ số sinh tồn (Stress & Hunger)
+    ## Trái: Viên nang chỉ số sinh tồn 1 dòng (Stress & Hunger thẳng hàng)
     frame:
         style ("hud_panel_horror" if _is_horror else "hud_panel")
         xpos 22
         ypos 14
-        xsize 326
-        padding (18, 12)
+        xsize 386
+        padding (16, 11)
 
         vbox:
-            spacing 8
+            spacing 9
             xfill True
 
-            ## Stress
-            vbox:
-                spacing 4
+            ## Stress (1 dòng)
+            hbox:
+                spacing 10
                 xfill True
-                hbox:
-                    xfill True
+                frame:
+                    background None
+                    padding (0, 0)
+                    xsize 74
+                    yalign 0.5
                     text "STRESS" font "fonts/Merriweather-Bold.ttf" size 13 kerning 1 color ("#fda4af" if stress >= 80 else "#9aa6b5") yalign 0.5 substitute False
-                    text "{}%".format(stress) font "fonts/Merriweather-Bold.ttf" size 15 color ("#fca5a5" if stress >= 80 else ("#fde047" if stress >= 65 else "#f5f1e8")) xalign 1.0 yalign 0.5 substitute False
 
                 $ _stress_bar = "gui/custom/hud_bar_stress_high.png" if stress >= 80 else ("gui/custom/hud_bar_stress_mid.png" if stress >= 65 else "gui/custom/hud_bar_stress_low.png")
                 bar:
                     value StaticValue(stress, 100)
-                    xsize 290
-                    ysize 14
+                    xsize 212
+                    ysize 16
+                    yalign 0.5
                     left_bar Frame(_stress_bar, Borders(7, 5, 7, 5))
                     right_bar Frame("gui/custom/hud_bar_bg.png", Borders(7, 5, 7, 5))
 
-            ## Hunger
-            vbox:
-                spacing 4
+                text "{}%".format(stress) font "fonts/Merriweather-Bold.ttf" size 14 color ("#fca5a5" if stress >= 80 else ("#fde047" if stress >= 65 else "#f5f1e8")) xalign 1.0 yalign 0.5 substitute False
+
+            ## Hunger (1 dòng, thẳng hàng tuyệt đối với Stress)
+            hbox:
+                spacing 10
                 xfill True
-                hbox:
-                    xfill True
+                frame:
+                    background None
+                    padding (0, 0)
+                    xsize 74
+                    yalign 0.5
                     text "HUNGER" font "fonts/Merriweather-Bold.ttf" size 13 kerning 1 color ("#fca5a5" if hunger <= 25 else "#9aa6b5") yalign 0.5 substitute False
-                    text "{}%".format(hunger) font "fonts/Merriweather-Bold.ttf" size 15 color ("#fca5a5" if hunger <= 25 else ("#fde047" if hunger <= 45 else "#86efac")) xalign 1.0 yalign 0.5 substitute False
 
                 $ _hunger_bar = "gui/custom/hud_bar_hunger_low.png" if hunger <= 25 else ("gui/custom/hud_bar_hunger_mid.png" if hunger <= 45 else "gui/custom/hud_bar_hunger_ok.png")
                 bar:
                     value StaticValue(hunger, 100)
-                    xsize 290
-                    ysize 14
+                    xsize 212
+                    ysize 16
+                    yalign 0.5
                     left_bar Frame(_hunger_bar, Borders(7, 5, 7, 5))
                     right_bar Frame("gui/custom/hud_bar_bg.png", Borders(7, 5, 7, 5))
+
+                text "{}%".format(hunger) font "fonts/Merriweather-Bold.ttf" size 14 color ("#fca5a5" if hunger <= 25 else ("#fde047" if hunger <= 45 else "#86efac")) xalign 1.0 yalign 0.5 substitute False
 
     ## Giữa: Đồng hồ & Địa điểm hiện tại
     frame:

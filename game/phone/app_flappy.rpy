@@ -18,8 +18,8 @@ screen phone_app_flappy():
         hbox:
             xfill True
             ysize 38
-            text "FLAPPY POINT" size 20 color "#38bdf8" bold True yalign 0.5 substitute False
-            text "Kỷ lục: [persistent.flappy_high_score]" size 15 color "#f5c469" bold True xalign 1.0 yalign 0.5
+            text "FLAPPY POINT" font "fonts/Lora-Bold.ttf" size 21 color ("#ff8c99" if phase == "horror" else "#f3c969") bold True yalign 0.5 substitute False
+            text "Kỷ lục: [persistent.flappy_high_score]" font "fonts/Merriweather-Bold.ttf" size 14 color "#ffe5a3" xalign 1.0 yalign 0.5
 
         ## Vùng sân chơi mẫu (432 x 560) — thay khung này bằng `add flappy_game` khi code Displayable xong
         frame:
@@ -50,11 +50,9 @@ screen phone_app_flappy():
                         text "• Tham khảo Displayable ở: game/minigames/mg_chrome_dino.rpy" size 14 color "#e0f2fe" substitute False
 
         textbutton "Quay về màn hình chính":
+            style "hud_btn_pill"
             action SetVariable("phone_open_app", "home")
             xfill True
             padding (12, 10)
-            idle_background Frame("gui/custom/btn_pill_idle.png", Borders(12, 10, 12, 10))
-            hover_background Frame("gui/custom/btn_pill_hover.png", Borders(12, 10, 12, 10))
             text_size 16
-            text_color "#f3efe6"
             text_xalign 0.5

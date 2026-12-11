@@ -42,17 +42,15 @@ screen phone_app_gallery():
         hbox:
             xfill True
             ysize 38
-            text "THƯ VIỆN ẢNH" size 20 color "#f5c469" bold True yalign 0.5 substitute False
+            text "THƯ VIỆN ẢNH" font "fonts/Lora-Bold.ttf" size 21 color ("#ff8c99" if phase == "horror" else "#f3c969") bold True yalign 0.5 substitute False
             if selected_photo_idx is not None:
                 textbutton "← Danh sách":
+                    style "hud_btn_pill"
                     action SetScreenVariable("selected_photo_idx", None)
                     xalign 1.0
                     yalign 0.5
                     padding (12, 5)
-                    idle_background Frame("gui/custom/btn_pill_idle.png", Borders(10, 8, 10, 8))
-                    hover_background Frame("gui/custom/btn_pill_hover.png", Borders(10, 8, 10, 8))
                     text_size 14
-                    text_color "#f3efe6"
 
         if selected_photo_idx is not None and 0 <= selected_photo_idx < len(PHONE_GALLERY_PHOTOS):
             ## Chế độ xem chi tiết 1 ảnh
@@ -101,10 +99,9 @@ screen phone_app_gallery():
 
                     for idx, item in enumerate(PHONE_GALLERY_PHOTOS):
                         button:
+                            style "hud_btn_pill"
                             xysize (206, 178)
                             padding (8, 8)
-                            idle_background Frame("gui/custom/btn_pill_idle.png", Borders(12, 10, 12, 10))
-                            hover_background Frame("gui/custom/btn_pill_hover.png", Borders(12, 10, 12, 10))
                             action SetScreenVariable("selected_photo_idx", idx)
 
                             vbox:

@@ -1,21 +1,35 @@
-## Khung điện thoại viền đen (Dọc & Ngang) + Màn hình chính
+## Khung điện thoại viền đen (Dọc & Ngang) + Màn hình chính (đồng bộ giao diện Editorial Winter Noir)
 ## Lưu ý cho dev mở rộng:
 ## - Đừng sửa file này nếu bạn chỉ làm app Ảnh (app_gallery.rpy) hoặc Flappy Point (app_flappy.rpy).
 ## - Kích thước vùng nội dung dọc bên trong màn hình điện thoại: 432 x 742 px.
+
+style phone_icon_tile is button:
+    background None
+    hover_background Solid("#ffffff18")
+    hover_sound "audio/sfx/hover.ogg"
+    activate_sound "audio/sfx/click.ogg"
+
+style phone_nav_btn is button:
+    background None
+    hover_background Solid("#1e293b")
+    hover_sound "audio/sfx/hover.ogg"
+    activate_sound "audio/sfx/click.ogg"
+
 
 screen phone_screen(initial_app=None):
     modal True
     zorder 100
 
     on "show" action If(initial_app is not None, SetVariable("phone_open_app", initial_app))
+    $ _is_horror = (phase == "horror")
 
     key "K_ESCAPE" action If(phone_open_app == "home", Hide("phone_screen"), SetVariable("phone_open_app", "home"))
 
-    add Solid("#000000cc")
+    add Solid("#05080fd6")
 
     if phone_open_app == "map":
         ## Điện thoại xoay ngang cho ứng dụng Bản đồ (tỷ lệ khớp khung dọc)
-        frame:
+        frame at (ui_modal_pop if not persistent.reduce_motion else ui_no_motion):
             background Frame("gui/custom/phone_chassis.png", Borders(24, 24, 24, 24))
             xalign 0.5
             yalign 0.5
@@ -37,10 +51,10 @@ screen phone_screen(initial_app=None):
 
                 ## Màn hình OLED bên trong điện thoại ngang
                 frame:
-                    background Frame("gui/custom/phone_screen_bg.png", Borders(16, 16, 16, 16))
+                    style ("hud_panel_horror" if _is_horror else "hud_panel")
                     xsize 1418
                     ysize 728
-                    padding (14, 10)
+                    padding (16, 12)
 
                     use phone_app_map
 
@@ -49,7 +63,7 @@ screen phone_screen(initial_app=None):
 
     else:
         ## Điện thoại đứng (Dọc) cho Home, Ảnh, Trình duyệt, Flappy Point và Thông tin
-        frame:
+        frame at (ui_modal_pop if not persistent.reduce_motion else ui_no_motion):
             background Frame("gui/custom/phone_chassis.png", Borders(24, 24, 24, 24))
             xalign 0.5
             yalign 0.5
@@ -71,7 +85,7 @@ screen phone_screen(initial_app=None):
 
                 ## Màn hình OLED bên trong điện thoại dọc (456 x 852 -> nội dung 432 x 742)
                 frame:
-                    background Frame("gui/custom/phone_screen_bg.png", Borders(16, 16, 16, 16))
+                    style ("hud_panel_horror" if _is_horror else "hud_panel")
                     xsize 456
                     ysize 852
                     padding (12, 10)
@@ -84,10 +98,10 @@ screen phone_screen(initial_app=None):
                         hbox:
                             xfill True
                             ysize 24
-                            text "{}".format(format_game_time()) size 15 color "#f8fafc" bold True yalign 0.5 substitute False
-                            text "Không có dịch vụ  •  Quốc Học" size 12 color "#94a3b8" xalign 1.0 yalign 0.5 substitute False
+                            text "{}".format(format_game_time()) font "fonts/Merriweather-Bold.ttf" size 14 color ("#ff8c99" if _is_horror else "#f3c969") yalign 0.5 substitute False
+                            text ("Không có tín hiệu  ·  00:00+" if _is_horror else "Không có dịch vụ  ·  Quốc Học") font gui.interface_text_font size 12 color "#9aa6b5" xalign 1.0 yalign 0.5 substitute False
 
-                        add Solid("#1e293b", xysize=(432, 1))
+                        add Solid("#94a3b828", xysize=(432, 1))
 
                         ## Vùng nội dung App (432 x 742 khả dụng bên trong padding)
                         frame:
@@ -107,7 +121,7 @@ screen phone_screen(initial_app=None):
                             else:
                                 use phone_home_grid
 
-                        add Solid("#1e293b", xysize=(432, 1))
+                        add Solid("#94a3b828", xysize=(432, 1))
 
                         ## Thanh thao tác dưới cùng bằng icon tự vẽ (Quay lại / Home / Đóng)
                         hbox:
@@ -115,34 +129,38 @@ screen phone_screen(initial_app=None):
                             ysize 40
 
                             button:
+                                style "phone_nav_btn"
+                                alt "Quay lại"
                                 action If(phone_open_app == "home", Hide("phone_screen"), SetVariable("phone_open_app", "home"))
                                 xsize 144
                                 ysize 40
                                 yalign 0.5
-                                background None
-                                hover_background Solid("#1e293b")
                                 add "gui/custom/nav_icon_back.png" xalign 0.5 yalign 0.5
 
                             button:
+                                style "phone_nav_btn"
+                                alt "Màn hình chính"
                                 action SetVariable("phone_open_app", "home")
                                 xsize 144
                                 ysize 40
                                 yalign 0.5
-                                background None
-                                hover_background Solid("#1e293b")
                                 add Transform("gui/custom/nav_icon_home.png", alpha=(1.0 if phone_open_app == "home" else 0.72)) xalign 0.5 yalign 0.5
 
                             button:
+                                style "phone_nav_btn"
+                                alt "Đóng điện thoại"
                                 action Hide("phone_screen")
                                 xsize 144
                                 ysize 40
                                 yalign 0.5
-                                background None
                                 hover_background Solid("#7f1d1d")
                                 add "gui/custom/nav_icon_close.png" xalign 0.5 yalign 0.5
 
 
 screen phone_home_grid():
+    $ _is_horror = (phase == "horror")
+    $ _dot_col = "#ef4444" if _is_horror else ("#60a5fa" if phase == "night" else "#f59e0b")
+
     fixed:
         xsize 432
         ysize 742
@@ -151,16 +169,24 @@ screen phone_home_grid():
             xfill True
             ypos 18
 
-            ## Đồng hồ màn hình chính điện thoại
-            vbox:
-                spacing 4
-                xalign 0.5
-                text "{}".format(format_game_time()) size 52 color "#f5c469" bold True xalign 0.5 substitute False
-                text "{}  •  {} ({})".format(get_phase_label(), get_loc_name(current_room), current_room) size 14 color "#cbd5e1" xalign 0.5 text_align 0.5 substitute False
-                if nav_target:
-                    text "Đang dẫn đường: {} ({})".format(get_loc_name(nav_target), nav_target) size 13 color "#38bdf8" bold True xalign 0.5 substitute False
+            ## Đồng hồ màn hình chính đồng bộ typography Editorial Winter Noir
+            frame:
+                style ("hud_card_horror" if _is_horror else "hud_card")
+                xfill True
+                padding (14, 16)
+                vbox:
+                    spacing 4
+                    xalign 0.5
+                    text "{}".format(format_game_time()) font "fonts/Lora-Bold.ttf" size 52 color ("#ff8c99" if _is_horror else "#f3c969") bold True xalign 0.5 substitute False
+                    hbox:
+                        spacing 7
+                        xalign 0.5
+                        text "●" font "DejaVuSans.ttf" size 10 color _dot_col yalign 0.5 substitute False
+                        text "{}  ·  {} ({})".format(get_phase_label(), get_loc_name(current_room), current_room) font gui.interface_text_font size 14 color "#e2e8f0" yalign 0.5 substitute False
+                    if nav_target:
+                        text "Dẫn đường: {} ({})".format(get_loc_name(nav_target), nav_target) font gui.interface_text_font size 13 color "#7dd3fc" bold True xalign 0.5 substitute False
 
-            null height 38
+            null height 34
 
             ## 4 ứng dụng chính trên 1 hàng ngang (chỉ icon + tên như điện thoại thật)
             hbox:
@@ -169,80 +195,77 @@ screen phone_home_grid():
 
                 ## 1. Ảnh
                 button:
+                    style "phone_icon_tile"
                     xsize 100
                     padding (4, 6)
-                    background None
-                    hover_background Solid("#ffffff18")
                     action SetVariable("phone_open_app", "gallery")
                     vbox:
                         spacing 7
                         xalign 0.5
                         add Transform("gui/custom/app_icon_gallery.png", xysize=(60, 60)) xalign 0.5
-                        text "Ảnh" size 13 color "#f8fafc" xalign 0.5 text_align 0.5 substitute False
+                        text "Ảnh" font gui.interface_text_font size 13 color "#f5f1e8" xalign 0.5 text_align 0.5 substitute False
 
                 ## 2. Map
                 button:
+                    style "phone_icon_tile"
                     xsize 100
                     padding (4, 6)
-                    background None
-                    hover_background Solid("#ffffff18")
                     action SetVariable("phone_open_app", "map")
                     vbox:
                         spacing 7
                         xalign 0.5
                         add Transform("gui/custom/app_icon_map.png", xysize=(60, 60)) xalign 0.5
-                        text "Map" size 13 color "#f8fafc" xalign 0.5 text_align 0.5 substitute False
+                        text "Map" font gui.interface_text_font size 13 color "#f5f1e8" xalign 0.5 text_align 0.5 substitute False
 
                 ## 3. Trình duyệt
                 button:
+                    style "phone_icon_tile"
                     xsize 100
                     padding (4, 6)
-                    background None
-                    hover_background Solid("#ffffff18")
                     action SetVariable("phone_open_app", "browser")
                     vbox:
                         spacing 7
                         xalign 0.5
                         add Transform("gui/custom/app_icon_browser.png", xysize=(60, 60)) xalign 0.5
-                        text "Trình duyệt" size 13 color "#f8fafc" xalign 0.5 text_align 0.5 substitute False
+                        text "Trình duyệt" font gui.interface_text_font size 13 color "#f5f1e8" xalign 0.5 text_align 0.5 substitute False
 
                 ## 4. Flappy Point
                 button:
+                    style "phone_icon_tile"
                     xsize 100
                     padding (4, 6)
-                    background None
-                    hover_background Solid("#ffffff18")
                     action SetVariable("phone_open_app", "flappy")
                     vbox:
                         spacing 7
                         xalign 0.5
                         add Transform("gui/custom/app_icon_flappy.png", xysize=(60, 60)) xalign 0.5
-                        text "Flappy Point" size 13 color "#f8fafc" xalign 0.5 text_align 0.5 substitute False
+                        text "Flappy Point" font gui.interface_text_font size 13 color "#f5f1e8" xalign 0.5 text_align 0.5 substitute False
 
         ## App Thông tin nằm cố định cuối màn hình (dock hướng dẫn sử dụng điện thoại)
         button:
+            style "phone_icon_tile"
             xalign 0.5
             yalign 1.0
             yoffset -6
             xsize 104
             padding (6, 6)
-            background None
-            hover_background Solid("#ffffff18")
             action SetVariable("phone_open_app", "info")
             vbox:
                 spacing 6
                 xalign 0.5
                 add Transform("gui/custom/app_icon_info.png", xysize=(58, 58)) xalign 0.5
-                text "Thông tin" size 13 color "#cbd5e1" xalign 0.5 text_align 0.5 substitute False
+                text "Thông tin" font gui.interface_text_font size 13 color "#cbd5e1" xalign 0.5 text_align 0.5 substitute False
 
 
 screen phone_app_info():
+    $ _is_horror = (phase == "horror")
+
     vbox:
         spacing 12
         xfill True
         yfill True
 
-        text "HƯỚNG DẪN ĐIỆN THOẠI" size 20 color "#f5c469" bold True substitute False
+        text "HƯỚNG DẪN ĐIỆN THOẠI" font "fonts/Lora-Bold.ttf" size 21 color ("#ff8c99" if _is_horror else "#f3c969") bold True substitute False
 
         viewport:
             scrollbars "vertical"
@@ -257,32 +280,32 @@ screen phone_app_info():
                 xfill True
 
                 frame:
-                    background "#111c33"
-                    padding (12, 10)
+                    style ("hud_card_horror" if _is_horror else "hud_card")
+                    padding (14, 12)
                     xfill True
                     vbox:
-                        spacing 4
-                        text "1. Ứng dụng Map" size 16 color "#86efac" bold True substitute False
+                        spacing 5
+                        text "1. ỨNG DỤNG MAP" font "fonts/Merriweather-Bold.ttf" size 13 kerning 1 color "#86efac" substitute False
                         text "• Rê chuột vào chấm phòng bất kỳ để xem thông tin chi tiết." size 14 color "#e2e8f0" substitute False
                         text "• Nhấn vào phòng (hoặc chữ C cổng chính) để bật/tắt dẫn đường ngắn nhất và highlight nút đi bên phải." size 14 color "#e2e8f0" substitute False
                         text "• Bấm nút Ghim (góc trên phải) để thu nhỏ bản đồ dưới thanh Stress/Hunger." size 14 color "#e2e8f0" substitute False
 
                 frame:
-                    background "#111c33"
-                    padding (12, 10)
+                    style ("hud_card_horror" if _is_horror else "hud_card")
+                    padding (14, 12)
                     xfill True
                     vbox:
-                        spacing 4
-                        text "2. Trình duyệt & Flappy Point" size 16 color "#7dd3fc" bold True substitute False
+                        spacing 5
+                        text "2. TRÌNH DUYỆT & FLAPPY POINT" font "fonts/Merriweather-Bold.ttf" size 13 kerning 1 color "#7dd3fc" substitute False
                         text "• Điện thoại đang mất mạng — mở Trình duyệt để chơi khủng long Dino giải trí (không tốn giờ hay Stress)." size 14 color "#e2e8f0" substitute False
                         text "• Flappy Point dùng để giải trí và lưu điểm kỷ lục." size 14 color "#e2e8f0" substitute False
 
                 frame:
-                    background "#111c33"
-                    padding (12, 10)
+                    style ("hud_card_horror" if _is_horror else "hud_card")
+                    padding (14, 12)
                     xfill True
                     vbox:
-                        spacing 4
-                        text "3. Ảnh & Thanh thao tác đáy" size 16 color "#fde047" bold True substitute False
+                        spacing 5
+                        text "3. ẢNH & THANH THAO TÁC ĐÁY" font "fonts/Merriweather-Bold.ttf" size 13 kerning 1 color "#fde047" substitute False
                         text "• Ảnh lưu lại hình ảnh kỷ niệm, hint và easter egg." size 14 color "#e2e8f0" substitute False
                         text "• 3 nút dưới đáy: Mũi tên trái (Quay lại), Vòng tròn (Về màn hình chính), Dấu X (Cất điện thoại)." size 14 color "#e2e8f0" substitute False
