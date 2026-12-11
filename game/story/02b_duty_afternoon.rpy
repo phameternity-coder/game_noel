@@ -1,0 +1,134 @@
+## Stage 1: Afternoon room duty (17:00 - 18:30)
+
+label afternoon_duty_start:
+    $ current_room = "R57"
+    $ last_place = "PT14"
+    $ stem_view = "R57_2"
+    scene expression get_room_bg("R57") with dissolve
+    mc "Rồi, bắt đầu dọn dẹp thôi. Xong sớm nghỉ sớm!"
+
+
+label duty_stage1_loop:
+    call check_vital_jump
+    if game_minutes >= 420:
+        jump midnight_late_penalty
+    if {"push_tables", "clean_board", "throw_trash"}.issubset(duty_done):
+        call stage_transition_choice("việc trực nhật (17h-18h30)", "18:30", 90, "night")
+        jump duty_stage2_intro
+    if game_minutes >= 90:
+        $ _s1_left = [t for t in ("push_tables", "clean_board", "throw_trash") if t not in duty_done]
+        call handle_stage_overtime("trực nhật buổi chiều", _s1_left, "night")
+        jump duty_stage2_intro
+
+    $ current_room = "R57"
+    scene expression get_room_bg("R57")
+    python:
+        _s1_choices = []
+        if stem_view == "R57_1":
+            if "throw_trash" not in duty_done:
+                _s1_choices.append(("Đem rác đi vứt", "throw_trash"))
+            _s1_choices.append(("Góc giải trí: Đánh đàn ống nhựa", "piano"))
+            _other_todo = any(t not in duty_done for t in ("push_tables", "clean_board"))
+            _sw_lbl = "Qua bên phải phòng {}".format("(Còn việc)" if _other_todo else "")
+            _s1_choices.append((_sw_lbl, "switch_view"))
+        else:
+            if "push_tables" not in duty_done:
+                _s1_choices.append(("Đẩy bàn ghế mở rộng không gian", "push_tables"))
+            if "clean_board" not in duty_done:
+                _s1_choices.append(("Giặt khăn và lau bảng", "clean_board"))
+            _s1_choices.append(("Góc giải trí: Chơi game máy tính", "dino"))
+            _other_todo = "throw_trash" not in duty_done
+            _sw_lbl = "Qua bên trái phòng {}".format("(Còn việc)" if _other_todo else "")
+            _s1_choices.append((_sw_lbl, "switch_view"))
+
+    $ _s1_prompt = "Trực nhật (17h-18h30 | Hiện tại: {cur}) — Chọn việc:"
+    $ _s1_act = renpy.call_screen(
+        "stage_prompt_screen",
+        prompt_fmt=_s1_prompt,
+        choices=_s1_choices,
+        target_minutes=90,
+    )
+
+    if _s1_act == "switch_view":
+        $ stem_view = "R57_2" if stem_view == "R57_1" else "R57_1"
+
+    elif _s1_act == "push_tables":
+        menu:
+            "Đẩy bàn ghế mở rộng không gian:"
+            "Bưng bàn cẩn thận (30 phút)":
+                call run_push_table_minigame("careful")
+                $ add_time(30, passive_hunger=False)
+                $ change_hunger(-10)
+                mc "Phù... hơi nặng nhưng không làm trầy sàn nhà."
+            "Đẩy bàn mạnh bạo cho nhanh (15 phút)":
+                call run_push_table_minigame("rough")
+                $ add_time(15, passive_hunger=False)
+                $ change_hunger(-5)
+                $ change_stress(10)
+                mc "Két—! Tiếng chân bàn rít lên khiến mình hơi giật mình."
+        $ renpy.notify("Hoàn thành việc đẩy bàn")
+        $ duty_done.add("push_tables")
+        call check_vital_jump
+
+    elif _s1_act == "clean_board":
+        call auto_navigate_to_target("PT6", get_loc_name("R60"))
+        $ current_room = "R60"
+        scene expression get_room_bg("R60") with dissolve
+        mc "Xuống Khu vệ sinh Dãy A giặt khăn lau bảng thôi."
+        menu:
+            "Giặt kỹ sạch sẽ (15 phút)":
+                $ add_time(15, passive_hunger=False)
+                $ change_stress(5)
+                $ duty_done.add("clean_board")
+                $ current_room = "R57"
+                $ stem_view = "R57_2"
+                scene expression get_room_bg("R57") with dissolve
+                $ add_time(10, passive_hunger=False)
+                mc "Khăn sạch nên lau bảng rất nhanh (tốn thêm 10 phút)."
+
+            "Nhúng nước qua loa rồi vắt lên luôn (5 phút)":
+                $ add_time(5, passive_hunger=False)
+                $ duty_done.add("clean_board")
+                $ current_room = "R57"
+                $ stem_view = "R57_2"
+                scene expression get_room_bg("R57") with dissolve
+                $ add_time(15, passive_hunger=False)
+                $ change_stress(10)
+                mc "Khăn còn dính phấn nên lau mãi mới xong (+15 phút, +10%% Stress)."
+        $ renpy.notify("Hoàn thành việc lau bảng")
+        call check_vital_jump
+
+    elif _s1_act == "throw_trash":
+        menu:
+            "Đem rác đi vứt:"
+            "Vứt tạm ngoài hành lang cho lẹ (10 phút)":
+                $ add_time(10, passive_hunger=False)
+                $ change_stress(15)
+                mc "Mùi rác ngoài hành lang làm mình thấy khó chịu..."
+            "Chịu khó mang ra khu tập kết rác ở Dãy C (PC4, 20 phút)":
+                call auto_navigate_to_target("PC4", "Khu vực Dãy C (PC4)")
+                scene expression get_room_bg("PC4") with dissolve
+                $ add_time(20, passive_hunger=False)
+                $ change_hunger(-5)
+                mc "Tới khu Dãy C rồi. Khoan... có vật gì lấp ló trong góc thùng rác?"
+                menu:
+                    "Cúi xuống kiểm tra (5 phút)":
+                        $ add_time(5, passive_hunger=False)
+                        mc "Một chiếc thẻ học sinh từ niên khóa rất lâu rồi... phần tên đã bị gạch nát bằng bút đỏ."
+                        mc "Hmm cứ giữ xem sao"
+                        $ collect_hidden_item("key_id_card")
+                    "Thôi kệ, quay về phòng STEM":
+                        mc "Chắc là rác của ai đó bỏ đi thôi."
+                $ current_room = "R57"
+                $ stem_view = "R57_1"
+        $ renpy.notify("Hoàn thành việc vứt rác")
+        $ duty_done.add("throw_trash")
+        call check_vital_jump
+
+    elif _s1_act == "piano":
+        call play_pipe_piano_minigame
+
+    elif _s1_act == "dino":
+        call play_chrome_dino_minigame
+
+    jump duty_stage1_loop

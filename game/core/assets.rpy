@@ -3,16 +3,20 @@
 ## hệ thống sẽ tự động ưu tiên dùng file thật thay cho placeholder.
 
 init -2 python:
-    import os
-
     IMAGE_EXTS = (".webp", ".png", ".jpg", ".jpeg")
     AUDIO_EXTS = (".ogg", ".mp3", ".wav", ".opus")
+    _ASSET_CACHE = {}
 
     def resolve_asset(rel_no_ext, exts):
+        cache_key = (rel_no_ext, tuple(exts))
+        if cache_key in _ASSET_CACHE:
+            return _ASSET_CACHE[cache_key]
         for ext in exts:
             candidate = rel_no_ext + ext
             if renpy.loadable(candidate):
+                _ASSET_CACHE[cache_key] = candidate
                 return candidate
+        _ASSET_CACHE[cache_key] = None
         return None
 
     def make_bg_placeholder(room_id, room_name, cur_phase, note="", fb_id=None):
@@ -171,9 +175,6 @@ init -2 python:
     def stop_sfx_safe(fadeout=0.2):
         renpy.music.stop(channel="sound", fadeout=fadeout)
 
-    def _dyn_room_bg(st, at, room_id, force_phase=None):
-        return get_room_bg(room_id, force_phase), None
-
     def _dyn_cg(st, at, cg_id, title, desc, cur_phase):
         return get_cg_displayable(cg_id, title, desc, cur_phase), None
 
@@ -218,9 +219,3 @@ transform ghost_fade:
         linear 1.6 alpha 0.65
         linear 1.6 alpha 0.88
         repeat
-
-transform snow_drift:
-    alpha 0.35
-    ypos -40
-    linear 6.0 ypos 1080
-    repeat

@@ -1,0 +1,366 @@
+"""Kiểm thử chuyên sâu toàn bộ logic gameplay (variables, map_data, quiz_engine, minigames, assets)."""
+import re
+import types
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+GAME_DIR = ROOT / "game"
+
+
+def _extract_init_python_blocks(rpy_path: Path):
+    lines = rpy_path.read_text(encoding="utf-8").splitlines()
+    blocks = []
+    i = 0
+    while i < len(lines):
+        if re.match(r"^init(?:\s+-?\d+)?\s+python:\s*$", lines[i]):
+            i += 1
+            blk = []
+            while i < len(lines):
+                cur = lines[i]
+                if cur == "" or cur.startswith("    "):
+                    blk.append(cur[4:] if cur.startswith("    ") else "")
+                    i += 1
+                else:
+                    break
+            blocks.append("\n".join(blk))
+            continue
+        i += 1
+    return blocks
+
+
+def _build_game_runtime():
+    """Tạo môi trường stub tối giản cho `renpy` và `store`, nạp trực tiếp các module .rpy."""
+    store_mod = types.ModuleType("store")
+    ns = store_mod.__dict__
+
+    notifications = []
+    shown_screens = []
+    hidden_screens = []
+
+    class RenpyStub:
+        def __init__(self):
+            self.music = types.SimpleNamespace(
+                play=lambda *a, **kw: None,
+                stop=lambda *a, **kw: None,
+                register_channel=lambda *a, **kw: None,
+            )
+            self.sound = types.SimpleNamespace(play=lambda *a, **kw: None)
+
+        def notify(self, msg):
+            notifications.append(msg)
+
+        def show_screen(self, name, **kwargs):
+            shown_screens.append((name, kwargs))
+
+        def hide_screen(self, name):
+            hidden_screens.append(name)
+
+        def restart_interaction(self):
+            pass
+
+        def loadable(self, rel_path):
+            return (GAME_DIR / rel_path).is_file()
+
+    renpy_stub = RenpyStub()
+    ns["store"] = store_mod
+    ns["renpy"] = renpy_stub
+    ns["persistent"] = types.SimpleNamespace()
+    # Stub tối giản cho displayables trong assets.rpy
+    for cls_name in ("Solid", "Fixed", "Frame", "VBox", "Text", "Transform"):
+        ns[cls_name] = lambda *a, **kw: (cls_name, a, kw)
+
+    # Khởi tạo toàn bộ `default ... = ...` từ core/state/defaults.rpy
+    var_src = (GAME_DIR / "core" / "state" / "defaults.rpy").read_text(encoding="utf-8")
+    for line in var_src.splitlines():
+        m = re.match(r"^default\s+([A-Za-z0-9_.]+)\s*=\s*(.+)$", line)
+        if m:
+            target, expr = m.group(1), m.group(2)
+            val = eval(expr, ns)
+            if target.startswith("persistent."):
+                setattr(ns["persistent"], target.split(".", 1)[1], val)
+            else:
+                ns[target] = val
+
+    rpy_sources = [
+        GAME_DIR / "core" / "assets.rpy",
+        GAME_DIR / "core" / "state" / "definitions.rpy",
+        GAME_DIR / "core" / "state" / "actions.rpy",
+        GAME_DIR / "core" / "map" / "places_data.rpy",
+        GAME_DIR / "core" / "map" / "rooms_subjects.rpy",
+        GAME_DIR / "core" / "map" / "navigation.rpy",
+        GAME_DIR / "curses" / "questions" / "main_subjects.rpy",
+        GAME_DIR / "curses" / "questions" / "science_tech.rpy",
+        GAME_DIR / "curses" / "questions" / "social_applied.rpy",
+        GAME_DIR / "curses" / "quiz_engine.rpy",
+        GAME_DIR / "minigames" / "mg_star_timing.rpy",
+        GAME_DIR / "minigames" / "mg_push_table.rpy",
+    ]
+    for path in rpy_sources:
+        for blk in _extract_init_python_blocks(path):
+            exec(compile(blk, str(path), "exec"), ns)
+
+    ns["_test_notifications"] = notifications
+    ns["_test_shown_screens"] = shown_screens
+    ns["_test_hidden_screens"] = hidden_screens
+    return store_mod
+
+
+class TestVariablesAndItems(unittest.TestCase):
+    def setUp(self):
+        self.s = _build_game_runtime()
+        self.s.reset_game_state()
+
+    def test_reset_and_afternoon_supplies(self):
+        self.s.morning_choice = 1
+        self.s.init_afternoon_supplies()
+        self.assertEqual(self.s.inventory["candy"], 5)
+        self.assertEqual(self.s.inventory["water"], 5)
+        self.assertEqual(self.s.inventory["bread"], 4)
+        self.assertEqual(self.s.inventory["snack"], 2)
+        self.assertEqual(self.s.inventory["cheat_sheet"], 1)
+
+        self.s.morning_choice = 3
+        self.s.init_afternoon_supplies()
+        self.assertNotIn("candy", self.s.inventory)
+
+    def test_vital_bounds_and_endings(self):
+        self.s.change_stress(-50, silent=True)
+        self.assertEqual(self.s.stress, 0)
+        self.s.change_stress(120, silent=True)
+        self.assertEqual(self.s.stress, 100)
+        self.assertEqual(self.s.pending_ending, "stress")
+
+        self.s.reset_game_state()
+        self.s.change_hunger(50, silent=True)
+        self.assertEqual(self.s.hunger, 100)
+        self.s.change_hunger(-150, silent=True)
+        self.assertEqual(self.s.hunger, 0)
+        self.assertEqual(self.s.pending_ending, "hunger")
+
+    def test_add_time_phases_passive_carry_and_bad_ending(self):
+        self.s.phase = "afternoon"
+        self.s.add_time(90, passive_hunger=False)
+        self.assertEqual(self.s.phase, "night")
+        self.assertEqual(self.s.game_minutes, 90)
+
+        # Khung 19:00-21:00 (120..240): tụt 20%/giờ = 1/3% mỗi phút
+        self.s.game_minutes = 120
+        for _ in range(3):
+            self.s.add_time(1, passive_hunger=True)
+        self.assertEqual(self.s.hunger, 99)
+
+        # Pha horror cảnh báo 06:30 (810) và hết giờ 06:45 (825)
+        self.s.phase = "horror"
+        self.s.game_minutes = 805
+        self.s.add_time(5, passive_hunger=False)
+        self.assertTrue(self.s.warned_630)
+        self.assertIsNone(self.s.pending_ending)
+
+        self.s.add_time(15, passive_hunger=False)
+        self.assertTrue(self.s.exam_missed)
+        self.assertEqual(self.s.pending_ending, "bad")
+
+    def test_all_11_items_via_use_item(self):
+        self.assertEqual(len(self.s.ITEM_DEFS), 11)
+
+        # 1. cheat_sheet không tiêu hao khi dùng ngoài quiz
+        self.s.inventory = {"cheat_sheet": 1}
+        self.s.use_item("cheat_sheet")
+        self.assertEqual(self.s.inventory["cheat_sheet"], 1)
+        self.assertTrue(any(sc == "breathe_dialog_screen" for sc, _ in self.s._test_shown_screens))
+
+        # 2. Các vật phẩm tiêu hao thường
+        cases = [
+            ("water", 50, 80, 35, 80, 0),
+            ("snack", 50, 80, 50, 90, 5),
+            ("bread", 50, 70, 50, 90, 10),
+            ("candy", 50, 80, 45, 85, 0),
+            ("half_water", 50, 80, 40, 80, 0),
+            ("tea", 50, 80, 30, 75, 5),
+            ("milk", 50, 80, 40, 90, 0),
+            ("spoiled_milk", 20, 80, 35, 50, 0),
+        ]
+        for iid, st0, hu0, st1, hu1, dt in cases:
+            self.s.reset_game_state()
+            self.s.stress = st0
+            self.s.hunger = hu0
+            self.s.inventory = {iid: 1}
+            self.s.use_item(iid)
+            self.assertNotIn(iid, self.s.inventory, f"{iid} phải hết sau khi dùng")
+            self.assertEqual(self.s.stress, st1, f"Sai stress sau {iid}")
+            self.assertEqual(self.s.hunger, hu1, f"Sai hunger sau {iid}")
+            self.assertEqual(self.s.game_minutes, dt, f"Sai thời gian sau {iid}")
+
+        # 3. mushroom (random trong biên hợp lệ)
+        self.s.reset_game_state()
+        self.s.stress = 50
+        self.s.hunger = 50
+        self.s.inventory = {"mushroom": 1}
+        self.s.use_item("mushroom")
+        self.assertNotIn("mushroom", self.s.inventory)
+        self.assertTrue(0 <= self.s.stress <= 100)
+        self.assertTrue(40 <= self.s.hunger <= 60)
+
+        # 4. h2so4 kích hoạt ending_h2so4
+        self.s.reset_game_state()
+        self.s.inventory = {"h2so4": 1}
+        self.s.use_item("h2so4")
+        self.assertEqual(self.s.stress, 100)
+        self.assertEqual(self.s.hunger, 0)
+        self.assertEqual(self.s.pending_ending, "h2so4")
+        self.assertIn("inventory_screen", self.s._test_hidden_screens)
+
+    def test_can_trigger_hidden_ending(self):
+        self.s.solved_subjects = set(self.s.MANDATORY_SUBJECTS + self.s.ELECTIVE_SUBJECTS)
+        self.s.found_hidden_items = {"key_id_card", "key_exam_5", "key_sedative"}
+        self.s.stress = 66
+        self.s.cleaned_star = True
+        self.assertTrue(self.s.can_trigger_hidden_ending())
+
+        # Biên stress == 65 (code yêu cầu > 65)
+        self.s.stress = 65
+        self.assertFalse(self.s.can_trigger_hidden_ending())
+        self.s.stress = 66
+
+        self.s.cleaned_star = False
+        self.assertFalse(self.s.can_trigger_hidden_ending())
+        self.s.cleaned_star = True
+
+        self.s.found_hidden_items.remove("key_sedative")
+        self.assertFalse(self.s.can_trigger_hidden_ending())
+        self.s.found_hidden_items.add("key_sedative")
+
+        self.s.solved_subjects.remove("ktpl")
+        self.assertFalse(self.s.can_trigger_hidden_ending())
+        self.s.solved_subjects.add("ktpl")
+
+        self.s.solved_subjects.remove("toan")
+        self.assertFalse(self.s.can_trigger_hidden_ending())
+
+
+class TestProgressionAndMapStates(unittest.TestCase):
+    def setUp(self):
+        self.s = _build_game_runtime()
+        self.s.reset_game_state()
+
+    def test_subject_unlock_tree_reaches_all_13_and_gate_code(self):
+        self.s.known_subjects.add("stem_tutorial")
+        queue = ["stem_tutorial"]
+        while queue:
+            sid = queue.pop(0)
+            if sid in self.s.solved_subjects:
+                continue
+            self.s.solved_subjects.add(sid)
+            meta = self.s.SUBJECT_META[sid]
+            for rm in meta.get("unlocks_rooms", []):
+                self.s.unlocked_rooms.add(rm)
+            for nxt in meta.get("unlocks_subjects", []):
+                self.s.known_subjects.add(nxt)
+                if nxt not in self.s.solved_subjects:
+                    queue.append(nxt)
+            if meta.get("digit_idx") is not None:
+                self.s.gate_digits[meta["digit_idx"]] = meta["digit_char"]
+            if all(m in self.s.solved_subjects for m in self.s.MANDATORY_SUBJECTS):
+                self.s.gate_unlocked = True
+
+        self.assertEqual(len(self.s.solved_subjects), 13)
+        self.assertEqual(self.s.gate_digits, ["2", "5", "1", "2"])
+        self.assertTrue(self.s.gate_unlocked)
+
+    def test_room_access_states_across_phases(self):
+        self.s.phase = "afternoon"
+        self.assertEqual(self.s.get_room_access_state("R41"), "locked_forever")
+        self.assertEqual(self.s.get_room_access_state("R57"), "unlocked")
+        self.assertEqual(self.s.get_room_access_state("R36"), "door_only")
+        self.assertEqual(self.s.get_room_access_state("R13"), "unlocked")
+        self.assertEqual(self.s.get_room_access_state("R59"), "locked")
+
+        self.s.phase = "horror"
+        self.assertEqual(self.s.get_room_access_state("R13"), "locked")
+        self.s.known_subjects.update({"van", "cn_nn", "ktpl"})
+        self.assertEqual(self.s.get_room_access_state("R59"), "curse")
+        self.assertEqual(self.s.get_room_access_state("R13"), "curse")
+        self.assertEqual(self.s.get_room_access_state("R50"), "curse")
+
+        self.s.solved_subjects.update({"van", "cn_nn", "ktpl"})
+        self.s.unlocked_rooms.update({"R59", "R13"})
+        self.assertEqual(self.s.get_room_access_state("R59"), "unlocked")
+        self.assertEqual(self.s.get_room_access_state("R13"), "unlocked")
+        self.assertEqual(self.s.get_room_access_state("R50"), "locked_no_interior")
+
+
+class TestQuizAndMinigames(unittest.TestCase):
+    def setUp(self):
+        self.s = _build_game_runtime()
+        self.s.reset_game_state()
+
+    def test_calc_quiz_ingame_cost_thresholds(self):
+        self.assertEqual(self.s.calc_quiz_ingame_cost(0, 0), (45, -20))
+        self.assertEqual(self.s.calc_quiz_ingame_cost(100, 95), (10, 0))
+        self.assertEqual(self.s.calc_quiz_ingame_cost(100, 90), (20, -5))
+        self.assertEqual(self.s.calc_quiz_ingame_cost(100, 50), (30, -10))
+        self.assertEqual(self.s.calc_quiz_ingame_cost(100, 49), (45, -20))
+
+    def test_select_quiz_questions_all_subjects(self):
+        for sid in self.s.SUBJECT_META:
+            qs = self.s.select_quiz_questions(sid, 5)
+            expected = 3 if sid == "stem_tutorial" else 5
+            self.assertEqual(len(qs), expected, f"Sai số câu chọn cho {sid}")
+            for q in qs:
+                self.assertEqual(len(q["choices"]), 4)
+                self.assertTrue(0 <= q["ans"] <= 3)
+                self.assertFalse(q["q"].startswith("Ngữ Văn:"))
+                self.assertFalse(q["q"].startswith("Bài nháp STEM"))
+
+    def test_timing_and_push_table_minigames(self):
+        self.assertEqual(self.s._eval_timing_hit(0.5, 0.08, 0.2), "green")
+        self.assertEqual(self.s._eval_timing_hit(0.62, 0.08, 0.2), "yellow")
+        self.assertEqual(self.s._eval_timing_hit(0.85, 0.08, 0.2), "red")
+
+        self.assertEqual(self.s._step_timing_cursor(0.99, 1, 0.05), (1.0, -1))
+        self.assertEqual(self.s._step_timing_cursor(0.01, -1, 0.05), (0.0, 1))
+
+        rough = self.s.PushTableState("rough")
+        for _ in range(10):
+            self.assertTrue(rough.press())
+        self.assertTrue(rough.done())
+
+        careful = self.s.PushTableState("careful")
+        self.assertTrue(careful.press())
+        self.assertFalse(careful.ready())
+        self.assertFalse(careful.press())
+
+
+class TestAssetResolutionAndStemBg(unittest.TestCase):
+    def setUp(self):
+        self.s = _build_game_runtime()
+        self.s.reset_game_state()
+
+    def test_stem_bg_candidates_resolve_to_real_files(self):
+        for folder in ("afternoon", "night", "horror"):
+            for done_combo in (set(), {"clean_board", "sort_boxes", "pin_poster"}):
+                for tree_ok in (False, True):
+                    self.s.duty_done = set(done_combo)
+                    self.s.tree_decorated = tree_ok
+                    for rid in ("R57_1", "R57_2"):
+                        cands = self.s.get_stem_bg_candidates(rid, folder)
+                        resolved = [
+                            self.s.resolve_asset(f"images/bg/{folder}/{cid}", self.s.IMAGE_EXTS)
+                            for cid in cands
+                        ]
+                        self.assertTrue(
+                            any(resolved),
+                            f"Không tìm thấy ảnh STEM cho {folder}/{rid}, done={done_combo}, tree={tree_ok}",
+                        )
+        self.assertIsNotNone(self.s.resolve_asset("images/bg/night/R57_before", self.s.IMAGE_EXTS))
+        self.assertIsNotNone(self.s.resolve_asset("images/bg/night/R57_after", self.s.IMAGE_EXTS))
+
+    def test_asset_cache_stores_hits_and_misses(self):
+        self.s._ASSET_CACHE.clear()
+        hit = self.s.resolve_asset("images/bg/afternoon/PGATE", self.s.IMAGE_EXTS)
+        self.assertEqual(hit, "images/bg/afternoon/PGATE.webp")
+        self.assertIn(("images/bg/afternoon/PGATE", self.s.IMAGE_EXTS), self.s._ASSET_CACHE)
+        miss = self.s.resolve_asset("images/bg/afternoon/NO_SUCH_ROOM", self.s.IMAGE_EXTS)
+        self.assertIsNone(miss)
+        self.assertIn(("images/bg/afternoon/NO_SUCH_ROOM", self.s.IMAGE_EXTS), self.s._ASSET_CACHE)

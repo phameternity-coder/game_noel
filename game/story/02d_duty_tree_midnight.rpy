@@ -1,0 +1,164 @@
+## Stage 3: Christmas tree assembly & midnight transition (22:00 - 00:00)
+
+label duty_stage3_intro:
+    $ current_room = "R57"
+    $ stem_view = "R57_2"
+    scene expression get_room_bg("R57") with dissolve
+    $ play_bgm_safe("wind_noise_gradually")
+    $ change_stress(10)
+    mc "Cũng khuya rồi, mí mắt bắt đầu sụp xuống (+10%% Stress buồn ngủ). Chỉ còn bước dựng cây thông Noel và gắn ngôi sao thôi!"
+
+label duty_stage3_loop:
+    call check_vital_jump
+    if game_minutes >= 420:
+        jump midnight_late_penalty
+    if tree_decorated:
+        $ game_minutes = max(game_minutes, 405)
+        mc "Đã xong hết việc ở phòng STEM rồi! Cũng đã gần nửa đêm, mệt rã rời... Trong góc phòng có chiếc ghế dài nghỉ tạm."
+        menu:
+            "Trước 00:00 bạn muốn làm gì?"
+            "Nằm lướt điện thoại cho đỡ căng (-10%% Stress)":
+                $ change_stress(-10)
+                $ slept_before_midnight = False
+            "Nhắm mắt ngủ luôn cho lại sức (-30%% Stress)":
+                $ change_stress(-30)
+                $ slept_before_midnight = True
+        call check_vital_jump
+        jump midnight_transformation
+
+    $ current_room = "R57"
+    scene expression get_room_bg("R57")
+    python:
+        _s3_choices = []
+        if stem_view == "R57_2":
+            _s3_choices.append(("Lắp và trang trí cây thông Noel", "build_tree"))
+            _s3_choices.append(("Chuyển sang góc R57_1 (Phía tủ kệ)", "switch_view"))
+            _s3_prompt = "Dựng cây thông (22h00-00h00 | Hiện tại: {cur}) — Chọn hành động:"
+        else:
+            _s3_choices.append(("Chuyển sang góc R57_2 (Khu vực cây thông — Còn việc)", "switch_view"))
+            _s3_prompt = "Dựng cây thông (22h00-00h00 | Hiện tại: {cur}) — Góc này đã xong hết việc."
+
+    $ _s3_act = renpy.call_screen(
+        "stage_prompt_screen",
+        prompt_fmt=_s3_prompt,
+        choices=_s3_choices,
+        target_minutes=420,
+    )
+
+    if _s3_act == "switch_view":
+        $ stem_view = "R57_2" if stem_view == "R57_1" else "R57_1"
+    elif _s3_act == "build_tree":
+        call build_christmas_tree_sequence
+
+    jump duty_stage3_loop
+
+
+label build_christmas_tree_sequence:
+    scene expression get_room_bg("R57_before") with dissolve
+
+    ## 1. Lắp chân đế & 3 phần thân cây thông qua Minigame Timing
+    $ add_time(10, passive_hunger=False)
+    mc "Lắp xong chân đế 4 chân trên tấm thảm (10 phút). Giờ đến phần tỉa và lắp thân cây thông!"
+    call run_tree_timing_minigame("tree")
+
+    if game_minutes >= 420:
+        jump midnight_late_penalty
+
+    ## 2. Treo đèn LED & Gắn quả châu
+    $ add_time(10, passive_hunger=False)
+    $ change_stress(10)
+    mc "Gỡ rối dây đèn LED mất cả buổi mới quấn xong lên cây (+10 phút, +10%% Stress)."
+
+    menu:
+        "Gắn quả châu, chuông và thư điều ước lên cây:"
+        "Gắn nhanh 5 món tối thiểu (10 phút)":
+            $ add_time(10, passive_hunger=False)
+        "Gắn vừa đủ đẹp 8 món (13 phút)":
+            $ add_time(13, passive_hunger=False)
+        "Trang trí kỹ hơn 10 món (15 phút, -5%% Stress)":
+            $ add_time(15, passive_hunger=False)
+            $ change_stress(-5)
+
+    if game_minutes >= 420:
+        jump midnight_late_penalty
+
+    ## 3. Sự kiện mất điện & Ngôi sao đỉnh cây
+    mc "Giờ chỉ còn gắn ngôi sao vàng lên đỉnh cây thông là hoàn thành!"
+    $ play_sfx_safe("foot_step")
+    if not persistent.reduce_motion:
+        scene expression get_room_bg("R57_before") at blackout_blink
+    else:
+        scene black with dissolve
+        scene expression get_room_bg("R57_before") with dissolve
+
+    mc "Á?! Đèn phòng cứ tắt rồi bật... Úi, lỡ làm rơi ngôi sao mất rồi!"
+    $ add_time(10, passive_hunger=False)
+    mc "Bạn hì hục nhặt ngôi sao lên rồi leo lên thang. Khi cầm ngôi sao lên, nó phủ đầy bụi bẩn..."
+
+    menu:
+        "Bạn có lau sạch ngôi sao trước khi gắn không?"
+
+        "Lau sạch ngôi sao (10 phút)":
+            $ add_time(10, passive_hunger=False)
+            $ cleaned_star = True
+            mc "Bề mặt ngôi sao sáng bóng như một tấm gương..."
+            $ change_stress(20)
+            if not persistent.reduce_motion:
+                show layer master at stress_shake_heavy
+            mc "HẢ?! Phản chiếu trong ngôi sao... có một người đang đứng ngay sau lưng mình!!"
+            "Bạn hoảng hốt trượt chân ngã khỏi thang. Khi mở mắt dậy, ngôi sao đã nằm ngay ngắn trên đỉnh cây thông từ lúc nào..."
+            call check_vital_jump
+
+        "Kệ, không lau — Gắn thẳng lên cây":
+            $ cleaned_star = False
+            call run_tree_timing_minigame("star")
+            mc "Gắn xong ngôi sao rồi!"
+
+    scene expression get_room_bg("R57_after") with dissolve
+    mc "Cây thông Noel đã dựng xong hoàn chỉnh và tỏa sáng rực rỡ giữa phòng STEM!"
+    $ renpy.pause(1.2, hard=False)
+
+    $ tree_decorated = True
+    $ stem_view = "R57_2"
+    scene expression get_room_bg("R57_2") with dissolve
+    return
+
+
+label midnight_late_penalty:
+    $ unfinished_duty_penalty = True
+    $ play_sfx_safe("scream_noise_high")
+    show ghost jumpscare at center with vpunch
+    if not persistent.reduce_motion:
+        show layer master at stress_shake_heavy
+    ai_do "MÀY LƯỜI BIẾNG GIỐNG HỆT BỌN CHÚNG!!"
+    $ change_stress(50)
+    $ change_hunger(-25)
+    "00:00 đã điểm mà cây thông vẫn chưa hoàn thiện! Tiếng thét chói tai vang sát bên tai bạn khiến tim muốn ngừng đập!"
+    hide ghost with dissolve
+    call check_vital_jump
+    jump midnight_transformation
+
+
+label midnight_transformation:
+    $ game_minutes = max(game_minutes, 420)
+    $ phase = "horror"
+    $ current_room = "R57"
+    $ stem_view = "R57_1"
+    $ last_place = "PT14"
+    $ play_sfx_safe("bell_midnight")
+    $ play_bgm_safe("winterwind_noise_cold")
+
+    scene expression get_room_bg("R57") with vpunch
+
+    if not slept_before_midnight and not unfinished_duty_penalty:
+        $ change_stress(15)
+        mc "Giật cả mình! Tiếng chuông trường lúc 00:00 vang lên dồn dập như tiếng trống!"
+        call check_vital_jump
+    else:
+        "BOONG—! BOONG—! Tiếng chuông đồng hồ nửa đêm hòa cùng tiếng trống trường rền vang khắp không gian."
+
+    mc "Ánh sáng xanh đỏ quái dị phủ kín hành lang... Trên cánh cửa các phòng học bỗng hiện ra những ổ khóa vô hình không có lỗ chìa!"
+    sys "GIAI ĐOẠN SINH TỒN (00:00 — 06:45) BẮT ĐẦU!"
+    sys "Hãy giải các lời nguyền môn học để thu thập 4 chữ số mật mã Cổng Chính và thoát khỏi trường trước 06:45!"
+
+    jump night_explore_start

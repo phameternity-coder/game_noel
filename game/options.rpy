@@ -159,6 +159,10 @@ define config.window_icon = "gui/window_icon.png"
 
 init python:
 
+    ## Tối ưu bộ nhớ cho máy cấu hình thấp, Windows 32-bit và thiết bị di động
+    config.image_cache_size_mb = 64 if renpy.mobile else 128
+    config.predict_statements = 16 if renpy.mobile else 32
+
     ## The following functions take file patterns. File patterns are case-
     ## insensitive, and matched against the path relative to the base directory,
     ## with and without a leading /. If multiple patterns match, the first is
@@ -183,11 +187,29 @@ init python:
     build.classify('**/.**', None)
     build.classify('**/#**', None)
     build.classify('**/thumbs.db', None)
+    build.classify('tests/**', None)
+    build.classify('tools/**', None)
+    build.classify('.agents/**', None)
+    build.classify('.vscode/**', None)
+    build.classify('.pytest_cache/**', None)
+    build.classify('**__pycache__**', None)
+    build.classify('**.pyc', None)
+    build.classify('**/README.txt', None)
+    build.classify('rule.md', None)
+    build.classify('ASSET_GUIDE.md', None)
+    build.classify('README.md', None)
+    build.classify('pytest.ini', None)
+    build.classify('OPTIMIZATION_REPORT.md', None)
+    build.classify('AGENTS.md', None)
+    build.classify('.unslop-anything/**', None)
 
     ## To archive files, classify them as 'archive'.
 
-    # build.classify('game/**.png', 'archive')
-    # build.classify('game/**.jpg', 'archive')
+    build.classify('game/**.webp', 'archive')
+    build.classify('game/**.png', 'archive')
+    build.classify('game/**.jpg', 'archive')
+    build.classify('game/**.ogg', 'archive')
+    build.classify('game/**.ttf', 'archive')
 
     ## Files matching documentation patterns are duplicated in a mac app build,
     ## so they appear in both the app and the zip file.

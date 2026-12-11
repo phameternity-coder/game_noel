@@ -6,6 +6,7 @@
 # be preserved by developer and build systems after the game has been released.
 /game/**/*.rpyc
 /game/**/*.rpymc
+*.rpa
 
 # Files Ren'Py can generate.
 /game/**/*.bak
@@ -25,6 +26,11 @@
 /dialogue.txt
 /strings.json
 
+# Python & pytest caches
+__pycache__/
+**/__pycache__/
+*.pyc
+.pytest_cache/
 
 # Keystore files used for signing Android apps.
 /*.keystore

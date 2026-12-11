@@ -101,7 +101,7 @@ label ending_bad:
 label ending_stress:
     $ hud_visible = False
     hide screen survival_hud
-    $ play_sfx_safe("scream")
+    $ play_sfx_safe("scream_noise_high")
     $ unlock_achievement("stress_end")
 
     python:

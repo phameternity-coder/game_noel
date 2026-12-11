@@ -1,0 +1,41 @@
+## Default game state & persistent settings
+default player_name = "A"
+default stress = 0
+default hunger = 100
+default game_minutes = 0
+default phase = "morning"
+default hud_visible = False
+default current_room = "R57"
+default last_place = "PT14"
+default stem_view = "R57_1"
+default gate_code_entered = False
+default ghost_cooldown = 0
+default epilogue_calm_text = False
+default ai_do_name = "?̴̢̬̫̩͈͍̭͇̜͙̭̗̈͂͌̀͜͝?̷̱̯̝̪̼͎̜̫̪̏̽̾́̆͆̊͋̑̕?̷̛̱̹̹͎̠̻̦̬̊̆̿̍͆̀͘͝"
+default morning_choice = 0
+default cleaned_star = False
+default slept_before_midnight = False
+default unfinished_duty_penalty = False
+default warned_630 = False
+default pending_ending = None
+default tree_decorated = False
+default blamed_friend = False
+default used_far_trash_bin = False
+default exam_missed = False
+default hunger_carry = 0.0
+default stress_carry = 0.0
+
+default inventory = {}
+default found_hidden_items = set()
+default looted_spots = set()
+default solved_subjects = set()
+default known_subjects = set()
+default unlocked_rooms = set()
+default gate_digits = [" ", " ", " ", " "]
+default gate_unlocked = False
+default duty_done = set()
+default ghost_encounters = 0
+
+default persistent.achievements = set()
+default persistent.reduce_motion = False
+default persistent.dino_high_score = 0
