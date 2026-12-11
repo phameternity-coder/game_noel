@@ -2,7 +2,8 @@
 
 screen room_explore_hub(loc_id, roam_target=None):
     zorder 20
-    if (game_minutes >= 825 or pending_ending is not None or (roam_target is not None and game_minutes >= roam_target)) and not renpy.get_screen("breathe_dialog_screen") and not renpy.get_screen("inventory_screen"):
+    on "show" action If(nav_target == loc_id, SetVariable("nav_target", None))
+    if (game_minutes >= 825 or pending_ending is not None or (roam_target is not None and game_minutes >= roam_target)) and not renpy.get_screen("breathe_dialog_screen") and not renpy.get_screen("inventory_screen") and not renpy.get_screen("phone_screen"):
         timer 0.01 action Return(("check_state", None))
 
     $ is_place = loc_id in PLACES
@@ -10,6 +11,7 @@ screen room_explore_hub(loc_id, roam_target=None):
     $ _here_rooms = ldata.get("rooms", []) if is_place else []
     $ _show_bottom = (not is_place) or bool(_here_rooms) or (loc_id == "PGATE") or (roam_target is not None)
     $ _is_horror = (phase == "horror")
+    $ _nav = get_nav_guidance(loc_id, nav_target) if nav_target else None
 
     ## Khung trên bên phải: Di chuyển giữa các điểm P hoặc bước ra khỏi phòng R
     frame:
@@ -47,14 +49,20 @@ screen room_explore_hub(loc_id, roam_target=None):
                         for nid in ldata["connections"]:
                             $ ndata = PLACES[nid]
                             $ _has_curse_here = any(get_room_access_state(rr) == "curse" for rr in ndata.get("rooms", []))
+                            $ _is_nav_next = bool(_nav and _nav["next_place"] == nid)
                             $ _tag = " [!]" if _has_curse_here else ""
-                            textbutton "→ {}: {}{}".format(nid, ndata["name"], _tag):
-                                style ("hud_btn_danger" if _has_curse_here else "hud_btn_pill")
+                            $ _nav_prefix = "★ " if _is_nav_next else "→ "
+                            textbutton "{}{}: {}{}".format(_nav_prefix, nid, ndata["name"], _tag):
+                                style ("hud_btn_danger" if (_has_curse_here and not _is_nav_next) else "hud_btn_pill")
                                 substitute False
                                 action Return(("move_place", nid))
                                 padding (12, 8)
                                 xfill True
+                                idle_background (Frame("gui/custom/btn_nav_selected.png", Borders(12, 10, 12, 10)) if _is_nav_next else None)
+                                hover_background (Frame("gui/custom/btn_nav_hover.png", Borders(12, 10, 12, 10)) if _is_nav_next else None)
                                 text_size 15
+                                text_bold _is_nav_next
+                                text_color ("#7dd3fc" if _is_nav_next else None)
             else:
                 viewport:
                     scrollbars "vertical"
@@ -69,13 +77,19 @@ screen room_explore_hub(loc_id, roam_target=None):
                         $ _exits = ldata.get("exits", [])
                         for eid in _exits:
                             $ edata = PLACES[eid]
-                            textbutton "← Ra: {} ({})".format(edata["name"], eid):
+                            $ _is_nav_exit = bool(_nav and _nav["next_exit"] == eid)
+                            $ _exit_prefix = "★ ← Ra: " if _is_nav_exit else "← Ra: "
+                            textbutton "{}{} ({})".format(_exit_prefix, edata["name"], eid):
                                 style "hud_btn_pill"
                                 substitute False
                                 action Return(("exit_room", eid))
                                 padding (12, 8)
                                 xfill True
+                                idle_background (Frame("gui/custom/btn_nav_selected.png", Borders(12, 10, 12, 10)) if _is_nav_exit else None)
+                                hover_background (Frame("gui/custom/btn_nav_hover.png", Borders(12, 10, 12, 10)) if _is_nav_exit else None)
                                 text_size 15
+                                text_bold _is_nav_exit
+                                text_color ("#7dd3fc" if _is_nav_exit else None)
 
     ## Khung dưới bên phải: Vào phòng R / Hành động tại chỗ
     if _show_bottom:
@@ -113,54 +127,75 @@ screen room_explore_hub(loc_id, roam_target=None):
 
                         if is_place:
                             if loc_id == "PGATE":
-                                textbutton "Kiểm tra Cổng Chính":
-                                    style ("hud_btn_success" if (phase == "horror" and gate_unlocked) else "hud_btn_pill")
+                                $ _is_nav_gate = bool(_nav and _nav["highlight_room"] == "PGATE")
+                                textbutton ("★ Kiểm tra Cổng Chính" if _is_nav_gate else "Kiểm tra Cổng Chính"):
+                                    style ("hud_btn_success" if (phase == "horror" and gate_unlocked and not _is_nav_gate) else "hud_btn_pill")
+                                    substitute False
                                     action Return(("gate", None))
                                     padding (12, 8)
                                     xfill True
+                                    idle_background (Frame("gui/custom/btn_nav_selected.png", Borders(12, 10, 12, 10)) if _is_nav_gate else None)
+                                    hover_background (Frame("gui/custom/btn_nav_hover.png", Borders(12, 10, 12, 10)) if _is_nav_gate else None)
                                     text_size 15
+                                    text_bold _is_nav_gate
+                                    text_color ("#7dd3fc" if _is_nav_gate else None)
 
                             for rid in _here_rooms:
                                 $ rmeta = ROOMS[rid]
                                 $ rst = get_room_access_state(rid)
                                 $ rsubj = ROOM_TO_SUBJECT.get(rid)
+                                $ _is_nav_room = bool(_nav and _nav["highlight_room"] == rid)
+                                $ _r_prefix = "★ " if _is_nav_room else ""
                                 if rst == "curse":
-                                    textbutton "Giải Lời Nguyền ({}): {}".format(rid, SUBJECT_META[rsubj]["name"]):
+                                    textbutton "{}Giải Lời Nguyền ({}): {}".format(_r_prefix, rid, SUBJECT_META[rsubj]["name"]):
                                         style "hud_btn_danger"
                                         substitute False
                                         action Return(("curse", (rsubj, rid)))
                                         padding (12, 8)
                                         xfill True
+                                        idle_background (Frame("gui/custom/btn_nav_selected.png", Borders(12, 10, 12, 10)) if _is_nav_room else None)
+                                        hover_background (Frame("gui/custom/btn_nav_hover.png", Borders(12, 10, 12, 10)) if _is_nav_room else None)
                                         text_size 15
+                                        text_bold _is_nav_room
+                                        text_color ("#7dd3fc" if _is_nav_room else None)
                                 elif rst in ("unlocked", "door_only"):
                                     $ _door_tag = " [Xem cửa]" if rst == "door_only" else ""
-                                    textbutton "Vào {}: {}{}".format(rid, rmeta["name"], _door_tag):
+                                    textbutton "{}Vào {}: {}{}".format(_r_prefix, rid, rmeta["name"], _door_tag):
                                         style "hud_btn_pill"
                                         substitute False
                                         action Return(("enter_room", rid))
                                         padding (12, 8)
                                         xfill True
+                                        idle_background (Frame("gui/custom/btn_nav_selected.png", Borders(12, 10, 12, 10)) if _is_nav_room else None)
+                                        hover_background (Frame("gui/custom/btn_nav_hover.png", Borders(12, 10, 12, 10)) if _is_nav_room else None)
                                         text_size 15
-                                        text_color "#dcfce7"
+                                        text_bold _is_nav_room
+                                        text_color ("#7dd3fc" if _is_nav_room else "#dcfce7")
                                 elif rst == "locked_no_interior":
-                                    textbutton "{}: {} [Cửa đóng]".format(rid, rmeta["name"]):
+                                    textbutton "{}{}: {} [Cửa đóng]".format(_r_prefix, rid, rmeta["name"]):
                                         style "hud_btn_pill"
                                         substitute False
                                         action Return(("no_interior_msg", rid))
                                         padding (12, 8)
                                         xfill True
+                                        idle_background (Frame("gui/custom/btn_nav_selected.png", Borders(12, 10, 12, 10)) if _is_nav_room else None)
+                                        hover_background (Frame("gui/custom/btn_nav_hover.png", Borders(12, 10, 12, 10)) if _is_nav_room else None)
                                         text_size 15
-                                        text_color "#94a3b8"
+                                        text_bold _is_nav_room
+                                        text_color ("#7dd3fc" if _is_nav_room else "#94a3b8")
                                         text_hover_color "#cbd5e1"
                                 else:
-                                    textbutton "{}: {} [Khóa]".format(rid, rmeta["name"]):
+                                    textbutton "{}{}: {} [Khóa]".format(_r_prefix, rid, rmeta["name"]):
                                         style "hud_btn_pill"
                                         substitute False
                                         action Return(("locked_msg", rid))
                                         padding (12, 8)
                                         xfill True
+                                        idle_background (Frame("gui/custom/btn_nav_selected.png", Borders(12, 10, 12, 10)) if _is_nav_room else None)
+                                        hover_background (Frame("gui/custom/btn_nav_hover.png", Borders(12, 10, 12, 10)) if _is_nav_room else None)
                                         text_size 15
-                                        text_color "#64748b"
+                                        text_bold _is_nav_room
+                                        text_color ("#7dd3fc" if _is_nav_room else "#64748b")
                                         text_hover_color "#94a3b8"
                         else:
                             if loc_id == "R57":

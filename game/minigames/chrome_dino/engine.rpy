@@ -14,8 +14,12 @@ init python:
         JUMP_VEL = -780.0
         GRAVITY = 2350.0
 
-        def __init__(self, **kwargs):
+        def __init__(self, width=1060, height=320, ground_y=266, dino_x=86, **kwargs):
             super(ChromeDinoGame, self).__init__(**kwargs)
+            self.WIDTH = int(width)
+            self.HEIGHT = int(height)
+            self.GROUND_Y = int(ground_y)
+            self.DINO_X = int(dino_x)
             self.best_session_score = 0
             self.reset(start_immediately=False)
 
@@ -42,12 +46,15 @@ init python:
             self.obstacles = []
             self.spawn_cooldown = 0.65
             self.stars = [
-                (140, 52), (310, 88), (470, 44), (620, 74),
-                (790, 58), (920, 92), (1010, 40),
+                (sx, sy) for (sx, sy) in [
+                    (140, 52), (310, 88), (470, 44), (620, 74),
+                    (790, 58), (920, 92), (1010, 40),
+                ] if sx < self.WIDTH - 30
             ]
+            bump_count = max(10, self.WIDTH // 65)
             self.bumps = [
                 [i * 75 + random.randint(0, 35), random.choice([4, 8, 12]), random.choice([4, 8])]
-                for i in range(16)
+                for i in range(bump_count)
             ]
             if was_night:
                 renpy.restart_interaction()
@@ -223,7 +230,7 @@ init python:
                 for sx, sy in self.stars:
                     r.blit(renpy.render(Solid("#9ca3af", xysize=(3, 3)), 3, 3, 0, 0), (sx, sy))
                 moon_disp, mw, mh = self._get_sprite(theme, "moon")
-                r.blit(renpy.render(moon_disp, mw, mh, 0, 0), (830, 42))
+                r.blit(renpy.render(moon_disp, mw, mh, 0, 0), (max(120, self.WIDTH - 230), 42))
 
             # Đường mặt đất & sỏi
             r.blit(renpy.render(Solid(fg_col, xysize=(self.WIDTH, 2)), self.WIDTH, 2, 0, 0), (0, self.GROUND_Y))
@@ -269,21 +276,22 @@ init python:
 
             # Thông báo trạng thái
             if self.state == "idle":
-                hint_txt = Text("Nhấn SPACE / ↑ hoặc Click vào đây để bắt đầu!", size=20, color=muted_col, bold=True, substitute=False)
-                hr = renpy.render(hint_txt, 600, 32, 0, 0)
-                r.blit(hr, ((self.WIDTH - hr.width) // 2, 118))
+                _idle_msg = "Nhấn SPACE / ↑ hoặc chạm vào đây!" if self.WIDTH < 700 else "Nhấn SPACE / ↑ hoặc Click vào đây để bắt đầu!"
+                hint_txt = Text(_idle_msg, size=20, color=muted_col, bold=True, substitute=False)
+                hr = renpy.render(hint_txt, max(300, self.WIDTH - 40), 32, 0, 0)
+                r.blit(hr, ((self.WIDTH - hr.width) // 2, int(self.HEIGHT * 0.36)))
             elif self.state == "dead":
                 go_txt = Text("G A M E   O V E R", size=30, color=fg_col, bold=True, substitute=False)
-                gr = renpy.render(go_txt, 500, 40, 0, 0)
-                r.blit(gr, ((self.WIDTH - gr.width) // 2, 92))
+                gr = renpy.render(go_txt, max(300, self.WIDTH - 40), 40, 0, 0)
+                r.blit(gr, ((self.WIDTH - gr.width) // 2, int(self.HEIGHT * 0.28)))
 
                 re_btn = Frame(
                     Text("↻  Chơi lại (SPACE / Click)", size=22, color="#ffffff", bold=True, substitute=False),
                     background=Solid("#3b82f6"),
                     padding=(24, 10),
                 )
-                rr = renpy.render(re_btn, 400, 60, 0, 0)
-                r.blit(rr, ((self.WIDTH - rr.width) // 2, 148))
+                rr = renpy.render(re_btn, max(300, self.WIDTH - 40), 60, 0, 0)
+                r.blit(rr, ((self.WIDTH - rr.width) // 2, int(self.HEIGHT * 0.46)))
 
             if self.state == "running" or (self.state == "dead" and self.dead_time < 0.3):
                 renpy.redraw(self, 0)
