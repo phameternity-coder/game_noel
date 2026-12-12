@@ -31,18 +31,25 @@ screen room_explore_hub(loc_id, roam_target=None):
 
             text "{} ({})".format(ldata["name"], loc_id) font FONT_DISPLAY_FALLBACK size 23 color ("#ff6b78" if _is_horror else "#f2c96b") substitute False
 
+            if _is_horror:
+                frame:
+                    style "hud_card_horror"
+                    padding (10, 5)
+                    xfill True
+                    text "{}: [{}][{}][{}][{}]  ·  {}: {}/8".format(__("Mã cổng"), gate_digits[0], gate_digits[1], gate_digits[2], gate_digits[3], __("Phụ"), count_electives_solved()) font FONT_MONO_BOLD size 13 color "#ffe49e" xalign 0.5 substitute False
+
             if is_place:
                 hbox:
                     xfill True
-                    text "DI CHUYỂN (+1p, -1% Độ no)" font FONT_MONO_BOLD size 15 color "#a8b2bd" yalign 0.5 substitute False
+                    text _("DI CHUYỂN (+1p, -1% Độ no)") font FONT_MONO_BOLD size 15 color "#a8b2bd" yalign 0.5
                     if len(ldata["connections"]) > 4:
-                        text "↓ Cuộn thêm" font FONT_MONO_BOLD size 14 color "#f2c96b" xalign 1.0 yalign 0.5 substitute False
+                        text _("↓ Cuộn thêm") font FONT_MONO_BOLD size 14 color "#f2c96b" xalign 1.0 yalign 0.5
             else:
                 hbox:
                     xfill True
-                    text "LỐI RA NGOÀI (0 phút)" font FONT_MONO_BOLD size 15 color "#a8b2bd" yalign 0.5 substitute False
+                    text _("LỐI RA NGOÀI (0 phút)") font FONT_MONO_BOLD size 15 color "#a8b2bd" yalign 0.5
                     if len(ldata.get("exits", [])) > 4:
-                        text "↓ Cuộn thêm" font FONT_MONO_BOLD size 14 color "#f2c96b" xalign 1.0 yalign 0.5 substitute False
+                        text _("↓ Cuộn thêm") font FONT_MONO_BOLD size 14 color "#f2c96b" xalign 1.0 yalign 0.5
 
             add Solid("#f4efe624") xsize 374 ysize 1
 
@@ -88,7 +95,7 @@ screen room_explore_hub(loc_id, roam_target=None):
                         for eid in _exits:
                             $ edata = PLACES[eid]
                             $ _is_nav_exit = bool(_nav and _nav["next_exit"] == eid)
-                            $ _exit_prefix = "★ ← Ra: " if _is_nav_exit else "← Ra: "
+                            $ _exit_prefix = __("★ ← Ra: ") if _is_nav_exit else __("← Ra: ")
                             textbutton "{}{} ({})".format(_exit_prefix, edata["name"], eid):
                                 style ("hud_btn_nav_target" if _is_nav_exit else "hud_btn_pill")
                                 substitute False
@@ -118,9 +125,9 @@ screen room_explore_hub(loc_id, roam_target=None):
                     xfill True
 
                     if is_place:
-                        text ("CÁC PHÒNG TẠI ĐÂY" if _here_rooms else "HÀNH ĐỘNG TẠI ĐÂY") font FONT_MONO_BOLD size 15 kerning 1 color "#a8b2bd" substitute False
+                        text (__("CÁC PHÒNG TẠI ĐÂY") if _here_rooms else __("HÀNH ĐỘNG TẠI ĐÂY")) font FONT_MONO_BOLD size 15 kerning 1 color "#a8b2bd" substitute False
                     else:
-                        text "TRONG PHÒNG" font FONT_MONO_BOLD size 15 kerning 1 color "#a8b2bd" substitute False
+                        text _("TRONG PHÒNG") font FONT_MONO_BOLD size 15 kerning 1 color "#a8b2bd"
 
                     add Solid("#f4efe624") xsize 374 ysize 1
 
@@ -140,7 +147,7 @@ screen room_explore_hub(loc_id, roam_target=None):
                             if is_place:
                                 if loc_id == "PGATE":
                                     $ _is_nav_gate = bool(_nav and _nav["highlight_room"] == "PGATE")
-                                    textbutton ("★ Kiểm tra Cổng Chính" if _is_nav_gate else "Kiểm tra Cổng Chính"):
+                                    textbutton (__("★ Kiểm tra Cổng Chính") if _is_nav_gate else __("Kiểm tra Cổng Chính")):
                                         style ("hud_btn_nav_target" if _is_nav_gate else ("hud_btn_success" if (phase == "horror" and gate_unlocked) else "hud_btn_pill"))
                                         substitute False
                                         action Return(("gate", None))
@@ -156,7 +163,9 @@ screen room_explore_hub(loc_id, roam_target=None):
                                     $ _is_nav_room = bool(_nav and _nav["highlight_room"] == rid)
                                     $ _r_prefix = "★ " if _is_nav_room else ""
                                     if rst == "curse":
-                                        textbutton "{}Giải Lời Nguyền ({}): {}".format(_r_prefix, rid, SUBJECT_META[rsubj]["name"]):
+                                        $ _is_mand_c = rsubj in MANDATORY_SUBJECTS
+                                        $ _c_lbl = "★ {} ({}): {}".format(__("Môn chính"), rid, __(SUBJECT_META[rsubj]["name"])) if _is_mand_c else "{} ({}): {}".format(__("Giải Lời Nguyền"), rid, __(SUBJECT_META[rsubj]["name"]))
+                                        textbutton _c_lbl:
                                             style ("hud_btn_nav_target" if _is_nav_room else "hud_btn_danger")
                                             substitute False
                                             action Return(("curse", (rsubj, rid)))
@@ -164,9 +173,11 @@ screen room_explore_hub(loc_id, roam_target=None):
                                             yminimum 48
                                             xfill True
                                             text_size 23
+                                            if _is_mand_c and not _is_nav_room:
+                                                text_color "#ffe49e"
                                     elif rst in ("unlocked", "door_only"):
-                                        $ _door_tag = " [Xem cửa]" if rst == "door_only" else ""
-                                        textbutton "{}Vào {}: {}{}".format(_r_prefix, rid, rmeta["name"], _door_tag):
+                                        $ _door_tag = __(" [Xem cửa]") if rst == "door_only" else ""
+                                        textbutton "{}{} {}: {}{}".format(_r_prefix, __("Vào"), rid, rmeta["name"], _door_tag):
                                             style ("hud_btn_nav_target" if _is_nav_room else "hud_btn_pill")
                                             substitute False
                                             action Return(("enter_room", rid))
@@ -176,7 +187,7 @@ screen room_explore_hub(loc_id, roam_target=None):
                                             text_size 23
                                             text_color ("#7dd3fc" if _is_nav_room else "#dcfce7")
                                     elif rst == "locked_no_interior":
-                                        textbutton "{}{}: {} [Cửa đóng]".format(_r_prefix, rid, rmeta["name"]):
+                                        textbutton "{}{}: {} [{}]".format(_r_prefix, rid, rmeta["name"], __("Cửa đóng")):
                                             style ("hud_btn_nav_target" if _is_nav_room else "hud_btn_pill")
                                             substitute False
                                             action Return(("no_interior_msg", rid))
@@ -187,7 +198,7 @@ screen room_explore_hub(loc_id, roam_target=None):
                                             text_color ("#7dd3fc" if _is_nav_room else "#94a3b8")
                                             text_hover_color "#cbd5e1"
                                     else:
-                                        textbutton "{}{}: {} [Khóa]".format(_r_prefix, rid, rmeta["name"]):
+                                        textbutton "{}{}: {} [{}]".format(_r_prefix, rid, rmeta["name"], __("Khóa")):
                                             style ("hud_btn_nav_target" if _is_nav_room else "hud_btn_pill")
                                             substitute False
                                             action Return(("locked_msg", rid))
@@ -199,7 +210,7 @@ screen room_explore_hub(loc_id, roam_target=None):
                                             text_hover_color "#94a3b8"
                             else:
                                 if loc_id == "R57":
-                                    textbutton "Đổi góc nhìn ({})".format("Góc 1" if stem_view == "R57_1" else "Góc 2 — Cây thông"):
+                                    textbutton "{} ({})".format(__("Đổi góc nhìn"), __("Góc 1") if stem_view == "R57_1" else __("Góc 2 — Cây thông")):
                                         style "hud_btn_pill"
                                         substitute False
                                         action Return(("toggle_stem", None))
@@ -209,7 +220,7 @@ screen room_explore_hub(loc_id, roam_target=None):
                                         text_size 23
 
                                 if loc_id == "R54":
-                                    textbutton "Kiểm tra Cổng Phụ":
+                                    textbutton _("Kiểm tra Cổng Phụ"):
                                         style "hud_btn_pill"
                                         action Return(("loot", loc_id))
                                         padding (14, 11)
@@ -217,7 +228,7 @@ screen room_explore_hub(loc_id, roam_target=None):
                                         xfill True
                                         text_size 23
                                 elif loc_id in LOOTABLE_ROOMS and loc_id not in looted_spots:
-                                    textbutton "Lục tìm vật phẩm (+5 phút)":
+                                    textbutton _("Lục tìm vật phẩm (+5 phút)"):
                                         style "hud_btn_pill"
                                         action Return(("loot", loc_id))
                                         padding (14, 11)
@@ -229,16 +240,16 @@ screen room_explore_hub(loc_id, roam_target=None):
                                         style "hud_card_active"
                                         padding (14, 12)
                                         xfill True
-                                        text "Bạn đã kiểm tra kỹ phòng này rồi." font FONT_HAND_FALLBACK size 21 color "#86efac" xalign 0.5 text_align 0.5 substitute False
+                                        text _("Bạn đã kiểm tra kỹ phòng này rồi.") font FONT_HAND_FALLBACK size 21 color "#86efac" xalign 0.5 text_align 0.5
                                 else:
                                     frame:
                                         style "hud_card_locked"
                                         padding (14, 12)
                                         xfill True
-                                        text "Trong phòng chỉ có bàn ghế trống, không có gì đặc biệt." font FONT_HAND_FALLBACK size 21 color "#a8b2bd" xalign 0.5 text_align 0.5 substitute False
+                                        text _("Trong phòng chỉ có bàn ghế trống, không có gì đặc biệt.") font FONT_HAND_FALLBACK size 21 color "#a8b2bd" xalign 0.5 text_align 0.5
 
                 if roam_target is not None:
-                    textbutton "Về Phòng STEM":
+                    textbutton _("Về Phòng STEM"):
                         style "hud_btn_success"
                         action Return(("end_roam", None))
                         xfill True

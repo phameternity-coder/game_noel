@@ -73,7 +73,7 @@ label intro_morning:
         mc "Xời, chuyện đồn nhảm thôi mà. Tao làm nhanh rồi ngủ một giấc là sáng mai thi luôn."
         ban "Ừ, giữ sức đấy. Cầm lấy mấy viên kẹo này ăn cho đỡ tụt đường huyết."
         python:
-            renpy.notify("Bạn nhận được 5 viên kẹo từ bạn cùng bàn!")
+            renpy.notify(__("Bạn nhận được 5 viên kẹo từ bạn cùng bàn!"))
         hide friend serious with dissolve
 
     ## Chuyển cảnh sang 17h00 chiều tại PT10 rồi tự đi bộ lên R57
@@ -92,12 +92,16 @@ label intro_morning:
     "17:00 — Cả ngôi trường đã vắng lặng không một bóng người. Hoàng hôn cam vàng rọi qua dãy sân bóng chuyền dẫn lên Khu Phòng Bộ Môn."
     mc "Thôi, tranh thủ đi thẳng lên Phòng STEM dọn dẹp sớm cho xong vậy."
 
-    sys "HƯỚNG DẪN NHANH:"
-    sys "• Phím tắt thoại: [[Z] hoặc Click để đọc tiếp | [[Tab] tua nhanh | [[C] xem lịch sử thoại | [[Esc] Mở menu"
-    sys "• Stress Meter là độ stress của bạn, hãy cố giữ nó dưới 100%%"
-    sys "• Hunger Meter là độ no của bạn, hãy cố giữ nó trên 0%%"
-    sys "• Bạn có thể mở Túi đồ để xem vật phẩm hiện có hoặc bấm Hít thở ở thanh trên bất cứ lúc nào (mỗi lần hít thở tương ứng 10p)."
-    sys "• Cố gắng hoàn thành các việc trực nhật trước 00:00!"
+    $ _sys_tip0 = __("HƯỚNG DẪN NHANH:")
+    $ _sys_tip1 = __("• Đọc tiếp: Bấm chuột trái (hoặc Z / Enter). Nhấn C mở lịch sử thoại, Esc mở Menu.")
+    $ _sys_tip2 = __("• Giữ Căng thẳng dưới 100% và Độ no trên 0% để không gục ngã giữa đêm.")
+    $ _sys_tip3 = __("• Mở Balo ở góc phải để dùng đồ ăn thức uống, hoặc bấm Hít thở khi cần bình tĩnh lại (tốn 10 phút).")
+    $ _sys_tip4 = __("• Cố gắng hoàn thành mọi việc trực nhật trước 00:00!")
+    sys "[_sys_tip0]"
+    sys "[_sys_tip1]"
+    sys "[_sys_tip2]"
+    sys "[_sys_tip3]"
+    sys "[_sys_tip4]"
 
     ## Tự động đi lần lượt PT10 -> PT15 -> PT14 -> R57 như đang bước thật
     $ play_sfx_safe("foot_step")

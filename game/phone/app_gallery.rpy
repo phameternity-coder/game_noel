@@ -16,22 +16,48 @@ init python:
         {
             "id": "demo_school",
             "title": "Sân trường Quốc Học",
-            "category": "Ảnh đẹp",
+            "category": "Kỷ niệm",
             "caption": "Khoảnh khắc yên bình trước giờ trực nhật.",
             "image": "gui/main_menu.jpg",
         },
         {
             "id": "demo_map_note",
-            "title": "Ảnh chụp sơ đồ (Mẫu Hint)",
-            "category": "Hint",
-            "caption": "Thêm ảnh gợi ý hoặc ảnh hài hước vào danh sách PHONE_GALLERY_PHOTOS trong game/phone/app_gallery.rpy.",
+            "title": "Sơ đồ trường học",
+            "category": "Ghi chú",
+            "caption": "Sơ đồ các dãy phòng. Ký hiệu (!) đánh dấu nơi đang bị phong ấn.",
             "image": "images/ui/school_map.webp",
         },
+        {
+            "id": "noon_gate",
+            "title": "Cổng trường ban trưa",
+            "category": "Kỷ niệm",
+            "caption": "Nắng trưa gay gắt trước cổng trường — thật khác hẳn màn đêm lạnh lẽo.",
+            "image": "images/cg/gate_noon.webp",
+        },
+        {
+            "id": "stem_tree",
+            "title": "Cây thông phòng STEM",
+            "category": "Trực nhật",
+            "caption": "Đèn LED và ngôi sao trên đỉnh cây. Phía trên có thứ gì đó phản chiếu ánh sáng.",
+            "image": "images/bg/night/R57_after.webp",
+        },
     ]
+
+    PHONE_GALLERY_SECRET = {
+        "id": "midnight_0000",
+        "title": "Ảnh chụp lúc 00:00",
+        "category": "Bí mật",
+        "caption": "Bạn không nhớ mình đã bấm máy lúc nửa đêm. Ánh đèn trên cây trông khác hẳn.",
+        "image": "images/bg/horror/R57_2.webp",
+        "horror_tint": True,
+    }
 
 
 screen phone_app_gallery():
     default selected_photo_idx = None
+    $ _photos = list(PHONE_GALLERY_PHOTOS)
+    if ee_gallery_extra_unlocked(phase, cleaned_star, found_hidden_items, persistent.achievements):
+        $ _photos.append(PHONE_GALLERY_SECRET)
 
     vbox:
         spacing 10
@@ -42,9 +68,9 @@ screen phone_app_gallery():
         hbox:
             xfill True
             ysize 38
-            text "THƯ VIỆN ẢNH" font "fonts/Lora-Bold.ttf" size 23 color ("#ff8c99" if phase == "horror" else "#f3c969") bold True yalign 0.5 substitute False
+            text _("THƯ VIỆN ẢNH") font "fonts/Lora-Bold.ttf" size 23 color ("#ff8c99" if phase == "horror" else "#f3c969") bold True yalign 0.5
             if selected_photo_idx is not None:
-                textbutton "← Danh sách":
+                textbutton _("← Danh sách"):
                     style "hud_btn_pill"
                     action SetScreenVariable("selected_photo_idx", None)
                     xalign 1.0
@@ -52,9 +78,9 @@ screen phone_app_gallery():
                     padding (12, 6)
                     text_size 17
 
-        if selected_photo_idx is not None and 0 <= selected_photo_idx < len(PHONE_GALLERY_PHOTOS):
+        if selected_photo_idx is not None and 0 <= selected_photo_idx < len(_photos):
             ## Chế độ xem chi tiết 1 ảnh
-            $ _p = PHONE_GALLERY_PHOTOS[selected_photo_idx]
+            $ _p = _photos[selected_photo_idx]
             frame:
                 background "#0f172ae6"
                 xfill True
@@ -64,25 +90,32 @@ screen phone_app_gallery():
                 vbox:
                     spacing 10
                     xfill True
-                    text _p["title"] font FONT_HAND_FALLBACK size 22 color "#fef08a" bold True substitute False
-                    text "Thể loại: {}".format(_p["category"]) font FONT_MONO_BOLD size 15 color "#38bdf8" substitute False
+                    text __(_p["title"]) font FONT_HAND_FALLBACK size 22 color "#fef08a" bold True substitute False
+                    text "{}: {}".format(__("Thể loại"), __(_p["category"])) font FONT_MONO_BOLD size 15 color "#38bdf8" substitute False
 
-                    frame:
-                        background "#020617"
+                    fixed:
                         xsize 408
                         ysize 404
-                        padding (4, 4)
                         xalign 0.5
-                        if renpy.loadable(_p["image"]):
-                            add Transform(_p["image"], fit="contain", xysize=(400, 396)) xalign 0.5 yalign 0.5
-                        else:
-                            text "Chưa có file ảnh:\n{}".format(_p["image"]) font FONT_HAND_FALLBACK size 18 color "#94a3b8" xalign 0.5 yalign 0.5 text_align 0.5 substitute False
+                        frame:
+                            background "#020617"
+                            xsize 408
+                            ysize 404
+                            padding (4, 4)
+                            if renpy.loadable(_p["image"]):
+                                if _p.get("horror_tint"):
+                                    add Transform(_p["image"], fit="contain", xysize=(400, 396), matrixcolor=TintMatrix("#ff9aa6")) xalign 0.5 yalign 0.5
+                                else:
+                                    add Transform(_p["image"], fit="contain", xysize=(400, 396)) xalign 0.5 yalign 0.5
+                            else:
+                                text "?" font FONT_HAND_FALLBACK size 24 color "#94a3b8" xalign 0.5 yalign 0.5 substitute False
+                        add Transform("gui/custom/tape_strip.png", xysize=(78, 18)) xalign 0.5 ypos -6
 
-                    text _p["caption"] font FONT_HAND_FALLBACK size 19 color "#e2e8f0" substitute False
+                    text __(_p["caption"]) font FONT_HAND_FALLBACK size 19 color "#e2e8f0" substitute False
 
         else:
             ## Chế độ lưới thumbnail ảnh
-            text "Bấm vào ảnh để xem phóng to (kỷ niệm & gợi ý):" font FONT_HAND_FALLBACK size 18 color "#cbd5e1" substitute False
+            text _("Bấm vào ảnh để xem phóng to (kỷ niệm & gợi ý):") font FONT_HAND_FALLBACK size 18 color "#cbd5e1"
 
             viewport:
                 scrollbars "vertical"
@@ -98,7 +131,7 @@ screen phone_app_gallery():
                     spacing 10
                     xfill True
 
-                    for idx, item in enumerate(PHONE_GALLERY_PHOTOS):
+                    for idx, item in enumerate(_photos):
                         button:
                             style "hud_btn_pill"
                             xysize (206, 186)
@@ -108,14 +141,21 @@ screen phone_app_gallery():
                             vbox:
                                 spacing 6
                                 xfill True
-                                frame:
-                                    background "#020617"
+                                fixed:
                                     xsize 190
                                     ysize 114
-                                    padding (2, 2)
-                                    if renpy.loadable(item["image"]):
-                                        add Transform(item["image"], fit="cover", xysize=(186, 110)) xalign 0.5 yalign 0.5
-                                    else:
-                                        text "?" size 28 color "#64748b" xalign 0.5 yalign 0.5 substitute False
-                                text item["title"] font FONT_HAND_FALLBACK size 16 color "#f8fafc" bold True substitute False
-                                text item["category"] font FONT_MONO_FALLBACK size 14 color "#38bdf8" substitute False
+                                    frame:
+                                        background "#020617"
+                                        xsize 190
+                                        ysize 114
+                                        padding (2, 2)
+                                        if renpy.loadable(item["image"]):
+                                            if item.get("horror_tint"):
+                                                add Transform(item["image"], fit="cover", xysize=(186, 110), matrixcolor=TintMatrix("#ff9aa6")) xalign 0.5 yalign 0.5
+                                            else:
+                                                add Transform(item["image"], fit="cover", xysize=(186, 110)) xalign 0.5 yalign 0.5
+                                        else:
+                                            text "?" size 28 color "#64748b" xalign 0.5 yalign 0.5 substitute False
+                                    add Transform("gui/custom/tape_strip.png", xysize=(58, 14)) xalign 0.5 ypos -4
+                                text __(item["title"]) font FONT_HAND_FALLBACK size 16 color "#f8fafc" bold True substitute False
+                                text __(item["category"]) font FONT_MONO_FALLBACK size 14 color "#38bdf8" substitute False

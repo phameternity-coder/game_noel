@@ -145,8 +145,8 @@ screen pipe_piano_screen():
             spacing 18
             xalign 0.5
 
-            text "ĐÀN ỐNG NHỰA PHÒNG STEM" font FONT_DISPLAY_FALLBACK size 34 color "#f2c96b" xalign 0.5 substitute False
-            text "Bấm chuột vào từng ống để gõ  (hoặc nhấn phím 1 - 7)" font FONT_HAND_FALLBACK size 26 color "#a8b2bd" xalign 0.5 substitute False
+            text _("ĐÀN ỐNG NHỰA PHÒNG STEM") font FONT_DISPLAY_FALLBACK size 34 color "#f2c96b" xalign 0.5
+            text _("Bấm chuột vào từng ống để gõ  (hoặc nhấn phím 1 - 7)") font FONT_HAND_FALLBACK size 26 color "#a8b2bd" xalign 0.5
 
             fixed:
                 xsize 830
@@ -200,7 +200,7 @@ screen pipe_piano_screen():
                                         text note_name font FONT_MONO_BOLD size 21 color "#fef3c7" xalign 0.5 substitute False
                                         text "[{}]".format(idx) font FONT_MONO_FALLBACK size 15 color "#fde68a" xalign 0.5 substitute False
 
-            textbutton "Không chơi nữa":
+            textbutton _("Quay lại"):
                 style "hud_btn_pill"
                 action Return()
                 xalign 0.5

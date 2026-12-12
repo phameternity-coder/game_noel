@@ -59,7 +59,7 @@ screen chrome_dino_browser_screen():
                                 yalign 0.5
                                 xfill True
                                 add DINO_SPRITE_CACHE[("day", "favicon")][0] yalign 0.5
-                                text "Không có kết nối Internet" size 18 color "#202124" yalign 0.5 substitute False
+                                text _("Không có kết nối Internet") size 18 color "#202124" yalign 0.5
                                 textbutton "×":
                                     action Return(max(dino_game.best_session_score, dino_game.score))
                                     xalign 1.0
@@ -72,7 +72,7 @@ screen chrome_dino_browser_screen():
                                     text_hover_color "#202124"
 
                         textbutton "+":
-                            action Notify("Không thể mở tab mới khi mất kết nối Internet!")
+                            action Notify(__("Không thể mở tab mới khi mất kết nối Internet!"))
                             yalign 0.5
                             padding (12, 4)
                             background None
@@ -86,7 +86,7 @@ screen chrome_dino_browser_screen():
                         xalign 1.0
                         yalign 0.0
                         textbutton "—":
-                            action Notify("Đang thu nhỏ? Bấm ✕ để thoát trình duyệt nhé!")
+                            action Notify(__("Đang thu nhỏ? Bấm ✕ để thoát trình duyệt nhé!"))
                             xysize (56, 44)
                             background None
                             hover_background Solid("#cbd5e1")
@@ -163,9 +163,9 @@ screen chrome_dino_browser_screen():
                             yalign 0.5
                             text "⚠" size 18 color "#5f6368" substitute False
                             text "chrome://dino" size 18 color "#202124" substitute False
-                            text "(Không có kết nối Internet)" size 16 color "#80868b" yalign 0.5 substitute False
+                            text _(" (Không có kết nối Internet)") size 16 color "#80868b" yalign 0.5
 
-                    textbutton "Thoát trình duyệt":
+                    textbutton _("Thoát trình duyệt"):
                         action Return(max(dino_game.best_session_score, dino_game.score))
                         xsize 176
                         ysize 40
@@ -205,14 +205,14 @@ screen chrome_dino_browser_screen():
                         xsize 760
                         xpos 10
 
-                        text "Không có kết nối Internet" size 32 color page_fg bold True substitute False
-                        text "Hãy thử:" size 20 color page_sub substitute False
+                        text _("Không có kết nối Internet") size 32 color page_fg bold True
+                        text _("Hãy thử:") size 20 color page_sub
                         vbox:
                             spacing 6
                             xpos 24
-                            text "• Kiểm tra lại cáp mạng, modem và bộ định tuyến" size 19 color page_sub substitute False
-                            text "• Kết nối lại với Wi-Fi" size 19 color page_sub substitute False
-                            text "• Nhấn SPACE / ↑ / Click chuột để nhảy, giữ ↓ để cúi né chim" size 19 color page_sub substitute False
+                            text _("• Kiểm tra lại cáp mạng, modem và bộ định tuyến") size 19 color page_sub
+                            text _("• Kết nối lại với Wi-Fi") size 19 color page_sub
+                            text _("• Nhấn SPACE / ↑ / Click chuột để nhảy, giữ ↓ để cúi né chim") size 19 color page_sub
 
                         text "ERR_INTERNET_DISCONNECTED" size 15 color page_sub substitute False
 
@@ -225,14 +225,14 @@ screen chrome_dino_browser_screen():
                         padding (18, 12)
                         hbox:
                             xfill True
-                            text "Mẹo: SPACE / ↑ / Click = Nhảy  |  ↓ = Cúi (hoặc hạ nhanh)  |  Kỷ lục: [persistent.dino_high_score] điểm" size 18 color page_sub yalign 0.5
-                            text "Bấm ✕ hoặc ESC để thoát" size 18 color page_sub xalign 1.0 yalign 0.5 substitute False
+                            text "{}  |  {}  |  {}: [persistent.dino_high_score] {}".format(__("SPACE / ↑ / Click = Nhảy"), __("↓ = Cúi (hoặc hạ nhanh)"), __("Kỷ lục"), __("điểm")) size 18 color page_sub yalign 0.5
+                            text _("Bấm ✕ hoặc ESC để thoát") size 18 color page_sub xalign 1.0 yalign 0.5
 
                     if renpy.variant("touch"):
                         hbox:
                             spacing 24
                             xalign 0.5
-                            textbutton "Nhảy":
+                            textbutton _("Nhảy"):
                                 action Function(dino_game.press_jump)
                                 padding (36, 10)
                                 background Solid("#3b82f6")
@@ -240,7 +240,7 @@ screen chrome_dino_browser_screen():
                                 text_size 22
                                 text_color "#ffffff"
                                 text_bold True
-                            textbutton ("Đang cúi (Chạm để đứng)" if dino_game.ducking else "Cúi né chim"):
+                            textbutton (__("Đang cúi (Chạm để đứng)") if dino_game.ducking else __("Cúi né chim")):
                                 action Function(dino_game.set_duck, not dino_game.ducking)
                                 padding (36, 10)
                                 background Solid("#f59e0b" if dino_game.ducking else "#475569")

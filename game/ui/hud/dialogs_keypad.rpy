@@ -8,8 +8,8 @@ screen gate_keypad_screen():
 
     key "K_ESCAPE" action Return(False)
     key "K_BACKSPACE" action SetScreenVariable("code", code[:-1])
-    key "K_RETURN" action If(code == "2512", Return(True), [Notify("Sai mã số! Kiểm tra lại mã ở thanh HUD."), SetScreenVariable("code", "")])
-    key "K_KP_ENTER" action If(code == "2512", Return(True), [Notify("Sai mã số! Kiểm tra lại mã ở thanh HUD."), SetScreenVariable("code", "")])
+    key "K_RETURN" action If(code == "2512", Return(True), [Notify(__("Sai mật mã! Kiểm tra lại 4 chữ số trên màn hình.")), SetScreenVariable("code", "")])
+    key "K_KP_ENTER" action If(code == "2512", Return(True), [Notify(__("Sai mật mã! Kiểm tra lại 4 chữ số trên màn hình.")), SetScreenVariable("code", "")])
     for _kd in ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]:
         key "K_{}".format(_kd) action If(len(code) < 4, SetScreenVariable("code", code + _kd))
         key "K_KP{}".format(_kd) action If(len(code) < 4, SetScreenVariable("code", code + _kd))
@@ -28,8 +28,8 @@ screen gate_keypad_screen():
             spacing 16
             xalign 0.5
 
-            text "KHÓA CỔNG CHÍNH" font FONT_DISPLAY_FALLBACK size 32 color "#ff6b78" xalign 0.5 substitute False
-            text "Bấm các số bên dưới (hoặc gõ bàn phím) để nhập mã 4 chữ số" font FONT_HAND_FALLBACK size 24 color "#a8b2bd" xalign 0.5 substitute False
+            text _("KHÓA CỔNG CHÍNH") font FONT_DISPLAY_FALLBACK size 32 color "#ff6b78" xalign 0.5
+            text _("Bấm các số bên dưới (hoặc gõ bàn phím) để nhập mã 4 chữ số") font FONT_HAND_FALLBACK size 24 color "#a8b2bd" xalign 0.5
 
             $ padded = (code + "••••")[:4]
             hbox:
@@ -51,7 +51,7 @@ screen gate_keypad_screen():
                     textbutton d:
                         style "hud_keypad_btn"
                         action If(len(code) < 4, SetScreenVariable("code", code + d))
-                textbutton "Xóa":
+                textbutton _("Xóa"):
                     style "hud_btn_danger"
                     action SetScreenVariable("code", code[:-1])
                     xysize (132, 74)
@@ -64,13 +64,13 @@ screen gate_keypad_screen():
                     action If(len(code) < 4, SetScreenVariable("code", code + "0"))
                 textbutton "OK":
                     style "hud_btn_success"
-                    action If(code == "2512", Return(True), [Notify("Sai mã số! Kiểm tra lại mã ở thanh HUD."), SetScreenVariable("code", "")])
+                    action If(code == "2512", Return(True), [Notify(__("Sai mật mã! Kiểm tra lại 4 chữ số trên màn hình.")), SetScreenVariable("code", "")])
                     xysize (132, 74)
                     text_size 27
                     text_xalign 0.5
                     text_yalign 0.5
 
-            textbutton "Quay lại (Esc)":
+            textbutton _("Quay lại (Esc)"):
                 style "hud_btn_pill"
                 action Return(False)
                 xalign 0.5
@@ -97,11 +97,11 @@ screen breathe_dialog_screen(line_text):
             window:
                 style "namebox"
                 background Frame(ui_namebox_bg(phase, persistent.reduce_motion), Borders(22, 12, 20, 12))
-                text "Bạn" style "say_label" color "#90e0ef" substitute False
+                text _("Bạn") style "say_label" color "#90e0ef"
 
-            text line_text style "say_dialogue" substitute False
+            text __(line_text) style "say_dialogue" substitute False
 
-            text "[Click hoặc bấm Space/Z để tiếp tục]" font FONT_MONO_FALLBACK size 20 color "#a8b2bd" xpos 1684 xanchor 1.0 ypos 192 substitute False
+            text _("(Click hoặc bấm Space / Z để tiếp tục)") font FONT_MONO_FALLBACK size 20 color "#a8b2bd" xpos 1684 xanchor 1.0 ypos 192
 
 
 screen stage_prompt_screen(prompt_fmt, choices, target_minutes):

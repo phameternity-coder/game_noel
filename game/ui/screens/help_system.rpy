@@ -91,14 +91,14 @@ screen mouse_help():
 
 screen gamepad_help():
 
-    use help_row(_("Right Trigger\nA/Bottom Button"), _("Advances dialogue and activates the interface."))
-    use help_row(_("Left Trigger\nLeft Shoulder"), _("Rolls back to earlier dialogue."))
-    use help_row(_("Right Shoulder"), _("Rolls forward to later dialogue."))
-    use help_row(_("D-Pad, Sticks"), _("Navigate the interface."))
-    use help_row(_("Start, Guide, B/Right Button"), _("Accesses the game menu."))
-    use help_row(_("Y/Top Button"), _("Hides the user interface."))
+    use help_row(_("Nút cò phải / A / Nút dưới"), _("Đọc lời thoại tiếp theo hoặc chọn nút."))
+    use help_row(_("Nút cò trái / Nút vai trái"), _("Quay lại lời thoại trước đó."))
+    use help_row(_("Nút vai phải"), _("Đi tiếp tới lời thoại sau."))
+    use help_row(_("Phím điều hướng / Cần gạt"), _("Di chuyển qua các nút trên giao diện."))
+    use help_row(_("Start / B / Nút phải"), _("Mở menu trò chơi."))
+    use help_row(_("Y / Nút trên"), _("Ẩn / hiện giao diện."))
 
-    textbutton _("Calibrate") action GamepadCalibrate()
+    textbutton _("Hiệu chỉnh tay cầm") action GamepadCalibrate()
 
 
 style help_button is gui_button

@@ -165,6 +165,7 @@ style return_button:
 screen about():
 
     tag menu
+    on "hide" action Function(ee_reset_peek, "about")
 
     use game_menu(_("Thông tin"), scroll="viewport"):
 
@@ -189,7 +190,22 @@ screen about():
                         text "[gui.about!t]" font FONT_HAND_FALLBACK size 30 color "#f7f4ee" line_spacing 6
 
                     null height 4
-                    text _("Ghi chú lề vở: Z/X lật trang · C sổ thoại · Ngôi sao sạch bụi phản chiếu sự thật.") font FONT_MONO_FALLBACK size 19 color "#94a3b8"
+                    hbox:
+                        xfill True
+                        text _("Ghi chú lề vở: Z/X lật trang · C sổ thoại · Ngôi sao sạch bụi phản chiếu sự thật.") font FONT_MONO_FALLBACK size 19 color "#94a3b8" yalign 0.5
+                        textbutton _("// Gấp góc"):
+                            xalign 1.0
+                            yalign 0.5
+                            padding (10, 4)
+                            idle_background Frame("gui/custom/btn_sharp_idle.png", Borders(8, 6, 8, 6))
+                            hover_background Frame("gui/custom/btn_sharp_hover.png", Borders(8, 6, 8, 6))
+                            action Function(ee_toggle_peek, "about")
+                            text_font FONT_MONO_BOLD
+                            text_size 15
+                            text_idle_color "#f2c96b"
+                            text_hover_color "#ffffff"
+                    if ee_is_peek("about"):
+                        text ee_about_peek_note(persistent.achievements) font FONT_HAND_FALLBACK size 22 color "#ff9aa6" substitute False
 
             frame:
                 background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
@@ -269,7 +285,12 @@ screen file_slots(title):
                         has vbox
                         spacing 2
 
-                        add FileScreenshot(slot) xalign 0.5
+                        fixed:
+                            xsize 384
+                            ysize 216
+                            xalign 0.5
+                            add FileScreenshot(slot) xalign 0.5 yalign 0.5
+                            add "gui/custom/tape_strip.png" xalign 0.5 ypos -8
 
                         null height 1
 
@@ -319,6 +340,9 @@ screen file_slots(title):
                         textbutton _("Đồng bộ về"):
                             action DownloadSync()
                             xalign 0.5
+                $ _save_footer = ee_save_footer_note(phase, stress)
+                if _save_footer:
+                    text _save_footer font FONT_MONO_FALLBACK size 18 color "#ff8c99" xalign 0.5 substitute False
 
 
 style page_label is gui_label

@@ -4,7 +4,7 @@ import random
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 GUI_DIR = ROOT / "game" / "gui"
@@ -538,6 +538,146 @@ def _generate_stock_gui_chrome():
             hs_th.save(folder / f"horizontal_{prefix}_thumb.png")
 
 
+def _make_folded_box(
+    w,
+    h,
+    top_hex,
+    bot_hex,
+    border_hex,
+    fold_fill_hex,
+    fold_edge_hex,
+    inner_border_hex=None,
+    left_bar_hex=None,
+    seed=0,
+    jitter=0.9,
+    border_w=2.4,
+    inner_w=1.2,
+    inset=6,
+    inner_inset=12,
+    fold_sz=28,
+    scale=4,
+):
+    """Vẽ hộp 0px phong cách giấy gập góc trên-phải (dog-ear corner)."""
+    base = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    fill_w = max(2, w - inset * 2)
+    fill_h = max(2, h - inset * 2)
+    fill_img = _textured_fill(fill_w, fill_h, top_hex, bot_hex, grain=3.5, seed=seed)
+    mask = Image.new("L", (fill_w, fill_h), 255)
+    md = ImageDraw.Draw(mask)
+    md.polygon([(fill_w - fold_sz, 0), (fill_w, 0), (fill_w, fold_sz)], fill=0)
+    fill_img.putalpha(ImageChops.multiply(fill_img.split()[3], mask))
+    base.alpha_composite(fill_img, (inset, inset))
+
+    sw, sh = w * scale, h * scale
+    ov = Image.new("RGBA", (sw, sh), (0, 0, 0, 0))
+    od = ImageDraw.Draw(ov)
+
+    bx0, by0 = inset * scale, inset * scale
+    bx1, by1 = (w - 1 - inset) * scale, (h - 1 - inset) * scale
+    fsz = fold_sz * scale
+    col = _hex_to_rgba(border_hex)
+    w_px = border_w * scale
+
+    _sketch_line(od, (bx0, by0), (bx1 - fsz, by0), col, w_px, seed=seed * 31 + 1, jitter=jitter * scale, seg_len=24.0 * scale)
+    _sketch_line(od, (bx1, by0 + fsz), (bx1, by1), col, w_px, seed=seed * 31 + 2, jitter=jitter * scale, seg_len=24.0 * scale)
+    _sketch_line(od, (bx1, by1), (bx0, by1), col, w_px, seed=seed * 31 + 3, jitter=jitter * scale, seg_len=24.0 * scale)
+    _sketch_line(od, (bx0, by1), (bx0, by0), col, w_px, seed=seed * 31 + 4, jitter=jitter * scale, seg_len=24.0 * scale)
+
+    if inner_border_hex and w > inner_inset * 2 + 12 and h > inner_inset * 2 + 12:
+        ix0, iy0 = inner_inset * scale, inner_inset * scale
+        ix1, iy1 = (w - 1 - inner_inset) * scale, (h - 1 - inner_inset) * scale
+        ifsz = max(8 * scale, fsz - (inner_inset - inset) * scale)
+        icol = _hex_to_rgba(inner_border_hex)
+        iw_px = inner_w * scale
+        _sketch_line(od, (ix0, iy0), (ix1 - ifsz, iy0), icol, iw_px, seed=seed * 53 + 1, jitter=(jitter * 0.7) * scale, seg_len=24.0 * scale)
+        _sketch_line(od, (ix1, iy0 + ifsz), (ix1, iy1), icol, iw_px, seed=seed * 53 + 2, jitter=(jitter * 0.7) * scale, seg_len=24.0 * scale)
+        _sketch_line(od, (ix1, iy1), (ix0, iy1), icol, iw_px, seed=seed * 53 + 3, jitter=(jitter * 0.7) * scale, seg_len=24.0 * scale)
+        _sketch_line(od, (ix0, iy1), (ix0, iy0), icol, iw_px, seed=seed * 53 + 4, jitter=(jitter * 0.7) * scale, seg_len=24.0 * scale)
+
+    if left_bar_hex:
+        bar_pad = (inner_inset + 4) * scale
+        lx = (inner_inset + 4) * scale
+        _sketch_line(od, (lx, bar_pad), (lx, sh - 1 - bar_pad), _hex_to_rgba(left_bar_hex), 3.2 * scale, seed=seed * 71 + 11, jitter=0.45 * scale, overshoot=0.0, seg_len=14.0 * scale)
+
+    # Folded dog-ear flap
+    fx0, fy0 = bx1 - fsz, by0
+    fx1, fy1 = bx1, by0 + fsz
+    flap_pts = [(fx0, fy0), (fx0, fy1), (fx1, fy1)]
+    od.polygon(flap_pts, fill=_hex_to_rgba(fold_fill_hex))
+    fcol = _hex_to_rgba(fold_edge_hex)
+    _sketch_line(od, (fx0, fy0), (fx1, fy1), col, w_px, seed=seed * 97 + 1, jitter=(jitter * 0.55) * scale, overshoot=0.5 * scale, seg_len=16.0 * scale)
+    _sketch_line(od, (fx0, fy0), (fx0, fy1), fcol, max(1.4, border_w * 0.8) * scale, seed=seed * 97 + 2, jitter=(jitter * 0.45) * scale, overshoot=0.0, seg_len=14.0 * scale)
+    _sketch_line(od, (fx0, fy1), (fx1, fy1), fcol, max(1.4, border_w * 0.8) * scale, seed=seed * 97 + 3, jitter=(jitter * 0.45) * scale, overshoot=0.0, seg_len=14.0 * scale)
+
+    ov_ds = ov.resize((w, h), Image.Resampling.LANCZOS)
+    return Image.alpha_composite(base, ov_ds)
+
+
+def _make_tape_and_stamps(scale=4):
+    # Translucent torn masking tape (96x22)
+    tw, th = 96, 22
+    rng = random.Random(1401)
+    tape = Image.new("RGBA", (tw * scale, th * scale), (0, 0, 0, 0))
+    td = ImageDraw.Draw(tape)
+    pts = []
+    for i in range(6):
+        pts.append((rng.uniform(2, 6) * scale, (i * 4.0) * scale))
+    pts.append((tw * scale - rng.uniform(2, 6) * scale, th * scale))
+    for i in range(5, -1, -1):
+        pts.append((tw * scale - rng.uniform(2, 6) * scale, (i * 4.0) * scale))
+    td.polygon(pts, fill=_hex_to_rgba("#e7dec8aa"))
+    _sketch_line(td, (4 * scale, 2 * scale), ((tw - 4) * scale, 2 * scale), _hex_to_rgba("#fff6e044"), 1.2 * scale, seed=1402, jitter=0.35 * scale, overshoot=0.0)
+    _sketch_line(td, (4 * scale, (th - 2) * scale), ((tw - 4) * scale, (th - 2) * scale), _hex_to_rgba("#00000033"), 1.2 * scale, seed=1403, jitter=0.35 * scale, overshoot=0.0)
+    tape.resize((tw, th), Image.Resampling.LANCZOS).save(CUSTOM_DIR / "tape_strip.png")
+
+    # 0px Rectangular Ink Stamp Seals (180x56)
+    for name, bd_c, bg_c in (
+        ("stamp_seal_green.png", "#4ade80", "#0b2418e8"),
+        ("stamp_seal_red.png", "#ff5c6a", "#26080ee8"),
+        ("stamp_seal_gold.png", "#f2c96b", "#241b09e8"),
+    ):
+        _sketch_box(180, 56, bg_c, bg_c, bd_c, inner_border_hex=bd_c, seed=1500 + hash(name) % 50, jitter=0.55, border_w=2.2, inner_w=1.0, inset=4, inner_inset=8, overshoot=1.6, grain=3.5).save(CUSTOM_DIR / name)
+
+    # Diegetic Phone Signal & Battery & Compass Icons (4x supersampled)
+    # Signal OK (24x18) & None
+    for ok in (True, False):
+        im = Image.new("RGBA", (24 * scale, 18 * scale), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        for bi, bh in enumerate((4, 7, 10, 14)):
+            bx = (2 + bi * 5) * scale
+            by = (16 - bh) * scale
+            col = _hex_to_rgba("#86efac" if ok else "#47556999")
+            d.rectangle((bx, by, bx + 3 * scale, 16 * scale), fill=col)
+        if not ok:
+            _sketch_line(d, (14 * scale, 3 * scale), (22 * scale, 11 * scale), _hex_to_rgba("#ef4444"), 2.0 * scale, seed=1601, jitter=0.2 * scale, overshoot=0.0)
+            _sketch_line(d, (22 * scale, 3 * scale), (14 * scale, 11 * scale), _hex_to_rgba("#ef4444"), 2.0 * scale, seed=1602, jitter=0.2 * scale, overshoot=0.0)
+        im.resize((24, 18), Image.Resampling.LANCZOS).save(CUSTOM_DIR / ("phone_sig_ok.png" if ok else "phone_sig_none.png"))
+
+    # Battery icons (28x16)
+    for bname, pct, bcol in (
+        ("phone_bat_full.png", 0.85, "#86efac"),
+        ("phone_bat_mid.png", 0.45, "#f2c96b"),
+        ("phone_bat_low.png", 0.18, "#f97316"),
+        ("phone_bat_zero.png", 0.05, "#ef4444"),
+    ):
+        im = Image.new("RGBA", (28 * scale, 16 * scale), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        d.rectangle((2 * scale, 2 * scale, 23 * scale, 13 * scale), outline=_hex_to_rgba("#cbd5e1"), width=max(2, int(1.6 * scale)))
+        d.rectangle((24 * scale, 5 * scale, 26 * scale, 10 * scale), fill=_hex_to_rgba("#cbd5e1"))
+        fw = max(2 * scale, int(17 * scale * pct))
+        d.rectangle((4 * scale, 4 * scale, 4 * scale + fw, 11 * scale), fill=_hex_to_rgba(bcol))
+        im.resize((28, 16), Image.Resampling.LANCZOS).save(CUSTOM_DIR / bname)
+
+    # Compass Icon for Map (32x32)
+    im = Image.new("RGBA", (32 * scale, 32 * scale), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    _sketch_rect_stroke(d, (3 * scale, 3 * scale, 28 * scale, 28 * scale), _hex_to_rgba("#f2c96b"), 1.6 * scale, seed=1700, jitter=0.35 * scale, overshoot=1.0 * scale)
+    d.polygon([(16 * scale, 6 * scale), (20 * scale, 17 * scale), (16 * scale, 14 * scale)], fill=_hex_to_rgba("#ff6b78"))
+    d.polygon([(16 * scale, 6 * scale), (12 * scale, 17 * scale), (16 * scale, 14 * scale)], fill=_hex_to_rgba("#f2c96b"))
+    d.polygon([(16 * scale, 26 * scale), (19 * scale, 17 * scale), (16 * scale, 18 * scale), (13 * scale, 17 * scale)], fill=_hex_to_rgba("#94a3b8"))
+    im.resize((32, 32), Image.Resampling.LANCZOS).save(CUSTOM_DIR / "map_compass.png")
+
+
 def main():
     CUSTOM_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -655,6 +795,40 @@ def main():
         _make_chalk_underline(340, 12, "#ff4d5a", seed=950 + idx * 13).save(
             CUSTOM_DIR / f"chalk_rule_red_f{idx}.png"
         )
+        _make_folded_box(
+            1740,
+            238,
+            "#0d1115f0",
+            "#080b0ef6",
+            "#f4efe6",
+            fold_fill_hex="#232a34",
+            fold_edge_hex="#f2c96baa",
+            inner_border_hex="#f2c96b55",
+            seed=1100 + idx * 19,
+            jitter=0.85,
+            border_w=2.4,
+            inner_w=1.1,
+            inset=6,
+            inner_inset=12,
+            fold_sz=30,
+        ).save(CUSTOM_DIR / f"textbox_folded_f{idx}.png")
+        _make_folded_box(
+            1740,
+            238,
+            "#070305f7",
+            "#0c0204fa",
+            "#f8fafc",
+            fold_fill_hex="#2a0a11",
+            fold_edge_hex="#ff5c6acc",
+            inner_border_hex="#ff4554dd",
+            seed=1200 + idx * 23,
+            jitter=1.25,
+            border_w=2.5,
+            inner_w=1.5,
+            inset=6,
+            inner_inset=12,
+            fold_sz=30,
+        ).save(CUSTOM_DIR / f"textbox_folded_horror_f{idx}.png")
 
     # 2) Crisp 0px Cards & Utility Surfaces
     _sketch_box(320, 120, "#0e1217e8", "#0a0d11ee", "#f4efe648", seed=11, jitter=0.5, border_w=1.6, inset=4, overshoot=1.2, grain=3.0).save(CUSTOM_DIR / "card_surface.png")
@@ -662,11 +836,15 @@ def main():
     _sketch_box(320, 120, "#090b0edc", "#07080be2", "#64748b44", seed=13, jitter=0.45, border_w=1.4, inset=4, overshoot=0.8, grain=2.5).save(CUSTOM_DIR / "card_locked.png")
     _sketch_box(320, 120, "#140609ee", "#0b0305f4", "#e6394688", left_bar_hex="#e63946", seed=14, jitter=0.65, border_w=1.8, inset=4, inner_inset=6, overshoot=1.5, grain=3.5).save(CUSTOM_DIR / "card_horror.png")
 
-    # Choices (1100x70)
+    # Choices (1100x70) + Folded Pivotal Choice Variants
     _sketch_box(1100, 70, "#0b0e11eb", "#080a0df2", "#f4efe680", seed=21, jitter=0.6, border_w=1.8, inset=4, overshoot=1.6, grain=3.0).save(CUSTOM_DIR / "btn_choice_idle.png")
     _sketch_box(1100, 70, "#17140ef5", "#0f0d09f8", "#f2c96b", left_bar_hex="#f2c96b", right_bar_hex="#f2c96b", seed=22, jitter=0.65, border_w=2.2, inset=4, inner_inset=8, overshoot=2.2, grain=3.0).save(CUSTOM_DIR / "btn_choice_hover.png")
     _sketch_box(1100, 70, "#0a0406ee", "#050203f5", "#e6394677", seed=23, jitter=0.85, border_w=1.9, inset=4, overshoot=2.0, grain=4.0).save(CUSTOM_DIR / "btn_choice_horror_idle.png")
     _sketch_box(1100, 70, "#1d070cf7", "#110407fa", "#ff4d5a", left_bar_hex="#ff4d5a", right_bar_hex="#ff4d5a", seed=24, jitter=0.95, border_w=2.3, inset=4, inner_inset=8, overshoot=2.4, grain=4.0).save(CUSTOM_DIR / "btn_choice_horror_hover.png")
+    _make_folded_box(1100, 70, "#10141aeb", "#090c10f2", "#f2c96bbb", "#242c36", "#f2c96b", left_bar_hex="#f2c96b", seed=25, jitter=0.6, border_w=1.9, inset=4, inner_inset=8, fold_sz=20).save(CUSTOM_DIR / "btn_choice_folded_idle.png")
+    _make_folded_box(1100, 70, "#1e180ff5", "#120e09f8", "#ffe49e", "#382f1b", "#ffe49e", left_bar_hex="#ffe49e", seed=26, jitter=0.65, border_w=2.2, inset=4, inner_inset=8, fold_sz=20).save(CUSTOM_DIR / "btn_choice_folded_hover.png")
+    _make_folded_box(1100, 70, "#110508f0", "#080204f6", "#e63946aa", "#2a0b12", "#ff5c6a", left_bar_hex="#e63946", seed=27, jitter=0.85, border_w=2.0, inset=4, inner_inset=8, fold_sz=20).save(CUSTOM_DIR / "btn_choice_folded_horror_idle.png")
+    _make_folded_box(1100, 70, "#24080ef8", "#150408fa", "#ff6b78", "#3e101a", "#ff8c99", left_bar_hex="#ff6b78", seed=28, jitter=0.95, border_w=2.3, inset=4, inner_inset=8, fold_sz=20).save(CUSTOM_DIR / "btn_choice_folded_horror_hover.png")
 
     # Sharp 0px Action Buttons
     _sketch_box(220, 52, "#0d1115eb", "#080b0ef2", "#f4efe67a", seed=31, jitter=0.55, border_w=1.8, inset=4, overshoot=1.4, grain=3.0).save(CUSTOM_DIR / "btn_sharp_idle.png")
@@ -698,8 +876,9 @@ def main():
     _make_vignette_sketch_horror().save(CUSTOM_DIR / "vignette_sketch_horror.png")
     _make_exam_paper().save(CUSTOM_DIR / "exam_paper_bg.png")
 
-    # 5) Hand-drawn 32x32 Icons & Stock 0px Chrome (with Polaroid slots!)
+    # 5) Hand-drawn 32x32 Icons, Folded/Tape/Stamp Details & Stock 0px Chrome (with Polaroid slots!)
     _draw_icons()
+    _make_tape_and_stamps()
     _generate_stock_gui_chrome()
     print("Generated all WHITE CHALK / BLACK SPACE (OMORI 0px) UI assets successfully.")
 

@@ -7,7 +7,7 @@ init -2 python:
     ITEM_DEFS = {
         "water": {
             "name": "Chai nước lọc",
-            "desc": "Uống 1 ngụm: -15% Stress (0 phút)",
+            "desc": "Uống một ngụm: -15% Căng thẳng (không tốn giờ)",
             "time": 0,
             "stress": -15,
             "hunger": 0,
@@ -15,7 +15,7 @@ init -2 python:
         },
         "snack": {
             "name": "Bì snack",
-            "desc": "Ăn 1 phần: +10% Hunger (5 phút)",
+            "desc": "Ăn một phần: +10% Độ no (tốn 5 phút)",
             "time": 5,
             "stress": 0,
             "hunger": 10,
@@ -23,7 +23,7 @@ init -2 python:
         },
         "bread": {
             "name": "Ổ bánh mì",
-            "desc": "Ăn 1 miếng: +20% Hunger (10 phút)",
+            "desc": "Ăn một miếng: +20% Độ no (tốn 10 phút)",
             "time": 10,
             "stress": 0,
             "hunger": 20,
@@ -31,7 +31,7 @@ init -2 python:
         },
         "candy": {
             "name": "Viên kẹo",
-            "desc": "Ăn 1 viên: -5% Stress, +5% Hunger (0 phút)",
+            "desc": "Ăn một viên: -5% Căng thẳng, +5% Độ no (không tốn giờ)",
             "time": 0,
             "stress": -5,
             "hunger": 5,
@@ -39,7 +39,7 @@ init -2 python:
         },
         "half_water": {
             "name": "Nước uống dở",
-            "desc": "Uống tạm: -10% Stress (0 phút)",
+            "desc": "Uống tạm: -10% Căng thẳng (không tốn giờ)",
             "time": 0,
             "stress": -10,
             "hunger": 0,
@@ -47,7 +47,7 @@ init -2 python:
         },
         "tea": {
             "name": "Bình trà ấm",
-            "desc": "Nhâm nhi 1 chén: -20% Stress, -5% Hunger (5 phút)",
+            "desc": "Nhâm nhi một chén: -20% Căng thẳng, -5% Độ no (tốn 5 phút)",
             "time": 5,
             "stress": -20,
             "hunger": -5,
@@ -55,7 +55,7 @@ init -2 python:
         },
         "milk": {
             "name": "Hộp sữa tươi",
-            "desc": "Uống nhanh: -10% Stress, +10% Hunger (0 phút)",
+            "desc": "Uống nhanh: -10% Căng thẳng, +10% Độ no (không tốn giờ)",
             "time": 0,
             "stress": -10,
             "hunger": 10,
@@ -63,7 +63,7 @@ init -2 python:
         },
         "spoiled_milk": {
             "name": "Hộp sữa ôi thiu",
-            "desc": "Sữa hết hạn uống vào bị đau bụng: -30% Hunger, +15% Stress (0 phút)",
+            "desc": "Sữa đã quá hạn, uống vào dễ đau bụng: -30% Độ no, +15% Căng thẳng",
             "time": 0,
             "stress": 15,
             "hunger": -30,
@@ -71,7 +71,7 @@ init -2 python:
         },
         "mushroom": {
             "name": "Nấm lạ phát sáng",
-            "desc": "Hên xui cực mạnh: -50%..+50% Stress, -10%..+10% Hunger (0 phút)",
+            "desc": "Hên xui khó lường: -50% đến +50% Căng thẳng, -10% đến +10% Độ no",
             "time": 0,
             "stress": 0,
             "hunger": 0,
@@ -79,8 +79,8 @@ init -2 python:
             "random_effect": True,
         },
         "cheat_sheet": {
-            "name": "Phao cứu sinh / Đề cương sót",
-            "desc": "Tài liệu ôn tập viết tay nhỏ xíu. Dùng trong lúc giải lời nguyền môn học để loại 2 đáp án sai và xem gợi ý.",
+            "name": "Phao cứu sinh",
+            "desc": "Mảnh đề cương viết tay nhỏ xíu. Dùng lúc giải lời nguyền để bỏ 2 đáp án sai và xem gợi ý.",
             "time": 0,
             "stress": 0,
             "hunger": 0,
@@ -89,7 +89,7 @@ init -2 python:
         },
         "h2so4": {
             "name": "Lọ hóa chất mất nhãn",
-            "desc": "Dung dịch lạ không màu, sánh như dầu và nặng hơn nước. Vài giọt rò rỉ ra ngoài đã làm mặt gỗ bên dưới sủi bọt và cháy đen thành than.",
+            "desc": "Chất lỏng không màu, sánh như dầu và nặng hơn nước. Vài giọt rò rỉ làm mặt gỗ sủi bọt, cháy đen.",
             "time": 0,
             "stress": 100,
             "hunger": -100,
@@ -107,46 +107,46 @@ init -2 python:
     ACHIEVEMENTS = {
         "true_end": (
             "Học sinh xuất sắc",
-            "Thoát khỏi trường trước giờ thi, sau khi đã chinh phục cả những môn bắt buộc lẫn phần lớn các môn khác.",
-            "Đạt True Ending (4 môn chính + ít nhất 4 môn phụ, thoát trước 06:45).",
+            "Thoát khỏi trường trước giờ thi khi đã giải cả 4 môn bắt buộc lẫn phần lớn môn phụ.",
+            "Đạt Kết cục Xuất sắc (4 môn chính + ít nhất 4 môn phụ, thoát trước 06:45).",
         ),
         "survival_end": (
             "Học sinh khá",
-            "Chỉ cần giải được 4 mật mã để mở cổng trước bình minh — dù vẫn còn vài môn bạn đành bỏ ngỏ.",
-            "Đạt Survival Ending (4 môn chính, thoát trước 06:45).",
+            "Mở được cổng trước bình minh nhờ 4 mật mã chính, dù vẫn còn vài cánh cửa chưa kịp giải.",
+            "Đạt Kết cục Sống sót (4 môn chính, thoát trước 06:45).",
         ),
         "bad_end": (
             "Học sinh lưu ban",
-            "Chần chừ quá mốc 06:45 sáng khi vẫn còn mắc kẹt trong trường...",
-            "Đạt Bad Ending (không thoát kịp trước 06:45).",
+            "Nán lại quá mốc 06:45 sáng khi cổng trường đã khép chặt...",
+            "Đạt Kết cục Mắc kẹt (không thoát kịp trước 06:45).",
         ),
         "stress_end": (
-            "Thư giãn nào",
-            "Căng thẳng dồn nén đến mức không thể chịu nổi thêm nữa.",
-            "Đạt Stress Ending (Stress đạt 100%).",
+            "Quá tải tinh thần",
+            "Để nỗi sợ và áp lực chất chồng đến giới hạn cuối cùng.",
+            "Đạt Kết cục Suy sụp (Căng thẳng chạm 100%).",
         ),
         "hunger_end": (
-            "Đói quá",
-            "Chạy đua suốt đêm mà quên lót dạ cho cái bụng đang cồn cào.",
-            "Đạt Hunger Ending (Hunger tụt về 0%).",
+            "Kiệt sức giữa đêm",
+            "Bôn ba suốt đêm mà quên lót dạ cho cái bụng đang cồn cào.",
+            "Đạt Kết cục Đói lả (Độ no tụt về 0%).",
         ),
         "hidden_end": (
             "Vòng lặp đêm Giáng sinh",
-            "Chiếc gương bụi trên đỉnh cây thông, 3 kỷ vật bị bỏ quên và tâm trí bất ổn có thể mở ra một ngã rẽ khác ngay trước cánh cổng...",
-            "Mở khóa và hoàn thành Hidden Ending — quay lưng với lối thoát để trở thành người gác đêm mới.",
+            "Mặt sao sạch bụi trên đỉnh cây thông, 3 kỷ vật bỏ quên và tâm trí bất ổn có thể mở ra một ngã rẽ khác...",
+            "Đạt Kết cục Ẩn — quay lưng với lối thoát để trở thành người gác đêm mới.",
         ),
         "h2so4_end": (
-            "Đừng nhờn với hoá chất mất nhãn",
-            "Trong phòng thí nghiệm Hóa có một lọ chất lỏng không màu, sánh như dầu... Đừng dại mà thử xem nó có vị gì.",
-            "Đạt H2SO4 Ending (uống nhầm lọ H2SO4 mất nhãn trong Phòng thí nghiệm Hóa).",
+            "Đừng dại với hóa chất lạ",
+            "Trong phòng Hóa có một lọ dung dịch sánh như dầu không dán nhãn... Tuyệt đối đừng thử xem nó có vị gì.",
+            "Đạt Kết cục H2SO4 (uống nhầm axit không nhãn trong Phòng thí nghiệm Hóa).",
         ),
         "scholar": (
             "Bác học tương lai",
-            "Không để sót bất kỳ lời nguyền môn học nào trong toàn bộ ngôi trường.",
-            "Phá giải thành công toàn bộ 12/12 lời nguyền môn học.",
+            "Không bỏ sót bất kỳ lời nguyền môn học nào trong toàn bộ ngôi trường.",
+            "Giải thành công toàn bộ 12/12 lời nguyền môn học.",
         ),
         "speedrunner": (
-            "Speedrunner",
+            "Về đích thần tốc",
             "Thoát ra giữa đêm khuya vắng lặng trước 02:00 sáng.",
             "Thoát khỏi trường trước 02:00 sáng.",
         ),

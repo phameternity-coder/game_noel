@@ -66,7 +66,7 @@ label duty_stage1_loop:
                 $ change_hunger(-5)
                 $ change_stress(10)
                 mc "Két—! Tiếng chân bàn rít lên khiến mình hơi giật mình."
-        $ renpy.notify("Hoàn thành việc đẩy bàn")
+        $ renpy.notify(__("Hoàn thành việc đẩy bàn"))
         $ duty_done.add("push_tables")
         call check_vital_jump
 
@@ -95,7 +95,7 @@ label duty_stage1_loop:
                 $ add_time(15, passive_hunger=False)
                 $ change_stress(10)
                 mc "Khăn còn dính phấn nên lau mãi mới xong (+15 phút, +10%% Stress)."
-        $ renpy.notify("Hoàn thành việc lau bảng")
+        $ renpy.notify(__("Hoàn thành việc lau bảng"))
         call check_vital_jump
 
     elif _s1_act == "throw_trash":
@@ -121,7 +121,7 @@ label duty_stage1_loop:
                         mc "Chắc là rác của ai đó bỏ đi thôi."
                 $ current_room = "R57"
                 $ stem_view = "R57_1"
-        $ renpy.notify("Hoàn thành việc vứt rác")
+        $ renpy.notify(__("Hoàn thành việc vứt rác"))
         $ duty_done.add("throw_trash")
         call check_vital_jump
 

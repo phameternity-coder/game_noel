@@ -19,7 +19,19 @@ screen ending_summary_screen(end_title, end_subtitle, end_color):
             spacing 16
             xalign 0.5
 
-            add ui_chalk_rule(not _is_good_end, persistent.reduce_motion) xsize 360 ysize 8 xalign 0.5
+            $ _stamp_bg = "gui/custom/stamp_seal_green.png" if end_color == "#4ade80" else ("gui/custom/stamp_seal_gold.png" if end_color == "#38bdf8" else "gui/custom/stamp_seal_red.png")
+            $ _stamp_txt = __("XUẤT SẮC") if end_color == "#4ade80" else (__("HOÀN THÀNH") if end_color == "#38bdf8" else __("LƯU HỒ SƠ"))
+            hbox:
+                spacing 18
+                xalign 0.5
+                add ui_chalk_rule(not _is_good_end, persistent.reduce_motion) xsize 220 ysize 8 yalign 0.5
+                frame:
+                    background Frame(_stamp_bg, Borders(10, 8, 10, 8))
+                    padding (18, 6)
+                    yalign 0.5
+                    text _stamp_txt font FONT_MONO_BOLD size 16 kerning 1 color end_color substitute False
+                add ui_chalk_rule(not _is_good_end, persistent.reduce_motion) xsize 220 ysize 8 yalign 0.5
+
             text end_title font FONT_DISPLAY_FALLBACK size 46 color end_color xalign 0.5 substitute False
             text end_subtitle font FONT_HAND_FALLBACK size 31 color "#e6e1d6" xalign 0.5 text_align 0.5 substitute False
 
@@ -33,7 +45,7 @@ screen ending_summary_screen(end_title, end_subtitle, end_color):
                     padding (24, 18)
                     vbox:
                         spacing 5
-                        text "THỜI GIAN KẾT THÚC" font FONT_MONO_BOLD size 16 kerning 1 color "#a8b2bd" substitute False
+                        text _("THỜI GIAN KẾT THÚC") font FONT_MONO_BOLD size 16 kerning 1 color "#a8b2bd"
                         text format_game_time() font FONT_MONO_BOLD size 26 color "#f2c96b" substitute False
 
                 frame:
@@ -42,8 +54,8 @@ screen ending_summary_screen(end_title, end_subtitle, end_color):
                     padding (24, 18)
                     vbox:
                         spacing 5
-                        text "CHỈ SỐ SINH TỒN CUỐI" font FONT_MONO_BOLD size 16 kerning 1 color "#a8b2bd" substitute False
-                        text "Stress {}%   ·   Hunger {}%".format(stress, hunger) font FONT_MONO_BOLD size 22 color "#93c5fd" substitute False
+                        text _("CHỈ SỐ CUỐI CÙNG") font FONT_MONO_BOLD size 16 kerning 1 color "#a8b2bd"
+                        text "{}: {}%  ·  {}: {}%".format(__("Căng thẳng"), stress, __("Độ no"), hunger) font FONT_MONO_BOLD size 20 color "#93c5fd" substitute False
 
                 frame:
                     style "hud_card"
@@ -51,8 +63,8 @@ screen ending_summary_screen(end_title, end_subtitle, end_color):
                     padding (24, 18)
                     vbox:
                         spacing 5
-                        text "LỜI NGUYỀN ĐÃ GIẢI" font FONT_MONO_BOLD size 16 kerning 1 color "#a8b2bd" substitute False
-                        text "{}/4 môn chính  ·  {}/8 môn phụ".format(count_mandatory_solved(), count_electives_solved()) font FONT_MONO_BOLD size 20 color "#86efac" substitute False
+                        text _("LỜI NGUYỀN ĐÃ GIẢI") font FONT_MONO_BOLD size 16 kerning 1 color "#a8b2bd"
+                        text "{}/4 {}  ·  {}/8 {}".format(count_mandatory_solved(), __("môn chính"), count_electives_solved(), __("môn phụ")) font FONT_MONO_BOLD size 20 color "#86efac" substitute False
 
                 frame:
                     style "hud_card"
@@ -60,12 +72,16 @@ screen ending_summary_screen(end_title, end_subtitle, end_color):
                     padding (24, 18)
                     vbox:
                         spacing 5
-                        text "VẬT PHẨM & THÀNH TỰU" font FONT_MONO_BOLD size 16 kerning 1 color "#a8b2bd" substitute False
-                        text "Bí ẩn {}/3   ·   Thành tựu {}/{}".format(len(found_hidden_items), len(persistent.achievements), len(ACHIEVEMENTS)) font FONT_MONO_BOLD size 22 color "#f7f4ee" substitute False
+                        text _("VẬT PHẨM & THÀNH TỰU") font FONT_MONO_BOLD size 16 kerning 1 color "#a8b2bd"
+                        text "{} {}/3  ·  {} {}/{}".format(__("Kỷ vật"), len(found_hidden_items), __("Thành tựu"), len(persistent.achievements), len(ACHIEVEMENTS)) font FONT_MONO_BOLD size 19 color "#f7f4ee" substitute False
+
+            $ _end_hint = ee_ending_hint(end_title, persistent.achievements, cleaned_star, len(found_hidden_items), count_mandatory_solved(), count_electives_solved())
+            if _end_hint:
+                text _end_hint font FONT_HAND_FALLBACK size 21 color "#cbd5e1" text_align 0.5 xalign 0.5 substitute False
 
             null height 4
 
-            textbutton "Quay về Menu Chính":
+            textbutton _("Quay về Menu Chính"):
                 action Return()
                 xalign 0.5
                 xsize 400
@@ -98,7 +114,8 @@ label ending_true:
     "Bạn chạy vội vào phòng thi cuối kỳ I. Khi lật tờ đề thi lên, bạn sững người — từng câu hỏi trong đề giống hệt những lời nguyền bạn vừa phá giải suốt đêm qua!"
     "Một thời gian sau, bảng điểm được công bố với kết quả rực rỡ. Bạn mỉm cười mãn nguyện, tự nhủ từ nay sẽ không bao giờ lười biếng trước kỳ thi nữa."
 
-    call screen ending_summary_screen("TRUE ENDING", "Học sinh xuất sắc — Vượt qua cả lời nguyền lẫn kỳ thi!", "#4ade80")
+    $ _end_sub = __("Học sinh xuất sắc — Vượt qua cả lời nguyền lẫn kỳ thi!")
+    call screen ending_summary_screen("TRUE ENDING", _end_sub, "#4ade80")
     $ renpy.full_restart()
 
 
@@ -117,7 +134,8 @@ label ending_survival:
     "Vào phòng thi, 4 môn chính bạn làm trôi chảy nhờ những lời nguyền đã phá giải trong đêm. Nhưng ở những môn lựa chọn chưa kịp giải, bạn đành cắn bút suy đoán."
     "Khi có điểm, ai cũng ngạc nhiên vì mấy môn chính cao chót vót còn mấy môn kia lại lè tè. Chỉ mình bạn ngước nhìn bầu trời Giáng sinh, khẽ mỉm cười vì vẫn còn sống sót trở về."
 
-    call screen ending_summary_screen("SURVIVAL ENDING", "Sống sót trở về kịp giờ thi nhưng còn dang dở vài môn phụ.", "#38bdf8")
+    $ _end_sub = __("Sống sót trở về kịp giờ thi, nhưng vẫn còn vài môn phụ bỏ ngỏ.")
+    call screen ending_summary_screen("SURVIVAL ENDING", _end_sub, "#38bdf8")
     $ renpy.full_restart()
 
 
@@ -134,7 +152,8 @@ label ending_bad:
     "Sau đêm Giáng sinh năm ấy, ngôi trường Quốc Học lại có thêm một lời đồn về học sinh mất tích."
 
     $ play_sfx_safe("scream_noise_high")
-    call screen ending_summary_screen("BAD ENDING", "Không thoát kịp trước 06h45 — Mắc kẹt mãi mãi trong ngôi trường.", "#ef4444")
+    $ _end_sub = __("Không thoát kịp trước 06:45 — mắc kẹt mãi mãi trong ngôi trường.")
+    call screen ending_summary_screen("BAD ENDING", _end_sub, "#ef4444")
     $ renpy.full_restart()
 
 
@@ -155,10 +174,12 @@ label ending_stress:
 
     scene black with vpunch
     mc "[_quote]"
-    "Nhịp tim dồn dập đến nghẹt thở. Màn hình trước mắt nhiễu loạn rồi tối sầm lại — bạn gục ngã vì căng thẳng tột độ (Stress đạt 100%%)."
-    sys "Mẹo: Hãy uống nước, bình trà, ăn kẹo hoặc dùng nút Hít thở sâu trên thanh HUD để hạ Stress kịp lúc!"
+    "Nhịp tim dồn dập đến nghẹt thở. Màn hình trước mắt nhiễu loạn rồi tối sầm lại — bạn gục ngã vì căng thẳng tột độ (Căng thẳng đạt 100%%)."
+    $ _sys_tip = __("Mẹo: Hãy uống nước, bình trà, ăn kẹo hoặc bấm Hít thở ở góc phải để hạ Căng thẳng kịp lúc!")
+    sys "[_sys_tip]"
 
-    call screen ending_summary_screen("STRESS ENDING", "Stress Meter đạt 100% — Quá tải tâm lý giữa đêm thi.", "#f97316")
+    $ _end_sub = __("Căng thẳng chạm mức 100% — Quá tải tinh thần giữa đêm thi.")
+    call screen ending_summary_screen("STRESS ENDING", _end_sub, "#f97316")
     $ renpy.full_restart()
 
 
@@ -178,10 +199,12 @@ label ending_hunger:
 
     scene black with dissolve
     mc "[_quote]"
-    "Cơn đói kéo dài rút cạn chút sức lực cuối cùng. Bạn ngã quỵ xuống nền gạch lạnh buốt và chìm vào màn đêm (Hunger tụt về 0%%)."
-    sys "Mẹo: Mở Túi đồ ăn bánh mì, snack, kẹo hoặc tìm hộp sữa trong các phòng học để duy trì Hunger Bar!"
+    "Cơn đói kéo dài rút cạn chút sức lực cuối cùng. Bạn ngã quỵ xuống nền gạch lạnh buốt và chìm vào màn đêm (Độ no tụt về 0%%)."
+    $ _sys_tip = __("Mẹo: Mở Balo ăn bánh mì, snack, kẹo hoặc tìm sữa trong các lớp học để giữ Độ no!")
+    sys "[_sys_tip]"
 
-    call screen ending_summary_screen("HUNGER ENDING", "Hunger Bar tụt về 0% — Kiệt sức vì đói giữa đêm Giáng sinh.", "#eab308")
+    $ _end_sub = __("Độ no tụt về 0% — Kiệt sức vì đói giữa đêm Giáng sinh.")
+    call screen ending_summary_screen("HUNGER ENDING", _end_sub, "#eab308")
     $ renpy.full_restart()
 
 
@@ -234,7 +257,8 @@ label ending_hidden:
     hs_moi "Thôi, bắt đầu dọn dẹp nhanh cho xong. Xong sớm nghỉ sớm!"
     "Phía trên dãy phòng STEM khép hờ trong bóng tối, một bóng người quen thuộc khẽ nở nụ cười đáng sợ..."
 
-    call screen ending_summary_screen("HIDDEN ENDING", "Vòng lặp đêm Giáng sinh — Bạn đã trở thành người gác đêm mới.", "#e63946")
+    $ _end_sub = __("Vòng lặp đêm Giáng sinh — Bạn đã trở thành người gác đêm mới.")
+    call screen ending_summary_screen("HIDDEN ENDING", _end_sub, "#e63946")
     $ renpy.full_restart()
 
 
@@ -247,7 +271,9 @@ label ending_h2so4:
     scene cg ending_h2so4 with vpunch
     "Bạn mở nắp lọ hóa chất mất nhãn và uống thử một ngụm... Ngay lập tức, cổ họng và thực quản như bị lửa thiêu đốt dữ dội!"
     "Chất lỏng sánh nặng đó là axit sunfuric (H2SO4) đậm đặc! Bạn ngã quỵ xuống sàn phòng thí nghiệm, không thể thở nổi khi màn đêm nuốt chửng mọi thứ..."
-    sys "Mẹo: Đừng bao giờ đụng hay uống thử hóa chất lạ không nhãn mác trong phòng thí nghiệm!"
+    $ _sys_tip = __("Mẹo: Đừng bao giờ đụng hay nếm thử hóa chất không nhãn mác trong phòng thí nghiệm!")
+    sys "[_sys_tip]"
 
-    call screen ending_summary_screen("H2SO4 ENDING", "Đừng nhờn với hoá chất mất nhãn — Ngộ độc axit sunfuric đậm đặc.", "#ef4444")
+    $ _end_sub = __("Đừng dại với hóa chất mất nhãn — Ngộ độc axit sunfuric đậm đặc.")
+    call screen ending_summary_screen("H2SO4 ENDING", _end_sub, "#ef4444")
     $ renpy.full_restart()

@@ -98,14 +98,14 @@ screen phone_app_browser():
                         xpos 8
                         xsize 400
 
-                        text "Không có kết nối Internet" size 23 color _fg bold True substitute False
-                        text "Hãy thử:" size 15 color _sub substitute False
+                        text _("Không có kết nối Internet") size 23 color _fg bold True
+                        text _("Hãy thử:") size 15 color _sub
                         vbox:
                             spacing 4
                             xpos 10
-                            text "• Kiểm tra lại Wi-Fi hoặc dữ liệu di động" size 14 color _sub substitute False
-                            text "• Chạm màn hình / SPACE / ↑ để nhảy" size 14 color _sub substitute False
-                            text "• Giữ ↓ hoặc nút Cúi để né chim" size 14 color _sub substitute False
+                            text _("• Kiểm tra lại Wi-Fi hoặc dữ liệu di động") size 14 color _sub
+                            text _("• Chạm màn hình / SPACE / ↑ để nhảy") size 14 color _sub
+                            text _("• Giữ ↓ hoặc nút Cúi để né chim") size 14 color _sub
 
                         text "ERR_INTERNET_DISCONNECTED" size 13 color _sub substitute False
 
@@ -115,15 +115,15 @@ screen phone_app_browser():
                         padding (12, 8)
                         hbox:
                             xfill True
-                            text "Kỷ lục: [persistent.dino_high_score] điểm" size 15 color _fg bold True yalign 0.5
-                            text "Giải trí (0 phút)" size 13 color _sub xalign 1.0 yalign 0.5 substitute False
+                            text "{}: [persistent.dino_high_score] {}".format(__("Kỷ lục"), __("điểm")) size 15 color _fg bold True yalign 0.5
+                            text _("Giải trí (0 phút)") size 13 color _sub xalign 1.0 yalign 0.5
 
                     ## Nút bấm cảm ứng cho người chơi dùng chuột trên điện thoại dọc
                     hbox:
                         spacing 12
                         xalign 0.5
 
-                        textbutton "▲ NHẢY":
+                        textbutton _("▲ NHẢY"):
                             action Function(phone_dino.press_jump)
                             xysize (190, 52)
                             background Frame("gui/custom/btn_success_idle.png", Borders(12, 10, 12, 10))
@@ -141,4 +141,4 @@ screen phone_app_browser():
                             action NullAction()
                             hovered Function(phone_dino.set_duck, True)
                             unhovered Function(phone_dino.set_duck, False)
-                            text "▼ CÚI (Rê giữ)" size 16 color "#f3efe6" bold True xalign 0.5 yalign 0.5 substitute False
+                            text _("▼ CÚI (Rê giữ)") size 16 color "#f3efe6" bold True xalign 0.5 yalign 0.5

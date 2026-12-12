@@ -122,13 +122,11 @@ screen main_menu():
     default menu_hover_info = False
     default menu_hover_help = False
 
-    $ _unlocked_hidden = "hidden_end" in persistent.achievements
-    $ _unlocked_true = "true_end" in persistent.achievements
-    $ _has_fail = any(k in persistent.achievements for k in ("bad_end", "stress_end", "hunger_end"))
-    $ _dossier_tag = "FILE 25.12 // NGƯỜI GÁC ĐÊM MỚI" if _unlocked_hidden else ("FILE 25.12 // BÌNH MINH QUỐC HỌC" if _unlocked_true else ("FILE 24.12 // TRỰC NHẬT CHƯA XONG" if _has_fail else "FILE 24.12 // THPT QUỐC HỌC QUY NHƠN"))
-    $ _dossier_col = "#ff6b78" if _unlocked_hidden else ("#86efac" if _unlocked_true else ("#fca5a5" if _has_fail else "#f2c96b"))
-    $ _title_accent = "#ff5c6a" if _unlocked_hidden else "#f2c96b"
-    $ _title_rule = ui_chalk_rule(_unlocked_hidden, persistent.reduce_motion)
+    $ _mm_prof = ee_main_menu_profile(persistent.achievements)
+    $ _dossier_tag = _mm_prof["tag"]
+    $ _dossier_col = _mm_prof["color"]
+    $ _title_accent = "#ff5c6a" if _mm_prof["red_accent"] else "#f2c96b"
+    $ _title_rule = ui_chalk_rule(_mm_prof["red_accent"], persistent.reduce_motion)
 
     add gui.main_menu_background
 
@@ -154,6 +152,9 @@ screen main_menu():
                 text "GIÁNG SINH" font FONT_DISPLAY_FALLBACK size 78 kerning 2 color _title_accent outlines [(3, "#05070af0", 0, 0)] substitute False
                 null height 12
                 add _title_rule xsize 440 ysize 10
+                if _mm_prof["marginalia"]:
+                    null height 4
+                    text _mm_prof["marginalia"] font FONT_HAND_FALLBACK size 21 color ("#ff9aa6" if _mm_prof["red_accent"] else "#cbd5e1") outlines [(1, "#05070ae0", 0, 0)] substitute False
 
         use navigation(from_main_menu=True)
 

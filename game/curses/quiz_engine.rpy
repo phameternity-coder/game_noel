@@ -100,15 +100,15 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
                     xfill True
                     vbox:
                         spacing 3
-                        text "TRƯỜNG THPT QUỐC HỌC" font "fonts/Lora-Bold.ttf" size 16 color "#475569" bold True substitute False
-                        text "ĐỀ KIỂM TRA HỌC KỲ I" font "fonts/Lora-Bold.ttf" size 20 color "#1e3a8a" bold True substitute False
+                        text _("TRƯỜNG THPT QUỐC HỌC") font "fonts/Lora-Bold.ttf" size 16 color "#475569" bold True
+                        text _("ĐỀ KIỂM TRA HỌC KỲ I") font "fonts/Lora-Bold.ttf" size 20 color "#1e3a8a" bold True
                         add Solid("#64748b") xsize 230 ysize 1
                     vbox:
                         spacing 3
                         xalign 1.0
                         $ sname = SUBJECT_META[subject_id]["name"]
-                        text "MÔN: {}".format(sname.upper()) font "fonts/Lora-Bold.ttf" size 26 color "#991b1b" bold True xalign 1.0 substitute False
-                        text "Thí sinh: {}   |   Mã đề: 2412".format(player_name) font "fonts/Lora-Regular.ttf" size 17 color "#475569" xalign 1.0 substitute False
+                        text "{}: {}".format(__("MÔN"), __(sname).upper()) font "fonts/Lora-Bold.ttf" size 26 color "#991b1b" bold True xalign 1.0 substitute False
+                        text "{}: {}   |   {}: 2412".format(__("Thí sinh"), player_name, __("Mã đề")) font "fonts/Lora-Regular.ttf" size 17 color "#475569" xalign 1.0 substitute False
 
                 ## Đường kẻ mực đôi dưới tiêu đề
                 vbox:
@@ -120,34 +120,38 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
                 ## Thanh trạng thái đồng hồ, mục tiêu & ô điểm chấm bài
                 $ _urgent_time = (subject_id != "stem_tutorial" and remaining <= 30)
                 frame:
-                    background ("#fee2e2" if _urgent_time else "#e6eef7")
-                    padding (16, 10)
+                    background ("#dc2626" if _urgent_time else "#cbd5e1")
+                    padding ((2, 2) if _urgent_time else (0, 0))
                     xfill True
-                    hbox:
+                    frame:
+                        background ("#fee2e2" if _urgent_time else "#e6eef7")
+                        padding (16, 10)
                         xfill True
-                        $ _need_score = 2 if subject_id == "stem_tutorial" else 3
-                        text "Câu {}/{}  (Cần tối thiểu {}/{})".format(q_index + 1, total_q, _need_score, total_q) font FONT_MONO_BOLD size 17 color "#1e3a8a" yalign 0.5 substitute False
-
                         hbox:
-                            spacing 16
-                            xalign 1.0
-                            yalign 0.5
-                            if subject_id == "stem_tutorial":
-                                text "Bài nháp (Không giới hạn)" font FONT_MONO_BOLD size 17 color "#15803d" yalign 0.5 substitute False
-                            else:
-                                $ mm = remaining // 60
-                                $ ss = remaining % 60
-                                $ tcol = "#b91c1c" if remaining <= 30 else "#0f172a"
-                                text "Còn: {:02d}:{:02d}  |  Stress {}%".format(mm, ss, stress) font FONT_MONO_BOLD size 17 color tcol yalign 0.5 substitute False
+                            xfill True
+                            $ _need_score = 2 if subject_id == "stem_tutorial" else 3
+                            text "{} {}/{}  ({} {}/{})".format(__("Câu"), q_index + 1, total_q, __("Cần tối thiểu"), _need_score, total_q) font FONT_MONO_BOLD size 17 color "#1e3a8a" yalign 0.5 substitute False
 
-                            frame:
-                                background "#991b1b"
-                                padding (2, 2)
+                            hbox:
+                                spacing 16
+                                xalign 1.0
                                 yalign 0.5
+                                if subject_id == "stem_tutorial":
+                                    text _("Bài nháp (Không giới hạn)") font FONT_MONO_BOLD size 17 color "#15803d" yalign 0.5
+                                else:
+                                    $ mm = remaining // 60
+                                    $ ss = remaining % 60
+                                    $ tcol = "#b91c1c" if _urgent_time else "#0f172a"
+                                    text "{}: {:02d}:{:02d}  |  {} {}%".format(__("Còn"), mm, ss, __("Căng thẳng"), stress) font FONT_MONO_BOLD size 17 color tcol yalign 0.5 substitute False
+
                                 frame:
-                                    background "#fffaf8"
-                                    padding (12, 4)
-                                    text "Đúng: {}/{}".format(score, total_q) font FONT_MONO_BOLD size 16 color "#991b1b" substitute False
+                                    background "#991b1b"
+                                    padding (2, 2)
+                                    yalign 0.5
+                                    frame:
+                                        background "#fffaf8"
+                                        padding (12, 4)
+                                        text "{}: {}/{}".format(__("Đúng"), score, total_q) font FONT_MONO_BOLD size 16 color "#991b1b" substitute False
 
                 ## Khung câu hỏi có vạch mực xanh bên trái
                 frame:
@@ -159,7 +163,7 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
                         padding (22, 16)
                         xfill True
                         yminimum 128
-                        text "Câu {}: {}".format(q_index + 1, q_data["q"]) font FONT_LORA_FALLBACK size 26 color "#0f172a" line_spacing 5 substitute False
+                        text "{} {}: {}".format(__("Câu"), q_index + 1, q_data["q"]) font FONT_LORA_FALLBACK size 26 color "#0f172a" line_spacing 5 substitute False
 
                 if hint_shown:
                     frame:
@@ -170,7 +174,7 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
                             background "#e4f5ec"
                             padding (16, 11)
                             xfill True
-                            text "Gợi ý từ Phao: {}".format(q_data["hint"]) font FONT_LORA_FALLBACK size 20 color "#065f46" substitute False
+                            text "{}: {}".format(__("Gợi ý từ Phao"), q_data["hint"]) font FONT_LORA_FALLBACK size 20 color "#065f46" substitute False
 
                 ## Các lựa chọn A / B / C / D trên giấy thi
                 vbox:
@@ -186,7 +190,7 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
                                     background "#e2e8f0"
                                     padding (20, 15)
                                     xfill True
-                                    text "{}  (Đã loại bởi Phao)".format(choice_txt) font FONT_LORA_FALLBACK size 22 color "#64748b" substitute False
+                                    text "{}  ({})".format(choice_txt, __("Đã bỏ bởi Phao")) font FONT_LORA_FALLBACK size 22 color "#64748b" substitute False
                         else:
                             frame:
                                 background "#cbd5e1"
@@ -213,7 +217,7 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
                     spacing 14
                     xfill True
                     if not hint_shown and inventory.get("cheat_sheet", 0) > 0:
-                        textbutton "Dùng Phao (Còn: {})".format(inventory.get("cheat_sheet", 0)):
+                        textbutton "{}: {}".format(__("Dùng Phao — Còn"), inventory.get("cheat_sheet", 0)):
                             substitute False
                             action Return(("cheat", None, remaining))
                             padding (24, 13)
@@ -226,10 +230,9 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
                             text_color "#ffffff"
                             text_hover_color "#ffffff"
                     elif not hint_shown:
-                        text "Không có Phao cứu sinh." font FONT_MONO_FALLBACK size 18 color "#64748b" yalign 0.5 substitute False
+                        text _("Không có Phao cứu sinh.") font FONT_MONO_FALLBACK size 18 color "#64748b" yalign 0.5
 
-                    textbutton "Rút lui (+10% Stress)":
-                        substitute False
+                    textbutton _("Rút lui (+10% Căng thẳng)"):
                         action Return(("retreat", None, remaining))
                         xalign 1.0
                         padding (24, 13)
@@ -242,7 +245,7 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
                         text_color "#334155"
                         text_hover_color "#991b1b"
 
-                text "— Hết —  Thí sinh không được sử dụng tài liệu (trừ Phao cứu sinh)." font "fonts/Lora-Italic.ttf" size 16 color "#64748b" xalign 0.5 substitute False
+                text _("— Hết —  Thí sinh không được dùng tài liệu (trừ Phao cứu sinh).") font "fonts/Lora-Italic.ttf" size 16 color "#64748b" xalign 0.5
 
 
 label run_curse_quiz(subject_id):
@@ -260,8 +263,10 @@ label run_curse_quiz(subject_id):
         _time_mins = _q_time // 60
 
     if subject_id != "stem_tutorial":
-        sys "Bạn chạm vào tờ đề cương bị nguyền rủa của môn [_subj_name]."
-        sys "Thời gian thực hiện bài kiểm tra: [_time_mins] phút (tốc độ tùy theo Stress hiện tại: [stress]%%)."
+        $ _sys_q1 = __("Bạn chạm vào tờ đề cương bị nguyền rủa của môn {}.").format(__(_subj_name))
+        $ _sys_q2 = __("Thời gian làm bài: {} phút (tốc độ tùy theo Căng thẳng hiện tại: {}%).").format(_time_mins, stress)
+        sys "[_sys_q1]"
+        sys "[_sys_q2]"
 
     while _q_idx < _total_q and not _aborted and not _timed_out:
         python:
@@ -300,7 +305,7 @@ label run_curse_quiz(subject_id):
             elif _act == "answer":
                 if _val == _cur_q["ans"]:
                     $ _score += 1
-                    $ renpy.notify("Chính xác!")
+                    $ renpy.notify(__("Chính xác!"))
                 else:
                     $ change_stress(5)
                 $ _question_done = True
@@ -349,11 +354,14 @@ label run_curse_quiz(subject_id):
 
         mc "Thành công rồi! Đạt [_score]/[_total_q] câu — phong ấn môn [_subj_name] đã vỡ tan! ([_cost_note])"
         if _digit_char:
-            sys "Nhận được chữ số mật mã cổng chính: số [_digit_char]! Mã hiện tại: [_code_str]"
+            $ _sys_d = __("Nhận được chữ số mật mã Cổng Chính: số {}! Mã hiện tại: {}").format(_digit_char, _code_str)
+            sys "[_sys_d]"
         if _unlocked_names:
-            sys "Trên bản đồ điện thoại xuất hiện dấu (!) mới: [_unlocked_names]."
+            $ _sys_u = __("Trên bản đồ đã xuất hiện dấu (!) mới: {}").format(_unlocked_names)
+            sys "[_sys_u]"
         if gate_unlocked and subject_id == "toan":
-            sys "Bạn đã thu thập đủ 4 chữ số! Cổng Chính (PGATE) đã sẵn sàng để nhập mã thoát!"
+            $ _sys_g = __("Đã có đủ 4 chữ số! Cổng Chính (PGATE) sẵn sàng mở khóa!")
+            sys "[_sys_g]"
         call check_vital_jump
     else:
         python:

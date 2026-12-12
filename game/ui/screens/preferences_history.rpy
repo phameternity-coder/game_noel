@@ -351,10 +351,33 @@ screen history():
 
     ## Avoid predicting this screen, as it can be very large.
     predict False
+    on "hide" action Function(ee_reset_peek, "history")
 
     use game_menu(_("Lịch sử thoại"), scroll=("vpgrid" if gui.history_height else "viewport"), yinitial=1.0, spacing=gui.history_spacing):
 
         style_prefix "history"
+
+        frame:
+            background Frame("gui/custom/card_surface.png", Borders(12, 10, 12, 10))
+            padding (24, 10)
+            xsize 1280
+            hbox:
+                xfill True
+                if ee_is_peek("history"):
+                    text ee_history_margin_note(persistent.achievements, phase, stress) font FONT_HAND_FALLBACK size 21 color ("#ff9aa6" if (phase == "horror" and stress >= 75) else "#cbd5e1") yalign 0.5 substitute False
+                else:
+                    text _("Trang vở ghi chép lời thoại") font FONT_MONO_FALLBACK size 17 color "#94a3b8" yalign 0.5
+                textbutton _("// Gấp góc"):
+                    xalign 1.0
+                    yalign 0.5
+                    padding (10, 4)
+                    idle_background Frame("gui/custom/btn_sharp_idle.png", Borders(8, 6, 8, 6))
+                    hover_background Frame("gui/custom/btn_sharp_hover.png", Borders(8, 6, 8, 6))
+                    action Function(ee_toggle_peek, "history")
+                    text_font FONT_MONO_BOLD
+                    text_size 15
+                    text_idle_color "#f2c96b"
+                    text_hover_color "#ffffff"
 
         for h in _history_list:
 
@@ -393,7 +416,7 @@ screen history():
                     spacing 8
                     label _("Chưa có lịch sử hội thoại nào.")
                     if len(persistent.achievements) > 0:
-                        text _("25/12 — Đừng ngủ gật trong lớp nữa.") font FONT_MONO_FALLBACK size 20 color "#94a3b8"
+                        text ee_history_margin_note(persistent.achievements, phase, stress) font FONT_MONO_FALLBACK size 20 color "#94a3b8" substitute False
 
 
 ## This determines what tags are allowed to be displayed on the history screen.

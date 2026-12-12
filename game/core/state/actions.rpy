@@ -72,19 +72,22 @@ init -1 python:
             return 120
         return 60
 
+    def _t(s):
+        return __(s) if "__" in globals() else s
+
     def unlock_achievement(ach_id):
         if ach_id not in ACHIEVEMENTS:
             return
         if ach_id not in persistent.achievements:
             persistent.achievements.add(ach_id)
-            title = ACHIEVEMENTS[ach_id][0]
-            renpy.notify("Thành tựu mới: {}".format(title))
+            title = _t(ACHIEVEMENTS[ach_id][0])
+            renpy.notify("{}: {}".format(_t("Thành tựu mới"), title))
 
     def change_stress(delta, silent=False):
         store.stress = max(0, min(100, int(store.stress) + int(delta)))
         if not silent and delta != 0:
             sign = "+" if delta > 0 else ""
-            renpy.notify("Stress {}{}% (Hiện tại: {}%)".format(sign, delta, store.stress))
+            renpy.notify("{} {}{}% ({}: {}%)".format(_t("Căng thẳng"), sign, delta, _t("Hiện tại"), store.stress))
         if store.stress >= 100 and store.pending_ending is None:
             store.pending_ending = "stress"
 
@@ -92,7 +95,7 @@ init -1 python:
         store.hunger = max(0, min(100, int(store.hunger) + int(delta)))
         if not silent and delta != 0:
             sign = "+" if delta > 0 else ""
-            renpy.notify("Hunger {}{}% (Hiện tại: {}%)".format(sign, delta, store.hunger))
+            renpy.notify("{} {}{}% ({}: {}%)".format(_t("Độ no"), sign, delta, _t("Hiện tại"), store.hunger))
         if store.hunger <= 0 and store.pending_ending is None:
             store.pending_ending = "hunger"
 
@@ -134,7 +137,7 @@ init -1 python:
         if store.phase == "horror":
             if store.game_minutes >= 810 and not store.warned_630:
                 store.warned_630 = True
-                renpy.notify("CẢNH BÁO 06:30! Thời gian sắp hết, hãy mau thoát ra!")
+                renpy.notify(_t("CẢNH BÁO 06:30! Thời gian sắp hết, hãy mau thoát ra!"))
             if store.game_minutes >= 825 and store.pending_ending is None:
                 store.pending_ending = "bad"
 
@@ -147,14 +150,14 @@ init -1 python:
 
     def give_item(item_id, qty=1):
         store.inventory[item_id] = store.inventory.get(item_id, 0) + qty
-        name = ITEM_DEFS.get(item_id, {}).get("name", item_id)
-        renpy.notify("Nhận được: {} x{}".format(name, qty))
+        name = _t(ITEM_DEFS.get(item_id, {}).get("name", item_id))
+        renpy.notify("{}: {} x{}".format(_t("Nhận được"), name, qty))
 
     def collect_hidden_item(key_id):
         if key_id not in store.found_hidden_items:
             store.found_hidden_items.add(key_id)
-            label = HIDDEN_ITEM_LABELS.get(key_id, key_id)
-            renpy.notify("Nhặt vật phẩm bí ẩn: {} ({}/3)".format(label, len(store.found_hidden_items)))
+            label = _t(HIDDEN_ITEM_LABELS.get(key_id, key_id))
+            renpy.notify("{}: {} ({}/3)".format(_t("Nhặt được kỷ vật"), label, len(store.found_hidden_items)))
 
     def use_item(item_id):
         count = store.inventory.get(item_id, 0)
@@ -184,13 +187,13 @@ init -1 python:
             dh = random.randint(-10, 10)
             change_stress(ds, silent=True)
             change_hunger(dh, silent=True)
-            renpy.notify("Nấm lạ: Stress {:+}%, Hunger {:+}%".format(ds, dh))
+            renpy.notify("{}: {} {:+}%, {} {:+}%".format(_t("Nấm lạ"), _t("Căng thẳng"), ds, _t("Độ no"), dh))
         else:
             if item["stress"] != 0:
                 change_stress(item["stress"], silent=True)
             if item["hunger"] != 0:
                 change_hunger(item["hunger"], silent=True)
-            renpy.notify("Đã dùng {}: Stress {}%, Hunger {}%".format(item["name"], store.stress, store.hunger))
+            renpy.notify("{} {}: {} {}%, {} {}%".format(_t("Đã dùng"), _t(item["name"]), _t("Căng thẳng"), store.stress, _t("Độ no"), store.hunger))
 
         if item["time"] > 0:
             add_time(item["time"], passive_hunger=False)

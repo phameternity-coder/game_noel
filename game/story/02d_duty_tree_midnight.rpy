@@ -158,7 +158,9 @@ label midnight_transformation:
         "BOONG—! BOONG—! Tiếng chuông đồng hồ nửa đêm hòa cùng tiếng trống trường rền vang khắp không gian."
 
     mc "Ánh sáng xanh đỏ quái dị phủ kín hành lang... Trên cánh cửa các phòng học bỗng hiện ra những ổ khóa vô hình không có lỗ chìa!"
-    sys "GIAI ĐOẠN SINH TỒN (00:00 — 06:45) BẮT ĐẦU!"
-    sys "Hãy giải các lời nguyền môn học để thu thập 4 chữ số mật mã Cổng Chính và thoát khỏi trường trước 06:45!"
+    $ _mid_t1 = __("GIAI ĐOẠN SINH TỒN (00:00 — 06:45) BẮT ĐẦU!")
+    $ _mid_t2 = __("Hãy giải các lời nguyền môn học để tìm 4 chữ số mở Cổng Chính trước 06:45!")
+    sys "[_mid_t1]"
+    sys "[_mid_t2]"
 
     jump night_explore_start

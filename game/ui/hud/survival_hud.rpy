@@ -3,8 +3,12 @@
 screen survival_hud():
     zorder 50
     default hud_hover_tip = None
+    default _clock_tick = 0
     $ _is_horror = (phase == "horror")
     $ _hud_bg = ui_panel_bg(phase, persistent.reduce_motion)
+
+    if _is_horror and game_minutes >= 810 and not persistent.reduce_motion:
+        timer 1.0 repeat True action SetScreenVariable("_clock_tick", (_clock_tick + 1) % 36)
 
     ## Phủ vignette nét mực rìa màn hình trong pha kinh dị
     if _is_horror:
@@ -20,7 +24,7 @@ screen survival_hud():
             xalign 0.5
             ypos 126
             padding (26, 10)
-            text "CẢNH BÁO 06:30 — SẮP HẾT GIỜ! Hãy nhập mã thoát ra Cổng Chính trước 06:45!" font FONT_MONO_BOLD size 19 color "#ffe49e" xalign 0.5 substitute False
+            text _("CẢNH BÁO 06:30 — SẮP HẾT GIỜ! Hãy ra Cổng Chính nhập mã thoát trước 06:45!") font FONT_MONO_BOLD size 19 color "#ffe49e" xalign 0.5
 
     ## Trái: Bảng chỉ số sinh tồn 0px 2 hàng siêu gọn (cột cố định, 2 thanh thẳng tuyệt đối)
     frame:
@@ -100,7 +104,8 @@ screen survival_hud():
             hbox:
                 spacing 10
                 xalign 0.5
-                text "{}".format(format_game_time()) font FONT_MONO_BOLD size 34 color ("#ff6b78" if _is_horror else "#f2c96b") yalign 0.5 substitute False
+                $ _clk_txt = ee_clock_display(format_game_time(), phase, game_minutes, stress, persistent.reduce_motion, _clock_tick)
+                text "{}".format(_clk_txt) font FONT_MONO_BOLD size 34 color ("#ff6b78" if _is_horror else "#f2c96b") yalign 0.5 substitute False
                 if _is_horror and stress >= 80:
                     text "[!]" font FONT_MONO_BOLD size 26 color "#ef4444" yalign 0.5 at (ui_no_motion if persistent.reduce_motion else horror_vignette_pulse) substitute False
             $ cur_rname = get_loc_name(current_room)
@@ -109,7 +114,7 @@ screen survival_hud():
                 spacing 8
                 xalign 0.5
                 text "■" font "DejaVuSans.ttf" size 12 color _dot_col yalign 0.5 substitute False
-                text "{}  ·  {} ({})".format(get_phase_label(), cur_rname, current_room) font FONT_HAND_FALLBACK size 25 color "#e6e1d6" yalign 0.5 substitute False
+                text "{}  ·  {} ({})".format(__(get_phase_label()), cur_rname, current_room) font FONT_HAND_FALLBACK size 25 color "#e6e1d6" yalign 0.5 substitute False
 
     ## Phải: 3 nút vuông có nhãn chữ rõ ràng (Điện thoại / Balo / Hít thở)
     $ _c_idle = "gui/custom/btn_tool_horror_idle.png" if _is_horror else "gui/custom/btn_tool_idle.png"
@@ -123,7 +128,7 @@ screen survival_hud():
 
         button:
             style "hud_circle_btn"
-            alt "Điện thoại"
+            alt _("Điện thoại")
             idle_background Frame(_c_idle, Borders(14, 14, 14, 14))
             hover_background Frame(_c_hover, Borders(14, 14, 14, 14))
             action [SetVariable("phone_open_app", "home"), Show("phone_screen")]
@@ -134,11 +139,11 @@ screen survival_hud():
                 xalign 0.5
                 yalign 0.5
                 add "gui/custom/icon_phone.png" xalign 0.5
-                text "Điện thoại" font FONT_HAND_FALLBACK size 17 color "#f7f4ee" xalign 0.5 substitute False
+                text _("Điện thoại") font FONT_HAND_FALLBACK size 17 color "#f7f4ee" xalign 0.5
 
         button:
             style "hud_circle_btn"
-            alt "Balo (Túi đồ)"
+            alt _("Balo (Túi đồ)")
             idle_background Frame(_c_idle, Borders(14, 14, 14, 14))
             hover_background Frame(_c_hover, Borders(14, 14, 14, 14))
             action Show("inventory_screen")
@@ -149,11 +154,11 @@ screen survival_hud():
                 xalign 0.5
                 yalign 0.5
                 add "gui/custom/icon_backpack.png" xalign 0.5
-                text "Balo" font FONT_HAND_FALLBACK size 17 color "#f7f4ee" xalign 0.5 substitute False
+                text _("Balo") font FONT_HAND_FALLBACK size 17 color "#f7f4ee" xalign 0.5
 
         button:
             style "hud_circle_btn"
-            alt "Hít thở sâu"
+            alt _("Hít thở sâu")
             idle_background Frame(_c_idle, Borders(14, 14, 14, 14))
             hover_background Frame(_c_hover, Borders(14, 14, 14, 14))
             insensitive_background Frame(Transform(_c_idle, alpha=0.35), Borders(14, 14, 14, 14))
@@ -165,10 +170,10 @@ screen survival_hud():
                 xalign 0.5
                 yalign 0.5
                 add ("gui/custom/icon_wind.png" if stress > 0 else Transform("gui/custom/icon_wind.png", alpha=0.35)) xalign 0.5
-                text "Hít thở" font FONT_HAND_FALLBACK size 17 color ("#f7f4ee" if stress > 0 else "#64748b") xalign 0.5 substitute False
+                text _("Hít thở") font FONT_HAND_FALLBACK size 17 color ("#f7f4ee" if stress > 0 else "#64748b") xalign 0.5
 
     if hud_hover_tip:
-        $ _tip_map = {"phone": "Mở Điện thoại (Xem Bản đồ / Mẹo)", "bag": "Mở Balo (Dùng đồ ăn / Xem manh mối)", "breathe": ("Hít thở sâu (-5% Căng thẳng, +10 phút)" if stress > 0 else "Bạn đang bình tĩnh (0% Stress)")}
+        $ _tip_map = {"phone": __("Mở Điện thoại (Xem Bản đồ / Mẹo)"), "bag": __("Mở Balo (Dùng đồ ăn / Xem manh mối)"), "breathe": (__("Hít thở sâu (-5% Căng thẳng, +10 phút)") if stress > 0 else __("Bạn đang bình tĩnh (0% Căng thẳng)"))}
         frame:
             background Frame(_hud_bg, Borders(20, 14, 20, 14))
             xpos 1898

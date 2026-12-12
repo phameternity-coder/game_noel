@@ -22,6 +22,17 @@ init -1 python:
             return "ui_textbox_night_boil"
         return "gui/custom/textbox_normal_f0.png"
 
+    def ui_textbox_folded_bg(cur_phase, cur_stress, reduce_motion):
+        if cur_phase == "horror":
+            if reduce_motion:
+                return "gui/custom/textbox_folded_horror_f0.png"
+            if cur_stress >= 75:
+                return "ui_textbox_folded_panic_boil"
+            return "ui_textbox_folded_horror_boil"
+        if cur_phase == "night" and not reduce_motion:
+            return "ui_textbox_folded_night_boil"
+        return "gui/custom/textbox_folded_f0.png"
+
     def ui_namebox_bg(cur_phase, reduce_motion):
         if cur_phase == "horror":
             return "gui/custom/namebox_horror_f0.png" if reduce_motion else "ui_namebox_horror_boil"
@@ -149,6 +160,33 @@ image ui_rule_red_boil:
     pause 0.16
     repeat
 
+image ui_textbox_folded_night_boil:
+    "gui/custom/textbox_folded_f0.png"
+    pause 0.24
+    "gui/custom/textbox_folded_f1.png"
+    pause 0.24
+    "gui/custom/textbox_folded_f2.png"
+    pause 0.24
+    repeat
+
+image ui_textbox_folded_horror_boil:
+    "gui/custom/textbox_folded_horror_f0.png"
+    pause 0.18
+    "gui/custom/textbox_folded_horror_f1.png"
+    pause 0.18
+    "gui/custom/textbox_folded_horror_f2.png"
+    pause 0.18
+    repeat
+
+image ui_textbox_folded_panic_boil:
+    "gui/custom/textbox_folded_horror_f0.png"
+    pause 0.10
+    "gui/custom/textbox_folded_horror_f1.png"
+    pause 0.14
+    "gui/custom/textbox_folded_horror_f2.png"
+    pause 0.09
+    repeat
+
 
 ################################################################################
 ## Shared Motion Transforms (respect persistent.reduce_motion)
@@ -174,6 +212,13 @@ transform ui_hand_bob:
     linear 0.28 xoffset 4
     linear 0.28 xoffset 0
     repeat
+
+transform ui_map_pulse:
+    alpha 0.45
+    block:
+        easein 0.65 alpha 0.95
+        easeout 0.65 alpha 0.45
+        repeat
 
 transform horror_vignette_pulse:
     alpha 0.58

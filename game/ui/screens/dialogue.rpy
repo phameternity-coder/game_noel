@@ -3,13 +3,30 @@ init offset = -1
 
 ## Say screen ##################################################################
 
+init -1 python:
+    def _is_folded_dialogue(who_val, cur_phase, cur_star, cur_mins, hidden_items):
+        if who_val in ("Hệ Thống", "System"):
+            return True
+        if who_val is None and (cur_phase in ("night", "horror") or cur_star or cur_mins >= 810 or len(hidden_items) > 0):
+            return True
+        return False
+
+    def _is_pivotal_choice(caption_txt, cur_phase):
+        low = str(caption_txt).lower()
+        keys = ("ngôi sao", "từ từ", "trốn thoát", "nín thở", "chạy thục mạng", "kiểm tra", "lục tìm")
+        if any(k in low for k in keys):
+            return True
+        return cur_phase == "horror"
+
+
 screen say(who, what):
 
     $ _is_horror = (phase == "horror")
+    $ _use_fold = _is_folded_dialogue(who, phase, cleaned_star, game_minutes, found_hidden_items)
 
     window:
         id "window"
-        background ui_textbox_bg(phase, stress, persistent.reduce_motion)
+        background (ui_textbox_folded_bg(phase, stress, persistent.reduce_motion) if _use_fold else ui_textbox_bg(phase, stress, persistent.reduce_motion))
 
         if who is not None:
 
@@ -129,8 +146,13 @@ screen choice(items):
                     yalign 0.5
                     if _is_hov:
                         add _hand_disp xalign 0.5 yalign 0.5 at (ui_no_motion if persistent.reduce_motion else ui_hand_bob)
-                $ _idle_img = "gui/custom/btn_choice_horror_idle.png" if _is_horror else "gui/custom/btn_choice_idle.png"
-                $ _hov_img = "gui/custom/btn_choice_horror_hover.png" if _is_horror else "gui/custom/btn_choice_hover.png"
+                $ _is_piv = _is_pivotal_choice(i.caption, phase)
+                if _is_piv:
+                    $ _idle_img = "gui/custom/btn_choice_folded_horror_idle.png" if _is_horror else "gui/custom/btn_choice_folded_idle.png"
+                    $ _hov_img = "gui/custom/btn_choice_folded_horror_hover.png" if _is_horror else "gui/custom/btn_choice_folded_hover.png"
+                else:
+                    $ _idle_img = "gui/custom/btn_choice_horror_idle.png" if _is_horror else "gui/custom/btn_choice_idle.png"
+                    $ _hov_img = "gui/custom/btn_choice_horror_hover.png" if _is_horror else "gui/custom/btn_choice_hover.png"
                 textbutton i.caption:
                     action i.action
                     hovered SetScreenVariable("hovered_choice", idx)
