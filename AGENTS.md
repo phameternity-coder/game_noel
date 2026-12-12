@@ -30,13 +30,14 @@
   - `balance_config.py`, `models.py`, `advance_time.py`: Immutable dataclasses, passive drain windows, time dilation math.
 - **`game/ui/` (WHITE CHALK / BLACK SPACE Dual-Atmosphere `0px` UI):**
   - `screens/` (`init offset = -1`): `styles.rpy` (3-frame boil helpers `ui_textbox_bg`/`ui_namebox_bg`/`ui_panel_bg`/`ui_hand_cursor`/`ui_chalk_rule` — static in morning/afternoon, animated in night/horror, frozen on Frame 0 when `persistent.reduce_motion` is enabled — plus `ui_modal_pop`, `ui_choice_fade`, `ui_hand_bob`, `horror_vignette_pulse`), `dialogue.rpy` (`say`, `input`, hand-pointer `choice` strips, borderless `quick_menu`), `main_menu.rpy` (typographic `FILE` dossier rail leaving `main_menu.jpg` faces clear + Red Hand/title shift on `hidden_end`), `game_menu.rpy` (boiling sidebar + Polaroid `file_slots` + `about` hint), `preferences_history.rpy` (`<= 1280px` width, `check_vbox` `560px`, sound-test button, notebook-ruled `history` + achievement hint), `help_system.rpy` (`help`, hand-pointer `confirm` + horror gate note, `skip_indicator`, `notify`), `mobile.rpy`.
-  - `hud/` (offset `0`): `styles.rpy` (`hud_panel*`, `hud_card*`, `hud_btn_*` 0px sharp buttons, `hud_circle_btn` `68x68` square tiles), `survival_hud.rpy` (direct `310x24` hatched bars, `[!]` stress pulse, `alt` tool buttons, `vignette_sketch_horror.png`), `phone_map.rpy` (`1024x780` map + `R57` hint), `inventory_achievements.rpy` (horror margin whispers), `explore_hub.rpy`, `dialogs_keypad.rpy`.
+  - `hud/` (offset `0`): `styles.rpy` (`hud_panel*`, `hud_card*`, `hud_btn_*` 0px sharp buttons, `hud_circle_btn` `68x68` square tiles), `survival_hud.rpy` (direct `310x24` hatched bars, `[!]` stress pulse, `alt` tool buttons, `vignette_sketch_horror.png`), `phone_map.rpy` (redirect -> `phone_screen`), `inventory_achievements.rpy` (horror margin whispers), `explore_hub.rpy`, `dialogs_keypad.rpy`.
 - **`game/curses/` (Curse Quiz System):**
   - `quiz_engine.rpy`: Time-cost scaling, question sampling, `curse_quiz_screen` (authentic THPT Quoc Hoc exam sheet), `run_curse_quiz`.
   - `questions/`: (`init -2`) `main_subjects.rpy`, `science_tech.rpy`, `social_applied.rpy` (13 subjects, 123 questions).
 - **`game/minigames/`:**
   - `mg_pipe_piano.rpy`, `mg_push_table.rpy`, `mg_star_timing.rpy`: PVC pipe piano, push-table, and tree/star timing minigames.
   - `chrome_dino/`: `sprites.rpy` (`init -1`), `engine.rpy` (`ChromeDinoGame`), `screen.rpy` (intentional Chrome offline parody + touch controls).
+- **`game/phone/` (Smartphone Shell & Apps):** `phone_shell.rpy` (`phone_screen` portrait/landscape + Home 4+1 apps + `phone_app_info`), `app_map.rpy` (`phone_app_map`, `pinned_map_phone_widget`), `app_browser.rpy` (`phone_app_browser` offline Dino), `app_gallery.rpy` & `app_flappy.rpy` (extensible stubs).
 - **`game/story/`:**
   - `01_intro_morning.rpy`, `02a_duty_helpers.rpy`, `02b_duty_afternoon.rpy`, `02c_duty_evening.rpy`, `02d_duty_tree_midnight.rpy`, `03_night_explore.rpy`, `04_endings.rpy` (`ending_summary_screen` + 7 endings).
 - **`game/images/`, `game/audio/`, `game/fonts/`, `game/gui/`, `game/tl/`:** Media, fonts (`PatrickHand`, `ShantellSans-Bold`, `JetBrainsMono`, `Lora`), `0px` supersampled UI PNGs, and EN translations (`ui_strings.rpy`).
@@ -47,7 +48,7 @@
   - `chrome_dino/screen.rpy`: Intentional Google Chrome offline browser parody (`chrome://dino`).
   - `curse_quiz_screen`: Authentic Vietnamese exam-paper sheet (`ĐỀ KIỂM TRA HỌC KỲ I`, `Mã đề: 2412`, `Thí sinh không được sử dụng tài liệu (trừ Phao cứu sinh)`).
   - `pipe_piano_screen`: 7 grey PVC pipes on a wooden rack with bounce/glow animations.
-  - `phone_map_screen`: Exact `1024x780` `images/ui/school_map.jpg` coordinates and the red Google Maps `"BẠN"` pin.
+  - `phone_map_screen` / `phone_screen`: Exact `1024x601` `images/ui/school_map.webp` coordinates, shortest-path highlight, pinned mini-map, and red `"BẠN"` pin.
 - **Init Order:** `gui.rpy` (`-2`) -> `assets.rpy`, `state/definitions.rpy`, `map/places_data.rpy`, `questions/*` (`-2`) -> `characters.rpy`, `state/actions.rpy`, `map/rooms_subjects.rpy`, `map/navigation.rpy`, `chrome_dino/sprites.rpy`, `ui/screens/*` (`-1`) -> `quiz_engine.rpy`, `ui/hud/*`, `chrome_dino/engine.rpy` (`0`). Keep `ui/hud/styles.rpy` at default offset `0` to inherit `ui/screens/styles.rpy` (`-1`).
 - **Protected Labels:** `start`, `check_vital_jump`, `intro_morning`, `afternoon_duty_start`, `night_explore_start`, `night_explore_loop`, `run_curse_quiz`, `run_tree_timing_minigame`, `ending_true`, `ending_survival`, `ending_bad`, `ending_stress`, `ending_hunger`, `ending_hidden`, `ending_h2so4`.
 - **Protected Screens:** `survival_hud`, `phone_map_screen`, `inventory_screen`, `achievements_screen`, `room_explore_hub`, `gate_keypad_screen`, `curse_quiz_screen`, `timing_bar_screen`, `pipe_piano_screen`, `push_table_screen`, `chrome_dino_browser_screen`.
@@ -56,7 +57,7 @@
 ## 4. Strict Coding, Asset & Verification Standards
 - **Formatting & Ren'Py Rules:** 4 spaces only (no Tabs); every `.rpy` file `<= 500` lines; space-separated screen properties (`bold True`, never `bold=True`); never use `text_substitute False`; avoid conflicting position properties (`config.check_conflicting_properties = True`); never double-escape (`[[`/`%%`) on widgets with `substitute False`; `default` for mutable state, `define` for constants.
 - **Pure Python (`game/logic/`):** No `renpy` imports; Python 3.9+ compatible (no `match/case`, no `X | Y` type unions).
-- **Asset Budgets:** `bg/`/`cg/` WebP lossy scaled to cover `1920x1080`; `school_map.jpg` exact `1024x780`; `images/items/*.png` exact `64x64 RGBA`; audio OGG Vorbis `<= 44.1 kHz`. Optimize PNGs/media via `tools/optimize_assets.py`.
+- **Asset Budgets:** `bg/`/`cg/` WebP lossy scaled to cover `1920x1080`; `school_map.webp` exact `1024x601`; `images/items/*.png` exact `64x64 RGBA`; audio OGG Vorbis `<= 44.1 kHz`. Optimize PNGs/media via `tools/optimize_assets.py`.
 - **Verification Commands:**
   - Pytest (44+ tests, 0 warnings): `python -m pytest -v`
   - Ren'Py 8.3.7 SDK (`C:\Users\kishikuun\Tools\renpy-sdk\renpy-8.3.7-sdk`):

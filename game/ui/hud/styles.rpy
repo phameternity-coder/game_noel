@@ -51,6 +51,15 @@ style hud_btn_success_text is button_text:
     color "#e2fced"
     hover_color "#ffffff"
 
+style hud_btn_nav_target is hud_btn_pill:
+    idle_background Frame("gui/custom/card_active.png", Borders(12, 8, 12, 8))
+    hover_background Frame("gui/custom/btn_sharp_hover.png", Borders(12, 8, 12, 8))
+
+style hud_btn_nav_target_text is hud_btn_pill_text:
+    color "#7dd3fc"
+    hover_color "#ffe49e"
+    bold True
+
 style hud_keypad_btn is hud_btn_pill:
     xysize (132, 74)
 

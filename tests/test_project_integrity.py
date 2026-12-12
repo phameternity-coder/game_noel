@@ -297,10 +297,10 @@ class TestAssetsIntegrity(unittest.TestCase):
         self.assertGreaterEqual(checked, 315)
 
     def test_school_map_exact_size(self):
-        map_path = GAME_DIR / "images" / "ui" / "school_map.jpg"
+        map_path = GAME_DIR / "images" / "ui" / "school_map.webp"
         self.assertTrue(map_path.exists())
         with Image.open(map_path) as im:
-            self.assertEqual(im.size, (1024, 780))
+            self.assertEqual(im.size, (1024, 601))
 
     def test_item_icons_size_and_rgba(self):
         items = sorted((GAME_DIR / "images" / "items").glob("*.png"))

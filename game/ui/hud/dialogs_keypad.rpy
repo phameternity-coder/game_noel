@@ -110,7 +110,7 @@ screen stage_prompt_screen(prompt_fmt, choices, target_minutes):
     $ _is_horror = (phase == "horror")
     $ _hand_disp = ui_hand_cursor(_is_horror, persistent.reduce_motion, phase)
 
-    if (game_minutes >= target_minutes or game_minutes >= 420 or pending_ending is not None) and not renpy.get_screen("breathe_dialog_screen") and not renpy.get_screen("inventory_screen") and not renpy.get_screen("phone_map_screen"):
+    if (game_minutes >= target_minutes or game_minutes >= 420 or pending_ending is not None) and not renpy.get_screen("breathe_dialog_screen") and not renpy.get_screen("inventory_screen") and not renpy.get_screen("phone_map_screen") and not renpy.get_screen("phone_screen"):
         timer 0.01 action Return("time_up")
 
     $ _prompt_txt = prompt_fmt.format(cur=format_game_time())

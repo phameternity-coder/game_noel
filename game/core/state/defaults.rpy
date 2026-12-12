@@ -39,3 +39,9 @@ default ghost_encounters = 0
 default persistent.achievements = set()
 default persistent.reduce_motion = False
 default persistent.dino_high_score = 0
+default persistent.flappy_high_score = 0
+
+## Trạng thái điện thoại & dẫn đường bản đồ
+default phone_open_app = "home"
+default nav_target = None
+default map_pinned = False

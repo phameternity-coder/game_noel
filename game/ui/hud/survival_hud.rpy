@@ -105,10 +105,10 @@ screen survival_hud():
 
         button:
             style "hud_circle_btn"
-            alt "Điện thoại (Bản đồ)"
+            alt "Điện thoại"
             idle_background _c_idle
             hover_background _c_hover
-            action Show("phone_map_screen", allow_travel=False)
+            action [SetVariable("phone_open_app", "home"), Show("phone_screen")]
             hovered SetScreenVariable("hud_hover_tip", "phone")
             unhovered SetScreenVariable("hud_hover_tip", None)
             add "gui/custom/icon_phone.png" xalign 0.5 yalign 0.5
@@ -135,7 +135,7 @@ screen survival_hud():
             add ("gui/custom/icon_wind.png" if stress > 0 else Transform("gui/custom/icon_wind.png", alpha=0.35)) xalign 0.5 yalign 0.5
 
     if hud_hover_tip:
-        $ _tip_map = {"phone": "Điện thoại (Bản đồ)", "bag": "Balo (Túi đồ)", "breathe": "Hít thở (-5% Stress, +10 phút)"}
+        $ _tip_map = {"phone": "Điện thoại", "bag": "Balo (Túi đồ)", "breathe": "Hít thở (-5% Stress, +10 phút)"}
         frame:
             background Frame(_hud_bg, Borders(20, 14, 20, 14))
             xpos 1898
@@ -143,3 +143,6 @@ screen survival_hud():
             ypos 90
             padding (18, 10)
             text _tip_map.get(hud_hover_tip, "") font FONT_MONO_FALLBACK size 18 color "#ffe49e" substitute False
+
+    if map_pinned and not renpy.get_screen("phone_screen"):
+        use pinned_map_phone_widget
