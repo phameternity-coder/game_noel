@@ -7,7 +7,7 @@ label auto_navigate_to_target(target_place, target_desc):
 
     $ current_room = "PT14"
     scene expression get_room_bg("PT14") with dissolve
-    "Bạn bước ra khỏi {b}Phòng STEM{/b}, men theo lối đi ([_nav_str]) để tới [target_desc]."
+    "Bạn bước ra khỏi Phòng STEM, men theo lối đi ([_nav_str]) để tới [target_desc]."
     $ current_room = target_place
     return
 
@@ -49,7 +49,7 @@ label afternoon_roam_loop(target_minutes):
         elif _r_type == "loot":
             call handle_room_loot(_r_arg)
         elif _r_type == "gate":
-            mc "Chưa thể ra về lúc này - bạn vẫn còn việc {u}trực nhật và trang trí{/u} ở trường chưa xong!"
+            mc "Chưa thể ra về lúc này - bạn vẫn còn việc trực nhật và trang trí ở trường chưa xong!"
 
 
 label handle_stage_overtime(stage_name, left_tasks, next_phase=None):

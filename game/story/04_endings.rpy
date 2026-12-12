@@ -107,7 +107,7 @@ label ending_true:
         $ unlock_achievement("speedrunner")
 
     scene cg gate_dawn with dissolve
-    "Bạn bấm đúng mật mã {imp}2-5-1-2{/imp}. Cánh cổng sắt trường Quốc Học bật mở!"
+    "Bạn bấm đúng mật mã 2-5-1-2. Cánh cổng sắt trường Quốc Học bật mở!"
     "Chỉ trong chớp mắt, màn sương đêm tan biến, ánh bình minh rực rỡ ùa vào cùng tiếng nói cười của học sinh đến trường."
 
     scene cg classroom_morning with dissolve
@@ -128,7 +128,7 @@ label ending_survival:
         $ unlock_achievement("speedrunner")
 
     scene cg gate_dawn with dissolve
-    "Bạn nhập mã {imp}2-5-1-2{/imp} và lao qua cổng trường ngay trước giờ thi."
+    "Bạn nhập mã 2-5-1-2 và lao qua cổng trường ngay trước giờ thi."
 
     scene cg classroom_morning with dissolve
     "Vào phòng thi, 4 môn chính bạn làm trôi chảy nhờ những lời nguyền đã phá giải trong đêm. Nhưng ở những môn lựa chọn chưa kịp giải, bạn đành cắn bút suy đoán."
@@ -146,8 +146,8 @@ label ending_bad:
     $ unlock_achievement("bad_end")
 
     scene cg ending_bad with vpunch
-    "{b}06:45{/b} - Tiếng chuông trường réo lên. Không gian quanh bạn chìm trong màu {u}đỏ sẫm nặng nề{/u} và màn sương dày đặc."
-    "Bạn hoảng loạn chạy ra phía cổng trường nhưng cổng đã khóa chặt. Bất thình lình, một {shk}bàn tay lạnh ngắt, nhơm nhớp nước{/shk} đặt lên vai bạn từ phía sau..."
+    "06:45 - Tiếng chuông trường réo lên. Không gian quanh bạn chìm trong màu đỏ sẫm nặng nề và màn sương dày đặc."
+    "Bạn hoảng loạn chạy ra phía cổng trường nhưng cổng đã khóa chặt. Bất thình lình, một bàn tay lạnh ngắt, nhơm nhớp nước đặt lên vai bạn từ phía sau..."
     ai_do "Cậu giải bài chậm quá... Kẻ thất bại sẽ phải ở lại đây học phụ đạo... {shk}CÙNG TÔI... MÃI MÃI.{/shk}"
     "Sau đêm Giáng sinh năm ấy, ngôi trường Quốc Học lại có thêm một lời đồn về học sinh mất tích."
 
@@ -174,7 +174,7 @@ label ending_stress:
 
     scene black with vpunch
     mc "[_quote]"
-    "Nhịp tim dồn dập đến nghẹt thở. Màn hình trước mắt nhiễu loạn rồi tối sầm lại - bạn gục ngã vì căng thẳng tột độ ({b}Căng thẳng đạt 100%%{/b})."
+    "Nhịp tim dồn dập đến nghẹt thở. Màn hình trước mắt nhiễu loạn rồi tối sầm lại - bạn gục ngã vì căng thẳng tột độ (Căng thẳng đạt 100%%)."
     $ _sys_tip = __("Mẹo: Hãy uống nước, bình trà, ăn kẹo hoặc bấm Hít thở ở góc phải để hạ Căng thẳng kịp lúc!")
     sys "[_sys_tip]"
 
@@ -199,7 +199,7 @@ label ending_hunger:
 
     scene black with dissolve
     mc "[_quote]"
-    "Cơn đói kéo dài rút cạn chút sức lực cuối cùng. Bạn ngã quỵ xuống nền gạch lạnh buốt và chìm vào màn đêm ({b}Độ no tụt về 0%%{/b})."
+    "Cơn đói kéo dài rút cạn chút sức lực cuối cùng. Bạn ngã quỵ xuống nền gạch lạnh buốt và chìm vào màn đêm (Độ no tụt về 0%%)."
     $ _sys_tip = __("Mẹo: Mở Balo ăn bánh mì, snack, kẹo hoặc tìm sữa trong các lớp học để giữ Độ no!")
     sys "[_sys_tip]"
 
@@ -217,7 +217,7 @@ label ending_hidden:
 
     scene expression get_room_bg("R57_2") with dissolve
     show ghost crying at center, ghost_fade
-    "Đẩy cửa bước vào {b}phòng STEM{/b}, ở góc tối dưới gốc cây thông, \"Ai đó\" đang thu mình run rẩy ôm chặt xấp đề cương."
+    "Đẩy cửa bước vào phòng STEM, ở góc tối dưới gốc cây thông, \"Ai đó\" đang thu mình run rẩy ôm chặt xấp đề cương."
     ai_do "...Hức... Chưa xong... Mình vẫn chưa thể rời đi..."
     mc "Đủ rồi... Cậu đã làm rất tốt. Hãy nghỉ ngơi đi, từ giờ... để tôi làm thay cậu."
 
@@ -270,7 +270,7 @@ label ending_h2so4:
 
     scene cg ending_h2so4 with vpunch
     "Bạn mở nắp lọ hóa chất mất nhãn và uống thử một ngụm... Ngay lập tức, cổ họng và thực quản như bị lửa thiêu đốt dữ dội!"
-    "Chất lỏng sánh nặng đó là {imp}axit sunfuric (H2SO4){/imp} đậm đặc! Bạn ngã quỵ xuống sàn phòng thí nghiệm, không thể thở nổi khi màn đêm nuốt chửng mọi thứ..."
+    "Chất lỏng sánh nặng đó là axit sunfuric (H2SO4) đậm đặc! Bạn ngã quỵ xuống sàn phòng thí nghiệm, không thể thở nổi khi màn đêm nuốt chửng mọi thứ..."
     $ _sys_tip = __("Mẹo: Đừng bao giờ đụng hay nếm thử hóa chất không nhãn mác trong phòng thí nghiệm!")
     sys "[_sys_tip]"
 

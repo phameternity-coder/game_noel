@@ -105,7 +105,7 @@ label build_christmas_tree_sequence:
             $ change_stress(20)
             if not persistent.reduce_motion:
                 show layer master at stress_shake_heavy
-            mc "{b}HẢ?!{/b} Phản chiếu trong ngôi sao... {shk}có một người đang đứng ngay sau lưng mình!!{/shk}"
+            mc "HẢ?! Phản chiếu trong ngôi sao... {shk}có một người đang đứng ngay sau lưng mình!!{/shk}"
             "Bạn hoảng hốt trượt chân ngã khỏi thang. Khi mở mắt dậy, ngôi sao đã nằm ngay ngắn trên đỉnh cây thông từ lúc nào..."
             call check_vital_jump
 
@@ -133,7 +133,7 @@ label midnight_late_penalty:
     ai_do "{shk}MÀY LƯỜI BIẾNG GIỐNG HỆT BỌN CHÚNG!!{/shk}"
     $ change_stress(50)
     $ change_hunger(-25)
-    "{b}00:00{/b} đã điểm mà cây thông vẫn chưa hoàn thiện! {shk}Tiếng thét chói tai{/shk} vang sát bên tai bạn khiến tim muốn ngừng đập!"
+    "00:00 đã điểm mà cây thông vẫn chưa hoàn thiện! Tiếng thét chói tai vang sát bên tai bạn khiến tim muốn ngừng đập!"
     hide ghost with dissolve
     call check_vital_jump
     jump midnight_transformation
@@ -155,9 +155,9 @@ label midnight_transformation:
         mc "Giật cả mình! Tiếng chuông trường lúc 00:00 vang lên dồn dập như tiếng trống!"
         call check_vital_jump
     else:
-        "{shk}BOONG-! BOONG-!{/shk} Tiếng chuông đồng hồ nửa đêm hòa cùng tiếng trống trường rền vang khắp không gian."
+        "{b}BOONG-! BOONG-!{/b} Tiếng chuông đồng hồ nửa đêm hòa cùng tiếng trống trường rền vang khắp không gian."
 
-    mc "Ánh sáng xanh đỏ quái dị phủ kín hành lang... Trên cánh cửa các phòng học bỗng hiện ra những {u}ổ khóa vô hình{/u} không có lỗ chìa!"
+    mc "Ánh sáng xanh đỏ quái dị phủ kín hành lang... Trên cánh cửa các phòng học bỗng hiện ra những ổ khóa vô hình không có lỗ chìa!"
     $ _mid_t1 = __("GIAI ĐOẠN SINH TỒN (00:00 - 06:45) BẮT ĐẦU!")
     $ _mid_t2 = __("Hãy giải các lời nguyền môn học để tìm 4 chữ số mở Cổng Chính trước 06:45!")
     sys "[_mid_t1]"

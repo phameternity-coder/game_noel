@@ -65,7 +65,7 @@ label duty_stage1_loop:
                 $ add_time(15, passive_hunger=False)
                 $ change_hunger(-5)
                 $ change_stress(10)
-                mc "{shk}Két-!{/shk} Tiếng chân bàn rít lên khiến mình hơi giật mình."
+                mc "Két-! Tiếng chân bàn rít lên khiến mình hơi giật mình."
         $ renpy.notify(__("Hoàn thành việc đẩy bàn"))
         $ duty_done.add("push_tables")
         call check_vital_jump
@@ -114,7 +114,7 @@ label duty_stage1_loop:
                 menu:
                     "Cúi xuống kiểm tra (5 phút)":
                         $ add_time(5, passive_hunger=False)
-                        mc "Một {imp}chiếc thẻ học sinh{/imp} từ niên khóa rất lâu rồi... phần tên đã bị {s}gạch nát{/s} bằng bút đỏ."
+                        mc "Một chiếc thẻ học sinh từ niên khóa rất lâu rồi... phần tên đã bị {s}gạch nát{/s} bằng bút đỏ."
                         mc "Hmm cứ giữ xem sao"
                         $ collect_hidden_item("key_id_card")
                     "Thôi kệ, quay về phòng STEM":

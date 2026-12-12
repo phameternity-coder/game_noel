@@ -7,12 +7,12 @@ label night_explore_start:
     $ known_subjects.add("stem_tutorial")
     scene expression get_room_bg("R57") with dissolve
 
-    mc "Điện thoại của mình... nó tự chuyển thành {b}bản đồ trường Quốc Học{/b}! Các phòng học đều bị {redacted}bôi đen{/redacted} hết rồi."
+    mc "Điện thoại của mình... nó tự chuyển thành bản đồ trường Quốc Học! Các phòng học đều bị bôi đen hết rồi."
     mc "Trên bàn STEM có một tờ đề cương nháp phát sáng mờ ảo kìa."
     mc "Không biết sao nhưng trực giác mách bảo mình phải giải nó!"
 
     call run_curse_quiz("stem_tutorial")
-    mc "Hiểu rồi, mình cần phải giải những {imp}môn học kiêm lời nguyền{/imp} để có thể thoát khỏi nơi này!!!"
+    mc "Hiểu rồi, mình cần phải giải những môn học kiêm lời nguyền để có thể thoát khỏi nơi này!!!"
 
 label night_explore_loop:
     call check_vital_jump
@@ -70,7 +70,7 @@ label night_explore_loop:
         if phase != "horror":
             mc "Chưa thể ra về lúc này - bạn vẫn còn việc trực nhật và trang trí ở trường chưa xong!"
         elif not gate_unlocked:
-            mc "Cổng chính đã bị khóa chặt bằng {b}ổ khóa mật mã 4 số{/b}! Cần giải đủ {imp}4 môn bắt buộc (Văn, Anh, Sử, Toán){/imp} để lấy đủ 4 chữ số."
+            mc "Cổng chính đã bị khóa chặt bằng ổ khóa mật mã 4 số! Cần giải đủ 4 môn bắt buộc (Văn, Anh, Sử, Toán) để lấy đủ 4 chữ số."
         else:
             $ _gate_ok = renpy.call_screen("gate_keypad_screen")
             if _gate_ok:
@@ -81,7 +81,7 @@ label night_explore_loop:
                 mc "Vậy là xong, chuẩn bị thoát khỏi trường thôi!!!"
                 if can_trigger_hidden_ending():
                     $ play_sfx_safe("crying")
-                    "{i}...Hức... hức... Tiếng khóc thút thít khe khẽ bỗng vang lên giữa sân trường vắng lặng...{/i}"
+                    "...Hức... hức... Tiếng khóc thút thít khe khẽ bỗng vang lên giữa sân trường vắng lặng..."
                     mc "Hả?! Tiếng gì vậy...?! Nghe kỹ thì có vẻ như tiếng khóc đó phát ra từ phía dãy phòng STEM trên kia!"
                 menu:
                     "Bạn đã mở được Cổng Chính. Quyết định thế nào đây?"
@@ -115,7 +115,7 @@ label maybe_ghost_encounter:
         $ play_sfx_safe("foot_step")
         scene expression get_room_bg(current_room)
         show ghost crying at center, ghost_fade
-        ai_do "...Cạch... cạch... Đã đến giờ kiểm tra rồi... {shk}Sao cậu vẫn còn lang thang...{/shk}"
+        ai_do "...Cạch... cạch... Đã đến giờ kiểm tra rồi... Sao cậu vẫn còn lang thang..."
         menu:
             "Một bóng người mờ ảo ôm xấp đề cương đang tiến lại gần!"
             "Nín thở nép vào góc tối chờ đi qua (+5 phút, +10%% Stress)":
@@ -140,7 +140,7 @@ label handle_room_loot(room_id):
 
     if room_id == "R55":
         $ give_item("h2so4", 1)
-        mc "Trên bàn thí nghiệm Hóa có một {u}lọ hóa chất không nhãn{/u}, chất lỏng không màu sánh như dầu... Vài giọt rò rỉ làm mặt gỗ bên dưới {b}sủi bọt cháy đen{/b}!"
+        mc "Trên bàn thí nghiệm Hóa có một lọ hóa chất không nhãn, chất lỏng không màu sánh như dầu... Vài giọt rò rỉ làm mặt gỗ bên dưới sủi bọt cháy đen!"
     elif room_id == "R36":
         mc "Trên kệ Phòng Kho có một mẩu giấy gấp gọn. Mở ra đọc: \"Nếu bạn đang đọc những dòng này thì bạn đang công nhận rằng tôi rất đẹp trai\"..."
         mc "Trời đất ơi... Bạn vo cục tờ giấy lại rồi vứt thẳng vào góc phòng."
@@ -156,10 +156,10 @@ label handle_room_loot(room_id):
     elif room_id == "R59":
         $ collect_hidden_item("key_exam_5")
         $ give_item("cheat_sheet", 1)
-        mc "Dưới gầm tủ Thư viện Dãy trên có một {imp}bài kiểm tra cũ chỉ được 5 điểm{/imp}, nét chữ run rẩy... Kèm theo 1 tờ đề cương sót lại!"
+        mc "Dưới gầm tủ Thư viện Dãy trên có một bài kiểm tra cũ chỉ được 5 điểm, nét chữ run rẩy... Kèm theo 1 tờ đề cương sót lại!"
     elif room_id == "R38":
         $ collect_hidden_item("key_sedative")
-        mc "Trong ngăn tủ Phòng Bộ môn có một {imp}lọ thuốc an thần cũ{/imp}..."
+        mc "Trong ngăn tủ Phòng Bộ môn có một lọ thuốc an thần cũ..."
     elif room_id == "R58":
         $ give_item("cheat_sheet", 1)
         mc "Trong ngăn bàn Phòng Thí nghiệm Lý có 1 tờ phao cứu sinh!"
