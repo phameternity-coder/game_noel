@@ -35,7 +35,7 @@ init python:
         return img_path.replace("images/phone_photos/", "images/phone_photos/thumbs/", 1)
 
 
-screen phone_app_gallery():
+screen phone_app_gallery(selected_photo_idx=None):
     $ _total_photos = len(PHONE_GALLERY_PHOTOS)
 
     vbox:
@@ -56,7 +56,7 @@ screen phone_app_gallery():
             mousewheel True
             vscrollbar_unscrollable "hide"
             vscrollbar_xsize 6
-            ysize 696
+            ysize 688
             xfill True
 
             vpgrid:
