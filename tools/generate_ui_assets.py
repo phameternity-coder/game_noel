@@ -1,4 +1,6 @@
-"""Generate supersampled 'Editorial Winter Noir' UI assets for game_noel-main."""
+"""Generate 4x-supersampled 'WHITE CHALK / BLACK SPACE' (OMORI x Cinematic x School Dossier) UI assets."""
+import math
+import random
 from pathlib import Path
 
 import numpy as np
@@ -18,304 +20,458 @@ def _hex_to_rgba(hex_str):
     return (r, g, b, a)
 
 
-def _vertical_gradient(w, h, top_rgba, bot_rgba):
+def _textured_fill(w, h, top_hex, bot_hex, grain=1.8, seed=0):
+    top = np.array(_hex_to_rgba(top_hex), dtype=np.float32)[None, None, :]
+    bot = np.array(_hex_to_rgba(bot_hex), dtype=np.float32)[None, None, :]
     t = np.linspace(0.0, 1.0, h, dtype=np.float32)[:, None, None]
-    c1 = np.array(top_rgba, dtype=np.float32)[None, None, :]
-    c2 = np.array(bot_rgba, dtype=np.float32)[None, None, :]
-    arr = np.broadcast_to(c1 * (1.0 - t) + c2 * t, (h, w, 4)).copy()
-    return np.clip(arr, 0, 255).astype(np.uint8)
+    arr = np.broadcast_to(top * (1.0 - t) + bot * t, (h, w, 4)).copy()
+    if grain > 0:
+        # Coarse 2x2 chalkboard/paper micro-texture compresses cleanly via oxipng while breaking digital flatness
+        rng = np.random.default_rng(seed + 101)
+        gw, gh = max(1, (w + 1) // 2), max(1, (h + 1) // 2)
+        coarse = rng.integers(-1, 2, size=(gh, gw, 1)).astype(np.float32) * float(grain)
+        noise = np.repeat(np.repeat(coarse, 2, axis=0), 2, axis=1)[:h, :w, :]
+        arr[:, :, :3] = np.clip(arr[:, :, :3] + noise, 0, 255)
+    return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), mode="RGBA")
 
 
-def _rounded_rect_mask(w, h, radius, scale=4):
-    sw, sh = w * scale, h * scale
-    sr = max(0, int(round(radius * scale)))
-    m = Image.new("L", (sw, sh), 0)
-    d = ImageDraw.Draw(m)
-    d.rounded_rectangle((0, 0, sw - 1, sh - 1), radius=sr, fill=255)
-    return m.resize((w, h), Image.Resampling.LANCZOS)
+def _sketch_line(draw, p0, p1, color, width, seed, jitter=0.9, seg_len=20.0, overshoot=0.0):
+    x0, y0 = float(p0[0]), float(p0[1])
+    x1, y1 = float(p1[0]), float(p1[1])
+    dx, dy = x1 - x0, y1 - y0
+    dist = math.hypot(dx, dy)
+    if dist < 1e-3:
+        return
+    ux, uy = dx / dist, dy / dist
+    nx, ny = -uy, ux
+
+    sx = x0 - ux * overshoot
+    sy = y0 - uy * overshoot
+    ex = x1 + ux * overshoot
+    ey = y1 + uy * overshoot
+    total_len = dist + 2.0 * overshoot
+    seg_len = max(1.0, float(seg_len))
+    steps = max(2, int(round(total_len / seg_len)))
+
+    rng = random.Random(seed)
+    phase = rng.uniform(0.0, math.tau)
+    pts = []
+    for i in range(steps + 1):
+        f = i / float(steps)
+        px = sx + (ex - sx) * f
+        py = sy + (ey - sy) * f
+        # Smooth organic bow + tiny micro-tremor, tapered slightly at very tips
+        bow = math.sin(f * math.pi * 2.0 + phase) * jitter * 0.55
+        tremor = rng.uniform(-jitter, jitter) * 0.48
+        offset = bow + tremor
+        pts.append((px + nx * offset, py + ny * offset))
+
+    draw.line(pts, fill=color, width=max(1, int(round(width))), joint="curve")
 
 
-def _aa_rounded_panel(
+def _sketch_rect_stroke(draw, box, color, width, seed, jitter=0.9, overshoot=2.2, seg_len=20.0):
+    x0, y0, x1, y1 = box
+    _sketch_line(draw, (x0, y0), (x1, y0), color, width, seed + 1, jitter, seg_len, overshoot)
+    _sketch_line(draw, (x1, y0), (x1, y1), color, width, seed + 2, jitter, seg_len, overshoot)
+    _sketch_line(draw, (x1, y1), (x0, y1), color, width, seed + 3, jitter, seg_len, overshoot)
+    _sketch_line(draw, (x0, y1), (x0, y0), color, width, seed + 4, jitter, seg_len, overshoot)
+
+
+def _sketch_box(
     w,
     h,
-    radius,
     top_hex,
     bot_hex,
     border_hex,
-    top_glow_hex=None,
-    left_accent_hex=None,
-    right_accent_hex=None,
-    accent_inset=(10, 11),
-    accent_w=4,
-    border_w=1.5,
+    inner_border_hex=None,
+    left_bar_hex=None,
+    right_bar_hex=None,
+    seed=0,
+    jitter=0.9,
+    border_w=2.4,
+    inner_w=1.2,
+    inset=6,
+    inner_inset=11,
+    overshoot=2.5,
+    grain=4.0,
     scale=4,
 ):
+    # Subtle outer transparent margin keeps hand-drawn jitter & overshoots inside bounds
+    base = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    fill_w = max(2, w - inset * 2)
+    fill_h = max(2, h - inset * 2)
+    fill_img = _textured_fill(fill_w, fill_h, top_hex, bot_hex, grain=grain, seed=seed)
+    base.alpha_composite(fill_img, (inset, inset))
+
     sw, sh = w * scale, h * scale
-    sr = max(0, int(round(radius * scale)))
+    ov = Image.new("RGBA", (sw, sh), (0, 0, 0, 0))
+    od = ImageDraw.Draw(ov)
 
-    # 1) Smooth vertical gradient fill clipped by 4x rounded mask
-    grad_arr = _vertical_gradient(w, h, _hex_to_rgba(top_hex), _hex_to_rgba(bot_hex))
-    base = Image.fromarray(grad_arr, mode="RGBA")
-
-    # Subtle top interior warmth/glow (soft fade in top 22px)
-    if top_glow_hex:
-        glow_rgba = _hex_to_rgba(top_glow_hex)
-        gh = min(h, 28)
-        g_arr = np.zeros((h, w, 4), dtype=np.float32)
-        fade = np.linspace(1.0, 0.0, gh, dtype=np.float32) ** 2.2
-        g_arr[:gh, :, 0] = glow_rgba[0]
-        g_arr[:gh, :, 1] = glow_rgba[1]
-        g_arr[:gh, :, 2] = glow_rgba[2]
-        g_arr[:gh, :, 3] = glow_rgba[3] * fade[:, None]
-        glow_img = Image.fromarray(np.clip(g_arr, 0, 255).astype(np.uint8), mode="RGBA")
-        base = Image.alpha_composite(base, glow_img)
-
-    mask = _rounded_rect_mask(w, h, radius, scale=scale)
-    r_ch, g_ch, b_ch, a_ch = base.split()
-    a_np = (np.asarray(a_ch, dtype=np.float32) * (np.asarray(mask, dtype=np.float32) / 255.0)).astype(np.uint8)
-    base = Image.merge("RGBA", (r_ch, g_ch, b_ch, Image.fromarray(a_np, mode="L")))
-
-    # 2) Crisp supersampled border, top specular hairline, and optional accent pills
-    overlay = Image.new("RGBA", (sw, sh), (0, 0, 0, 0))
-    od = ImageDraw.Draw(overlay)
-    bw = max(1, int(round(border_w * scale)))
-    inset = max(0, bw // 2)
-    od.rounded_rectangle(
-        (inset, inset, sw - 1 - inset, sh - 1 - inset),
-        radius=max(0, sr - inset),
-        outline=_hex_to_rgba(border_hex),
-        width=bw,
+    bx0, by0 = inset * scale, inset * scale
+    bx1, by1 = (w - 1 - inset) * scale, (h - 1 - inset) * scale
+    _sketch_rect_stroke(
+        od,
+        (bx0, by0, bx1, by1),
+        _hex_to_rgba(border_hex),
+        width=border_w * scale,
+        seed=seed * 31,
+        jitter=jitter * scale,
+        overshoot=overshoot * scale,
+        seg_len=24.0 * scale,
     )
 
-    if top_glow_hex and w >= 80:
-        hx0 = max(sr, int(round(18 * scale)))
-        hx1 = min(sw - sr, sw - int(round(18 * scale)))
-        if hx1 > hx0:
-            hy = bw + scale
-            od.line((hx0, hy, hx1, hy), fill=_hex_to_rgba(top_glow_hex), width=max(1, scale))
-
-    ax_pad, ay_pad = accent_inset[0] * scale, accent_inset[1] * scale
-    aw = max(2, int(round(accent_w * scale)))
-    if left_accent_hex and sh > ay_pad * 2 + aw:
-        od.rounded_rectangle(
-            (ax_pad, ay_pad, ax_pad + aw, sh - 1 - ay_pad),
-            radius=aw // 2,
-            fill=_hex_to_rgba(left_accent_hex),
-        )
-    if right_accent_hex and sh > ay_pad * 2 + aw:
-        od.rounded_rectangle(
-            (sw - 1 - ax_pad - aw, ay_pad, sw - 1 - ax_pad, sh - 1 - ay_pad),
-            radius=aw // 2,
-            fill=_hex_to_rgba(right_accent_hex),
+    if inner_border_hex and w > inner_inset * 2 + 12 and h > inner_inset * 2 + 12:
+        ix0, iy0 = inner_inset * scale, inner_inset * scale
+        ix1, iy1 = (w - 1 - inner_inset) * scale, (h - 1 - inner_inset) * scale
+        _sketch_rect_stroke(
+            od,
+            (ix0, iy0, ix1, iy1),
+            _hex_to_rgba(inner_border_hex),
+            width=inner_w * scale,
+            seed=seed * 53 + 7,
+            jitter=(jitter * 0.72) * scale,
+            overshoot=1.0 * scale,
+            seg_len=26.0 * scale,
         )
 
-    overlay_ds = overlay.resize((w, h), Image.Resampling.LANCZOS)
-    return Image.alpha_composite(base, overlay_ds)
-
-
-def _aa_circle_button(size, top_hex, bot_hex, border_hex, glow_hex=None, scale=4):
-    ss = size * scale
-    grad_arr = _vertical_gradient(size, size, _hex_to_rgba(top_hex), _hex_to_rgba(bot_hex))
-    base = Image.fromarray(grad_arr, mode="RGBA")
-
-    m = Image.new("L", (ss, ss), 0)
-    md = ImageDraw.Draw(m)
-    md.ellipse((scale, scale, ss - 1 - scale, ss - 1 - scale), fill=255)
-    mask = m.resize((size, size), Image.Resampling.LANCZOS)
-
-    r_ch, g_ch, b_ch, a_ch = base.split()
-    a_np = (np.asarray(a_ch, dtype=np.float32) * (np.asarray(mask, dtype=np.float32) / 255.0)).astype(np.uint8)
-    base = Image.merge("RGBA", (r_ch, g_ch, b_ch, Image.fromarray(a_np, mode="L")))
-
-    ov = Image.new("RGBA", (ss, ss), (0, 0, 0, 0))
-    od = ImageDraw.Draw(ov)
-    bw = int(round(1.5 * scale))
-    od.ellipse((scale, scale, ss - 1 - scale, ss - 1 - scale), outline=_hex_to_rgba(border_hex), width=bw)
-    if glow_hex:
-        od.arc(
-            (scale * 3, scale * 3, ss - 1 - scale * 3, ss - 1 - scale * 3),
-            start=215,
-            end=325,
-            fill=_hex_to_rgba(glow_hex),
-            width=max(1, scale),
+    bar_pad = (inner_inset + 4) * scale
+    if left_bar_hex and sh > bar_pad * 2 + 8 * scale:
+        lx = (inner_inset + 4) * scale
+        _sketch_line(
+            od,
+            (lx, bar_pad),
+            (lx, sh - 1 - bar_pad),
+            _hex_to_rgba(left_bar_hex),
+            width=3.2 * scale,
+            seed=seed * 71 + 11,
+            jitter=0.45 * scale,
+            overshoot=0.0,
+            seg_len=14.0 * scale,
         )
-    ov_ds = ov.resize((size, size), Image.Resampling.LANCZOS)
+    if right_bar_hex and sh > bar_pad * 2 + 8 * scale:
+        rx = (w - 1 - inner_inset - 4) * scale
+        _sketch_line(
+            od,
+            (rx, bar_pad),
+            (rx, sh - 1 - bar_pad),
+            _hex_to_rgba(right_bar_hex),
+            width=3.2 * scale,
+            seed=seed * 89 + 13,
+            jitter=0.45 * scale,
+            overshoot=0.0,
+            seg_len=14.0 * scale,
+        )
+
+    ov_ds = ov.resize((w, h), Image.Resampling.LANCZOS)
     return Image.alpha_composite(base, ov_ds)
+
+
+def _draw_hand_pointer(fill_hex, outline_hex, cuff_hex=None, seed=0, scale=4):
+    w, h = 44, 32
+    sw, sh = w * scale, h * scale
+    rng = random.Random(seed + 501)
+    jx = lambda v: (v + rng.uniform(-0.35, 0.35)) * scale
+    jy = lambda v: (v + rng.uniform(-0.35, 0.35)) * scale
+
+    im = Image.new("RGBA", (sw, sh), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    fill_rgba = _hex_to_rgba(fill_hex)
+    out_rgba = _hex_to_rgba(outline_hex)
+    cuff_rgba = _hex_to_rgba(cuff_hex) if cuff_hex else out_rgba
+
+    # OMORI-inspired pointing hand pointing RIGHT (->)
+    poly = [
+        (jx(6), jy(11)),
+        (jx(15), jy(10)),
+        (jx(19), jy(5)),
+        (jx(23), jy(5)),
+        (jx(22), jy(10)),
+        (jx(39), jy(10)),
+        (jx(41), jy(12.5)),
+        (jx(39), jy(15.5)),
+        (jx(26), jy(16)),
+        (jx(28), jy(19)),
+        (jx(25.5), jy(21.5)),
+        (jx(27), jy(24.5)),
+        (jx(24.5), jy(27)),
+        (jx(14), jy(27)),
+        (jx(6), jy(24)),
+    ]
+    # Dark outer silhouette shadow so cursor reads crisply on any bg
+    d.polygon(poly, fill=fill_rgba)
+    d.line(poly + [poly[0]], fill=out_rgba, width=int(round(2.4 * scale)), joint="curve")
+
+    # Finger fold creases
+    _sketch_line(d, (21 * scale, 16 * scale), (27 * scale, 16 * scale), out_rgba, 1.8 * scale, seed + 1, 0.25 * scale, 10 * scale, 0.0)
+    _sketch_line(d, (20 * scale, 21 * scale), (26 * scale, 21.5 * scale), out_rgba, 1.8 * scale, seed + 2, 0.25 * scale, 10 * scale, 0.0)
+
+    # Wrist cuff on the left
+    cuff_box = (int(round(jx(2))), int(round(jy(9.5))), int(round(jx(7))), int(round(jy(25.5))))
+    d.rectangle(cuff_box, fill=cuff_rgba, outline=out_rgba, width=int(round(1.6 * scale)))
+
+    return im.resize((w, h), Image.Resampling.LANCZOS)
+
+
+def _make_chalk_underline(w, h, color_hex, seed=0, scale=4):
+    sw, sh = w * scale, h * scale
+    im = Image.new("RGBA", (sw, sh), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    col = _hex_to_rgba(color_hex)
+    col_soft = (col[0], col[1], col[2], int(round(col[3] * 0.45)))
+    _sketch_line(d, (4 * scale, 4.5 * scale), ((w - 4) * scale, 4.2 * scale), col, 2.2 * scale, seed * 17 + 1, 0.7 * scale, 20.0 * scale, 1.5 * scale)
+    _sketch_line(d, (10 * scale, 8.2 * scale), ((w - 14) * scale, 8.4 * scale), col_soft, 1.1 * scale, seed * 17 + 2, 0.55 * scale, 22.0 * scale, 0.0)
+    return im.resize((w, h), Image.Resampling.LANCZOS)
+
+
+def _make_hatched_bar(w, h, bg_hex, fill_hex, hatch_hex, border_hex, filled=True, seed=0, scale=4):
+    base = _textured_fill(w, h, fill_hex if filled else bg_hex, fill_hex if filled else bg_hex, grain=3.5 if filled else 2.5, seed=seed)
+    sw, sh = w * scale, h * scale
+    ov = Image.new("RGBA", (sw, sh), (0, 0, 0, 0))
+    od = ImageDraw.Draw(ov)
+
+    if filled:
+        # Crayon / chalk diagonal hatching strokes across the gauge
+        h_col = _hex_to_rgba(hatch_hex)
+        rng = random.Random(seed + 303)
+        for x in range(-sh, sw + sh, int(round(11 * scale))):
+            dx = rng.uniform(-1.0, 1.0) * scale
+            _sketch_line(
+                od,
+                (x + dx, 2 * scale),
+                (x - sh * 0.55 + dx, sh - 3 * scale),
+                h_col,
+                width=2.1 * scale,
+                seed=seed + x,
+                jitter=0.45 * scale,
+                seg_len=8 * scale,
+                overshoot=0.0,
+            )
+
+    _sketch_rect_stroke(
+        od,
+        (1 * scale, 1 * scale, (w - 2) * scale, (h - 2) * scale),
+        _hex_to_rgba(border_hex),
+        width=1.6 * scale,
+        seed=seed + 77,
+        jitter=0.4 * scale,
+        overshoot=0.0,
+        seg_len=18 * scale,
+    )
+    return Image.alpha_composite(base, ov.resize((w, h), Image.Resampling.LANCZOS))
+
+
+def _make_polaroid_slot(w=414, h=309, hover=False, scale=4):
+    # Vintage photo-paper Polaroid card (0px corners): screenshot bay sits at (15, 15, 399, 231)
+    top_c = "#f2ece0" if hover else "#dcd4c4"
+    bot_c = "#e5dccb" if hover else "#cbc1af"
+    border_c = "#f2c96b" if hover else "#f4efe6aa"
+    card = _textured_fill(w, h, top_c, bot_c, grain=3.5, seed=42 if hover else 19)
+
+    sw, sh = w * scale, h * scale
+    ov = Image.new("RGBA", (sw, sh), (0, 0, 0, 0))
+    od = ImageDraw.Draw(ov)
+
+    # Dark photo-bay well (empty slots show subtle pencil crosshatch placeholder)
+    bay = (15 * scale, 15 * scale, 399 * scale, 231 * scale)
+    od.rectangle(bay, fill=_hex_to_rgba("#12151b"), outline=_hex_to_rgba("#242a34"), width=int(round(1.5 * scale)))
+    _sketch_line(od, (15 * scale, 15 * scale), (399 * scale, 231 * scale), _hex_to_rgba("#252b36"), 1.0 * scale, 10, 0.4 * scale, 28 * scale)
+    _sketch_line(od, (399 * scale, 15 * scale), (15 * scale, 231 * scale), _hex_to_rgba("#252b36"), 1.0 * scale, 11, 0.4 * scale, 28 * scale)
+
+    # Outer Polaroid border + subtle ruled line in bottom strip
+    _sketch_rect_stroke(od, (2 * scale, 2 * scale, (w - 3) * scale, (h - 3) * scale), _hex_to_rgba(border_c), 2.2 * scale, seed=91 if hover else 33, jitter=0.55 * scale, overshoot=1.2 * scale)
+    _sketch_line(od, (22 * scale, 294 * scale), ((w - 22) * scale, 294 * scale), _hex_to_rgba("#1a1d2430"), 1.0 * scale, 55, 0.35 * scale, 24 * scale)
+
+    return Image.alpha_composite(card, ov.resize((w, h), Image.Resampling.LANCZOS))
+
+
+def _make_exam_paper():
+    w, h = 920, 860
+    # 0px sharp A4 THPT Quoc Hoc exam sheet
+    base = _textured_fill(w, h, "#faf7ef", "#f0ebe0", grain=2.8, seed=2412)
+    arr = np.asarray(base, dtype=np.uint8).copy()
+    for y in range(138, h - 46, 38):
+        arr[y, 38:w - 38, 0] = np.clip(arr[y, 38:w - 38, 0].astype(np.int16) - 15, 0, 255)
+        arr[y, 38:w - 38, 1] = np.clip(arr[y, 38:w - 38, 1].astype(np.int16) - 11, 0, 255)
+        arr[y, 38:w - 38, 2] = np.clip(arr[y, 38:w - 38, 2].astype(np.int16) - 3, 0, 255)
+    arr[24:h - 24, 30, 0] = 198
+    arr[24:h - 24, 30, 1] = 210
+    arr[24:h - 24, 30, 2] = 228
+    paper = Image.fromarray(arr, mode="RGBA")
+
+    ov = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    od = ImageDraw.Draw(ov)
+    od.rectangle((0, 0, w - 1, h - 1), outline=_hex_to_rgba("#334155"), width=2)
+    od.rectangle((6, 6, w - 7, h - 7), outline=_hex_to_rgba("#94a3b866"), width=1)
+    return Image.alpha_composite(paper, ov)
 
 
 def _make_scrim_main_menu():
     w, h = 1920, 1080
     xs = np.linspace(0.0, 1.0, w, dtype=np.float32)[None, :]
-    # Solid editorial legibility zone on the left (0..540px), smooth feather out to 1220px
-    u = np.clip((xs - 0.25) / 0.40, 0.0, 1.0)
-    left_alpha = (1.0 - (u * u * (3.0 - 2.0 * u))) * 0.84
+    u = np.clip((xs - 0.24) / 0.38, 0.0, 1.0)
+    left_alpha = (1.0 - (u * u * (3.0 - 2.0 * u))) * 0.86
 
-    # Subtle bottom edge scrim so bottom-left & bottom-right buttons remain crisp
     ys = np.linspace(0.0, 1.0, h, dtype=np.float32)[:, None]
-    bu = np.clip((ys - 0.78) / 0.22, 0.0, 1.0)
-    bot_alpha = (bu * bu) * 0.42
+    bu = np.clip((ys - 0.80) / 0.20, 0.0, 1.0)
+    bot_alpha = (bu * bu) * 0.45
 
-    # Probabilistic blend avoids C1 crease where left and bottom gradients meet
     alpha = np.clip(1.0 - (1.0 - left_alpha) * (1.0 - bot_alpha), 0.0, 1.0)
     arr = np.zeros((h, w, 4), dtype=np.uint8)
     arr[:, :, 0] = 6
-    arr[:, :, 1] = 9
-    arr[:, :, 2] = 15
+    arr[:, :, 1] = 8
+    arr[:, :, 2] = 10
     arr[:, :, 3] = np.clip(alpha * 255.0, 0, 255).astype(np.uint8)
     return Image.fromarray(arr, mode="RGBA")
 
 
-def _make_vignette_horror():
+def _make_vignette_sketch_horror():
     w, h = 1920, 1080
     x = np.linspace(-1.0, 1.0, w, dtype=np.float32)[None, :]
     y = np.linspace(-1.0, 1.0, h, dtype=np.float32)[:, None]
-    dist = np.sqrt((x * 0.92) ** 2 + (y * 1.02) ** 2)
-    t = np.clip((dist - 0.52) / 0.72, 0.0, 1.0)
-    alpha = (t ** 1.9) * 0.72
+    dist = np.sqrt((x * 0.90) ** 2 + (y * 1.02) ** 2)
+    t = np.clip((dist - 0.56) / 0.68, 0.0, 1.0)
+    alpha = (t ** 1.9) * 0.78
     arr = np.zeros((h, w, 4), dtype=np.uint8)
-    arr[:, :, 0] = 28
-    arr[:, :, 1] = 4
-    arr[:, :, 2] = 9
+    arr[:, :, 0] = 16
+    arr[:, :, 1] = 2
+    arr[:, :, 2] = 5
     arr[:, :, 3] = np.clip(alpha * 255.0, 0, 255).astype(np.uint8)
-    return Image.fromarray(arr, mode="RGBA")
+    base = Image.fromarray(arr, mode="RGBA")
 
+    # OMORI Red Space corner charcoal & crimson scratch marks near outer edges only
+    ov = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    od = ImageDraw.Draw(ov)
+    rng = random.Random(666)
+    for idx in range(38):
+        edge = idx % 4
+        if edge == 0:  # top-left
+            p0 = (rng.uniform(0, 260), rng.uniform(0, 22))
+            p1 = (p0[0] + rng.uniform(-70, 90), rng.uniform(18, 120))
+        elif edge == 1:  # top-right
+            p0 = (rng.uniform(w - 260, w), rng.uniform(0, 22))
+            p1 = (p0[0] + rng.uniform(-90, 70), rng.uniform(18, 120))
+        elif edge == 2:  # bottom-left
+            p0 = (rng.uniform(0, 240), rng.uniform(h - 22, h))
+            p1 = (p0[0] + rng.uniform(-70, 90), rng.uniform(h - 110, h - 16))
+        else:  # bottom-right
+            p0 = (rng.uniform(w - 240, w), rng.uniform(h - 22, h))
+            p1 = (p0[0] + rng.uniform(-90, 70), rng.uniform(h - 110, h - 16))
+        col = (220, 45, 60, rng.randint(55, 115)) if idx % 3 == 0 else (245, 240, 232, rng.randint(25, 55))
+        _sketch_line(od, p0, p1, col, width=rng.uniform(1.0, 2.0), seed=idx * 13, jitter=2.2, seg_len=14.0)
 
-def _make_exam_paper():
-    w, h = 920, 860
-    base = _aa_rounded_panel(
-        w,
-        h,
-        12,
-        "#faf8f3",
-        "#f1ede2",
-        "#94a3b8",
-        top_glow_hex="#ffffffaa",
-        border_w=1.5,
-    )
-    arr = np.asarray(base, dtype=np.uint8).copy()
-    # Faint academic ruled horizontal lines
-    for y in range(138, h - 48, 38):
-        arr[y, 38:w - 38, 0] = np.clip(arr[y, 38:w - 38, 0].astype(np.int16) - 14, 0, 255)
-        arr[y, 38:w - 38, 1] = np.clip(arr[y, 38:w - 38, 1].astype(np.int16) - 10, 0, 255)
-        arr[y, 38:w - 38, 2] = np.clip(arr[y, 38:w - 38, 2].astype(np.int16) - 2, 0, 255)
-    # Subtle left notebook margin rule
-    arr[28:h - 28, 30, 0] = 205
-    arr[28:h - 28, 30, 1] = 216
-    arr[28:h - 28, 30, 2] = 232
-    return Image.fromarray(arr, mode="RGBA")
+    return Image.alpha_composite(base, ov)
 
 
 def _draw_icons():
     s = 4
     sz = 32 * s
-    fg = (245, 241, 232, 255)
-    gold = (243, 201, 105, 255)
-    dark = (14, 19, 27, 255)
+    fg = _hex_to_rgba("#f4efe6")
+    gold = _hex_to_rgba("#f2c96b")
+    dark = _hex_to_rgba("#0b0e10")
 
     def _new():
         return Image.new("RGBA", (sz, sz), (0, 0, 0, 0))
 
     def _save(img, name):
-        img.resize((32, 32), Image.Resampling.LANCZOS).save(CUSTOM_DIR / name)
+        img.resize((36, 36), Image.Resampling.LANCZOS).save(CUSTOM_DIR / name)
 
-    # Phone icon
+    # Hand-drawn Phone (0px rectangular silhouette)
     im = _new()
     d = ImageDraw.Draw(im)
-    d.rounded_rectangle((34, 16, 94, 112), radius=14, outline=fg, width=7)
-    d.rounded_rectangle((46, 30, 82, 90), radius=4, outline=gold, width=4)
-    d.rounded_rectangle((56, 98, 72, 103), radius=2, fill=fg)
+    _sketch_rect_stroke(d, (34, 16, 94, 112), fg, 6.5, seed=10, jitter=1.4, overshoot=2.0, seg_len=18.0)
+    _sketch_rect_stroke(d, (44, 28, 84, 88), gold, 4.2, seed=11, jitter=1.1, overshoot=1.0, seg_len=18.0)
+    _sketch_line(d, (56, 100), (72, 100), fg, 5.5, seed=12, jitter=0.9, seg_len=12.0)
     _save(im, "icon_phone.png")
 
-    # Backpack icon
+    # Hand-drawn Schoolbag / Backpack (0px boxy)
     im = _new()
     d = ImageDraw.Draw(im)
-    d.arc((46, 14, 82, 46), start=180, end=360, fill=fg, width=7)
-    d.rounded_rectangle((28, 34, 100, 108), radius=20, outline=fg, width=7)
-    d.rounded_rectangle((42, 66, 86, 96), radius=8, outline=gold, width=5)
-    d.line((28, 54, 100, 54), fill=fg, width=5)
+    _sketch_rect_stroke(d, (26, 36, 102, 108), fg, 6.5, seed=20, jitter=1.5, overshoot=2.0, seg_len=18.0)
+    _sketch_line(d, (46, 36), (46, 18), fg, 6.0, seed=21, jitter=1.1, seg_len=12.0)
+    _sketch_line(d, (46, 18), (82, 18), fg, 6.0, seed=22, jitter=1.1, seg_len=12.0)
+    _sketch_line(d, (82, 18), (82, 36), fg, 6.0, seed=23, jitter=1.1, seg_len=12.0)
+    _sketch_line(d, (26, 58), (102, 58), fg, 5.0, seed=24, jitter=1.2, seg_len=16.0)
+    _sketch_rect_stroke(d, (44, 70, 84, 96), gold, 4.5, seed=25, jitter=1.0, overshoot=1.0, seg_len=16.0)
     _save(im, "icon_backpack.png")
 
-    # Wind / breathe icon (tangent-aligned curls)
+    # Hand-drawn Breathe / Wind waves
     im = _new()
     d = ImageDraw.Draw(im)
-    d.line((18, 46, 86, 46), fill=fg, width=7)
-    d.arc((70, 22, 98, 48), start=195, end=90, fill=fg, width=7)
-    d.line((14, 66, 98, 66), fill=gold, width=7)
-    d.arc((84, 64, 112, 90), start=270, end=155, fill=gold, width=7)
-    d.line((24, 88, 76, 88), fill=fg, width=7)
-    d.arc((62, 86, 88, 110), start=270, end=150, fill=fg, width=7)
+    _sketch_line(d, (16, 42), (86, 40), fg, 6.5, seed=30, jitter=2.2, seg_len=18.0)
+    _sketch_line(d, (86, 40), (96, 28), fg, 6.5, seed=31, jitter=1.2, seg_len=12.0)
+    _sketch_line(d, (14, 66), (102, 64), gold, 6.5, seed=32, jitter=2.2, seg_len=18.0)
+    _sketch_line(d, (102, 64), (92, 78), gold, 6.5, seed=33, jitter=1.2, seg_len=12.0)
+    _sketch_line(d, (24, 90), (80, 92), fg, 6.5, seed=34, jitter=2.2, seg_len=18.0)
+    _sketch_line(d, (80, 92), (70, 104), fg, 6.5, seed=35, jitter=1.2, seg_len=12.0)
     _save(im, "icon_wind.png")
 
-    # Info icon
+    # Hand-drawn Note / Info (square framed 'i')
     im = _new()
     d = ImageDraw.Draw(im)
-    d.ellipse((18, 18, 110, 110), outline=fg, width=6)
-    d.ellipse((58, 38, 70, 50), fill=gold)
-    d.rounded_rectangle((59, 58, 69, 92), radius=4, fill=fg)
+    _sketch_rect_stroke(d, (20, 20, 108, 108), fg, 5.5, seed=40, jitter=1.5, overshoot=2.5, seg_len=18.0)
+    d.rectangle((58, 36, 70, 48), fill=gold)
+    _sketch_line(d, (64, 58), (64, 92), fg, 7.0, seed=41, jitter=1.2, seg_len=12.0)
     _save(im, "icon_info.png")
 
-    # Help icon
+    # Hand-drawn Help (square framed '?')
     im = _new()
     d = ImageDraw.Draw(im)
-    d.ellipse((18, 18, 110, 110), outline=fg, width=6)
-    d.arc((46, 36, 82, 66), start=190, end=30, fill=gold, width=7)
-    d.line((76, 60, 64, 72), fill=gold, width=7)
-    d.line((64, 72, 64, 78), fill=gold, width=7)
-    d.ellipse((58, 86, 70, 98), fill=fg)
+    _sketch_rect_stroke(d, (20, 20, 108, 108), fg, 5.5, seed=50, jitter=1.5, overshoot=2.5, seg_len=18.0)
+    _sketch_line(d, (46, 42), (76, 36), gold, 6.5, seed=51, jitter=1.0, seg_len=14.0)
+    _sketch_line(d, (76, 36), (78, 56), gold, 6.5, seed=52, jitter=1.0, seg_len=14.0)
+    _sketch_line(d, (78, 56), (62, 70), gold, 6.5, seed=53, jitter=1.0, seg_len=14.0)
+    _sketch_line(d, (62, 70), (62, 78), gold, 6.5, seed=54, jitter=1.0, seg_len=10.0)
+    d.rectangle((57, 86, 68, 97), fill=fg)
     _save(im, "icon_help.png")
 
-    # Globe icon
+    # Hand-drawn Globe
     im = _new()
     d = ImageDraw.Draw(im)
-    d.ellipse((18, 18, 110, 110), outline=gold, width=6)
-    d.ellipse((44, 18, 84, 110), outline=gold, width=5)
-    d.line((20, 64, 108, 64), fill=gold, width=5)
-    d.line((28, 42, 100, 42), fill=gold, width=4)
-    d.line((28, 86, 100, 86), fill=gold, width=4)
+    _sketch_rect_stroke(d, (20, 20, 108, 108), gold, 5.2, seed=60, jitter=1.4, overshoot=2.0, seg_len=18.0)
+    _sketch_line(d, (64, 20), (64, 108), gold, 4.5, seed=61, jitter=1.1, seg_len=18.0)
+    _sketch_line(d, (20, 64), (108, 64), gold, 4.5, seed=62, jitter=1.1, seg_len=18.0)
+    _sketch_line(d, (20, 42), (108, 42), gold, 3.8, seed=63, jitter=1.1, seg_len=18.0)
+    _sketch_line(d, (20, 86), (108, 86), gold, 3.8, seed=64, jitter=1.1, seg_len=18.0)
     _save(im, "icon_globe.png")
 
-    # GitHub icon
+    # Hand-drawn GitHub square emblem
     im = _new()
     d = ImageDraw.Draw(im)
-    d.ellipse((14, 14, 114, 114), fill=fg)
-    d.ellipse((32, 34, 96, 86), fill=dark)
-    d.polygon([(34, 48), (36, 22), (54, 38)], fill=dark)
-    d.polygon([(94, 48), (92, 22), (74, 38)], fill=dark)
-    d.rounded_rectangle((48, 80, 80, 114), radius=8, fill=dark)
+    _sketch_rect_stroke(d, (16, 16, 112, 112), fg, 5.5, seed=70, jitter=1.4, overshoot=2.0, seg_len=18.0)
+    d.ellipse((34, 38, 94, 88), fill=fg)
+    d.polygon([(36, 52), (38, 24), (56, 40)], fill=fg)
+    d.polygon([(92, 52), (90, 24), (72, 40)], fill=fg)
+    d.rectangle((50, 82, 78, 110), fill=fg)
+    d.rectangle((48, 56, 58, 68), fill=dark)
+    d.rectangle((70, 56, 80, 68), fill=dark)
     _save(im, "icon_github.png")
 
 
 def _generate_stock_gui_chrome():
-    # Generic frame & floating toasts
-    _aa_rounded_panel(900, 375, 16, "#101620ee", "#0a0f16f4", "#f3c96948", "#ffe5a333").save(GUI_DIR / "frame.png")
-    _aa_rounded_panel(1383, 64, 14, "#121924eb", "#0b1018f2", "#f3c96955", left_accent_hex="#f3c969", accent_inset=(12, 12), accent_w=4).save(GUI_DIR / "notify.png")
-    _aa_rounded_panel(360, 64, 14, "#121924eb", "#0b1018f2", "#f3c96966", left_accent_hex="#f3c969", accent_inset=(10, 12), accent_w=4).save(GUI_DIR / "skip.png")
+    # Sharp 0px stock Ren'Py frames & toasts
+    _sketch_box(900, 375, "#0b0e10f2", "#07090cf5", "#f4efe6", "#f4efe648", seed=1, jitter=0.65, border_w=2.0, inset=6, inner_inset=11).save(GUI_DIR / "frame.png")
+    _sketch_box(1383, 64, "#0b0e10f0", "#07090cf4", "#f4efe6bb", left_bar_hex="#f2c96b", seed=2, jitter=0.6, border_w=1.8, inset=4, inner_inset=6).save(GUI_DIR / "notify.png")
+    _sketch_box(360, 64, "#0b0e10f0", "#07090cf4", "#f4efe6bb", left_bar_hex="#f2c96b", seed=3, jitter=0.6, border_w=1.8, inset=4, inner_inset=6).save(GUI_DIR / "skip.png")
 
-    # Save slots
-    slot_idle = _aa_rounded_panel(414, 309, 14, "#151d29e8", "#0f151fef", "#94a3b833", "#ffffff18")
-    slot_hover = _aa_rounded_panel(414, 309, 14, "#1e2736f2", "#141b26f6", "#f3c969a8", "#ffe5a338")
+    # Polaroid Save / Load slots (414x309)
+    slot_idle = _make_polaroid_slot(414, 309, hover=False)
+    slot_hover = _make_polaroid_slot(414, 309, hover=True)
     slot_idle.save(GUI_DIR / "button" / "slot_idle_background.png")
     slot_hover.save(GUI_DIR / "button" / "slot_hover_background.png")
     slot_idle.save(GUI_DIR / "phone" / "button" / "slot_idle_background.png")
     slot_hover.save(GUI_DIR / "phone" / "button" / "slot_hover_background.png")
 
     # Overlay scrims
-    main_ov = Image.new("RGBA", (1920, 1080), (0, 0, 0, 0))
-    main_ov.save(GUI_DIR / "overlay" / "main_menu.png")
-    main_ov.save(GUI_DIR / "phone" / "overlay" / "main_menu.png")
+    Image.new("RGBA", (1920, 1080), (0, 0, 0, 0)).save(GUI_DIR / "overlay" / "main_menu.png")
+    Image.new("RGBA", (1920, 1080), (0, 0, 0, 0)).save(GUI_DIR / "phone" / "overlay" / "main_menu.png")
+    Image.new("RGBA", (1920, 1080), (5, 7, 10, 195)).save(GUI_DIR / "overlay" / "game_menu.png")
+    Image.new("RGBA", (1920, 1080), (5, 7, 10, 195)).save(GUI_DIR / "phone" / "overlay" / "game_menu.png")
+    Image.new("RGBA", (1920, 1080), (4, 5, 8, 222)).save(GUI_DIR / "overlay" / "confirm.png")
 
-    gm_ov = Image.new("RGBA", (1920, 1080), (7, 10, 16, 175))
-    gm_ov.save(GUI_DIR / "overlay" / "game_menu.png")
-    gm_ov.save(GUI_DIR / "phone" / "overlay" / "game_menu.png")
-
-    cf_ov = Image.new("RGBA", (1920, 1080), (5, 8, 13, 210))
-    cf_ov.save(GUI_DIR / "overlay" / "confirm.png")
-
-    # Checkboxes & Radio indicators (27x49, 4x supersampled)
+    # Hand-drawn 0px Checkboxes & Diamond Radios (27x49, 4x supersampled)
     s = 4
     w, h = 27, 49
     for selected in (False, True):
-        # Check
         im = Image.new("RGBA", (w * s, h * s), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
         cy = (h * s) // 2
@@ -323,52 +479,58 @@ def _generate_stock_gui_chrome():
         cx = 12 * s
         box = (cx - r, cy - r, cx + r, cy + r)
         if selected:
-            d.rounded_rectangle(box, radius=4 * s, fill=_hex_to_rgba("#f3c969"), outline=_hex_to_rgba("#ffe5a3"), width=2 * s)
-            d.line([(cx - 5 * s, cy), (cx - 1 * s, cy + 4 * s), (cx + 6 * s, cy - 4 * s)], fill=_hex_to_rgba("#0c1118"), width=3 * s)
+            d.rectangle(box, fill=_hex_to_rgba("#f2c96b"))
+            _sketch_rect_stroke(d, box, _hex_to_rgba("#fff4d4"), 2.0 * s, seed=81, jitter=0.55 * s, overshoot=1.2 * s, seg_len=14 * s)
+            _sketch_line(d, (cx - 5.5 * s, cy), (cx - 1.5 * s, cy + 4.5 * s), _hex_to_rgba("#090b0e"), 2.8 * s, seed=82, jitter=0.25 * s, seg_len=10 * s)
+            _sketch_line(d, (cx - 1.5 * s, cy + 4.5 * s), (cx + 6.5 * s, cy - 4.5 * s), _hex_to_rgba("#090b0e"), 2.8 * s, seed=83, jitter=0.25 * s, seg_len=10 * s)
         else:
-            d.rounded_rectangle(box, radius=4 * s, fill=_hex_to_rgba("#121924"), outline=_hex_to_rgba("#64748b"), width=2 * s)
+            d.rectangle(box, fill=_hex_to_rgba("#0c0f12"))
+            _sketch_rect_stroke(d, box, _hex_to_rgba("#a8b2bd"), 1.8 * s, seed=84, jitter=0.55 * s, overshoot=1.0 * s, seg_len=14 * s)
         out = im.resize((w, h), Image.Resampling.LANCZOS)
         fname = "check_selected_foreground.png" if selected else "check_foreground.png"
         out.save(GUI_DIR / "button" / fname)
         out.save(GUI_DIR / "phone" / "button" / fname)
 
-        # Radio
+        # Sharp Diamond Radio indicator (no rounded circle!)
         im = Image.new("RGBA", (w * s, h * s), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
+        pts = [(cx, cy - r), (cx + r, cy), (cx, cy + r), (cx - r, cy)]
+        d.polygon(pts, fill=_hex_to_rgba("#161b22" if selected else "#0c0f12"))
+        rcol = _hex_to_rgba("#f2c96b" if selected else "#a8b2bd")
+        for idx_p in range(4):
+            _sketch_line(d, pts[idx_p], pts[(idx_p + 1) % 4], rcol, 1.9 * s, seed=90 + idx_p, jitter=0.45 * s, overshoot=0.6 * s, seg_len=12 * s)
         if selected:
-            d.ellipse(box, fill=_hex_to_rgba("#161f2c"), outline=_hex_to_rgba("#f3c969"), width=2 * s)
-            d.ellipse((cx - 4 * s, cy - 4 * s, cx + 4 * s, cy + 4 * s), fill=_hex_to_rgba("#ffe5a3"))
-        else:
-            d.ellipse(box, fill=_hex_to_rgba("#121924"), outline=_hex_to_rgba("#64748b"), width=2 * s)
+            ir = 4.2 * s
+            d.polygon([(cx, cy - ir), (cx + ir, cy), (cx, cy + ir), (cx - ir, cy)], fill=_hex_to_rgba("#ffe49e"))
         out = im.resize((w, h), Image.Resampling.LANCZOS)
         fname = "radio_selected_foreground.png" if selected else "radio_foreground.png"
         out.save(GUI_DIR / "button" / fname)
         out.save(GUI_DIR / "phone" / "button" / fname)
 
-    # Sliders (horizontal & vertical)
+    # Sharp 0px Ruler Sliders
     for prefix, bg_c, bd_c, thumb_c in (
-        ("idle", "#141c27", "#47556988", "#f3c969"),
-        ("hover", "#1c2636", "#f3c969aa", "#ffe5a3"),
+        ("idle", "#0c0f13", "#a8b2bd88", "#f2c969"),
+        ("hover", "#131820", "#ffe49ecc", "#ffe49e"),
     ):
-        hbar = _aa_rounded_panel(525, 38, 8, bg_c, bg_c, bd_c)
-        hthumb = _aa_rounded_panel(15, 38, 6, thumb_c, "#d9a441", "#fff3ccaa")
-        vbar = _aa_rounded_panel(38, 525, 8, bg_c, bg_c, bd_c)
-        vthumb = _aa_rounded_panel(38, 15, 6, thumb_c, "#d9a441", "#fff3ccaa")
+        hbar = _sketch_box(525, 34, bg_c, bg_c, bd_c, seed=10, jitter=0.4, border_w=1.5, inset=4, overshoot=0.0, grain=2.5)
+        hthumb = _sketch_box(14, 34, thumb_c, "#d49f3a", "#fff4d4", seed=11, jitter=0.2, border_w=1.2, inset=1, overshoot=0.0, grain=2.0)
+        vbar = _sketch_box(34, 525, bg_c, bg_c, bd_c, seed=12, jitter=0.4, border_w=1.5, inset=4, overshoot=0.0, grain=2.5)
+        vthumb = _sketch_box(34, 14, thumb_c, "#d49f3a", "#fff4d4", seed=13, jitter=0.2, border_w=1.2, inset=1, overshoot=0.0, grain=2.0)
         for folder in (GUI_DIR / "slider", GUI_DIR / "phone" / "slider"):
             hbar.save(folder / f"horizontal_{prefix}_bar.png")
             hthumb.save(folder / f"horizontal_{prefix}_thumb.png")
             vbar.save(folder / f"vertical_{prefix}_bar.png")
             vthumb.save(folder / f"vertical_{prefix}_thumb.png")
 
-    # Scrollbars
+    # Crisp 0px Scrollbars
     for prefix, bar_c, th_c in (
-        ("idle", "#0c111888", "#475569cc"),
-        ("hover", "#121a26aa", "#f3c969cc"),
+        ("idle", "#090c10aa", "#64748bcc"),
+        ("hover", "#0f141acc", "#f2c969dd"),
     ):
-        vs_bar = _aa_rounded_panel(18, 1050, 7, bar_c, bar_c, "#ffffff14")
-        vs_th = _aa_rounded_panel(18, 1050, 7, th_c, th_c, "#ffffff28")
-        hs_bar = _aa_rounded_panel(1050, 18, 7, bar_c, bar_c, "#ffffff14")
-        hs_th = _aa_rounded_panel(1050, 18, 7, th_c, th_c, "#ffffff28")
+        vs_bar = _textured_fill(14, 1050, bar_c, bar_c, grain=1.5, seed=21)
+        vs_th = _textured_fill(14, 1050, th_c, th_c, grain=2.0, seed=22)
+        hs_bar = _textured_fill(1050, 14, bar_c, bar_c, grain=1.5, seed=23)
+        hs_th = _textured_fill(1050, 14, th_c, th_c, grain=2.0, seed=24)
         for folder in (GUI_DIR / "scrollbar", GUI_DIR / "phone" / "scrollbar"):
             vs_bar.save(folder / f"vertical_{prefix}_bar.png")
             vs_th.save(folder / f"vertical_{prefix}_thumb.png")
@@ -379,76 +541,167 @@ def _generate_stock_gui_chrome():
 def main():
     CUSTOM_DIR.mkdir(parents=True, exist_ok=True)
 
-    # Dialogue & Nameboxes (Normal & Horror)
-    tb_norm = _aa_rounded_panel(1740, 224, 18, "#0d121aea", "#080c12f4", "#f3c96948", "#ffe5a333")
-    tb_norm.save(CUSTOM_DIR / "textbox_normal.png")
+    # 1) 3-frame Boiling Textbox (1740x238) — OMORI 0px black/chalkboard box + double stroke
+    for idx in range(3):
+        _sketch_box(
+            1740,
+            238,
+            "#0b0e10ee",
+            "#07090bf4",
+            "#f4efe6",
+            inner_border_hex="#f4efe655",
+            seed=100 + idx * 19,
+            jitter=0.85,
+            border_w=2.4,
+            inner_w=1.1,
+            inset=6,
+            inner_inset=12,
+            overshoot=2.8,
+            grain=3.5,
+        ).save(CUSTOM_DIR / f"textbox_normal_f{idx}.png")
 
-    tb_horr = _aa_rounded_panel(1740, 224, 18, "#16080df0", "#0b0407f6", "#e6394666", "#ff758238")
-    tb_horr.save(CUSTOM_DIR / "textbox_horror.png")
+        _sketch_box(
+            1740,
+            238,
+            "#040406f7",
+            "#080204f9",
+            "#f8fafc",
+            inner_border_hex="#ff4554e6",
+            seed=200 + idx * 23,
+            jitter=1.25,
+            border_w=2.5,
+            inner_w=1.5,
+            inset=6,
+            inner_inset=12,
+            overshoot=3.4,
+            grain=2.0,
+        ).save(CUSTOM_DIR / f"textbox_horror_f{idx}.png")
 
-    nb_norm = _aa_rounded_panel(260, 54, 12, "#151d28f5", "#0e141df5", "#f3c96975", "#ffe5a335", left_accent_hex="#f3c969", accent_inset=(10, 11), accent_w=4)
-    nb_norm.save(CUSTOM_DIR / "namebox_normal.png")
+        _sketch_box(
+            280,
+            58,
+            "#0f1317f6",
+            "#0b0e10f8",
+            "#f4efe6",
+            left_bar_hex="#f2c96b",
+            seed=300 + idx * 17,
+            jitter=0.75,
+            border_w=2.2,
+            inset=4,
+            inner_inset=5,
+            overshoot=2.0,
+            grain=3.0,
+        ).save(CUSTOM_DIR / f"namebox_normal_f{idx}.png")
 
-    nb_horr = _aa_rounded_panel(260, 54, 12, "#220b12f5", "#14060bf5", "#e6394688", "#ff758238", left_accent_hex="#e63946", accent_inset=(10, 11), accent_w=4)
-    nb_horr.save(CUSTOM_DIR / "namebox_horror.png")
+        _sketch_box(
+            280,
+            58,
+            "#0c0406f8",
+            "#050203fa",
+            "#f8fafc",
+            left_bar_hex="#e63946",
+            seed=400 + idx * 29,
+            jitter=1.1,
+            border_w=2.3,
+            inset=4,
+            inner_inset=5,
+            overshoot=2.5,
+            grain=4.0,
+        ).save(CUSTOM_DIR / f"namebox_horror_f{idx}.png")
 
-    # Panels & Cards
-    _aa_rounded_panel(400, 300, 20, "#101620ee", "#0a0f16f5", "#f3c96944", "#ffe5a330").save(CUSTOM_DIR / "panel_glass.png")
-    _aa_rounded_panel(400, 300, 20, "#17090ef2", "#0d0508f6", "#e6394658", "#ff758233").save(CUSTOM_DIR / "panel_horror.png")
+        _sketch_box(
+            480,
+            360,
+            "#0b0e10f2",
+            "#07090bf6",
+            "#f4efe6",
+            inner_border_hex="#f4efe648",
+            seed=500 + idx * 31,
+            jitter=0.75,
+            border_w=2.3,
+            inner_w=1.1,
+            inset=7,
+            inner_inset=13,
+            overshoot=2.8,
+            grain=3.5,
+        ).save(CUSTOM_DIR / f"panel_sketch_f{idx}.png")
 
-    _aa_rounded_panel(320, 120, 14, "#161e2ae6", "#111722eb", "#94a3b82e", "#ffffff16").save(CUSTOM_DIR / "card_surface.png")
-    _aa_rounded_panel(320, 120, 14, "#10261ee6", "#0b1b15ee", "#34d39966", "#6ee7b726").save(CUSTOM_DIR / "card_active.png")
-    _aa_rounded_panel(320, 120, 14, "#0d121ad8", "#090d13de", "#47556926").save(CUSTOM_DIR / "card_locked.png")
-    _aa_rounded_panel(320, 120, 14, "#220d13eb", "#17080df0", "#e6394655", "#ff758224").save(CUSTOM_DIR / "card_horror.png")
+        _sketch_box(
+            480,
+            360,
+            "#060405f5",
+            "#0d0407f8",
+            "#f8fafc",
+            inner_border_hex="#ff4554dd",
+            seed=600 + idx * 37,
+            jitter=1.15,
+            border_w=2.4,
+            inner_w=1.4,
+            inset=7,
+            inner_inset=13,
+            overshoot=3.2,
+            grain=2.0,
+        ).save(CUSTOM_DIR / f"panel_horror_f{idx}.png")
 
-    # Navigation Buttons
-    _aa_rounded_panel(420, 74, 14, "#2c2112eb", "#1b140cf2", "#f3c969b8", "#ffe5a358", left_accent_hex="#f3c969", accent_inset=(12, 14), accent_w=4).save(CUSTOM_DIR / "btn_nav_primary_idle.png")
-    _aa_rounded_panel(420, 74, 14, "#44331af5", "#2b1f0ff5", "#ffe5a3ee", "#ffffff78", left_accent_hex="#ffe5a3", accent_inset=(12, 14), accent_w=5).save(CUSTOM_DIR / "btn_nav_primary_hover.png")
+        _draw_hand_pointer("#f7f4ee", "#07080b", "#0f1318", seed=700 + idx * 7).save(
+            CUSTOM_DIR / f"cursor_hand_white_f{idx}.png"
+        )
+        _draw_hand_pointer("#e63946", "#050203", "#1e0509", seed=800 + idx * 7).save(
+            CUSTOM_DIR / f"cursor_hand_red_f{idx}.png"
+        )
+        _make_chalk_underline(340, 12, "#f2c96b", seed=900 + idx * 11).save(
+            CUSTOM_DIR / f"chalk_rule_gold_f{idx}.png"
+        )
+        _make_chalk_underline(340, 12, "#ff4d5a", seed=950 + idx * 13).save(
+            CUSTOM_DIR / f"chalk_rule_red_f{idx}.png"
+        )
 
-    _aa_rounded_panel(356, 58, 12, "#121822cc", "#0d121ad8", "#94a3b828").save(CUSTOM_DIR / "btn_nav_idle.png")
-    _aa_rounded_panel(356, 58, 12, "#1d2636e6", "#141b28ee", "#f3c96980", "#ffe5a328", left_accent_hex="#f3c969", accent_inset=(10, 12), accent_w=4).save(CUSTOM_DIR / "btn_nav_hover.png")
-    _aa_rounded_panel(356, 58, 12, "#262116ea", "#19150ef2", "#f3c969aa", "#ffe5a340", left_accent_hex="#ffe5a3", accent_inset=(10, 11), accent_w=5).save(CUSTOM_DIR / "btn_nav_selected.png")
+    # 2) Crisp 0px Cards & Utility Surfaces
+    _sketch_box(320, 120, "#0e1217e8", "#0a0d11ee", "#f4efe648", seed=11, jitter=0.5, border_w=1.6, inset=4, overshoot=1.2, grain=3.0).save(CUSTOM_DIR / "card_surface.png")
+    _sketch_box(320, 120, "#0c1b15ec", "#08140ff2", "#6ee7b7aa", left_bar_hex="#34d399", seed=12, jitter=0.5, border_w=1.8, inset=4, inner_inset=6, overshoot=1.5, grain=3.0).save(CUSTOM_DIR / "card_active.png")
+    _sketch_box(320, 120, "#090b0edc", "#07080be2", "#64748b44", seed=13, jitter=0.45, border_w=1.4, inset=4, overshoot=0.8, grain=2.5).save(CUSTOM_DIR / "card_locked.png")
+    _sketch_box(320, 120, "#140609ee", "#0b0305f4", "#e6394688", left_bar_hex="#e63946", seed=14, jitter=0.65, border_w=1.8, inset=4, inner_inset=6, overshoot=1.5, grain=3.5).save(CUSTOM_DIR / "card_horror.png")
 
-    # Choice Buttons (Normal & Horror)
-    _aa_rounded_panel(1060, 68, 14, "#121824e2", "#0c111aeb", "#cbd5e136", "#ffffff18").save(CUSTOM_DIR / "btn_choice_idle.png")
-    _aa_rounded_panel(1060, 68, 14, "#242016ee", "#18160ff4", "#f3c969cc", "#ffe5a345", left_accent_hex="#f3c969", right_accent_hex="#f3c969", accent_inset=(14, 14), accent_w=4).save(CUSTOM_DIR / "btn_choice_hover.png")
-    _aa_rounded_panel(1060, 68, 14, "#1a090fe5", "#11060aed", "#e639464d", "#ff75821c").save(CUSTOM_DIR / "btn_choice_horror_idle.png")
-    _aa_rounded_panel(1060, 68, 14, "#301018f2", "#1f090ff6", "#ff6b78cc", "#ff9aa440", left_accent_hex="#ff6b78", right_accent_hex="#ff6b78", accent_inset=(14, 14), accent_w=4).save(CUSTOM_DIR / "btn_choice_horror_hover.png")
+    # Choices (1100x70)
+    _sketch_box(1100, 70, "#0b0e11eb", "#080a0df2", "#f4efe680", seed=21, jitter=0.6, border_w=1.8, inset=4, overshoot=1.6, grain=3.0).save(CUSTOM_DIR / "btn_choice_idle.png")
+    _sketch_box(1100, 70, "#17140ef5", "#0f0d09f8", "#f2c96b", left_bar_hex="#f2c96b", right_bar_hex="#f2c96b", seed=22, jitter=0.65, border_w=2.2, inset=4, inner_inset=8, overshoot=2.2, grain=3.0).save(CUSTOM_DIR / "btn_choice_hover.png")
+    _sketch_box(1100, 70, "#0a0406ee", "#050203f5", "#e6394677", seed=23, jitter=0.85, border_w=1.9, inset=4, overshoot=2.0, grain=4.0).save(CUSTOM_DIR / "btn_choice_horror_idle.png")
+    _sketch_box(1100, 70, "#1d070cf7", "#110407fa", "#ff4d5a", left_bar_hex="#ff4d5a", right_bar_hex="#ff4d5a", seed=24, jitter=0.95, border_w=2.3, inset=4, inner_inset=8, overshoot=2.4, grain=4.0).save(CUSTOM_DIR / "btn_choice_horror_hover.png")
 
-    # Pill, Danger, Success Buttons
-    _aa_rounded_panel(220, 52, 12, "#161f2ce0", "#101722e8", "#94a3b840", "#ffffff18").save(CUSTOM_DIR / "btn_pill_idle.png")
-    _aa_rounded_panel(220, 52, 12, "#232d3ef0", "#17202ef5", "#f3c969aa", "#ffe5a335").save(CUSTOM_DIR / "btn_pill_hover.png")
+    # Sharp 0px Action Buttons
+    _sketch_box(220, 52, "#0d1115eb", "#080b0ef2", "#f4efe67a", seed=31, jitter=0.55, border_w=1.8, inset=4, overshoot=1.4, grain=3.0).save(CUSTOM_DIR / "btn_sharp_idle.png")
+    _sketch_box(220, 52, "#19150df4", "#100e09f8", "#f2c96b", left_bar_hex="#f2c96b", seed=32, jitter=0.6, border_w=2.1, inset=4, inner_inset=6, overshoot=1.8, grain=3.0).save(CUSTOM_DIR / "btn_sharp_hover.png")
 
-    _aa_rounded_panel(320, 56, 12, "#35121be6", "#230b12ee", "#e639467a", "#ff75822a").save(CUSTOM_DIR / "btn_danger_idle.png")
-    _aa_rounded_panel(320, 56, 12, "#4f1926f2", "#351019f6", "#ff7582dd", "#ffb3ba40").save(CUSTOM_DIR / "btn_danger_hover.png")
+    _sketch_box(320, 56, "#1a070ceb", "#100407f2", "#e6394699", seed=33, jitter=0.7, border_w=1.8, inset=4, overshoot=1.5, grain=3.5).save(CUSTOM_DIR / "btn_danger_idle.png")
+    _sketch_box(320, 56, "#2c0b13f5", "#1b060bf8", "#ff5c6a", left_bar_hex="#ff5c6a", seed=34, jitter=0.75, border_w=2.1, inset=4, inner_inset=6, overshoot=2.0, grain=3.5).save(CUSTOM_DIR / "btn_danger_hover.png")
 
-    _aa_rounded_panel(320, 56, 12, "#112f24e6", "#0b2018ee", "#34d39970", "#6ee7b728").save(CUSTOM_DIR / "btn_success_idle.png")
-    _aa_rounded_panel(320, 56, 12, "#184635f2", "#0f3024f6", "#6ee7b7d8", "#a7f3d040").save(CUSTOM_DIR / "btn_success_hover.png")
+    _sketch_box(320, 56, "#0b1c15eb", "#07130ef2", "#34d39988", seed=35, jitter=0.55, border_w=1.8, inset=4, overshoot=1.4, grain=3.0).save(CUSTOM_DIR / "btn_success_idle.png")
+    _sketch_box(320, 56, "#112c20f5", "#0b1f16f8", "#6ee7b7", left_bar_hex="#6ee7b7", seed=36, jitter=0.6, border_w=2.1, inset=4, inner_inset=6, overshoot=1.8, grain=3.0).save(CUSTOM_DIR / "btn_success_hover.png")
 
-    # Circle Action Buttons
-    _aa_circle_button(64, "#161e2be8", "#0e141ef0", "#f3c96958", "#ffe5a330").save(CUSTOM_DIR / "btn_circle_idle.png")
-    _aa_circle_button(64, "#242c3cf4", "#18202df6", "#ffe5a3cc", "#ffffff55").save(CUSTOM_DIR / "btn_circle_hover.png")
-    _aa_circle_button(64, "#220c12ec", "#14060af2", "#e6394670", "#ff758230").save(CUSTOM_DIR / "btn_circle_horror_idle.png")
-    _aa_circle_button(64, "#38121cf5", "#220910f6", "#ff7582dd", "#ffb3ba55").save(CUSTOM_DIR / "btn_circle_horror_hover.png")
+    # 68x68 Square Tool Tiles (replacing round pill circles)
+    _sketch_box(68, 68, "#0c1014ee", "#070a0df4", "#f4efe6aa", seed=41, jitter=0.55, border_w=1.9, inset=3, overshoot=1.5, grain=3.0).save(CUSTOM_DIR / "btn_tool_idle.png")
+    _sketch_box(68, 68, "#1b160cf5", "#110e08f8", "#f2c96b", seed=42, jitter=0.6, border_w=2.2, inset=3, overshoot=1.8, grain=3.0).save(CUSTOM_DIR / "btn_tool_hover.png")
+    _sketch_box(68, 68, "#140508f0", "#090305f6", "#e63946bb", seed=43, jitter=0.75, border_w=2.0, inset=3, overshoot=1.8, grain=3.5).save(CUSTOM_DIR / "btn_tool_horror_idle.png")
+    _sketch_box(68, 68, "#290910f6", "#170509fa", "#ff5c6a", seed=44, jitter=0.85, border_w=2.3, inset=3, overshoot=2.0, grain=3.5).save(CUSTOM_DIR / "btn_tool_horror_hover.png")
 
-    # Rounded HUD Vital Bars (290x26)
-    _aa_rounded_panel(290, 26, 13, "#070b11d8", "#0b111ad8", "#ffffff24").save(CUSTOM_DIR / "hud_bar_bg.png")
-    _aa_rounded_panel(290, 26, 13, "#3b82f6", "#1d4ed8", "#93c5fd88", "#ffffff44").save(CUSTOM_DIR / "hud_bar_stress_low.png")
-    _aa_rounded_panel(290, 26, 13, "#f59e0b", "#b45309", "#fde68a88", "#ffffff44").save(CUSTOM_DIR / "hud_bar_stress_mid.png")
-    _aa_rounded_panel(290, 26, 13, "#ef4444", "#991b1b", "#fca5a588", "#ffffff44").save(CUSTOM_DIR / "hud_bar_stress_high.png")
-    _aa_rounded_panel(290, 26, 13, "#10b981", "#047857", "#6ee7b788", "#ffffff44").save(CUSTOM_DIR / "hud_bar_hunger_ok.png")
-    _aa_rounded_panel(290, 26, 13, "#f59e0b", "#b45309", "#fde68a88", "#ffffff44").save(CUSTOM_DIR / "hud_bar_hunger_mid.png")
-    _aa_rounded_panel(290, 26, 13, "#ef4444", "#991b1b", "#fca5a588", "#ffffff44").save(CUSTOM_DIR / "hud_bar_hunger_low.png")
+    # 3) OMORI Hatched Vital Bars (310x24, clipped without stretching!)
+    _make_hatched_bar(310, 24, "#090b0de0", "#090b0de0", "#00000000", "#f4efe655", filled=False, seed=50).save(CUSTOM_DIR / "hud_bar_bg.png")
+    _make_hatched_bar(310, 24, "#090b0d", "#3b82f6", "#bfdbfe55", "#93c5fdcc", filled=True, seed=51).save(CUSTOM_DIR / "hud_bar_stress_low.png")
+    _make_hatched_bar(310, 24, "#090b0d", "#e09f24", "#fef3c766", "#fde68acc", filled=True, seed=52).save(CUSTOM_DIR / "hud_bar_stress_mid.png")
+    _make_hatched_bar(310, 24, "#090b0d", "#dc2626", "#fecaca66", "#fca5a5dd", filled=True, seed=53).save(CUSTOM_DIR / "hud_bar_stress_high.png")
+    _make_hatched_bar(310, 24, "#090b0d", "#10b981", "#d1fae555", "#6ee7b7cc", filled=True, seed=54).save(CUSTOM_DIR / "hud_bar_hunger_ok.png")
+    _make_hatched_bar(310, 24, "#090b0d", "#d97706", "#fef3c766", "#fde68acc", filled=True, seed=55).save(CUSTOM_DIR / "hud_bar_hunger_mid.png")
+    _make_hatched_bar(310, 24, "#090b0d", "#dc2626", "#fecaca66", "#fca5a5dd", filled=True, seed=56).save(CUSTOM_DIR / "hud_bar_hunger_low.png")
 
-    # Atmospheric Overlays & Exam Paper
+    # 4) Atmospheric Scrims, Sketch Horror Vignette & 0px A4 Exam Paper
     _make_scrim_main_menu().save(CUSTOM_DIR / "scrim_main_menu.png")
-    _make_vignette_horror().save(CUSTOM_DIR / "vignette_horror.png")
+    _make_vignette_sketch_horror().save(CUSTOM_DIR / "vignette_sketch_horror.png")
     _make_exam_paper().save(CUSTOM_DIR / "exam_paper_bg.png")
 
-    # Supersampled 32x32 Icons & Stock GUI Chrome
+    # 5) Hand-drawn 32x32 Icons & Stock 0px Chrome (with Polaroid slots!)
     _draw_icons()
     _generate_stock_gui_chrome()
-    print("Generated all Editorial Winter Noir UI assets successfully.")
+    print("Generated all WHITE CHALK / BLACK SPACE (OMORI 0px) UI assets successfully.")
 
 
 if __name__ == "__main__":

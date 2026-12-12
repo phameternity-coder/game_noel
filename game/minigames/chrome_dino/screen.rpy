@@ -155,7 +155,7 @@ screen chrome_dino_browser_screen():
 
                     frame:
                         background Solid("#f1f3f4")
-                        xfill True
+                        xsize 1112
                         ysize 40
                         padding (16, 0)
                         hbox:
@@ -167,13 +167,15 @@ screen chrome_dino_browser_screen():
 
                     textbutton "Thoát trình duyệt":
                         action Return(max(dino_game.best_session_score, dino_game.score))
+                        xsize 176
                         ysize 40
-                        padding (16, 0)
+                        padding (10, 0)
                         background Solid("#f1f3f4")
                         hover_background Solid("#fee2e2")
                         text_size 17
                         text_color "#3c4043"
                         text_hover_color "#b91c1c"
+                        text_xalign 0.5
                         text_yalign 0.5
 
             add Solid("#dadce0", xysize=(1476, 1))

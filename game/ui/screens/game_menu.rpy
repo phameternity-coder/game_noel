@@ -7,6 +7,11 @@ screen game_menu(title, scroll=None, yinitial=0.0, spacing=0):
 
     style_prefix "game_menu"
 
+    $ _cur_phase = "morning" if main_menu else getattr(store, "phase", "morning")
+    $ _is_horror = (not main_menu) and (_cur_phase == "horror")
+    $ _sidebar_bg = ui_panel_bg(_cur_phase, persistent.reduce_motion)
+    $ _rule_disp = ui_chalk_rule(_is_horror, persistent.reduce_motion, _cur_phase)
+
     if main_menu:
         add gui.main_menu_background
         add Solid("#060a10d8")
@@ -62,26 +67,31 @@ screen game_menu(title, scroll=None, yinitial=0.0, spacing=0):
 
                     transclude
 
-    ## Sidebar kính mờ bên trái chứa tiêu đề màn hình, menu điều hướng & nút Quay lại
+    ## Sidebar sổ phác thảo 0px bên trái chứa tiêu đề, điều hướng & nút Quay lại
     frame:
         style "game_menu_sidebar"
+        background Frame(_sidebar_bg, Borders(28, 28, 28, 28))
 
     vbox:
         xpos 44
-        ypos 48
+        ypos 46
         spacing 12
-        label title
-        add Solid("#f3c96988") xsize 304 ysize 2
+        label title text_color ("#ff6b78" if _is_horror else "#f2c96b")
+        add _rule_disp xsize 332 ysize 8
 
     use navigation
 
     textbutton _("Quay lại"):
         style "return_button"
-        xsize 316
-        ysize 52
-        padding (22, 10)
-        idle_background Frame("gui/custom/btn_pill_idle.png", Borders(14, 12, 14, 12))
-        hover_background Frame("gui/custom/btn_pill_hover.png", Borders(14, 12, 14, 12))
+        xsize 340
+        ysize 60
+        padding (22, 12)
+        idle_background Frame("gui/custom/btn_sharp_idle.png", Borders(12, 8, 12, 8))
+        hover_background Frame("gui/custom/btn_sharp_hover.png", Borders(12, 8, 12, 8))
+        text_font FONT_HAND_FALLBACK
+        text_size 30
+        text_color "#e6e1d6"
+        text_hover_color "#ffe49e"
         text_xalign 0.5
         action Return()
 
@@ -106,9 +116,9 @@ style return_button_text is navigation_button_text
 style game_menu_sidebar:
     xpos 24
     ypos 24
-    xsize 356
+    xsize 384
     ysize 1032
-    background Frame("gui/custom/panel_glass.png", Borders(24, 24, 24, 24))
+    background Frame("gui/custom/panel_sketch_f0.png", Borders(28, 28, 28, 28))
 
 style game_menu_outer_frame:
     top_padding 40
@@ -117,16 +127,16 @@ style game_menu_outer_frame:
     background "gui/overlay/game_menu.png"
 
 style game_menu_navigation_frame:
-    xsize 396
+    xsize 420
     yfill True
 
 style game_menu_content_frame:
-    left_margin 36
-    right_margin 36
+    left_margin 30
+    right_margin 30
     top_margin 12
 
 style game_menu_viewport:
-    xsize 1420
+    xsize 1410
 
 style game_menu_vscrollbar:
     unscrollable gui.unscrollable
@@ -135,12 +145,13 @@ style game_menu_side:
     spacing 16
 
 style game_menu_label:
-    ysize 70
+    ysize 74
 
 style game_menu_label_text:
-    font "fonts/Lora-Bold.ttf"
+    font FONT_DISPLAY_FALLBACK
     size 40
     color gui.accent_color
+    outlines [(2, "#05070ae0", 0, 0)]
     yalign 0.5
 
 style return_button:
@@ -170,18 +181,21 @@ screen about():
                 vbox:
                     spacing 12
                     label "[config.name!t]"
-                    text _("Phiên bản [config.version!t]") size 20 color "#f3c969"
+                    text _("Phiên bản [config.version!t]") font FONT_MONO_BOLD size 21 color "#f2c96b"
 
-                    add Solid("#94a3b828") xsize 1136 ysize 1
+                    add Solid("#f4efe628") xsize 1136 ysize 1
 
                     if gui.about:
-                        text "[gui.about!t]" size 24 color "#e2e8f0" line_spacing 6
+                        text "[gui.about!t]" font FONT_HAND_FALLBACK size 30 color "#f7f4ee" line_spacing 6
+
+                    null height 4
+                    text _("Ghi chú lề vở: Z/X lật trang · C sổ thoại · Ngôi sao sạch bụi phản chiếu sự thật.") font FONT_MONO_FALLBACK size 19 color "#94a3b8"
 
             frame:
                 background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
                 padding (32, 24)
                 xfill True
-                text _("Phát triển bằng {a=https://www.renpy.org/}Ren'Py{/a} [renpy.version_only].\n\n[renpy.license!t]") size 20 color "#9aa6b5" line_spacing 5
+                text _("Phát triển bằng {a=https://www.renpy.org/}Ren'Py{/a} [renpy.version_only].\n\n[renpy.license!t]") font FONT_MONO_FALLBACK size 20 color "#a8b2bd" line_spacing 5
 
 
 style about_label is gui_label
@@ -189,9 +203,9 @@ style about_label_text is gui_label_text
 style about_text is gui_text
 
 style about_label_text:
-    font "fonts/Lora-Bold.ttf"
-    size 34
-    color "#f8fafc"
+    font FONT_DISPLAY_FALLBACK
+    size 38
+    color "#f7f4ee"
 
 
 ## Load and Save screens #######################################################
@@ -250,11 +264,14 @@ screen file_slots(title):
 
                     button:
                         action FileAction(slot)
+                        padding (15, 15, 15, 14)
 
                         has vbox
-                        spacing 6
+                        spacing 2
 
                         add FileScreenshot(slot) xalign 0.5
+
+                        null height 1
 
                         text FileTime(slot, format=_("{#file_time}%d/%m/%Y, %H:%M"), empty=_("Ô trống")):
                             style "slot_time_text"
@@ -315,35 +332,36 @@ style slot_time_text is slot_button_text
 style slot_name_text is slot_button_text
 
 style page_label:
-    xpadding 36
-    ypadding 10
+    xpadding 42
+    ypadding 12
     xalign 0.5
     background Frame("gui/custom/card_surface.png", Borders(14, 10, 14, 10))
 
 style page_label_text:
-    font "fonts/Lora-Bold.ttf"
-    size 26
-    color "#f3c969"
+    font FONT_DISPLAY_FALLBACK
+    size 28
+    color "#f2c96b"
     textalign 0.5
     layout "subtitle"
     hover_color gui.hover_color
 
 style page_button:
     properties gui.button_properties("page_button")
-    padding (16, 8)
-    idle_background Frame("gui/custom/btn_pill_idle.png", Borders(10, 8, 10, 8))
-    hover_background Frame("gui/custom/btn_pill_hover.png", Borders(10, 8, 10, 8))
-    selected_background Frame("gui/custom/btn_nav_selected.png", Borders(10, 8, 10, 8))
+    padding (18, 10)
+    yminimum 48
+    idle_background Frame("gui/custom/btn_sharp_idle.png", Borders(10, 8, 10, 8))
+    hover_background Frame("gui/custom/btn_sharp_hover.png", Borders(10, 8, 10, 8))
+    selected_background Frame("gui/custom/btn_sharp_hover.png", Borders(10, 8, 10, 8))
     hover_sound "audio/sfx/hover.ogg"
     activate_sound "audio/sfx/click.ogg"
 
 style page_button_text:
     properties gui.text_properties("page_button")
-    font gui.interface_text_font
-    size 20
-    color "#c7d0dc"
-    hover_color "#ffe5a3"
-    selected_color "#f3c969"
+    font FONT_MONO_BOLD
+    size 22
+    color "#d5dde5"
+    hover_color "#ffe49e"
+    selected_color "#f2c96b"
 
 style slot_button:
     properties gui.button_properties("slot_button")
@@ -352,11 +370,21 @@ style slot_button:
 
 style slot_button_text:
     properties gui.text_properties("slot_button")
-    font gui.interface_text_font
-    size 18
+    font FONT_HAND_FALLBACK
+    size 22
 
 style slot_time_text:
-    color "#e2e8f0"
+    font FONT_MONO_FALLBACK
+    size 18
+    color "#1a1d24"
+    hover_color "#0b0e10"
+    selected_color "#0b0e10"
+    xalign 0.5
 
 style slot_name_text:
-    color "#f3c969"
+    font FONT_HAND_FALLBACK
+    size 25
+    color "#991b1b"
+    hover_color "#7f1d1d"
+    selected_color "#7f1d1d"
+    xalign 0.5

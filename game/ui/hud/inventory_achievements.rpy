@@ -4,6 +4,7 @@ screen inventory_screen():
     modal True
     zorder 100
     $ _is_horror = (phase == "horror")
+    $ _inv_bg = ui_panel_bg(phase, persistent.reduce_motion)
 
     key "K_ESCAPE" action Hide("inventory_screen")
 
@@ -11,10 +12,11 @@ screen inventory_screen():
 
     frame at (ui_modal_pop if not persistent.reduce_motion else ui_no_motion):
         style ("hud_panel_horror" if _is_horror else "hud_panel")
+        background Frame(_inv_bg, Borders(28, 28, 28, 28))
         xalign 0.5
         yalign 0.5
-        xsize 1180
-        ysize 820
+        xsize 1240
+        ysize 850
         padding (36, 28)
 
         vbox:
@@ -27,20 +29,20 @@ screen inventory_screen():
                     spacing 12
                     yalign 0.5
                     add "gui/custom/icon_backpack.png" yalign 0.5
-                    text "TÚI ĐỒ & NHU YẾU PHẨM" font "fonts/Lora-Bold.ttf" size 30 color ("#ff8c99" if _is_horror else "#f3c969") bold True yalign 0.5 substitute False
+                    text "TÚI ĐỒ & NHU YẾU PHẨM" font FONT_DISPLAY_FALLBACK size 32 color ("#ff6b78" if _is_horror else "#f2c96b") yalign 0.5 substitute False
                 textbutton "Đóng (Esc)":
                     style "hud_btn_pill"
                     action Hide("inventory_screen")
                     xalign 1.0
-                    padding (20, 8)
-                    text_size 19
+                    padding (24, 11)
+                    text_size 25
 
-            add Solid("#94a3b828") xsize 1108 ysize 1
+            add Solid("#f4efe624") xsize 1168 ysize 1
 
             if len(found_hidden_items) > 0:
                 vbox:
                     spacing 8
-                    text "VẬT PHẨM BÍ ẨN ({}/3)".format(len(found_hidden_items)) font "fonts/Merriweather-Bold.ttf" size 14 kerning 1 color "#93c5fd" substitute False
+                    text "VẬT PHẨM BÍ ẨN ({}/3)".format(len(found_hidden_items)) font FONT_MONO_BOLD size 16 kerning 1 color "#f2c96b" substitute False
 
                     hbox:
                         spacing 12
@@ -49,12 +51,12 @@ screen inventory_screen():
                             frame:
                                 style ("hud_card_active" if got_it else "hud_card_locked")
                                 padding (16, 10)
-                                text ("[Đã có] " + klabel if got_it else "[Chưa tìm thấy] ???") size 17 color ("#7ad3a4" if got_it else "#64748b") substitute False
+                                text ("[Đã có] " + klabel if got_it else "[Chưa tìm thấy] ???") font FONT_HAND_FALLBACK size 23 color ("#86efac" if got_it else "#64748b") substitute False
 
             viewport:
                 scrollbars "vertical"
                 mousewheel True
-                ysize (490 if len(found_hidden_items) > 0 else 590)
+                ysize (420 if (len(found_hidden_items) > 0 and _is_horror) else (470 if len(found_hidden_items) > 0 else (540 if _is_horror else 590)))
                 xfill True
 
                 vbox:
@@ -82,31 +84,36 @@ screen inventory_screen():
                                         else:
                                             text "?" size 28 color "#8ecae6" bold True xalign 0.5 yalign 0.5 substitute False
                                     vbox:
-                                        spacing 5
-                                        xsize 750
+                                        spacing 4
+                                        xsize 780
                                         yalign 0.5
                                         hbox:
                                             spacing 10
-                                            text idef["name"] font "fonts/Lora-Bold.ttf" size 23 color "#f8fafc" bold True yalign 0.5 substitute False
+                                            text idef["name"] font FONT_HAND_FALLBACK size 30 color "#f7f4ee" bold True yalign 0.5 substitute False
                                             frame:
-                                                background "#1e293b"
-                                                padding (10, 2)
+                                                background "#131820"
+                                                padding (12, 4)
                                                 yalign 0.5
-                                                text "x{}".format(qty) font "fonts/Merriweather-Bold.ttf" size 15 color "#f3c969" substitute False
-                                        text idef["desc"] size 17 color "#9aa6b5" substitute False
+                                                text "x{}".format(qty) font FONT_MONO_BOLD size 18 color "#f2c96b" substitute False
+                                        text idef["desc"] font FONT_HAND_FALLBACK size 24 color "#a8b2bd" substitute False
                                     textbutton "Sử dụng":
                                         style "hud_btn_success"
                                         action Function(use_item, iid)
                                         xalign 1.0
                                         yalign 0.5
-                                        padding (22, 10)
-                                        text_size 20
+                                        padding (28, 13)
+                                        yminimum 52
+                                        text_size 26
                     if not has_items:
                         frame:
                             style "hud_card_locked"
                             padding (28, 24)
                             xfill True
-                            text "Hiện bạn không còn vật phẩm nào trong túi!" size 22 color "#9aa6b5" xalign 0.5 substitute False
+                            text "Hiện bạn không còn vật phẩm nào trong túi!" font FONT_HAND_FALLBACK size 28 color "#a8b2bd" xalign 0.5 substitute False
+
+            if _is_horror:
+                $ _inv_note = ("Ghi chú góc giấy: Ngôi sao trên cây thông vẫn còn bám bụi." if not cleaned_star else ("Ghi chú góc giấy: Còn mảnh ký ức bị rơi ở hành lang cũ ({}/3).".format(len(found_hidden_items)) if len(found_hidden_items) < 3 else ("Ghi chú góc giấy: Nhịp tim quá bình thản... màn sương chưa mở." if stress <= 65 else "Ghi chú góc giấy: Mọi mảnh ghép đã đủ — hãy quay về gốc cây thông.")))
+                text _inv_note font FONT_MONO_FALLBACK size 18 color "#ff8c99" substitute False
 
 
 screen achievements_screen():
@@ -127,30 +134,30 @@ screen achievements_screen():
                     spacing 10
                     hbox:
                         xfill True
-                        text "Tiến độ mở khóa" font "fonts/Lora-Bold.ttf" size 24 color "#f8fafc" yalign 0.5 substitute False
-                        text "{}/{}".format(_ach_done, _ach_total) font "fonts/Merriweather-Bold.ttf" size 22 color "#f3c969" xalign 1.0 yalign 0.5 substitute False
+                        text "Tiến độ mở khóa" font FONT_DISPLAY_FALLBACK size 28 color "#f7f4ee" yalign 0.5 substitute False
+                        text "{}/{}".format(_ach_done, _ach_total) font FONT_MONO_BOLD size 25 color "#f2c96b" xalign 1.0 yalign 0.5 substitute False
                     bar:
                         value StaticValue(_ach_done, max(1, _ach_total))
                         xsize 1232
-                        ysize 14
-                        left_bar Frame("gui/custom/hud_bar_hunger_ok.png", Borders(7, 5, 7, 5))
-                        right_bar Frame("gui/custom/hud_bar_bg.png", Borders(7, 5, 7, 5))
+                        ysize 24
+                        left_bar Frame("gui/custom/hud_bar_hunger_ok.png", Borders(4, 2, 4, 2))
+                        right_bar Frame("gui/custom/hud_bar_bg.png", Borders(4, 2, 4, 2))
 
             for aid, (atitle, hint_desc, unlocked_desc) in ACHIEVEMENTS.items():
                 $ unlocked = aid in persistent.achievements
                 frame:
                     background Frame("gui/custom/card_active.png" if unlocked else "gui/custom/card_locked.png", Borders(16, 16, 16, 16))
-                    padding (22, 16)
+                    padding (22, 18)
                     xfill True
                     vbox:
-                        spacing 8
+                        spacing 6
                         hbox:
                             spacing 12
                             frame:
                                 background ("#103c2a" if unlocked else "#1a2230")
-                                padding (10, 3)
+                                padding (12, 4)
                                 yalign 0.5
-                                text ("MỞ KHÓA" if unlocked else "CHƯA MỞ") font "fonts/Merriweather-Bold.ttf" size 13 color ("#6ee7b7" if unlocked else "#64748b") substitute False
-                            text atitle font "fonts/Lora-Bold.ttf" size 25 color ("#f8fafc" if unlocked else "#9aa6b5") bold True yalign 0.5 substitute False
+                                text ("MỞ KHÓA" if unlocked else "CHƯA MỞ") font FONT_MONO_BOLD size 16 color ("#86efac" if unlocked else "#64748b") substitute False
+                            text atitle font FONT_DISPLAY_FALLBACK size 27 color ("#f7f4ee" if unlocked else "#a8b2bd") yalign 0.5 substitute False
                         $ shown_desc = unlocked_desc if unlocked else hint_desc
-                        text shown_desc size 19 color ("#d1fae5" if unlocked else "#64748b") substitute False
+                        text shown_desc font FONT_HAND_FALLBACK size 26 color ("#d1fae5" if unlocked else "#64748b") substitute False

@@ -1,33 +1,35 @@
-## Top survival HUD (stress/hunger bars, clock & quick tools)
+## Top survival HUD (stress/hunger bars, clock & quick tools — 0px OMORI sketchbook)
 
 screen survival_hud():
     zorder 50
     default hud_hover_tip = None
     $ _is_horror = (phase == "horror")
+    $ _hud_bg = ui_panel_bg(phase, persistent.reduce_motion)
 
-    ## Phủ vignette nhẹ ở rìa màn hình trong pha kinh dị
+    ## Phủ vignette nét mực rìa màn hình trong pha kinh dị
     if _is_horror:
         if (stress >= 75 or game_minutes >= 810) and not persistent.reduce_motion:
-            add "gui/custom/vignette_horror.png" at horror_vignette_pulse
+            add "gui/custom/vignette_sketch_horror.png" at horror_vignette_pulse
         else:
-            add Transform("gui/custom/vignette_horror.png", alpha=0.68)
+            add Transform("gui/custom/vignette_sketch_horror.png", alpha=0.68)
 
     ## Cảnh báo 06:30 trong pha kinh dị
     if _is_horror and game_minutes >= 810:
         frame:
             style "hud_card_horror"
             xalign 0.5
-            ypos 104
-            padding (24, 8)
-            text "CẢNH BÁO 06:30 — SẮP HẾT GIỜ! Hãy nhập mã thoát ra Cổng Chính trước 06:45!" font "fonts/Merriweather-Bold.ttf" size 18 color "#ffe5a3" xalign 0.5 substitute False
+            ypos 126
+            padding (26, 10)
+            text "CẢNH BÁO 06:30 — SẮP HẾT GIỜ! Hãy nhập mã thoát ra Cổng Chính trước 06:45!" font FONT_MONO_BOLD size 19 color "#ffe49e" xalign 0.5 substitute False
 
-    ## Trái: Viên nang chỉ số sinh tồn (Stress & Hunger)
+    ## Trái: Bảng chỉ số sinh tồn 0px (Stress & Hunger kẻ sọc chì)
     frame:
         style ("hud_panel_horror" if _is_horror else "hud_panel")
+        background Frame(_hud_bg, Borders(28, 28, 28, 28))
         xpos 22
         ypos 14
-        xsize 326
-        padding (18, 12)
+        xsize 354
+        padding (22, 14)
 
         vbox:
             spacing 8
@@ -39,16 +41,16 @@ screen survival_hud():
                 xfill True
                 hbox:
                     xfill True
-                    text "STRESS" font "fonts/Merriweather-Bold.ttf" size 13 kerning 1 color ("#fda4af" if stress >= 80 else "#9aa6b5") yalign 0.5 substitute False
-                    text "{}%".format(stress) font "fonts/Merriweather-Bold.ttf" size 15 color ("#fca5a5" if stress >= 80 else ("#fde047" if stress >= 65 else "#f5f1e8")) xalign 1.0 yalign 0.5 substitute False
+                    text "STRESS" font FONT_MONO_BOLD size 16 kerning 1 color ("#ff8c99" if stress >= 80 else "#a8b2bd") yalign 0.5 substitute False
+                    text "{}%".format(stress) font FONT_MONO_BOLD size 18 color ("#ff6b78" if stress >= 80 else ("#f2c96b" if stress >= 65 else "#f7f4ee")) xalign 1.0 yalign 0.5 substitute False
 
                 $ _stress_bar = "gui/custom/hud_bar_stress_high.png" if stress >= 80 else ("gui/custom/hud_bar_stress_mid.png" if stress >= 65 else "gui/custom/hud_bar_stress_low.png")
                 bar:
                     value StaticValue(stress, 100)
-                    xsize 290
-                    ysize 14
-                    left_bar Frame(_stress_bar, Borders(7, 5, 7, 5))
-                    right_bar Frame("gui/custom/hud_bar_bg.png", Borders(7, 5, 7, 5))
+                    xsize 310
+                    ysize 24
+                    left_bar _stress_bar
+                    right_bar "gui/custom/hud_bar_bg.png"
 
             ## Hunger
             vbox:
@@ -56,38 +58,44 @@ screen survival_hud():
                 xfill True
                 hbox:
                     xfill True
-                    text "HUNGER" font "fonts/Merriweather-Bold.ttf" size 13 kerning 1 color ("#fca5a5" if hunger <= 25 else "#9aa6b5") yalign 0.5 substitute False
-                    text "{}%".format(hunger) font "fonts/Merriweather-Bold.ttf" size 15 color ("#fca5a5" if hunger <= 25 else ("#fde047" if hunger <= 45 else "#86efac")) xalign 1.0 yalign 0.5 substitute False
+                    text "HUNGER" font FONT_MONO_BOLD size 16 kerning 1 color ("#ff8c99" if hunger <= 25 else "#a8b2bd") yalign 0.5 substitute False
+                    text "{}%".format(hunger) font FONT_MONO_BOLD size 18 color ("#ff6b78" if hunger <= 25 else ("#f2c96b" if hunger <= 45 else "#86efac")) xalign 1.0 yalign 0.5 substitute False
 
                 $ _hunger_bar = "gui/custom/hud_bar_hunger_low.png" if hunger <= 25 else ("gui/custom/hud_bar_hunger_mid.png" if hunger <= 45 else "gui/custom/hud_bar_hunger_ok.png")
                 bar:
                     value StaticValue(hunger, 100)
-                    xsize 290
-                    ysize 14
-                    left_bar Frame(_hunger_bar, Borders(7, 5, 7, 5))
-                    right_bar Frame("gui/custom/hud_bar_bg.png", Borders(7, 5, 7, 5))
+                    xsize 310
+                    ysize 24
+                    left_bar _hunger_bar
+                    right_bar "gui/custom/hud_bar_bg.png"
 
     ## Giữa: Đồng hồ & Địa điểm hiện tại
     frame:
         style ("hud_panel_horror" if _is_horror else "hud_panel")
+        background Frame(_hud_bg, Borders(28, 28, 28, 28))
         xalign 0.5
         ypos 14
-        padding (32, 10)
+        padding (36, 12)
         vbox:
             spacing 3
             xalign 0.5
-            text "{}".format(format_game_time()) font "fonts/Lora-Bold.ttf" size 30 color ("#ff8c99" if _is_horror else "#f3c969") bold True xalign 0.5 substitute False
+            hbox:
+                spacing 10
+                xalign 0.5
+                text "{}".format(format_game_time()) font FONT_MONO_BOLD size 34 color ("#ff6b78" if _is_horror else "#f2c96b") yalign 0.5 substitute False
+                if _is_horror and stress >= 80:
+                    text "[!]" font FONT_MONO_BOLD size 26 color "#ef4444" yalign 0.5 at (ui_no_motion if persistent.reduce_motion else horror_vignette_pulse) substitute False
             $ cur_rname = get_loc_name(current_room)
-            $ _dot_col = "#ef4444" if _is_horror else ("#60a5fa" if phase == "night" else "#f59e0b")
+            $ _dot_col = "#ef4444" if _is_horror else ("#93c5fd" if phase == "night" else "#f2c96b")
             hbox:
                 spacing 8
                 xalign 0.5
-                text "●" font "DejaVuSans.ttf" size 11 color _dot_col yalign 0.5 substitute False
-                text "{}  ·  {} ({})".format(get_phase_label(), cur_rname, current_room) font gui.interface_text_font size 16 color "#e2e8f0" yalign 0.5 substitute False
+                text "■" font "DejaVuSans.ttf" size 12 color _dot_col yalign 0.5 substitute False
+                text "{}  ·  {} ({})".format(get_phase_label(), cur_rname, current_room) font FONT_HAND_FALLBACK size 25 color "#e6e1d6" yalign 0.5 substitute False
 
-    ## Phải: 3 nút tròn Icon (Điện thoại / Balo / Hít thở)
-    $ _c_idle = "gui/custom/btn_circle_horror_idle.png" if _is_horror else "gui/custom/btn_circle_idle.png"
-    $ _c_hover = "gui/custom/btn_circle_horror_hover.png" if _is_horror else "gui/custom/btn_circle_hover.png"
+    ## Phải: 3 nút vuông 0px (Điện thoại / Balo / Hít thở)
+    $ _c_idle = "gui/custom/btn_tool_horror_idle.png" if _is_horror else "gui/custom/btn_tool_idle.png"
+    $ _c_hover = "gui/custom/btn_tool_horror_hover.png" if _is_horror else "gui/custom/btn_tool_hover.png"
 
     hbox:
         xpos 1898
@@ -129,9 +137,9 @@ screen survival_hud():
     if hud_hover_tip:
         $ _tip_map = {"phone": "Điện thoại (Bản đồ)", "bag": "Balo (Túi đồ)", "breathe": "Hít thở (-5% Stress, +10 phút)"}
         frame:
-            background Frame("gui/custom/panel_horror.png" if _is_horror else "gui/custom/panel_glass.png", Borders(16, 12, 16, 12))
+            background Frame(_hud_bg, Borders(20, 14, 20, 14))
             xpos 1898
             xanchor 1.0
-            ypos 86
-            padding (16, 8)
-            text _tip_map.get(hud_hover_tip, "") font gui.interface_text_font size 16 color "#ffe5a3" bold True substitute False
+            ypos 90
+            padding (18, 10)
+            text _tip_map.get(hud_hover_tip, "") font FONT_MONO_FALLBACK size 18 color "#ffe49e" substitute False

@@ -1,17 +1,7 @@
-## Dialogue, Input, Choice & Quick Menu screens
+## Dialogue, Input, Choice & Quick Menu screens (OMORI Black Box + Borderless Quick Menu)
 init offset = -1
 
-################################################################################
-## In-game screens
-################################################################################
-
-
 ## Say screen ##################################################################
-##
-## The say screen is used to display dialogue to the player. It takes two
-## parameters, who and what, which are the name of the speaking character and
-## the text to be displayed, respectively. (The who parameter can be None if no
-## name is given.)
 
 screen say(who, what):
 
@@ -19,14 +9,14 @@ screen say(who, what):
 
     window:
         id "window"
-        background Frame("gui/custom/textbox_horror.png" if _is_horror else "gui/custom/textbox_normal.png", Borders(28, 28, 28, 28))
+        background ui_textbox_bg(phase, stress, persistent.reduce_motion)
 
         if who is not None:
 
             window:
                 id "namebox"
                 style "namebox"
-                background Frame("gui/custom/namebox_horror.png" if _is_horror else "gui/custom/namebox_normal.png", Borders(20, 12, 20, 12))
+                background Frame(ui_namebox_bg(phase, persistent.reduce_motion), Borders(22, 12, 20, 12))
                 text who id "who"
 
         if (stress >= 75 or hunger <= 25) and not persistent.reduce_motion and not epilogue_calm_text:
@@ -34,25 +24,15 @@ screen say(who, what):
         else:
             text what id "what"
 
-
-    ## If there's a side image, display it above the text. Do not display on the
-    ## phone variant - there's no room.
     if not renpy.variant("small"):
         add SideImage() xalign 0.0 yalign 1.0
 
     key "c" action ShowMenu("history")
 
     if not renpy.variant("touch"):
-        frame:
-            background Frame("gui/custom/btn_nav_idle.png", Borders(14, 10, 14, 10))
-            xpos 1824
-            xanchor 1.0
-            ypos 1026
-            padding (16, 6)
-            text _("[Z] Tiếp  ·  [X] Hiện ngay") font gui.interface_text_font size 17 color "#9aa6b5" substitute False yalign 0.5
+        text _("[Z] Tiếp  ·  [X] Hiện ngay") font FONT_MONO_FALLBACK size 20 color "#e6e1d6" outlines [(2, "#05070af2", 0, 0)] xpos 1824 xanchor 1.0 ypos 1028 substitute False
 
 
-## Make the namebox available for styling through the Character object.
 init python:
     config.character_id_prefixes.append('namebox')
 
@@ -64,26 +44,23 @@ style say_thought is say_dialogue
 style namebox is default
 style namebox_label is say_label
 
-
 style window:
     xalign 0.5
     xsize 1740
-    ypos 794
+    ypos 780
     yanchor 0.0
-    ysize 222
-
-    background Frame("gui/custom/textbox_normal.png", Borders(28, 28, 28, 28))
+    ysize 238
+    background "gui/custom/textbox_normal_f0.png"
 
 style namebox:
-    xpos 34
+    xpos 28
     xanchor 0.0
     xsize gui.namebox_width
-    ypos 0
-    yanchor 0.5
-    ysize gui.namebox_height
-
-    background Frame("gui/custom/namebox_normal.png", Borders(20, 12, 20, 12))
-    padding (26, 8, 24, 8)
+    ypos 10
+    yanchor 1.0
+    ysize 58
+    background Frame("gui/custom/namebox_normal_f0.png", Borders(22, 12, 20, 12))
+    padding (30, 6, 26, 6)
 
 style say_label:
     properties gui.text_properties("name", accent=True)
@@ -93,59 +70,76 @@ style say_label:
 
 style say_dialogue:
     properties gui.text_properties("dialogue")
-
-    xpos gui.dialogue_xpos
+    xpos 48
     xsize 1644
-    ypos gui.dialogue_ypos
-    line_spacing 6
-
+    ypos 32
+    line_spacing 5
     adjust_spacing False
+
 
 ## Input screen ################################################################
 
 screen input(prompt):
     style_prefix "input"
-    $ _is_horror = (phase == "horror")
 
     window:
-        background Frame("gui/custom/textbox_horror.png" if _is_horror else "gui/custom/textbox_normal.png", Borders(28, 28, 28, 28))
+        background ui_textbox_bg(phase, stress, persistent.reduce_motion)
 
         vbox:
-            xanchor gui.dialogue_text_xalign
-            xpos gui.dialogue_xpos
+            xanchor 0.0
+            xpos 48
             xsize 1644
-            ypos gui.dialogue_ypos
+            ypos 32
             spacing 10
 
             text prompt style "input_prompt"
             input id "input"
+            add Solid("#f2c96b99") xsize 620 ysize 2
 
 style input_prompt is default
 
 style input_prompt:
-    xalign gui.dialogue_text_xalign
+    xalign 0.0
     properties gui.text_properties("input_prompt")
 
 style input:
-    xalign gui.dialogue_text_xalign
-    xmaximum 1644
+    xalign 0.0
+    xmaximum 1648
+    color "#ffe49e"
 
 
 ## Choice screen ###############################################################
 
 screen choice(items):
     style_prefix "choice"
+    default hovered_choice = 0
     $ _is_horror = (phase == "horror")
+    $ _hand_disp = ui_hand_cursor(_is_horror, persistent.reduce_motion, phase)
 
-    add Solid("#07030678" if _is_horror else "#05090f55")
+    add Solid("#04020488" if _is_horror else "#05070a66")
 
     vbox at (ui_choice_fade if not persistent.reduce_motion else ui_no_motion):
-        for i in items:
-            textbutton i.caption:
-                action i.action
-                idle_background Frame("gui/custom/btn_choice_horror_idle.png" if _is_horror else "gui/custom/btn_choice_idle.png", Borders(24, 16, 24, 16))
-                hover_background Frame("gui/custom/btn_choice_horror_hover.png" if _is_horror else "gui/custom/btn_choice_hover.png", Borders(24, 16, 24, 16))
-                text_hover_color ("#ffd2d7" if _is_horror else "#ffe5a3")
+        for idx, i in enumerate(items):
+            $ _is_hov = (hovered_choice == idx)
+            hbox:
+                spacing 14
+                xalign 0.5
+                fixed:
+                    xysize (48, 70)
+                    yalign 0.5
+                    if _is_hov:
+                        add _hand_disp xalign 0.5 yalign 0.5 at (ui_no_motion if persistent.reduce_motion else ui_hand_bob)
+                $ _idle_img = "gui/custom/btn_choice_horror_idle.png" if _is_horror else "gui/custom/btn_choice_idle.png"
+                $ _hov_img = "gui/custom/btn_choice_horror_hover.png" if _is_horror else "gui/custom/btn_choice_hover.png"
+                textbutton i.caption:
+                    action i.action
+                    hovered SetScreenVariable("hovered_choice", idx)
+                    idle_background Frame(_hov_img if _is_hov else _idle_img, Borders(18, 12, 18, 12))
+                    hover_background Frame(_hov_img, Borders(18, 12, 18, 12))
+                    text_color ("#ff8c99" if (_is_hov and _is_horror) else ("#ffe49e" if _is_hov else "#f7f4ee"))
+                    text_hover_color ("#ff8c99" if _is_horror else "#ffe49e")
+                fixed:
+                    xysize (48, 70)
 
 
 style choice_vbox is vbox
@@ -154,84 +148,75 @@ style choice_button_text is button_text
 
 style choice_vbox:
     xalign 0.5
-    ypos 405
+    ypos 395
     yanchor 0.5
-
-    spacing 22
+    spacing 18
 
 style choice_button is default:
     properties gui.button_properties("choice_button")
-    xsize 1060
-    padding (42, 18)
-    idle_background Frame("gui/custom/btn_choice_idle.png", Borders(24, 16, 24, 16))
-    hover_background Frame("gui/custom/btn_choice_hover.png", Borders(24, 16, 24, 16))
+    xsize 1100
+    yminimum 70
+    padding (38, 16)
+    idle_background Frame("gui/custom/btn_choice_idle.png", Borders(18, 12, 18, 12))
+    hover_background Frame("gui/custom/btn_choice_hover.png", Borders(18, 12, 18, 12))
     hover_sound "audio/sfx/hover.ogg"
     activate_sound "audio/sfx/click.ogg"
 
 style choice_button_text is default:
     properties gui.text_properties("choice_button")
-    font gui.text_font
-    size 27
-    color "#f5f1e8"
-    hover_color "#ffe5a3"
+    font FONT_HAND_FALLBACK
+    size 35
+    color "#f7f4ee"
+    hover_color "#ffe49e"
     xalign 0.5
 
 
-## Quick Menu screen ###########################################################
+## Quick Menu screen (Borderless Editorial Subtitle Line) #######################
 
 screen quick_menu():
 
-    ## Ensure this appears on top of other screens.
     zorder 100
 
     if quick_menu:
 
-        frame:
-            style "quick_menu_bar"
-            hbox:
-                style_prefix "quick"
-                style "quick_menu"
+        hbox:
+            style_prefix "quick"
+            style "quick_menu"
 
-                textbutton _("Lùi") action Rollback()
-                textbutton _("Lịch sử") action ShowMenu('history')
-                textbutton _("Tua") action Skip() alternate Skip(fast=True, confirm=True)
-                textbutton _("Tự động") action Preference("auto-forward", "toggle")
-                textbutton _("Lưu") action ShowMenu('save')
-                textbutton _("Lưu nhanh") action QuickSave()
-                textbutton _("Tải nhanh") action QuickLoad()
-                textbutton _("Cài đặt") action ShowMenu('preferences')
+            textbutton _("Lùi") action Rollback()
+            textbutton _("Lịch sử") action ShowMenu('history')
+            textbutton _("Tua") action Skip() alternate Skip(fast=True, confirm=True)
+            textbutton _("Tự động") action Preference("auto-forward", "toggle")
+            textbutton _("Lưu") action ShowMenu('save')
+            textbutton _("Lưu nhanh") action QuickSave()
+            textbutton _("Tải nhanh") action QuickLoad()
+            textbutton _("Cài đặt") action ShowMenu('preferences')
 
 
-## This code ensures that the quick_menu screen is displayed in-game, whenever
-## the player has not explicitly hidden the interface.
 define config.overlay_screens += [ "quick_menu" ]
 
 default quick_menu = True
 
-style quick_menu_bar is empty
 style quick_menu is hbox
 style quick_button is default
 style quick_button_text is button_text
 
-style quick_menu_bar:
+style quick_menu:
     xpos 96
     ypos 1026
-    background Frame("gui/custom/btn_nav_idle.png", Borders(14, 10, 14, 10))
-    padding (16, 5)
-
-style quick_menu:
-    spacing 12
+    spacing 22
 
 style quick_button:
     properties gui.button_properties("quick_button")
-    padding (8, 2)
+    padding (8, 4)
     hover_sound "audio/sfx/hover.ogg"
     activate_sound "audio/sfx/click.ogg"
 
 style quick_button_text:
     properties gui.text_properties("quick_button")
-    font gui.interface_text_font
-    size 17
-    color "#9aa6b5"
-    hover_color "#ffe5a3"
-    selected_color "#f3c969"
+    font FONT_MONO_FALLBACK
+    size 20
+    color "#e6e1d6"
+    hover_color "#ffe49e"
+    selected_color "#f2c96b"
+    outlines [(2, "#05070af2", 0, 0)]

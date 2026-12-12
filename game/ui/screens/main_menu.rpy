@@ -1,84 +1,59 @@
-## Navigation & Main Menu screens
+## Navigation & Main Menu screens (OMORI Typographic Dossier — 0px borders)
 init offset = -1
-
-## Main and Game Menu Screens
-################################################################################
-
-## Navigation screen ###########################################################
-##
-## This screen is included in the main and game menus, and provides navigation
-## to other menus, and to start the game.
 
 screen navigation(from_main_menu=False):
 
+    default nav_hover = "01"
+
     if from_main_menu:
+        $ _unlocked_hidden = "hidden_end" in persistent.achievements
+        $ _accent_col = "#ff6b78" if _unlocked_hidden else "#f2c96b"
+        $ _hand_disp = ui_hand_cursor(_unlocked_hidden, persistent.reduce_motion)
+        $ _rule_disp = ui_chalk_rule(_unlocked_hidden, persistent.reduce_motion)
+
+        $ _mm_items = [("01", _("Bắt đầu chơi"), Start(), True), ("02", _("Tải game"), ShowMenu("load"), False), ("03", _("Thành tựu"), ShowMenu("achievements_screen"), False), ("04", _("Cài đặt"), ShowMenu("preferences"), False)]
+        if renpy.variant("pc"):
+            $ _mm_items.append(("05", _("Thoát"), Quit(confirm=False), False))
 
         vbox:
-            style_prefix "navigation"
             xalign 0.0
-            spacing 12
+            spacing 10
 
-            textbutton _("Bắt đầu chơi"):
-                action Start()
-                xsize 400
-                ysize 72
-                padding (28, 12, 24, 12)
-                idle_background Frame("gui/custom/btn_nav_primary_idle.png", Borders(20, 14, 20, 14))
-                hover_background Frame("gui/custom/btn_nav_primary_hover.png", Borders(20, 14, 20, 14))
-                text_font "fonts/Lora-Bold.ttf"
-                text_size 29
-                text_bold True
-                text_xalign 0.0
-                text_color "#fff7db"
-                text_hover_color "#ffffff"
+            for _code, _label, _act, _is_primary in _mm_items:
+                $ _is_hov = (nav_hover == _code)
+                button:
+                    style "main_menu_typographic_btn"
+                    action _act
+                    hovered SetScreenVariable("nav_hover", _code)
+                    xsize 500
+                    ysize (74 if _is_primary else 62)
+                    padding (0, 5)
 
-            null height 4
-
-            textbutton _("Tải game"):
-                action ShowMenu("load")
-                xsize 360
-                ysize 54
-                padding (26, 10, 20, 10)
-                text_font gui.interface_text_font
-                text_size 23
-                text_xalign 0.0
-
-            textbutton _("Thành tựu"):
-                action ShowMenu("achievements_screen")
-                xsize 360
-                ysize 54
-                padding (26, 10, 20, 10)
-                text_font gui.interface_text_font
-                text_size 23
-                text_xalign 0.0
-
-            textbutton _("Cài đặt"):
-                action ShowMenu("preferences")
-                xsize 360
-                ysize 54
-                padding (26, 10, 20, 10)
-                text_font gui.interface_text_font
-                text_size 23
-                text_xalign 0.0
-
-            if renpy.variant("pc"):
-                textbutton _("Thoát"):
-                    action Quit(confirm=False)
-                    xsize 360
-                    ysize 54
-                    padding (26, 10, 20, 10)
-                    text_font gui.interface_text_font
-                    text_size 23
-                    text_xalign 0.0
+                    vbox:
+                        spacing 4
+                        yalign 0.5
+                        hbox:
+                            spacing 14
+                            fixed:
+                                xysize (46, 36)
+                                yalign 0.5
+                                if _is_hov:
+                                    add _hand_disp xalign 0.0 yalign 0.5 at (ui_no_motion if persistent.reduce_motion else ui_hand_bob)
+                            text _code font FONT_MONO_BOLD size 19 color (_accent_col if (_is_hov or _is_primary) else "#64748b") outlines [(1, "#05070ae0", 0, 0)] yalign 0.5 substitute False
+                            text _label font FONT_HAND_FALLBACK size (44 if _is_primary else 36) bold _is_primary color (_accent_col if _is_hov else ("#fff8e6" if _is_primary else "#e6e1d6")) outlines [(2, "#05070ae6", 0, 0)] yalign 0.5
+                        if _is_hov:
+                            add _rule_disp xsize 320 ysize 8 xpos 60
+                        else:
+                            null height 8
 
     elif not main_menu:
 
         vbox:
             style_prefix "navigation"
-            xpos 38
-            ypos 492
+            xpos 40
+            ypos 510
             yanchor 0.5
-            spacing 10
+            spacing 8
 
             textbutton _("Lịch sử thoại") action ShowMenu("history")
 
@@ -102,175 +77,165 @@ screen navigation(from_main_menu=False):
 
             if renpy.variant("pc") or (renpy.variant("web") and not renpy.variant("mobile")):
 
-                ## Help isn't necessary or relevant to mobile devices.
                 textbutton _("Hướng dẫn") action ShowMenu("help")
 
             if renpy.variant("pc"):
 
-                ## The quit button is banned on iOS and unnecessary on Android and
-                ## Web.
                 textbutton _("Thoát game") action Quit(confirm=True)
 
+
+style main_menu_typographic_btn is button:
+    background None
+    hover_background None
+    selected_background None
+    hover_sound "audio/sfx/hover.ogg"
+    activate_sound "audio/sfx/click.ogg"
 
 style navigation_button is gui_button
 style navigation_button_text is gui_button_text
 
 style navigation_button:
     size_group "navigation"
-    xsize 316
-    ysize 54
-    padding (24, 10, 18, 10)
-    idle_background Frame("gui/custom/btn_nav_idle.png", Borders(18, 14, 18, 14))
-    hover_background Frame("gui/custom/btn_nav_hover.png", Borders(18, 14, 18, 14))
-    selected_background Frame("gui/custom/btn_nav_selected.png", Borders(18, 14, 18, 14))
+    xsize 340
+    ysize 56
+    padding (18, 8, 14, 8)
+    idle_background None
+    hover_background Frame("gui/custom/btn_sharp_hover.png", Borders(12, 8, 12, 8))
+    selected_background Frame("gui/custom/btn_sharp_hover.png", Borders(12, 8, 12, 8))
     hover_sound "audio/sfx/hover.ogg"
     activate_sound "audio/sfx/click.ogg"
 
 style navigation_button_text:
     properties gui.text_properties("navigation_button")
-    font gui.interface_text_font
-    size 22
-    color "#d8e2ea"
-    hover_color "#ffe5a3"
-    selected_color "#f3c969"
+    font FONT_HAND_FALLBACK
+    size 31
+    color "#d5dde5"
+    hover_color "#ffe49e"
+    selected_color "#f2c96b"
     yalign 0.5
 
 
-## Main Menu screen ############################################################
-##
-## Used to display the main menu when Ren'Py starts.
-##
-## https://www.renpy.org/doc/html/screen_special.html#main-menu
-
 screen main_menu():
 
-    ## This ensures that any other menu screen is replaced.
     tag menu
     default menu_hover_gh = False
     default menu_hover_info = False
     default menu_hover_help = False
 
+    $ _unlocked_hidden = "hidden_end" in persistent.achievements
+    $ _unlocked_true = "true_end" in persistent.achievements
+    $ _has_fail = any(k in persistent.achievements for k in ("bad_end", "stress_end", "hunger_end"))
+    $ _dossier_tag = "FILE 25.12 // NGƯỜI GÁC ĐÊM MỚI" if _unlocked_hidden else ("FILE 25.12 // BÌNH MINH QUỐC HỌC" if _unlocked_true else ("FILE 24.12 // TRỰC NHẬT CHƯA XONG" if _has_fail else "FILE 24.12 // THPT QUỐC HỌC QUY NHƠN"))
+    $ _dossier_col = "#ff6b78" if _unlocked_hidden else ("#86efac" if _unlocked_true else ("#fca5a5" if _has_fail else "#f2c96b"))
+    $ _title_accent = "#ff5c6a" if _unlocked_hidden else "#f2c96b"
+    $ _title_rule = ui_chalk_rule(_unlocked_hidden, persistent.reduce_motion)
+
     add gui.main_menu_background
 
-    ## Scrim chuyển sắc trái sang trong suốt: giữ rõ bức ảnh kỷ niệm của CLB ở bên phải
+    ## Scrim trái bảo toàn bức ảnh mưa CLB ở bên phải
     add "gui/custom/scrim_main_menu.png"
 
-    ## Cụm Tiêu đề + Menu điều hướng căn trái theo bố cục biên tập hiện đại
+    ## Cụm Tiêu đề + Mục lục chữ trần căn trái
     vbox:
-        xpos 96
-        yalign 0.46
-        xsize 580
-        spacing 34
+        xpos 88
+        yalign 0.43
+        xsize 620
+        spacing 28
 
         if gui.show_name:
             vbox:
                 xalign 0.0
-                spacing 4
+                spacing 2
 
-                text _("THPT QUỐC HỌC QUY NHƠN  •  25.12.2026") font "fonts/Merriweather-Bold.ttf" size 15 kerning 2 color "#f3c969e0"
+                text _dossier_tag font FONT_MONO_BOLD size 18 kerning 2 color _dossier_col outlines [(1, "#05070ae0", 0, 0)] substitute False
                 null height 10
-                text "Cây thông, kỳ thi" font "fonts/Lora-Bold.ttf" size 48 kerning 1 color "#f8fafc" bold True outlines [(2, "#060a10cc", 0, 0)] substitute False
-                text "và" font "fonts/Lora-Italic.ttf" size 25 color "#cbd5e1" outlines [(1, "#060a10cc", 0, 0)] substitute False
-                text "GIÁNG SINH" font "fonts/Lora-Bold.ttf" size 78 kerning 8 color "#ffd166" bold True outlines [(3, "#060a10cc", 0, 0)] substitute False
-                null height 16
-                add Solid("#f3c969cc") xsize 400 ysize 2
+                text "Cây thông, kỳ thi" font FONT_HAND_FALLBACK size 60 color "#f7f4ee" bold True outlines [(2, "#05070ae6", 0, 0)] substitute False
+                text "và" font "fonts/Lora-Italic.ttf" size 28 color "#cbd5e1" outlines [(1, "#05070ae0", 0, 0)] substitute False
+                text "GIÁNG SINH" font FONT_DISPLAY_FALLBACK size 78 kerning 2 color _title_accent outlines [(3, "#05070af0", 0, 0)] substitute False
+                null height 12
+                add _title_rule xsize 440 ysize 10
 
         use navigation(from_main_menu=True)
 
-    ## Cụm nút Thông tin & Hướng dẫn gọn gàng ở góc dưới trái
+    ## Góc dưới trái: Thông tin & Hướng dẫn không viền hộp
     hbox:
-        xpos 96
-        ypos 954
-        spacing 20
+        xpos 88
+        ypos 950
+        spacing 34
 
-        hbox:
-            spacing 10
-            button:
-                style "main_menu_sfx_button"
-                alt _("Thông tin")
-                action ShowMenu("about")
-                xysize (64, 64)
-                idle_background "gui/custom/btn_circle_idle.png"
-                hover_background "gui/custom/btn_circle_hover.png"
-                hovered SetScreenVariable("menu_hover_info", True)
-                unhovered SetScreenVariable("menu_hover_info", False)
-                yalign 0.5
-                add "gui/custom/icon_info.png" xalign 0.5 yalign 0.5
-            text _("Thông tin") font gui.interface_text_font size 17 color ("#ffe5a3" if menu_hover_info else "#e2e8f0") outlines [(1, "#060a10cc", 0, 0)] yalign 0.5
+        button:
+            style "main_menu_sfx_button"
+            alt _("Thông tin")
+            action ShowMenu("about")
+            hovered SetScreenVariable("menu_hover_info", True)
+            unhovered SetScreenVariable("menu_hover_info", False)
+            padding (8, 6)
+            hbox:
+                spacing 12
+                add "gui/custom/icon_info.png" yalign 0.5
+                text _("Thông tin") font FONT_HAND_FALLBACK size 29 color ("#ffe49e" if menu_hover_info else "#e6e1d6") outlines [(2, "#05070ae6", 0, 0)] yalign 0.5
 
-        hbox:
-            spacing 10
-            button:
-                style "main_menu_sfx_button"
-                alt _("Hướng dẫn")
-                action ShowMenu("help")
-                xysize (64, 64)
-                idle_background "gui/custom/btn_circle_idle.png"
-                hover_background "gui/custom/btn_circle_hover.png"
-                hovered SetScreenVariable("menu_hover_help", True)
-                unhovered SetScreenVariable("menu_hover_help", False)
-                yalign 0.5
-                add "gui/custom/icon_help.png" xalign 0.5 yalign 0.5
-            text _("Hướng dẫn") font gui.interface_text_font size 17 color ("#ffe5a3" if menu_hover_help else "#e2e8f0") outlines [(1, "#060a10cc", 0, 0)] yalign 0.5
+        button:
+            style "main_menu_sfx_button"
+            alt _("Hướng dẫn")
+            action ShowMenu("help")
+            hovered SetScreenVariable("menu_hover_help", True)
+            unhovered SetScreenVariable("menu_hover_help", False)
+            padding (8, 6)
+            hbox:
+                spacing 12
+                add "gui/custom/icon_help.png" yalign 0.5
+                text _("Hướng dẫn") font FONT_HAND_FALLBACK size 29 color ("#ffe49e" if menu_hover_help else "#e6e1d6") outlines [(2, "#05070ae6", 0, 0)] yalign 0.5
 
-    ## Công tắc ngôn ngữ VN | EN dạng viên kính mờ ở góc trên phải
+    ## Công tắc ngôn ngữ VN | EN dạng tem dossier 0px góc trên phải
     frame:
-        background Frame("gui/custom/panel_glass.png", Borders(16, 12, 16, 12))
+        background Frame("gui/custom/btn_sharp_idle.png", Borders(12, 8, 12, 8))
         xalign 0.98
-        ypos 28
-        padding (14, 8)
+        ypos 26
+        padding (16, 10)
         hbox:
-            spacing 8
+            spacing 10
             add "gui/custom/icon_globe.png" yalign 0.5
             textbutton "VN":
                 style "main_menu_sfx_button"
                 action Language(None)
-                padding (12, 5)
-                idle_background None
-                hover_background Frame("gui/custom/btn_pill_hover.png", Borders(10, 8, 10, 8))
-                selected_background Frame("gui/custom/btn_nav_selected.png", Borders(10, 8, 10, 8))
-                text_font "fonts/Merriweather-Bold.ttf"
-                text_size 16
+                padding (10, 4)
+                hover_background Solid("#f2c96b22")
+                selected_background Solid("#f2c96b33")
+                text_font FONT_MONO_BOLD
+                text_size 19
                 text_color "#cbd5e1"
-                text_hover_color "#ffe5a3"
-                text_selected_color "#f3c969"
-            text "|" size 16 color "#64748b" yalign 0.5 substitute False
+                text_hover_color "#ffe49e"
+                text_selected_color "#f2c96b"
+            text "|" font FONT_MONO_FALLBACK size 18 color "#64748b" yalign 0.5 substitute False
             textbutton "EN":
                 style "main_menu_sfx_button"
                 action Language("english")
-                padding (12, 5)
-                idle_background None
-                hover_background Frame("gui/custom/btn_pill_hover.png", Borders(10, 8, 10, 8))
-                selected_background Frame("gui/custom/btn_nav_selected.png", Borders(10, 8, 10, 8))
-                text_font "fonts/Merriweather-Bold.ttf"
-                text_size 16
+                padding (10, 4)
+                hover_background Solid("#f2c96b22")
+                selected_background Solid("#f2c96b33")
+                text_font FONT_MONO_BOLD
+                text_size 19
                 text_color "#cbd5e1"
-                text_hover_color "#ffe5a3"
-                text_selected_color "#f3c969"
+                text_hover_color "#ffe49e"
+                text_selected_color "#f2c96b"
 
-    ## Huy hiệu CLB & nút GitHub ở góc dưới phải
+    ## Huy hiệu CLB & GitHub góc dưới phải (0px)
     hbox:
         xalign 0.98
         yalign 0.96
         spacing 14
-        if menu_hover_gh:
-            frame:
-                background Frame("gui/custom/panel_glass.png", Borders(14, 10, 14, 10))
-                yalign 0.5
-                padding (14, 7)
-                text "GitHub" font gui.interface_text_font size 16 color "#ffe5a3" substitute False
-        else:
-            frame:
-                background Frame("gui/custom/panel_glass.png", Borders(14, 10, 14, 10))
-                yalign 0.5
-                padding (14, 7)
-                text "AIoT × EPIC" font "fonts/Merriweather-Bold.ttf" size 15 color "#c7d0dc" substitute False
+        frame:
+            background Frame("gui/custom/btn_sharp_idle.png", Borders(12, 8, 12, 8))
+            yalign 0.5
+            padding (16, 10)
+            text ("GitHub" if menu_hover_gh else "[AIoT × EPIC]") font FONT_MONO_BOLD size 18 color ("#ffe49e" if menu_hover_gh else "#d5dde5") substitute False
         button:
             style "main_menu_sfx_button"
             alt "GitHub"
-            xysize (64, 64)
-            idle_background "gui/custom/btn_circle_idle.png"
-            hover_background "gui/custom/btn_circle_hover.png"
+            xysize (52, 52)
+            background None
+            hover_background None
             action OpenURL("https://github.com/phameternity-coder/game_noel")
             hovered SetScreenVariable("menu_hover_gh", True)
             unhovered SetScreenVariable("menu_hover_gh", False)
@@ -278,6 +243,8 @@ screen main_menu():
 
 
 style main_menu_sfx_button is button:
+    background None
+    hover_background None
     hover_sound "audio/sfx/hover.ogg"
     activate_sound "audio/sfx/click.ogg"
 
@@ -290,7 +257,6 @@ style main_menu_version is main_menu_text
 style main_menu_frame:
     xsize 420
     yfill True
-
     background "gui/overlay/main_menu.png"
 
 style main_menu_vbox:

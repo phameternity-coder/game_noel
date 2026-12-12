@@ -44,6 +44,7 @@ style quick_menu_bar:
     xpos 96
     ypos 1018
     padding (20, 8)
+    background Frame(Solid("#0b0e10e8"), Borders(12, 8, 12, 8))
 
 style quick_button_text:
     variant "touch"

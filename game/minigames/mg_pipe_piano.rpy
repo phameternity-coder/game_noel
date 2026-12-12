@@ -135,6 +135,7 @@ screen pipe_piano_screen():
 
     frame at (ui_modal_pop if not persistent.reduce_motion else ui_no_motion):
         style "hud_panel"
+        background Frame(ui_panel_bg(getattr(store, "phase", "morning"), persistent.reduce_motion), Borders(28, 28, 28, 28))
         xalign 0.5
         yalign 0.5
         xsize 980
@@ -144,8 +145,8 @@ screen pipe_piano_screen():
             spacing 18
             xalign 0.5
 
-            text "ĐÀN ỐNG NHỰA PHÒNG STEM" font "fonts/Lora-Bold.ttf" size 32 color "#f3c969" bold True xalign 0.5 substitute False
-            text "Bấm từng ống để gõ — Phím tắt: 1 - 7" font gui.interface_text_font size 18 color "#9aa6b5" xalign 0.5 substitute False
+            text "ĐÀN ỐNG NHỰA PHÒNG STEM" font FONT_DISPLAY_FALLBACK size 34 color "#f2c96b" xalign 0.5 substitute False
+            text "Bấm từng ống để gõ — Phím tắt: 1 - 7" font FONT_HAND_FALLBACK size 26 color "#a8b2bd" xalign 0.5 substitute False
 
             fixed:
                 xsize 830
@@ -196,15 +197,16 @@ screen pipe_piano_screen():
                                         spacing 2
                                         xalign 0.5
                                         yalign 0.5
-                                        text note_name size 23 color "#fef3c7" bold True xalign 0.5 substitute False
-                                        text "[{}]".format(idx) size 16 color "#fde68a" xalign 0.5 substitute False
+                                        text note_name font FONT_MONO_BOLD size 21 color "#fef3c7" xalign 0.5 substitute False
+                                        text "[{}]".format(idx) font FONT_MONO_FALLBACK size 15 color "#fde68a" xalign 0.5 substitute False
 
             textbutton "Không chơi nữa":
                 style "hud_btn_pill"
                 action Return()
                 xalign 0.5
-                padding (30, 12)
-                text_size 20
+                padding (36, 14)
+                yminimum 56
+                text_size 27
 
 
 label play_pipe_piano_minigame:

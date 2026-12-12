@@ -141,42 +141,47 @@ style pref_label:
     bottom_margin 6
 
 style pref_label_text:
-    font "fonts/Lora-Bold.ttf"
-    size 24
-    color "#f3c969"
+    font FONT_MONO_BOLD
+    size 22
+    kerning 1
+    color "#f2c96b"
     yalign 1.0
 
 style pref_vbox:
     xsize 280
 
 style radio_vbox:
-    spacing 6
+    spacing 10
 
 style radio_button:
     properties gui.button_properties("radio_button")
+    yminimum 48
     foreground "gui/button/radio_[prefix_]foreground.png"
     hover_sound "audio/sfx/hover.ogg"
     activate_sound "audio/sfx/click.ogg"
 
 style radio_button_text:
     properties gui.text_properties("radio_button")
-    font gui.interface_text_font
-    size 22
+    font FONT_HAND_FALLBACK
+    size 30
+    yalign 0.5
 
 style check_vbox:
-    spacing 6
+    spacing 10
     xsize 560
 
 style check_button:
     properties gui.button_properties("check_button")
+    yminimum 48
     foreground "gui/button/check_[prefix_]foreground.png"
     hover_sound "audio/sfx/hover.ogg"
     activate_sound "audio/sfx/click.ogg"
 
 style check_button_text:
     properties gui.text_properties("check_button")
-    font gui.interface_text_font
-    size 22
+    font FONT_HAND_FALLBACK
+    size 30
+    yalign 0.5
 
 style slider_slider:
     xsize 460
@@ -185,18 +190,19 @@ style slider_button:
     properties gui.button_properties("slider_button")
     yalign 0.5
     left_margin 14
-    padding (18, 6)
-    idle_background Frame("gui/custom/btn_pill_idle.png", Borders(12, 10, 12, 10))
-    hover_background Frame("gui/custom/btn_pill_hover.png", Borders(12, 10, 12, 10))
+    padding (24, 10)
+    yminimum 46
+    idle_background Frame("gui/custom/btn_sharp_idle.png", Borders(12, 8, 12, 8))
+    hover_background Frame("gui/custom/btn_sharp_hover.png", Borders(12, 8, 12, 8))
     hover_sound "audio/sfx/hover.ogg"
     activate_sound "audio/sfx/click.ogg"
 
 style slider_button_text:
     properties gui.text_properties("slider_button")
-    font gui.interface_text_font
-    size 19
-    color "#f5f1e8"
-    hover_color "#ffe5a3"
+    font FONT_MONO_BOLD
+    size 21
+    color "#f7f4ee"
+    hover_color "#ffe49e"
 
 style slider_vbox:
     xsize 590
@@ -219,31 +225,40 @@ screen history():
 
             frame:
                 background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
-                padding (26, 18)
+                padding (28, 16)
                 xsize 1280
 
-                has fixed:
-                    yfit True
+                vbox:
+                    spacing 10
 
-                if h.who:
+                    fixed:
+                        yfit True
 
-                    label h.who:
-                        style "history_name"
-                        substitute False
+                        if h.who:
 
-                        if "color" in h.who_args:
-                            text_color h.who_args["color"]
+                            label h.who:
+                                style "history_name"
+                                substitute False
 
-                $ what = renpy.filter_text_tags(h.what, allow=gui.history_allow_tags)
-                text what:
-                    substitute False
+                                if "color" in h.who_args:
+                                    text_color h.who_args["color"]
+
+                        $ what = renpy.filter_text_tags(h.what, allow=gui.history_allow_tags)
+                        text what:
+                            substitute False
+
+                    add Solid("#f4efe61f") xsize 1224 ysize 1
 
         if not _history_list:
             frame:
                 background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
                 padding (36, 28)
                 xsize 1280
-                label _("Chưa có lịch sử hội thoại nào.")
+                vbox:
+                    spacing 8
+                    label _("Chưa có lịch sử hội thoại nào.")
+                    if len(persistent.achievements) > 0:
+                        text _("25/12 — Đừng ngủ gật trong lớp nữa.") font FONT_MONO_FALLBACK size 20 color "#94a3b8"
 
 
 ## This determines what tags are allowed to be displayed on the history screen.
@@ -271,15 +286,16 @@ style history_name:
     xsize gui.history_name_width
 
 style history_name_text:
-    font "fonts/Lora-Bold.ttf"
-    size 24
+    font FONT_HAND_FALLBACK
+    bold True
+    size 32
     min_width gui.history_name_width
     textalign gui.history_name_xalign
 
 style history_text:
-    font gui.text_font
-    size 26
-    line_spacing 5
+    font FONT_HAND_FALLBACK
+    size 32
+    line_spacing 6
     xpos gui.history_text_xpos
     ypos gui.history_text_ypos
     xanchor gui.history_text_xalign

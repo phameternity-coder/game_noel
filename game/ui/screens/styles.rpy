@@ -1,8 +1,153 @@
 ################################################################################
-## Initialization
+## Initialization & OMORI Boil Animation System ("WHITE CHALK / BLACK SPACE")
 ################################################################################
 
 init offset = -1
+
+init -1 python:
+    def ui_is_horror(cur_phase):
+        return cur_phase == "horror"
+
+    def ui_is_boil_active(cur_phase, reduce_motion):
+        return (not reduce_motion) and cur_phase in ("night", "horror")
+
+    def ui_textbox_bg(cur_phase, cur_stress, reduce_motion):
+        if cur_phase == "horror":
+            if reduce_motion:
+                return "gui/custom/textbox_horror_f0.png"
+            if cur_stress >= 75:
+                return "ui_textbox_panic_boil"
+            return "ui_textbox_horror_boil"
+        if cur_phase == "night" and not reduce_motion:
+            return "ui_textbox_night_boil"
+        return "gui/custom/textbox_normal_f0.png"
+
+    def ui_namebox_bg(cur_phase, reduce_motion):
+        if cur_phase == "horror":
+            return "gui/custom/namebox_horror_f0.png" if reduce_motion else "ui_namebox_horror_boil"
+        if cur_phase == "night" and not reduce_motion:
+            return "ui_namebox_night_boil"
+        return "gui/custom/namebox_normal_f0.png"
+
+    def ui_panel_bg(cur_phase, reduce_motion):
+        if cur_phase == "horror":
+            return Frame("gui/custom/panel_horror_f0.png", Borders(28, 28, 28, 28)) if reduce_motion else "ui_panel_horror_boil"
+        if cur_phase == "night" and not reduce_motion:
+            return "ui_panel_night_boil"
+        return Frame("gui/custom/panel_sketch_f0.png", Borders(28, 28, 28, 28))
+
+    def ui_hand_cursor(is_red, reduce_motion, cur_phase="morning"):
+        boil = (not reduce_motion) and (is_red or cur_phase in ("night", "horror"))
+        if is_red:
+            return "ui_hand_red_boil" if boil else "gui/custom/cursor_hand_red_f0.png"
+        return "ui_hand_white_boil" if boil else "gui/custom/cursor_hand_white_f0.png"
+
+    def ui_chalk_rule(is_red, reduce_motion, cur_phase="morning"):
+        boil = (not reduce_motion) and (is_red or cur_phase in ("night", "horror"))
+        if is_red:
+            return "ui_rule_red_boil" if boil else "gui/custom/chalk_rule_red_f0.png"
+        return "ui_rule_gold_boil" if boil else "gui/custom/chalk_rule_gold_f0.png"
+
+
+## 3-Frame Hand-Drawn Boiling Images (Night = gentle, Horror = tense, Panic = erratic)
+image ui_textbox_night_boil:
+    "gui/custom/textbox_normal_f0.png"
+    pause 0.24
+    "gui/custom/textbox_normal_f1.png"
+    pause 0.24
+    "gui/custom/textbox_normal_f2.png"
+    pause 0.24
+    repeat
+
+image ui_textbox_horror_boil:
+    "gui/custom/textbox_horror_f0.png"
+    pause 0.18
+    "gui/custom/textbox_horror_f1.png"
+    pause 0.18
+    "gui/custom/textbox_horror_f2.png"
+    pause 0.18
+    repeat
+
+image ui_textbox_panic_boil:
+    "gui/custom/textbox_horror_f0.png"
+    pause 0.10
+    "gui/custom/textbox_horror_f1.png"
+    pause 0.14
+    "gui/custom/textbox_horror_f2.png"
+    pause 0.09
+    repeat
+
+image ui_namebox_night_boil:
+    Frame("gui/custom/namebox_normal_f0.png", Borders(22, 12, 20, 12))
+    pause 0.24
+    Frame("gui/custom/namebox_normal_f1.png", Borders(22, 12, 20, 12))
+    pause 0.24
+    Frame("gui/custom/namebox_normal_f2.png", Borders(22, 12, 20, 12))
+    pause 0.24
+    repeat
+
+image ui_namebox_horror_boil:
+    Frame("gui/custom/namebox_horror_f0.png", Borders(22, 12, 20, 12))
+    pause 0.17
+    Frame("gui/custom/namebox_horror_f1.png", Borders(22, 12, 20, 12))
+    pause 0.17
+    Frame("gui/custom/namebox_horror_f2.png", Borders(22, 12, 20, 12))
+    pause 0.17
+    repeat
+
+image ui_panel_night_boil:
+    Frame("gui/custom/panel_sketch_f0.png", Borders(28, 28, 28, 28))
+    pause 0.24
+    Frame("gui/custom/panel_sketch_f1.png", Borders(28, 28, 28, 28))
+    pause 0.24
+    Frame("gui/custom/panel_sketch_f2.png", Borders(28, 28, 28, 28))
+    pause 0.24
+    repeat
+
+image ui_panel_horror_boil:
+    Frame("gui/custom/panel_horror_f0.png", Borders(28, 28, 28, 28))
+    pause 0.18
+    Frame("gui/custom/panel_horror_f1.png", Borders(28, 28, 28, 28))
+    pause 0.18
+    Frame("gui/custom/panel_horror_f2.png", Borders(28, 28, 28, 28))
+    pause 0.18
+    repeat
+
+image ui_hand_white_boil:
+    "gui/custom/cursor_hand_white_f0.png"
+    pause 0.18
+    "gui/custom/cursor_hand_white_f1.png"
+    pause 0.18
+    "gui/custom/cursor_hand_white_f2.png"
+    pause 0.18
+    repeat
+
+image ui_hand_red_boil:
+    "gui/custom/cursor_hand_red_f0.png"
+    pause 0.14
+    "gui/custom/cursor_hand_red_f1.png"
+    pause 0.14
+    "gui/custom/cursor_hand_red_f2.png"
+    pause 0.14
+    repeat
+
+image ui_rule_gold_boil:
+    "gui/custom/chalk_rule_gold_f0.png"
+    pause 0.22
+    "gui/custom/chalk_rule_gold_f1.png"
+    pause 0.22
+    "gui/custom/chalk_rule_gold_f2.png"
+    pause 0.22
+    repeat
+
+image ui_rule_red_boil:
+    "gui/custom/chalk_rule_red_f0.png"
+    pause 0.16
+    "gui/custom/chalk_rule_red_f1.png"
+    pause 0.16
+    "gui/custom/chalk_rule_red_f2.png"
+    pause 0.16
+    repeat
 
 
 ################################################################################
@@ -14,28 +159,32 @@ transform ui_no_motion:
 
 transform ui_modal_pop:
     alpha 0.0
-    yoffset 10
-    easeout 0.16 alpha 1.0 yoffset 0
+    linear 0.12 alpha 1.0
 
 transform ui_fade_in:
     alpha 0.0
-    linear 0.16 alpha 1.0
+    linear 0.14 alpha 1.0
 
 transform ui_choice_fade:
     alpha 0.0
-    yoffset 8
-    easeout 0.16 alpha 1.0 yoffset 0
+    linear 0.12 alpha 1.0
+
+transform ui_hand_bob:
+    xoffset 0
+    linear 0.28 xoffset 4
+    linear 0.28 xoffset 0
+    repeat
 
 transform horror_vignette_pulse:
-    alpha 0.55
+    alpha 0.58
     block:
         easein_quad 1.4 alpha 0.92
-        easeout_quad 1.4 alpha 0.55
+        easeout_quad 1.4 alpha 0.58
         repeat
 
 
 ################################################################################
-## Styles
+## Base Styles
 ################################################################################
 
 style default:
@@ -53,7 +202,6 @@ style hyperlink_text:
 style gui_text:
     properties gui.text_properties("interface")
 
-
 style button:
     properties gui.button_properties("button")
 
@@ -61,13 +209,11 @@ style button_text is gui_text:
     properties gui.text_properties("button")
     yalign 0.5
 
-
 style label_text is gui_text:
     properties gui.text_properties("label", accent=True)
 
 style prompt_text is gui_text:
     properties gui.text_properties("prompt")
-
 
 style bar:
     ysize gui.bar_size
@@ -98,7 +244,6 @@ style vslider:
     xsize gui.slider_size
     base_bar Frame("gui/slider/vertical_[prefix_]bar.png", gui.vslider_borders, tile=gui.slider_tile)
     thumb "gui/slider/vertical_[prefix_]thumb.png"
-
 
 style frame:
     padding gui.frame_borders.padding

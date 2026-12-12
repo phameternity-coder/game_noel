@@ -9,18 +9,19 @@ screen ending_summary_screen(end_title, end_subtitle, end_color):
 
     frame at (ui_modal_pop if not persistent.reduce_motion else ui_no_motion):
         style ("hud_panel" if _is_good_end else "hud_panel_horror")
+        background Frame(ui_panel_bg("morning" if _is_good_end else "horror", persistent.reduce_motion), Borders(28, 28, 28, 28))
         xalign 0.5
         yalign 0.5
-        xsize 960
+        xsize 1020
         padding (46, 38)
 
         vbox:
-            spacing 18
+            spacing 16
             xalign 0.5
 
-            add Solid(end_color) xsize 280 ysize 3 xalign 0.5
-            text end_title font "fonts/Lora-Bold.ttf" size 46 color end_color bold True xalign 0.5 substitute False
-            text end_subtitle font "fonts/Lora-Italic.ttf" size 23 color "#e2e8f0" xalign 0.5 text_align 0.5 substitute False
+            add ui_chalk_rule(not _is_good_end, persistent.reduce_motion) xsize 360 ysize 8 xalign 0.5
+            text end_title font FONT_DISPLAY_FALLBACK size 46 color end_color xalign 0.5 substitute False
+            text end_subtitle font FONT_HAND_FALLBACK size 31 color "#e6e1d6" xalign 0.5 text_align 0.5 substitute False
 
             grid 2 2:
                 spacing 14
@@ -28,54 +29,54 @@ screen ending_summary_screen(end_title, end_subtitle, end_color):
 
                 frame:
                     style "hud_card"
-                    xsize 420
-                    padding (22, 16)
+                    xsize 450
+                    padding (24, 18)
                     vbox:
-                        spacing 4
-                        text "THỜI GIAN KẾT THÚC" font "fonts/Merriweather-Bold.ttf" size 13 kerning 1 color "#9aa6b5" substitute False
-                        text format_game_time() font "fonts/Lora-Bold.ttf" size 24 color "#fde047" substitute False
+                        spacing 5
+                        text "THỜI GIAN KẾT THÚC" font FONT_MONO_BOLD size 16 kerning 1 color "#a8b2bd" substitute False
+                        text format_game_time() font FONT_MONO_BOLD size 26 color "#f2c96b" substitute False
 
                 frame:
                     style "hud_card"
-                    xsize 420
-                    padding (22, 16)
+                    xsize 450
+                    padding (24, 18)
                     vbox:
-                        spacing 4
-                        text "CHỈ SỐ SINH TỒN CUỐI" font "fonts/Merriweather-Bold.ttf" size 13 kerning 1 color "#9aa6b5" substitute False
-                        text "Stress {}%   ·   Hunger {}%".format(stress, hunger) font "fonts/Lora-Bold.ttf" size 22 color "#93c5fd" substitute False
+                        spacing 5
+                        text "CHỈ SỐ SINH TỒN CUỐI" font FONT_MONO_BOLD size 16 kerning 1 color "#a8b2bd" substitute False
+                        text "Stress {}%   ·   Hunger {}%".format(stress, hunger) font FONT_MONO_BOLD size 22 color "#93c5fd" substitute False
 
                 frame:
                     style "hud_card"
-                    xsize 420
-                    padding (22, 16)
+                    xsize 450
+                    padding (24, 18)
                     vbox:
-                        spacing 4
-                        text "LỜI NGUYỀN ĐÃ GIẢI" font "fonts/Merriweather-Bold.ttf" size 13 kerning 1 color "#9aa6b5" substitute False
-                        text "{}/4 môn chính   ·   {}/8 môn phụ".format(count_mandatory_solved(), count_electives_solved()) font "fonts/Lora-Bold.ttf" size 21 color "#86efac" substitute False
+                        spacing 5
+                        text "LỜI NGUYỀN ĐÃ GIẢI" font FONT_MONO_BOLD size 16 kerning 1 color "#a8b2bd" substitute False
+                        text "{}/4 môn chính  ·  {}/8 môn phụ".format(count_mandatory_solved(), count_electives_solved()) font FONT_MONO_BOLD size 20 color "#86efac" substitute False
 
                 frame:
                     style "hud_card"
-                    xsize 420
-                    padding (22, 16)
+                    xsize 450
+                    padding (24, 18)
                     vbox:
-                        spacing 4
-                        text "VẬT PHẨM & THÀNH TỰU" font "fonts/Merriweather-Bold.ttf" size 13 kerning 1 color "#9aa6b5" substitute False
-                        text "Bí ẩn {}/3   ·   Thành tựu {}/{}".format(len(found_hidden_items), len(persistent.achievements), len(ACHIEVEMENTS)) font "fonts/Lora-Bold.ttf" size 21 color "#e2e8f0" substitute False
+                        spacing 5
+                        text "VẬT PHẨM & THÀNH TỰU" font FONT_MONO_BOLD size 16 kerning 1 color "#a8b2bd" substitute False
+                        text "Bí ẩn {}/3   ·   Thành tựu {}/{}".format(len(found_hidden_items), len(persistent.achievements), len(ACHIEVEMENTS)) font FONT_MONO_BOLD size 22 color "#f7f4ee" substitute False
 
             null height 4
 
             textbutton "Quay về Menu Chính":
                 action Return()
                 xalign 0.5
-                xsize 360
-                ysize 62
-                idle_background Frame("gui/custom/btn_nav_primary_idle.png", Borders(18, 14, 18, 14))
-                hover_background Frame("gui/custom/btn_nav_primary_hover.png", Borders(18, 14, 18, 14))
+                xsize 400
+                ysize 68
+                idle_background Frame("gui/custom/btn_sharp_hover.png", Borders(14, 10, 14, 10))
+                hover_background Frame("gui/custom/btn_sharp_idle.png", Borders(14, 10, 14, 10))
                 hover_sound "audio/sfx/hover.ogg"
                 activate_sound "audio/sfx/click.ogg"
-                text_font "fonts/Lora-Bold.ttf"
-                text_size 23
-                text_color "#fff7db"
+                text_font FONT_HAND_FALLBACK
+                text_size 31
+                text_color "#ffe49e"
                 text_hover_color "#ffffff"
                 text_xalign 0.5
                 text_yalign 0.5

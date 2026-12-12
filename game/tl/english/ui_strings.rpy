@@ -214,3 +214,12 @@ translate english strings:
 
     old "[Z] Tiếp  ·  [X] Hiện ngay"
     new "[Z] Next  ·  [X] Instant"
+
+    old "Ghi chú lề vở: Z/X lật trang · C sổ thoại · Ngôi sao sạch bụi phản chiếu sự thật."
+    new "Margin note: Z/X turn page · C dialogue log · A dust-free star reflects the truth."
+
+    old "25/12 — Đừng ngủ gật trong lớp nữa."
+    new "25/12 — Don't fall asleep in class anymore."
+
+    old "Cổng trường vẫn đang khóa."
+    new "The school gate is still locked."
