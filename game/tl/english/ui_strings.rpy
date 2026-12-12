@@ -286,3 +286,12 @@ translate english strings:
 
     old "Bạn có thể bấm Lưu bất kỳ lúc nào trước khi vào phòng nguy hiểm để chơi lại dễ dàng nếu chọn nhầm."
     new "You can click Save anytime before entering dangerous rooms so you can reload safely."
+
+    old "Cỡ cửa sổ:"
+    new "Window Size:"
+
+    old "Vừa màn hình"
+    new "Fit Screen"
+
+    old "Tỷ lệ cửa sổ đang khác 16:9 — bấm 'Vừa màn hình' để vừa khung đẹp nhất."
+    new "Window aspect differs from 16:9 — click 'Fit Screen' for best framing."

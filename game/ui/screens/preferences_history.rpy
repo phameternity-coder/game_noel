@@ -80,7 +80,33 @@ screen preferences():
                                 label _("Ngôn ngữ / Language")
                                 textbutton "Tiếng Việt" action Language(None)
                                 textbutton "English" action Language("english")
-                        text _("Bấm chọn khung màn hình hoặc đổi ngôn ngữ bất cứ lúc nào.") font FONT_HAND_FALLBACK size 21 color "#94a3b8"
+                        if renpy.variant("pc") and not _preferences.fullscreen:
+                            $ _wm = ux_get_window_metrics()
+                            add Solid("#94a3b828") xsize 554 ysize 1
+                            vbox:
+                                spacing 6
+                                hbox:
+                                    xfill True
+                                    text _("Cỡ cửa sổ:") font FONT_MONO_BOLD size 15 color "#f2c96b" yalign 0.5
+                                    text "{}×{} ({})".format(_wm["w"], _wm["h"], _wm["ratio_label"]) font FONT_MONO_FALLBACK size 15 color "#e6e1d6" xalign 1.0 yalign 0.5 substitute False
+                                hbox:
+                                    spacing 8
+                                    textbutton _("Vừa màn hình"):
+                                        style "pref_preset_button"
+                                        action Function(ux_fit_window_to_screen)
+                                    textbutton "1600×900":
+                                        style "pref_preset_button"
+                                        action Function(ux_set_window_preset, 1600, 900)
+                                    textbutton "1280×720":
+                                        style "pref_preset_button"
+                                        action Function(ux_set_window_preset, 1280, 720)
+                                    textbutton "960×540":
+                                        style "pref_preset_button"
+                                        action Function(ux_set_window_preset, 960, 540)
+                                if _wm["is_wide_mismatch"]:
+                                    text _("Tỷ lệ cửa sổ đang khác 16:9 — bấm 'Vừa màn hình' để vừa khung đẹp nhất.") font FONT_HAND_FALLBACK size 19 color "#ffe49e"
+                        else:
+                            text _("Bấm chọn khung màn hình hoặc đổi ngôn ngữ bất cứ lúc nào.") font FONT_HAND_FALLBACK size 21 color "#94a3b8"
 
                 frame:
                     background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
@@ -270,6 +296,22 @@ style slider_step_button is button:
     hover_background Frame("gui/custom/btn_sharp_hover.png", Borders(8, 8, 8, 8))
     hover_sound "audio/sfx/hover.ogg"
     activate_sound "audio/sfx/click.ogg"
+
+style pref_preset_button is button:
+    padding (12, 6)
+    yminimum 36
+    idle_background Frame("gui/custom/btn_sharp_idle.png", Borders(8, 6, 8, 6))
+    hover_background Frame("gui/custom/btn_sharp_hover.png", Borders(8, 6, 8, 6))
+    selected_background Frame("gui/custom/btn_sharp_hover.png", Borders(8, 6, 8, 6))
+    hover_sound "audio/sfx/hover.ogg"
+    activate_sound "audio/sfx/click.ogg"
+
+style pref_preset_button_text is button_text:
+    font FONT_HAND_FALLBACK
+    size 20
+    color "#e6e1d6"
+    hover_color "#ffe49e"
+    selected_color "#f2c96b"
 
 style slider_step_button_text is button_text:
     font FONT_MONO_BOLD
