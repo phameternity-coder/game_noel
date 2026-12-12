@@ -1,135 +1,42 @@
 ## ============================================================================
-## ỨNG DỤNG ẢNH (GALLERY) — Kho ảnh trường Quốc Học & Kỷ niệm trực nhật
+## ỨNG DỤNG ẢNH (GALLERY) — Thư viện ảnh trong điện thoại
 ## ============================================================================
 
-init python:
-    GALLERY_CATEGORIES = ["Tất cả", "Ảnh đẹp", "Kỷ niệm", "Nhân vật", "Hint", "Bí ẩn"]
+default gallery_view_idx = None
 
+init python:
     PHONE_GALLERY_PHOTOS = [
-        {
-            "id": "demo_school",
-            "title": "Sân trường Quốc Học",
-            "category": "Ảnh đẹp",
-            "caption": "Khoảnh khắc yên bình dưới cơn mưa nhẹ trước giờ trực nhật.",
-            "image": "gui/main_menu.jpg",
-        },
-        {
-            "id": "demo_map_note",
-            "title": "Sơ đồ khuôn viên trường",
-            "category": "Hint",
-            "caption": "Bản đồ các dãy phòng A, B, C, D và sân trung tâm — hữu ích khi tìm đường ban đêm.",
-            "image": "images/ui/school_map.webp",
-        },
-        {
-            "id": "cg_gate_dawn",
-            "title": "Cổng trường lúc bình minh",
-            "category": "Ảnh đẹp",
-            "caption": "Cổng chính Quốc Học Quy Nhơn trong ánh sáng sớm mai.",
-            "image": "images/cg/gate_dawn.webp",
-        },
-        {
-            "id": "cg_gate_noon",
-            "title": "Cổng trường buổi trưa",
-            "category": "Ảnh đẹp",
-            "caption": "Nắng trưa chiếu qua hàng cây trước cổng trường.",
-            "image": "images/cg/gate_noon.webp",
-        },
-        {
-            "id": "cg_classroom_morning",
-            "title": "Lớp học buổi sáng",
-            "category": "Kỷ niệm",
-            "caption": "Buổi học cuối cùng trước kỳ nghỉ Giáng sinh và kỳ thi học kỳ I.",
-            "image": "images/cg/classroom_morning.webp",
-        },
-        {
-            "id": "cg_pb3_morning",
-            "title": "Hành lang dãy B sáng sớm",
-            "category": "Ảnh đẹp",
-            "caption": "Dãy phòng B yên ắng trước giờ vào lớp.",
-            "image": "images/cg/PB3_morning.webp",
-        },
-        {
-            "id": "bg_pt14_afternoon",
-            "title": "Sân giữa buổi chiều",
-            "category": "Ảnh đẹp",
-            "caption": "Khuôn viên sân trung tâm khi học sinh đã ra về gần hết.",
-            "image": "images/bg/afternoon/PT14.webp",
-        },
-        {
-            "id": "bg_r57_afternoon",
-            "title": "Phòng STEM (R57) buổi chiều",
-            "category": "Kỷ niệm",
-            "caption": "Căn phòng nơi cả nhóm chuẩn bị cây thông Noel cho sự kiện 25/12.",
-            "image": "images/bg/afternoon/R57_1.webp",
-        },
-        {
-            "id": "bg_r57_before",
-            "title": "R57 trước giờ trang trí",
-            "category": "Kỷ niệm",
-            "caption": "Không gian phòng STEM khi màn đêm vừa buông xuống.",
-            "image": "images/bg/night/R57_before.webp",
-        },
-        {
-            "id": "bg_r57_after",
-            "title": "Cây thông Noel trong R57",
-            "category": "Kỷ niệm",
-            "caption": "Thành quả trang trí lấp lánh của CLB STEM sau buổi trực nhật.",
-            "image": "images/bg/night/R57_after.webp",
-        },
-        {
-            "id": "sp_friend",
-            "title": "Bạn cùng trực nhật",
-            "category": "Nhân vật",
-            "caption": "Người bạn đồng hành trong buổi chiều trực nhật ở phòng STEM.",
-            "image": "images/sprites/friend_normal.webp",
-        },
-        {
-            "id": "sp_new_student",
-            "title": "Thành viên CLB STEM",
-            "category": "Nhân vật",
-            "caption": "Gương mặt quen thuộc luôn năng nổ trong các hoạt động của CLB.",
-            "image": "images/sprites/new_student_vuon_vai.webp",
-        },
-        {
-            "id": "sp_teacher",
-            "title": "Cô giáo phụ trách",
-            "category": "Nhân vật",
-            "caption": "Người giao nhiệm vụ trực nhật và nhắc nhở giờ giấc trước khi về.",
-            "image": "images/sprites/teacher_cross.webp",
-        },
-        {
-            "id": "bg_pgate_night",
-            "title": "Cổng trường về đêm",
-            "category": "Hint",
-            "caption": "Cánh cổng sắt đã khóa chặt — mật mã gắn liền với bốn môn học chính.",
-            "image": "images/bg/night/PGATE.webp",
-        },
-        {
-            "id": "bg_r57_horror",
-            "title": "R57 lúc nửa đêm...",
-            "category": "Bí ẩn",
-            "caption": "Bức ảnh nhòe nhiễu lạ thường chụp lại phòng STEM sau 00:00.",
-            "image": "images/bg/horror/R57_1.webp",
-        },
-        {
-            "id": "sp_ghost",
-            "title": "Bóng hình trong hành lang",
-            "category": "Bí ẩn",
-            "caption": "Một tấm ảnh không rõ ai đã chụp lại trong máy...",
-            "image": "images/sprites/ghost_smile.webp",
-        },
+        {"id": "img_2791", "image": "images/phone_photos/IMG_2791.webp"},
+        {"id": "img_8418", "image": "images/phone_photos/IMG_8418.webp"},
+        {"id": "img_8422", "image": "images/phone_photos/IMG_8422.webp"},
+        {"id": "img_8427", "image": "images/phone_photos/IMG_8427.webp"},
+        {"id": "img_8444", "image": "images/phone_photos/IMG_8444.webp"},
+        {"id": "img_8445", "image": "images/phone_photos/IMG_8445.webp"},
+        {"id": "img_8446", "image": "images/phone_photos/IMG_8446.webp"},
+        {"id": "img_8447", "image": "images/phone_photos/IMG_8447.webp"},
+        {"id": "img_8448", "image": "images/phone_photos/IMG_8448.webp"},
+        {"id": "img_8449", "image": "images/phone_photos/IMG_8449.webp"},
+        {"id": "img_8450", "image": "images/phone_photos/IMG_8450.webp"},
+        {"id": "img_8452", "image": "images/phone_photos/IMG_8452.webp"},
+        {"id": "img_8460", "image": "images/phone_photos/IMG_8460.webp"},
+        {"id": "img_8461", "image": "images/phone_photos/IMG_8461.webp"},
+        {"id": "img_8463", "image": "images/phone_photos/IMG_8463.webp"},
+        {"id": "img_8534", "image": "images/phone_photos/IMG_8534.webp"},
+        {"id": "img_8578", "image": "images/phone_photos/IMG_8578.webp"},
+        {"id": "img_8579", "image": "images/phone_photos/IMG_8579.webp"},
+        {"id": "img_8588", "image": "images/phone_photos/IMG_8588.webp"},
+        {"id": "fb_9441", "image": "images/phone_photos/944103353_1973425673648821_5092261052983128345_n.webp"},
+        {"id": "fb_9506", "image": "images/phone_photos/950698098_1810411610209204_6544378196266598631_n.webp"},
+        {"id": "fb_9582", "image": "images/phone_photos/958281313_1568775991675966_9203798453160665781_n.webp"},
+        {"id": "tim_do_bi_mat", "image": "images/phone_photos/tim do bi mat.webp"},
     ]
 
-    def get_filtered_gallery_photos(cat):
-        if not cat or cat == "Tất cả":
-            return PHONE_GALLERY_PHOTOS
-        return [p for p in PHONE_GALLERY_PHOTOS if p.get("category") == cat]
+    def _gallery_thumb_path(img_path):
+        return img_path.replace("images/phone_photos/", "images/phone_photos/thumbs/", 1)
 
 
 screen phone_app_gallery():
-    default selected_photo_idx = None
-    default selected_category = "Tất cả"
-    $ _filtered_photos = get_filtered_gallery_photos(selected_category)
+    $ _total_photos = len(PHONE_GALLERY_PHOTOS)
 
     vbox:
         spacing 8
@@ -141,119 +48,124 @@ screen phone_app_gallery():
             xfill True
             ysize 36
             text "THƯ VIỆN ẢNH" font "fonts/Lora-Bold.ttf" size 21 color ("#ff8c99" if phase == "horror" else "#f3c969") bold True yalign 0.5 substitute False
-            if selected_photo_idx is not None:
-                textbutton "← Danh sách":
-                    style "hud_btn_pill"
-                    action SetScreenVariable("selected_photo_idx", None)
-                    xalign 1.0
-                    yalign 0.5
-                    padding (12, 5)
-                    text_size 14
-            else:
-                text "{} ảnh".format(len(_filtered_photos)) size 13 color "#94a3b8" xalign 1.0 yalign 0.5 substitute False
+            text "{} ảnh".format(_total_photos) size 13 color "#94a3b8" xalign 1.0 yalign 0.5 substitute False
 
-        if selected_photo_idx is not None and 0 <= selected_photo_idx < len(_filtered_photos):
-            ## Chế độ xem chi tiết 1 ảnh
-            $ _p = _filtered_photos[selected_photo_idx]
-            frame:
-                background "#0f172ae6"
-                xfill True
-                ysize 696
-                padding (12, 12)
+        ## Lưới xem trước ảnh vuông 3 cột
+        viewport:
+            scrollbars "vertical"
+            mousewheel True
+            vscrollbar_unscrollable "hide"
+            vscrollbar_xsize 6
+            ysize 696
+            xfill True
 
-                vbox:
-                    spacing 10
-                    xfill True
-                    yfill True
-                    text _p["title"] size 18 color "#fef08a" bold True substitute False
-                    text "Thể loại: {}".format(_p["category"]) size 13 color "#38bdf8" substitute False
+            vpgrid:
+                cols 3
+                spacing 8
+                xpos 4
+                ypos 4
 
-                    frame:
-                        background "#020617"
-                        xsize 408
-                        ysize 440
-                        padding (4, 4)
-                        clipping True
-                        xalign 0.5
-                        if renpy.loadable(_p["image"]):
-                            add Transform(_p["image"], fit="contain", xysize=(400, 432)) xalign 0.5 yalign 0.5
+                for idx, item in enumerate(PHONE_GALLERY_PHOTOS):
+                    $ _thumb = _gallery_thumb_path(item["image"])
+                    button:
+                        xysize (132, 132)
+                        padding (2, 2)
+                        background Solid("#1e293b")
+                        hover_background Solid("#f3c969")
+                        hover_sound "audio/sfx/hover.ogg"
+                        activate_sound "audio/sfx/click.ogg"
+                        action [SetVariable("gallery_view_idx", idx), Show("phone_gallery_viewer")]
+
+                        if renpy.loadable(_thumb):
+                            add Transform(_thumb, xysize=(128, 128)) xalign 0.5 yalign 0.5
+                        elif renpy.loadable(item["image"]):
+                            add Transform(item["image"], xysize=(128, 128)) xalign 0.5 yalign 0.5
                         else:
-                            text "Chưa có file ảnh:\n{}".format(_p["image"]) size 15 color "#94a3b8" xalign 0.5 yalign 0.5 text_align 0.5 substitute False
+                            text "?" size 24 color "#64748b" xalign 0.5 yalign 0.5 substitute False
 
-                    text _p["caption"] size 15 color "#e2e8f0" substitute False
 
-                    hbox:
-                        spacing 10
-                        xfill True
-                        yalign 1.0
-                        textbutton "← Ảnh trước":
-                            style "hud_btn_pill"
-                            action SetScreenVariable("selected_photo_idx", (selected_photo_idx - 1) % len(_filtered_photos))
-                            xfill True
-                            padding (10, 8)
-                            text_size 14
-                            text_xalign 0.5
-                        textbutton "Ảnh sau →":
-                            style "hud_btn_pill"
-                            action SetScreenVariable("selected_photo_idx", (selected_photo_idx + 1) % len(_filtered_photos))
-                            xfill True
-                            padding (10, 8)
-                            text_size 14
-                            text_xalign 0.5
+screen phone_gallery_viewer():
+    modal True
+    zorder 120
 
+    $ _total_photos = len(PHONE_GALLERY_PHOTOS)
+    $ _idx = 0 if gallery_view_idx is None else (gallery_view_idx % _total_photos)
+    $ _p = PHONE_GALLERY_PHOTOS[_idx] if _total_photos > 0 else None
+
+    key "K_ESCAPE" action [SetVariable("gallery_view_idx", None), Hide("phone_gallery_viewer")]
+    if _total_photos > 1:
+        key "K_LEFT" action SetVariable("gallery_view_idx", (_idx - 1) % _total_photos)
+        key "K_RIGHT" action SetVariable("gallery_view_idx", (_idx + 1) % _total_photos)
+
+    add Solid("#05080fee")
+
+    if _p is not None:
+        ## Ảnh phóng to toàn màn hình
+        if renpy.loadable(_p["image"]):
+            add Transform(_p["image"], fit="contain", xysize=(1620, 880)) xalign 0.5 yalign 0.5
         else:
-            ## Thanh lọc thể loại
-            viewport:
-                scrollbars None
-                xfill True
-                ysize 34
-                hbox:
-                    spacing 6
-                    for cat in GALLERY_CATEGORIES:
-                        $ _is_cat = (selected_category == cat)
-                        textbutton cat:
-                            action [SetScreenVariable("selected_category", cat), SetScreenVariable("selected_photo_idx", None)]
-                            background Solid("#f3c969" if _is_cat else "#1e293b")
-                            hover_background Solid("#fde047" if _is_cat else "#334155")
-                            padding (10, 5)
-                            text_size 12
-                            text_bold _is_cat
-                            text_color ("#0f172a" if _is_cat else "#e2e8f0")
+            text "Không tìm thấy ảnh:\n{}".format(_p["image"]) size 20 color "#94a3b8" xalign 0.5 yalign 0.5 text_align 0.5 substitute False
 
-            ## Chế độ lưới thumbnail ảnh
-            viewport:
-                scrollbars "vertical"
-                mousewheel True
-                vscrollbar_unscrollable "hide"
-                vscrollbar_xsize 6
-                ysize 652
-                xfill True
+        ## Thanh trên: số thứ tự & nút đóng
+        hbox:
+            xsize 1848
+            xalign 0.5
+            ypos 24
 
-                vpgrid:
-                    cols 2
-                    spacing 10
-                    xfill True
+            text "{} / {}".format(_idx + 1, _total_photos) font "fonts/Merriweather-Bold.ttf" size 18 color "#f8fafc" yalign 0.5 substitute False
 
-                    for idx, item in enumerate(_filtered_photos):
-                        button:
-                            style "hud_btn_pill"
-                            xysize (206, 178)
-                            padding (8, 8)
-                            action SetScreenVariable("selected_photo_idx", idx)
+            textbutton "✕ Đóng":
+                style "hud_btn_pill"
+                action [SetVariable("gallery_view_idx", None), Hide("phone_gallery_viewer")]
+                xalign 1.0
+                yalign 0.5
+                padding (18, 10)
+                text_size 16
 
-                            vbox:
-                                spacing 6
-                                xfill True
-                                frame:
-                                    background "#020617"
-                                    xsize 190
-                                    ysize 114
-                                    padding (2, 2)
-                                    clipping True
-                                    if renpy.loadable(item["image"]):
-                                        $ _thumb_fit = "contain" if item["image"].startswith("images/sprites/") else "cover"
-                                        add Transform(item["image"], fit=_thumb_fit, xysize=(186, 110)) xalign 0.5 yalign 0.5
-                                    else:
-                                        text "?" size 28 color "#64748b" xalign 0.5 yalign 0.5 substitute False
-                                text item["title"] size 13 color "#f8fafc" bold True substitute False
-                                text item["category"] size 12 color "#38bdf8" substitute False
+        ## Nút chuyển trái / phải giữa các ảnh kề nhau
+        if _total_photos > 1:
+            textbutton "‹":
+                action SetVariable("gallery_view_idx", (_idx - 1) % _total_photos)
+                xalign 0.0
+                yalign 0.5
+                xoffset 28
+                xysize (68, 116)
+                background Solid("#0f172ab3")
+                hover_background Solid("#1e293be6")
+                hover_sound "audio/sfx/hover.ogg"
+                activate_sound "audio/sfx/click.ogg"
+                text_size 44
+                text_color "#f8fafc"
+                text_xalign 0.5
+                text_yalign 0.5
+
+            textbutton "›":
+                action SetVariable("gallery_view_idx", (_idx + 1) % _total_photos)
+                xalign 1.0
+                yalign 0.5
+                xoffset -28
+                xysize (68, 116)
+                background Solid("#0f172ab3")
+                hover_background Solid("#1e293be6")
+                hover_sound "audio/sfx/hover.ogg"
+                activate_sound "audio/sfx/click.ogg"
+                text_size 44
+                text_color "#f8fafc"
+                text_xalign 0.5
+                text_yalign 0.5
+
+            hbox:
+                spacing 16
+                xalign 0.5
+                yalign 1.0
+                yoffset -26
+                textbutton "← Ảnh trước":
+                    style "hud_btn_pill"
+                    action SetVariable("gallery_view_idx", (_idx - 1) % _total_photos)
+                    padding (20, 10)
+                    text_size 15
+                textbutton "Ảnh sau →":
+                    style "hud_btn_pill"
+                    action SetVariable("gallery_view_idx", (_idx + 1) % _total_photos)
+                    padding (20, 10)
+                    text_size 15
