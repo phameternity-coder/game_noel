@@ -42,15 +42,15 @@ screen phone_app_gallery():
         hbox:
             xfill True
             ysize 38
-            text "THƯ VIỆN ẢNH" font "fonts/Lora-Bold.ttf" size 21 color ("#ff8c99" if phase == "horror" else "#f3c969") bold True yalign 0.5 substitute False
+            text "THƯ VIỆN ẢNH" font "fonts/Lora-Bold.ttf" size 23 color ("#ff8c99" if phase == "horror" else "#f3c969") bold True yalign 0.5 substitute False
             if selected_photo_idx is not None:
                 textbutton "← Danh sách":
                     style "hud_btn_pill"
                     action SetScreenVariable("selected_photo_idx", None)
                     xalign 1.0
                     yalign 0.5
-                    padding (12, 5)
-                    text_size 14
+                    padding (12, 6)
+                    text_size 17
 
         if selected_photo_idx is not None and 0 <= selected_photo_idx < len(PHONE_GALLERY_PHOTOS):
             ## Chế độ xem chi tiết 1 ảnh
@@ -58,38 +58,39 @@ screen phone_app_gallery():
             frame:
                 background "#0f172ae6"
                 xfill True
-                ysize 684
+                yfill True
                 padding (12, 12)
 
                 vbox:
                     spacing 10
                     xfill True
-                    text _p["title"] size 18 color "#fef08a" bold True substitute False
-                    text "Thể loại: {}".format(_p["category"]) size 13 color "#38bdf8" substitute False
+                    text _p["title"] font FONT_HAND_FALLBACK size 22 color "#fef08a" bold True substitute False
+                    text "Thể loại: {}".format(_p["category"]) font FONT_MONO_BOLD size 15 color "#38bdf8" substitute False
 
                     frame:
                         background "#020617"
                         xsize 408
-                        ysize 440
+                        ysize 404
                         padding (4, 4)
                         xalign 0.5
                         if renpy.loadable(_p["image"]):
-                            add Transform(_p["image"], fit="contain", xysize=(400, 432)) xalign 0.5 yalign 0.5
+                            add Transform(_p["image"], fit="contain", xysize=(400, 396)) xalign 0.5 yalign 0.5
                         else:
-                            text "Chưa có file ảnh:\n{}".format(_p["image"]) size 15 color "#94a3b8" xalign 0.5 yalign 0.5 text_align 0.5 substitute False
+                            text "Chưa có file ảnh:\n{}".format(_p["image"]) font FONT_HAND_FALLBACK size 18 color "#94a3b8" xalign 0.5 yalign 0.5 text_align 0.5 substitute False
 
-                    text _p["caption"] size 15 color "#e2e8f0" substitute False
+                    text _p["caption"] font FONT_HAND_FALLBACK size 19 color "#e2e8f0" substitute False
 
         else:
             ## Chế độ lưới thumbnail ảnh
-            text "Chọn ảnh để xem phóng to (mẫu sẵn cho team thêm ảnh & easter egg):" size 13 color "#94a3b8" substitute False
+            text "Bấm vào ảnh để xem phóng to (kỷ niệm & gợi ý):" font FONT_HAND_FALLBACK size 18 color "#cbd5e1" substitute False
 
             viewport:
                 scrollbars "vertical"
                 mousewheel True
+                draggable True
                 vscrollbar_unscrollable "hide"
-                vscrollbar_xsize 6
-                ysize 640
+                vscrollbar_xsize 10
+                yfill True
                 xfill True
 
                 vpgrid:
@@ -100,7 +101,7 @@ screen phone_app_gallery():
                     for idx, item in enumerate(PHONE_GALLERY_PHOTOS):
                         button:
                             style "hud_btn_pill"
-                            xysize (206, 178)
+                            xysize (206, 186)
                             padding (8, 8)
                             action SetScreenVariable("selected_photo_idx", idx)
 
@@ -116,5 +117,5 @@ screen phone_app_gallery():
                                         add Transform(item["image"], fit="cover", xysize=(186, 110)) xalign 0.5 yalign 0.5
                                     else:
                                         text "?" size 28 color "#64748b" xalign 0.5 yalign 0.5 substitute False
-                                text item["title"] size 13 color "#f8fafc" bold True substitute False
-                                text item["category"] size 12 color "#38bdf8" substitute False
+                                text item["title"] font FONT_HAND_FALLBACK size 16 color "#f8fafc" bold True substitute False
+                                text item["category"] font FONT_MONO_FALLBACK size 14 color "#38bdf8" substitute False

@@ -3,6 +3,48 @@ init offset = -1
 
 ## Preferences screen ##########################################################
 
+init -1 python:
+    def _ux_step_text_cps(delta):
+        cur = int(getattr(_preferences, "text_cps", 45))
+        if delta > 0:
+            nxt = 0 if (cur == 0 or cur + delta > 200) else cur + delta
+        else:
+            nxt = 175 if cur == 0 else max(15, cur + delta)
+        _preferences.text_cps = nxt
+
+    def _ux_step_afm(delta):
+        cur = float(getattr(_preferences, "afm_time", 15.0))
+        nxt = max(2.0, min(30.0, round(cur + delta, 1)))
+        _preferences.afm_time = nxt
+
+
+screen pref_volume_row(label_text, mixer_name, pref_key, sample_chan=None, sample_snd=None):
+    $ _vol_pct = int(round(_preferences.get_volume(mixer_name) * 100))
+    $ _vol_cur = _preferences.get_volume(mixer_name)
+    vbox:
+        spacing 6
+        xfill True
+        hbox:
+            xfill True
+            label label_text yalign 0.5
+            text "{}%".format(_vol_pct) font FONT_MONO_BOLD size 19 color "#e6e1d6" xalign 1.0 yalign 0.5 substitute False
+        hbox:
+            spacing 10
+            xfill True
+            textbutton "−":
+                style "slider_step_button"
+                action SetMixer(mixer_name, max(0.0, round(_vol_cur - 0.1, 2)))
+            bar:
+                value Preference(pref_key)
+                xsize (340 if sample_snd else 460)
+                yalign 0.5
+            textbutton "+":
+                style "slider_step_button"
+                action SetMixer(mixer_name, min(1.0, round(_vol_cur + 0.1, 2)))
+            if sample_snd:
+                textbutton _("Thử âm") action Play(sample_chan, sample_snd)
+
+
 screen preferences():
 
     tag menu
@@ -22,20 +64,23 @@ screen preferences():
                     background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
                     padding (28, 22)
                     xfill True
-                    hbox:
-                        spacing 32
-                        if renpy.variant("pc") or renpy.variant("web"):
+                    vbox:
+                        spacing 12
+                        hbox:
+                            spacing 32
+                            if renpy.variant("pc") or renpy.variant("web"):
+                                vbox:
+                                    style_prefix "radio"
+                                    label _("Hiển thị")
+                                    textbutton _("Cửa sổ") action Preference("display", "window")
+                                    textbutton _("Toàn màn hình") action Preference("display", "fullscreen")
+
                             vbox:
                                 style_prefix "radio"
-                                label _("Hiển thị")
-                                textbutton _("Cửa sổ") action Preference("display", "window")
-                                textbutton _("Toàn màn hình") action Preference("display", "fullscreen")
-
-                        vbox:
-                            style_prefix "radio"
-                            label _("Ngôn ngữ / Language")
-                            textbutton "Tiếng Việt" action Language(None)
-                            textbutton "English" action Language("english")
+                                label _("Ngôn ngữ / Language")
+                                textbutton "Tiếng Việt" action Language(None)
+                                textbutton "English" action Language("english")
+                        text _("Bấm chọn khung màn hình hoặc đổi ngôn ngữ bất cứ lúc nào.") font FONT_HAND_FALLBACK size 21 color "#94a3b8"
 
                 frame:
                     background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
@@ -56,6 +101,7 @@ screen preferences():
                             style_prefix "check"
                             label _("Hiệu ứng & Trải nghiệm")
                             textbutton _("Giảm hiệu ứng nhấp nháy") action ToggleField(persistent, "reduce_motion")
+                            text _("Bật mục này nếu bạn thấy chữ rung hoặc chớp sáng khó đọc.") font FONT_HAND_FALLBACK size 21 color "#94a3b8"
 
             ## Cột phải: Tốc độ chữ & Âm lượng
             vbox:
@@ -70,41 +116,65 @@ screen preferences():
                     vbox:
                         spacing 8
 
-                        label _("Tốc độ chữ")
-                        bar value Preference("text speed")
+                        hbox:
+                            xfill True
+                            label _("Tốc độ chữ") yalign 0.5
+                            $ _cps_val = int(getattr(_preferences, "text_cps", 45))
+                            $ _cps_txt = __("Hiện ngay") if _cps_val == 0 else "{} {}".format(_cps_val, __("chữ/s"))
+                            text _cps_txt font FONT_MONO_BOLD size 19 color "#e6e1d6" xalign 1.0 yalign 0.5 substitute False
+                        hbox:
+                            spacing 10
+                            xfill True
+                            textbutton "−":
+                                style "slider_step_button"
+                                action Function(_ux_step_text_cps, -25)
+                            bar value Preference("text speed") yalign 0.5
+                            textbutton "+":
+                                style "slider_step_button"
+                                action Function(_ux_step_text_cps, 25)
+                        hbox:
+                            xfill True
+                            text _("Chậm") font FONT_MONO_FALLBACK size 15 color "#94a3b8"
+                            text _("Nhanh (hết cỡ = hiện ngay)") font FONT_MONO_FALLBACK size 15 color "#94a3b8" xalign 1.0
 
-                        null height 6
-                        label _("Thời gian tự chuyển")
-                        bar value Preference("auto-forward time")
+                        null height 8
+                        hbox:
+                            xfill True
+                            label _("Thời gian tự chuyển") yalign 0.5
+                            text "{:.0f}s".format(float(getattr(_preferences, "afm_time", 15.0))) font FONT_MONO_BOLD size 19 color "#e6e1d6" xalign 1.0 yalign 0.5 substitute False
+                        hbox:
+                            spacing 10
+                            xfill True
+                            textbutton "−":
+                                style "slider_step_button"
+                                action Function(_ux_step_afm, -3.0)
+                            bar value Preference("auto-forward time") yalign 0.5
+                            textbutton "+":
+                                style "slider_step_button"
+                                action Function(_ux_step_afm, 3.0)
+                        hbox:
+                            xfill True
+                            text _("Chờ ít (nhanh)") font FONT_MONO_FALLBACK size 15 color "#94a3b8"
+                            text _("Chờ lâu (chậm)") font FONT_MONO_FALLBACK size 15 color "#94a3b8" xalign 1.0
 
                 frame:
                     background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
                     padding (28, 22)
                     xfill True
                     vbox:
-                        spacing 8
+                        spacing 10
 
                         if config.has_music:
-                            label _("Âm lượng nhạc nền")
-                            hbox:
-                                bar value Preference("music volume")
+                            use pref_volume_row(_("Âm lượng nhạc nền"), "music", "music volume")
 
                         if config.has_sound:
-                            label _("Âm lượng hiệu ứng")
-                            hbox:
-                                bar value Preference("sound volume")
-                                if config.sample_sound:
-                                    textbutton _("Thử") action Play("sound", config.sample_sound)
+                            use pref_volume_row(_("Âm lượng hiệu ứng"), "sfx", "sound volume", "sound", config.sample_sound)
 
                         if config.has_voice:
-                            label _("Âm lượng giọng nói")
-                            hbox:
-                                bar value Preference("voice volume")
-                                if config.sample_voice:
-                                    textbutton _("Thử") action Play("voice", config.sample_voice)
+                            use pref_volume_row(_("Âm lượng giọng nói"), "voice", "voice volume", "voice", config.sample_voice)
 
                         if config.has_music or config.has_sound or config.has_voice:
-                            null height 10
+                            null height 6
                             textbutton _("Tắt toàn bộ âm"):
                                 action Preference("all mute", "toggle")
                                 style "mute_all_button"
@@ -156,7 +226,10 @@ style radio_vbox:
 style radio_button:
     properties gui.button_properties("radio_button")
     yminimum 48
+    right_padding 14
     foreground "gui/button/radio_[prefix_]foreground.png"
+    hover_background Solid("#f2c96b18")
+    selected_hover_background Solid("#f2c96b22")
     hover_sound "audio/sfx/hover.ogg"
     activate_sound "audio/sfx/click.ogg"
 
@@ -173,7 +246,10 @@ style check_vbox:
 style check_button:
     properties gui.button_properties("check_button")
     yminimum 48
+    right_padding 14
     foreground "gui/button/check_[prefix_]foreground.png"
+    hover_background Solid("#f2c96b18")
+    selected_hover_background Solid("#f2c96b22")
     hover_sound "audio/sfx/hover.ogg"
     activate_sound "audio/sfx/click.ogg"
 
@@ -186,12 +262,29 @@ style check_button_text:
 style slider_slider:
     xsize 460
 
+style slider_step_button is button:
+    xysize (46, 42)
+    yalign 0.5
+    padding (0, 0)
+    idle_background Frame("gui/custom/btn_sharp_idle.png", Borders(8, 8, 8, 8))
+    hover_background Frame("gui/custom/btn_sharp_hover.png", Borders(8, 8, 8, 8))
+    hover_sound "audio/sfx/hover.ogg"
+    activate_sound "audio/sfx/click.ogg"
+
+style slider_step_button_text is button_text:
+    font FONT_MONO_BOLD
+    size 24
+    color "#f7f4ee"
+    hover_color "#ffe49e"
+    xalign 0.5
+    yalign 0.5
+
 style slider_button:
     properties gui.button_properties("slider_button")
     yalign 0.5
-    left_margin 14
-    padding (24, 10)
-    yminimum 46
+    left_margin 6
+    padding (16, 8)
+    yminimum 42
     idle_background Frame("gui/custom/btn_sharp_idle.png", Borders(12, 8, 12, 8))
     hover_background Frame("gui/custom/btn_sharp_hover.png", Borders(12, 8, 12, 8))
     hover_sound "audio/sfx/hover.ogg"

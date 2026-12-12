@@ -22,6 +22,7 @@ screen inventory_screen():
         vbox:
             spacing 16
             xfill True
+            yfill True
 
             hbox:
                 xfill True
@@ -53,10 +54,17 @@ screen inventory_screen():
                                 padding (16, 10)
                                 text ("[Đã có] " + klabel if got_it else "[Chưa tìm thấy] ???") font FONT_HAND_FALLBACK size 23 color ("#86efac" if got_it else "#64748b") substitute False
 
+            if _is_horror:
+                $ _inv_note = ("Ghi chú góc giấy: Ngôi sao trên cây thông vẫn còn bám bụi." if not cleaned_star else ("Ghi chú góc giấy: Còn mảnh ký ức bị rơi ở hành lang cũ ({}/3).".format(len(found_hidden_items)) if len(found_hidden_items) < 3 else ("Ghi chú góc giấy: Nhịp tim quá bình thản... màn sương chưa mở." if stress <= 65 else "Ghi chú góc giấy: Mọi mảnh ghép đã đủ — hãy quay về gốc cây thông.")))
+                text _inv_note font FONT_MONO_FALLBACK size 18 color "#ff8c99" substitute False
+
             viewport:
                 scrollbars "vertical"
                 mousewheel True
-                ysize (420 if (len(found_hidden_items) > 0 and _is_horror) else (470 if len(found_hidden_items) > 0 else (540 if _is_horror else 590)))
+                draggable True
+                vscrollbar_unscrollable "hide"
+                vscrollbar_xsize 12
+                yfill True
                 xfill True
 
                 vbox:
@@ -110,10 +118,6 @@ screen inventory_screen():
                             padding (28, 24)
                             xfill True
                             text "Hiện bạn không còn vật phẩm nào trong túi!" font FONT_HAND_FALLBACK size 28 color "#a8b2bd" xalign 0.5 substitute False
-
-            if _is_horror:
-                $ _inv_note = ("Ghi chú góc giấy: Ngôi sao trên cây thông vẫn còn bám bụi." if not cleaned_star else ("Ghi chú góc giấy: Còn mảnh ký ức bị rơi ở hành lang cũ ({}/3).".format(len(found_hidden_items)) if len(found_hidden_items) < 3 else ("Ghi chú góc giấy: Nhịp tim quá bình thản... màn sương chưa mở." if stress <= 65 else "Ghi chú góc giấy: Mọi mảnh ghép đã đủ — hãy quay về gốc cây thông.")))
-                text _inv_note font FONT_MONO_FALLBACK size 18 color "#ff8c99" substitute False
 
 
 screen achievements_screen():

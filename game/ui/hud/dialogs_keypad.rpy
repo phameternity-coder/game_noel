@@ -29,7 +29,7 @@ screen gate_keypad_screen():
             xalign 0.5
 
             text "KHÓA CỔNG CHÍNH" font FONT_DISPLAY_FALLBACK size 32 color "#ff6b78" xalign 0.5 substitute False
-            text "Nhập mã số 4 chữ số thu thập từ 4 môn bắt buộc" font FONT_HAND_FALLBACK size 25 color "#a8b2bd" xalign 0.5 substitute False
+            text "Bấm các số bên dưới (hoặc gõ bàn phím) để nhập mã 4 chữ số" font FONT_HAND_FALLBACK size 24 color "#a8b2bd" xalign 0.5 substitute False
 
             $ padded = (code + "••••")[:4]
             hbox:

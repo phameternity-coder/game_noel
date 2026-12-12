@@ -70,8 +70,8 @@ style hud_keypad_btn_text is hud_btn_pill_text:
     yalign 0.5
 
 style hud_circle_btn is button:
-    xysize (68, 68)
-    idle_background "gui/custom/btn_tool_idle.png"
-    hover_background "gui/custom/btn_tool_hover.png"
+    xysize (94, 78)
+    idle_background Frame("gui/custom/btn_tool_idle.png", Borders(14, 14, 14, 14))
+    hover_background Frame("gui/custom/btn_tool_hover.png", Borders(14, 14, 14, 14))
     hover_sound "audio/sfx/hover.ogg"
     activate_sound "audio/sfx/click.ogg"

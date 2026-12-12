@@ -67,7 +67,7 @@ screen timing_bar_screen(title, step_num, total_steps, speed, green_half, yellow
                             add Solid("#ef4444" if f_i < fails else "#334155", xysize=(20, 14)) yalign 0.5
                         text "{}/3".format(fails) font FONT_MONO_BOLD size 18 color ("#ff8c99" if fails > 0 else "#a8b2bd") yalign 0.5 substitute False
 
-            text "Canh vạch sáng vào vùng XANH LÁ ở giữa rồi nhấn SPACE hoặc bấm nút CHỐT!" font FONT_HAND_FALLBACK size 26 color "#86efac" xalign 0.5 substitute False
+            text "Canh vạch sáng vào vùng XANH LÁ ở giữa rồi bấm chuột vào nút CHỐT! (hoặc phím Space)" font FONT_HAND_FALLBACK size 25 color "#86efac" xalign 0.5 substitute False
 
             ## Thanh Timing rộng 900px bọc viền tối
             $ track_w = 900

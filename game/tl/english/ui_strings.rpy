@@ -223,3 +223,66 @@ translate english strings:
 
     old "Cổng trường vẫn đang khóa."
     new "The school gate is still locked."
+
+    old "Thử âm"
+    new "Test"
+
+    old "Bấm chọn khung màn hình hoặc đổi ngôn ngữ bất cứ lúc nào."
+    new "Choose window mode or switch language at any time."
+
+    old "Bật mục này nếu bạn thấy chữ rung hoặc chớp sáng khó đọc."
+    new "Enable this if shaky text or flashing horror effects feel straining."
+
+    old "Hiện ngay"
+    new "Instant"
+
+    old "chữ/s"
+    new "cps"
+
+    old "Chậm"
+    new "Slow"
+
+    old "Nhanh (hết cỡ = hiện ngay)"
+    new "Fast (max = instant)"
+
+    old "Chờ ít (nhanh)"
+    new "Short wait (fast)"
+
+    old "Chờ lâu (chậm)"
+    new "Long wait (slow)"
+
+    old "Click chuột để tiếp  (hoặc Enter / Z  ·  X: Hiện ngay)"
+    new "Left-click to continue  (or Enter / Z  ·  X: Instant)"
+
+    old "Cơ bản"
+    new "Basics"
+
+    old "Đọc & Chọn"
+    new "Read & Choose"
+
+    old "Chỉ cần bấm Chuột trái vào hộp thoại để đọc tiếp, hoặc bấm thẳng vào lựa chọn muốn đi."
+    new "Just Left-click the dialogue box to advance, or click directly on any choice."
+
+    old "Thanh công cụ"
+    new "Quick Bar"
+
+    old "Dưới đáy hộp thoại có các nút bấm nhanh (Lùi, Lịch sử, Lưu, Cài đặt). Nhấn Esc hoặc Chuột phải để mở Menu."
+    new "Quick buttons sit below the text box (Back, History, Save, Prefs). Press Esc or Right-click for Menu."
+
+    old "Chỉ số Sinh tồn"
+    new "Survival Vitals"
+
+    old "Góc trên trái: giữ Căng thẳng (Stress) dưới 100% và Độ no (Hunger) trên 0%. Căng thẳng quá hãy bấm Hít thở ở góc phải."
+    new "Top-left: keep Stress under 100% and Hunger above 0%. If Stress rises, click Breathe on the top-right."
+
+    old "Bản đồ & Dẫn đường"
+    new "Map & Guidance"
+
+    old "Mở Điện thoại (góc phải) → Bản đồ, bấm vào chấm tên phòng để bật mũi tên ★ chỉ đường từng bước trên bảng Di chuyển."
+    new "Open Phone (top-right) → Map, click any room dot to toggle ★ step-by-step arrows in the Move panel."
+
+    old "Lưu & Tải lại"
+    new "Save & Load"
+
+    old "Bạn có thể bấm Lưu bất kỳ lúc nào trước khi vào phòng nguy hiểm để chơi lại dễ dàng nếu chọn nhầm."
+    new "You can click Save anytime before entering dangerous rooms so you can reload safely."

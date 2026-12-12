@@ -512,10 +512,10 @@ def _generate_stock_gui_chrome():
         ("idle", "#0c0f13", "#a8b2bd88", "#f2c969"),
         ("hover", "#131820", "#ffe49ecc", "#ffe49e"),
     ):
-        hbar = _sketch_box(525, 34, bg_c, bg_c, bd_c, seed=10, jitter=0.4, border_w=1.5, inset=4, overshoot=0.0, grain=2.5)
-        hthumb = _sketch_box(14, 34, thumb_c, "#d49f3a", "#fff4d4", seed=11, jitter=0.2, border_w=1.2, inset=1, overshoot=0.0, grain=2.0)
-        vbar = _sketch_box(34, 525, bg_c, bg_c, bd_c, seed=12, jitter=0.4, border_w=1.5, inset=4, overshoot=0.0, grain=2.5)
-        vthumb = _sketch_box(34, 14, thumb_c, "#d49f3a", "#fff4d4", seed=13, jitter=0.2, border_w=1.2, inset=1, overshoot=0.0, grain=2.0)
+        hbar = _sketch_box(525, 42, bg_c, bg_c, bd_c, seed=10, jitter=0.4, border_w=1.5, inset=4, overshoot=0.0, grain=2.5)
+        hthumb = _sketch_box(24, 42, thumb_c, "#d49f3a", "#fff4d4", seed=11, jitter=0.2, border_w=1.2, inset=1, overshoot=0.0, grain=2.0)
+        vbar = _sketch_box(42, 525, bg_c, bg_c, bd_c, seed=12, jitter=0.4, border_w=1.5, inset=4, overshoot=0.0, grain=2.5)
+        vthumb = _sketch_box(42, 24, thumb_c, "#d49f3a", "#fff4d4", seed=13, jitter=0.2, border_w=1.2, inset=1, overshoot=0.0, grain=2.0)
         for folder in (GUI_DIR / "slider", GUI_DIR / "phone" / "slider"):
             hbar.save(folder / f"horizontal_{prefix}_bar.png")
             hthumb.save(folder / f"horizontal_{prefix}_thumb.png")

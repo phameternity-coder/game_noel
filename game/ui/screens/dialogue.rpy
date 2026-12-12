@@ -30,7 +30,7 @@ screen say(who, what):
     key "c" action ShowMenu("history")
 
     if not renpy.variant("touch"):
-        text _("[Z] Tiếp  ·  [X] Hiện ngay") font FONT_MONO_FALLBACK size 20 color "#e6e1d6" outlines [(2, "#05070af2", 0, 0)] xpos 1824 xanchor 1.0 ypos 1028 substitute False
+        text _("Click chuột để tiếp  (hoặc Enter / Z  ·  X: Hiện ngay)") font FONT_MONO_FALLBACK size 19 color "#e6e1d6" outlines [(2, "#05070af2", 0, 0)] xpos 1824 xanchor 1.0 ypos 1026
 
 
 init python:
@@ -203,20 +203,26 @@ style quick_button_text is button_text
 
 style quick_menu:
     xpos 96
-    ypos 1026
-    spacing 22
+    ypos 1020
+    spacing 8
 
 style quick_button:
     properties gui.button_properties("quick_button")
-    padding (8, 4)
+    padding (12, 5)
+    yminimum 36
+    idle_background Frame("gui/custom/btn_sharp_idle.png", Borders(8, 6, 8, 6))
+    hover_background Frame("gui/custom/btn_sharp_hover.png", Borders(8, 6, 8, 6))
+    selected_background Frame("gui/custom/btn_sharp_hover.png", Borders(8, 6, 8, 6))
+    insensitive_background Frame(Transform("gui/custom/btn_sharp_idle.png", alpha=0.45), Borders(8, 6, 8, 6))
     hover_sound "audio/sfx/hover.ogg"
     activate_sound "audio/sfx/click.ogg"
 
 style quick_button_text:
     properties gui.text_properties("quick_button")
-    font FONT_MONO_FALLBACK
-    size 20
+    font FONT_MONO_BOLD
+    size 18
     color "#e6e1d6"
     hover_color "#ffe49e"
     selected_color "#f2c96b"
+    insensitive_color "#64748b"
     outlines [(2, "#05070af2", 0, 0)]

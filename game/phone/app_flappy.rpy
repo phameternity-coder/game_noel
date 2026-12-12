@@ -18,14 +18,14 @@ screen phone_app_flappy():
         hbox:
             xfill True
             ysize 38
-            text "FLAPPY POINT" font FONT_DISPLAY_FALLBACK size 21 color ("#ff8c99" if phase == "horror" else "#f3c969") yalign 0.5 substitute False
-            text "Kỷ lục: [persistent.flappy_high_score]" font FONT_MONO_BOLD size 14 color "#ffe5a3" xalign 1.0 yalign 0.5
+            text "FLAPPY POINT" font FONT_DISPLAY_FALLBACK size 23 color ("#ff8c99" if phase == "horror" else "#f3c969") yalign 0.5 substitute False
+            text "Kỷ lục: [persistent.flappy_high_score]" font FONT_MONO_BOLD size 16 color "#ffe5a3" xalign 1.0 yalign 0.5
 
-        ## Vùng sân chơi mẫu (432 x 560) — thay khung này bằng `add flappy_game` khi code Displayable xong
+        ## Vùng sân chơi mẫu (tự khớp chiều cao) — thay khung này bằng `add flappy_game` khi code Displayable xong
         frame:
             background "#075985"
-            xsize 432
-            ysize 560
+            xfill True
+            yfill True
             padding (20, 20)
 
             vbox:
@@ -35,7 +35,7 @@ screen phone_app_flappy():
 
                 add "gui/custom/app_icon_flappy.png" xalign 0.5
                 text "FLAPPY POINT" size 26 color "#fef08a" bold True xalign 0.5 substitute False
-                text "(Khu vực canvas game 432 x 560)" size 15 color "#bae6fd" xalign 0.5 substitute False
+                text "(Mục giải trí nhỏ — đang phát triển)" font FONT_HAND_FALLBACK size 19 color "#bae6fd" xalign 0.5 substitute False
 
                 frame:
                     background "#0c4a6ee6"
@@ -43,16 +43,15 @@ screen phone_app_flappy():
                     padding (14, 12)
                     vbox:
                         spacing 6
-                        text "Ghi chú cho Dev / AI:" size 15 color "#f5c469" bold True substitute False
-                        text "• File code: game/phone/app_flappy.rpy" size 14 color "#e0f2fe" substitute False
-                        text "• Nhân vật: dấu chấm tròn bay qua khe ống" size 14 color "#e0f2fe" substitute False
-                        text "• Biến lưu điểm cao: persistent.flappy_high_score" size 14 color "#e0f2fe" substitute False
-                        text "• Tham khảo Displayable ở: game/minigames/mg_chrome_dino.rpy" size 14 color "#e0f2fe" substitute False
+                        text "Ghi chú cho Dev / AI:" font FONT_MONO_BOLD size 15 color "#f5c469" substitute False
+                        text "• File code: game/phone/app_flappy.rpy" font FONT_HAND_FALLBACK size 18 color "#e0f2fe" substitute False
+                        text "• Nhân vật: dấu chấm tròn bay qua khe ống" font FONT_HAND_FALLBACK size 18 color "#e0f2fe" substitute False
+                        text "• Biến lưu điểm cao: persistent.flappy_high_score" font FONT_HAND_FALLBACK size 18 color "#e0f2fe" substitute False
 
-        textbutton "Quay về màn hình chính":
+        textbutton "← Quay về màn hình chính":
             style "hud_btn_pill"
             action SetVariable("phone_open_app", "home")
             xfill True
             padding (12, 10)
-            text_size 16
+            text_size 19
             text_xalign 0.5

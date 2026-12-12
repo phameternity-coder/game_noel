@@ -7,7 +7,7 @@ screen help():
 
     tag menu
 
-    default device = "keyboard"
+    default device = "basics"
 
     use game_menu(_("Hướng dẫn"), scroll="viewport"):
 
@@ -20,20 +20,32 @@ screen help():
             hbox:
                 spacing 12
 
-                textbutton _("Bàn phím") action SetScreenVariable("device", "keyboard")
+                textbutton _("Cơ bản") action SetScreenVariable("device", "basics")
                 textbutton _("Chuột") action SetScreenVariable("device", "mouse")
+                textbutton _("Bàn phím") action SetScreenVariable("device", "keyboard")
 
                 if GamepadExists():
                     textbutton _("Tay cầm") action SetScreenVariable("device", "gamepad")
 
             add Solid("#94a3b828") xsize 1280 ysize 1
 
-            if device == "keyboard":
-                use keyboard_help
+            if device == "basics":
+                use basics_help
             elif device == "mouse":
                 use mouse_help
+            elif device == "keyboard":
+                use keyboard_help
             elif device == "gamepad":
                 use gamepad_help
+
+
+screen basics_help():
+
+    use help_row(_("Đọc & Chọn"), _("Chỉ cần bấm Chuột trái vào hộp thoại để đọc tiếp, hoặc bấm thẳng vào lựa chọn muốn đi."))
+    use help_row(_("Thanh công cụ"), _("Dưới đáy hộp thoại có các nút bấm nhanh (Lùi, Lịch sử, Lưu, Cài đặt). Nhấn Esc hoặc Chuột phải để mở Menu."))
+    use help_row(_("Chỉ số Sinh tồn"), _("Góc trên trái: giữ Căng thẳng (Stress) dưới 100% và Độ no (Hunger) trên 0%. Căng thẳng quá hãy bấm Hít thở ở góc phải."))
+    use help_row(_("Bản đồ & Dẫn đường"), _("Mở Điện thoại (góc phải) → Bản đồ, bấm vào chấm tên phòng để bật mũi tên ★ chỉ đường từng bước trên bảng Di chuyển."))
+    use help_row(_("Lưu & Tải lại"), _("Bạn có thể bấm Lưu bất kỳ lúc nào trước khi vào phòng nguy hiểm để chơi lại dễ dàng nếu chọn nhầm."))
 
 
 screen help_row(key_label, desc_text):

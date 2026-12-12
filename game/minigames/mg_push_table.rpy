@@ -71,10 +71,10 @@ screen push_table_screen(st):
 
             if st.mode == "careful":
                 text "Bưng bàn cẩn thận" font FONT_DISPLAY_FALLBACK size 34 color "#f2c96b" xalign 0.5 substitute False
-                text "Mỗi lần bưng phải nghỉ 1 giây cho vững tay. Bấm SPACE hoặc nút BƯNG!" font FONT_HAND_FALLBACK size 26 color "#86efac" xalign 0.5 substitute False
+                text "Mỗi lần bưng cần nghỉ 1 giây cho vững. Bấm chuột vào nút BƯNG! (hoặc phím Space)" font FONT_HAND_FALLBACK size 25 color "#86efac" xalign 0.5 substitute False
             else:
                 text "Đẩy bàn mạnh bạo" font FONT_DISPLAY_FALLBACK size 34 color "#f2c96b" xalign 0.5 substitute False
-                text "Không cần nghỉ, cứ bấm SPACE hoặc nút ĐẨY liên tục cho nhanh!" font FONT_HAND_FALLBACK size 26 color "#fca5a5" xalign 0.5 substitute False
+                text "Không cần nghỉ, cứ bấm chuột liên tục vào nút ĐẨY! (hoặc phím Space)" font FONT_HAND_FALLBACK size 25 color "#fca5a5" xalign 0.5 substitute False
 
             frame:
                 style "hud_card"

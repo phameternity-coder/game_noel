@@ -80,8 +80,8 @@ screen phone_app_browser():
             frame:
                 background Solid(_bg)
                 xfill True
-                ysize 695
-                padding (8, 14)
+                yfill True
+                padding (8, 12)
 
                 vbox:
                     spacing 12

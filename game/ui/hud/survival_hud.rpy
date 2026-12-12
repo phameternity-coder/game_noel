@@ -41,7 +41,7 @@ screen survival_hud():
                 xfill True
                 hbox:
                     xfill True
-                    text "STRESS" font FONT_MONO_BOLD size 16 kerning 1 color ("#ff8c99" if stress >= 80 else "#a8b2bd") yalign 0.5 substitute False
+                    text "CĂNG THẲNG (STRESS)" font FONT_MONO_BOLD size 14 color ("#ff8c99" if stress >= 80 else "#a8b2bd") yalign 0.5 substitute False
                     text "{}%".format(stress) font FONT_MONO_BOLD size 18 color ("#ff6b78" if stress >= 80 else ("#f2c96b" if stress >= 65 else "#f7f4ee")) xalign 1.0 yalign 0.5 substitute False
 
                 $ _stress_bar = "gui/custom/hud_bar_stress_high.png" if stress >= 80 else ("gui/custom/hud_bar_stress_mid.png" if stress >= 65 else "gui/custom/hud_bar_stress_low.png")
@@ -58,7 +58,7 @@ screen survival_hud():
                 xfill True
                 hbox:
                     xfill True
-                    text "HUNGER" font FONT_MONO_BOLD size 16 kerning 1 color ("#ff8c99" if hunger <= 25 else "#a8b2bd") yalign 0.5 substitute False
+                    text "ĐỘ NO (HUNGER)" font FONT_MONO_BOLD size 14 color ("#ff8c99" if hunger <= 25 else "#a8b2bd") yalign 0.5 substitute False
                     text "{}%".format(hunger) font FONT_MONO_BOLD size 18 color ("#ff6b78" if hunger <= 25 else ("#f2c96b" if hunger <= 45 else "#86efac")) xalign 1.0 yalign 0.5 substitute False
 
                 $ _hunger_bar = "gui/custom/hud_bar_hunger_low.png" if hunger <= 25 else ("gui/custom/hud_bar_hunger_mid.png" if hunger <= 45 else "gui/custom/hud_bar_hunger_ok.png")
@@ -93,7 +93,7 @@ screen survival_hud():
                 text "■" font "DejaVuSans.ttf" size 12 color _dot_col yalign 0.5 substitute False
                 text "{}  ·  {} ({})".format(get_phase_label(), cur_rname, current_room) font FONT_HAND_FALLBACK size 25 color "#e6e1d6" yalign 0.5 substitute False
 
-    ## Phải: 3 nút vuông 0px (Điện thoại / Balo / Hít thở)
+    ## Phải: 3 nút vuông có nhãn chữ rõ ràng (Điện thoại / Balo / Hít thở)
     $ _c_idle = "gui/custom/btn_tool_horror_idle.png" if _is_horror else "gui/custom/btn_tool_idle.png"
     $ _c_hover = "gui/custom/btn_tool_horror_hover.png" if _is_horror else "gui/custom/btn_tool_hover.png"
 
@@ -101,48 +101,63 @@ screen survival_hud():
         xpos 1898
         xanchor 1.0
         ypos 14
-        spacing 12
+        spacing 10
 
         button:
             style "hud_circle_btn"
             alt "Điện thoại"
-            idle_background _c_idle
-            hover_background _c_hover
+            idle_background Frame(_c_idle, Borders(14, 14, 14, 14))
+            hover_background Frame(_c_hover, Borders(14, 14, 14, 14))
             action [SetVariable("phone_open_app", "home"), Show("phone_screen")]
             hovered SetScreenVariable("hud_hover_tip", "phone")
             unhovered SetScreenVariable("hud_hover_tip", None)
-            add "gui/custom/icon_phone.png" xalign 0.5 yalign 0.5
+            vbox:
+                spacing 2
+                xalign 0.5
+                yalign 0.5
+                add "gui/custom/icon_phone.png" xalign 0.5
+                text "Điện thoại" font FONT_HAND_FALLBACK size 17 color "#f7f4ee" xalign 0.5 substitute False
 
         button:
             style "hud_circle_btn"
             alt "Balo (Túi đồ)"
-            idle_background _c_idle
-            hover_background _c_hover
+            idle_background Frame(_c_idle, Borders(14, 14, 14, 14))
+            hover_background Frame(_c_hover, Borders(14, 14, 14, 14))
             action Show("inventory_screen")
             hovered SetScreenVariable("hud_hover_tip", "bag")
             unhovered SetScreenVariable("hud_hover_tip", None)
-            add "gui/custom/icon_backpack.png" xalign 0.5 yalign 0.5
+            vbox:
+                spacing 2
+                xalign 0.5
+                yalign 0.5
+                add "gui/custom/icon_backpack.png" xalign 0.5
+                text "Balo" font FONT_HAND_FALLBACK size 17 color "#f7f4ee" xalign 0.5 substitute False
 
         button:
             style "hud_circle_btn"
             alt "Hít thở sâu"
-            idle_background _c_idle
-            hover_background _c_hover
-            insensitive_background Transform(_c_idle, alpha=0.35)
+            idle_background Frame(_c_idle, Borders(14, 14, 14, 14))
+            hover_background Frame(_c_hover, Borders(14, 14, 14, 14))
+            insensitive_background Frame(Transform(_c_idle, alpha=0.35), Borders(14, 14, 14, 14))
             action (Function(breathe_deep) if stress > 0 else None)
             hovered SetScreenVariable("hud_hover_tip", "breathe")
             unhovered SetScreenVariable("hud_hover_tip", None)
-            add ("gui/custom/icon_wind.png" if stress > 0 else Transform("gui/custom/icon_wind.png", alpha=0.35)) xalign 0.5 yalign 0.5
+            vbox:
+                spacing 2
+                xalign 0.5
+                yalign 0.5
+                add ("gui/custom/icon_wind.png" if stress > 0 else Transform("gui/custom/icon_wind.png", alpha=0.35)) xalign 0.5
+                text "Hít thở" font FONT_HAND_FALLBACK size 17 color ("#f7f4ee" if stress > 0 else "#64748b") xalign 0.5 substitute False
 
     if hud_hover_tip:
-        $ _tip_map = {"phone": "Điện thoại", "bag": "Balo (Túi đồ)", "breathe": "Hít thở (-5% Stress, +10 phút)"}
+        $ _tip_map = {"phone": "Mở Điện thoại (Xem Bản đồ / Mẹo)", "bag": "Mở Balo (Dùng đồ ăn / Xem manh mối)", "breathe": ("Hít thở sâu (-5% Căng thẳng, +10 phút)" if stress > 0 else "Bạn đang bình tĩnh (0% Stress)")}
         frame:
             background Frame(_hud_bg, Borders(20, 14, 20, 14))
             xpos 1898
             xanchor 1.0
-            ypos 90
-            padding (18, 10)
-            text _tip_map.get(hud_hover_tip, "") font FONT_MONO_FALLBACK size 18 color "#ffe49e" substitute False
+            ypos 96
+            padding (16, 8)
+            text _tip_map.get(hud_hover_tip, "") font FONT_MONO_FALLBACK size 16 color "#ffe49e" substitute False
 
     if map_pinned and not renpy.get_screen("phone_screen"):
         use pinned_map_phone_widget

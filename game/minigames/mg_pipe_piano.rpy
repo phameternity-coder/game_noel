@@ -146,7 +146,7 @@ screen pipe_piano_screen():
             xalign 0.5
 
             text "ĐÀN ỐNG NHỰA PHÒNG STEM" font FONT_DISPLAY_FALLBACK size 34 color "#f2c96b" xalign 0.5 substitute False
-            text "Bấm từng ống để gõ — Phím tắt: 1 - 7" font FONT_HAND_FALLBACK size 26 color "#a8b2bd" xalign 0.5 substitute False
+            text "Bấm chuột vào từng ống để gõ  (hoặc nhấn phím 1 - 7)" font FONT_HAND_FALLBACK size 26 color "#a8b2bd" xalign 0.5 substitute False
 
             fixed:
                 xsize 830
