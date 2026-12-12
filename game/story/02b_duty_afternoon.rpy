@@ -83,8 +83,9 @@ label duty_stage1_loop:
                 $ current_room = "R57"
                 $ stem_view = "R57_2"
                 scene expression get_room_bg("R57") with dissolve
+                call run_wipe_board_minigame("careful")
                 $ add_time(10, passive_hunger=False)
-                mc "Khăn sạch nên lau bảng rất nhanh (tốn thêm 10 phút)."
+            mc "Khăn sạch nên lau bảng rất nhanh (tốn thêm 10 phút)."
 
             "Nhúng nước qua loa rồi vắt lên luôn (5 phút)":
                 $ add_time(5, passive_hunger=False)
@@ -92,6 +93,7 @@ label duty_stage1_loop:
                 $ current_room = "R57"
                 $ stem_view = "R57_2"
                 scene expression get_room_bg("R57") with dissolve
+                call run_wipe_board_minigame("rough")
                 $ add_time(15, passive_hunger=False)
                 $ change_stress(10)
                 mc "Khăn còn dính phấn nên lau mãi mới xong (+15 phút, +10%% Stress)."
