@@ -184,7 +184,7 @@ init -2 python:
             "choices": ["A. 19/05/1954", "B. 07/05/1954", "C. 30/04/1975", "D. 22/12/1944"],
             "ans": 1,
             "level": "easy",
-            "hint": "Ngày 7 tháng 5 năm 1954 — 'Lừng lẫy năm châu, chấn động địa cầu'.",
+            "hint": "Ngày 7 tháng 5 năm 1954 - 'Lừng lẫy năm châu, chấn động địa cầu'.",
         },
         {
             "q": "Phong trào Cần Vương cuối thế kỷ XIX do ai xuống chiếu kêu gọi?",
@@ -208,8 +208,8 @@ init -2 python:
             "hint": "Chiến dịch giải phóng Sài Gòn ngày 30/04/1975.",
         },
         {
-            "q": "Cuộc cách mạng công nghiệp lần thứ nhất (cuối thế kỷ XVIII – đầu thế kỷ XIX) khởi đầu tại quốc gia nào và gắn liền với phát minh mang tính bước ngoặt nào?",
-            "choices": ["A. Mỹ – Bóng đèn sợi đốt", "B. Pháp – Máy điện tín", "C. Anh – Động cơ đốt trong", "D. Anh – Máy hơi nước của James Watt"],
+            "q": "Cuộc cách mạng công nghiệp lần thứ nhất (cuối thế kỷ XVIII - đầu thế kỷ XIX) khởi đầu tại quốc gia nào và gắn liền với phát minh mang tính bước ngoặt nào?",
+            "choices": ["A. Mỹ - Bóng đèn sợi đốt", "B. Pháp - Máy điện tín", "C. Anh - Động cơ đốt trong", "D. Anh - Máy hơi nước của James Watt"],
             "ans": 3,
             "level": "easy",
             "hint": "Nước Anh là cái nôi của Cách mạng công nghiệp lần 1, mở đầu kỷ nguyên cuộc cách mạng công nghiệp lần thứ nhất.",
@@ -226,7 +226,7 @@ init -2 python:
             "choices": ["A. Anh và Pháp", "B. Mỹ và Nhật Bản", "C. Liên Xô và Đức", "D. Liên Xô và Mỹ"],
             "ans": 3,
             "level": "medium",
-            "hint": "Trật tự hai cực Ianta (1945–1991) chia thế giới thành hai phe do Xã hội chủ nghĩa và Mỹ Tư bản chủ nghĩa đứng đầu.",
+            "hint": "Trật tự hai cực Ianta (1945-1991) chia thế giới thành hai phe do Xã hội chủ nghĩa và Mỹ Tư bản chủ nghĩa đứng đầu.",
         },
         {
             "q": "Nền văn minh cổ đại nào ở phương Đông nổi tiếng với hệ thống chữ viết tượng hình khắc trên đá/giấy cói Papyrus?",
@@ -303,7 +303,7 @@ init -2 python:
         },
         {
             "q": "Cho 0° < α < 180°. Khẳng định nào sau đây đúng?",
-            "choices": ["A. cos α = cos (180 – α)", "B. sin (180 - α) = sin α", "C. tan α = tan (90 – α)", "D. cot (180 – α) = cot (90 – α)"],
+            "choices": ["A. cos α = cos (180 - α)", "B. sin (180 - α) = sin α", "C. tan α = tan (90 - α)", "D. cot (180 - α) = cot (90 - α)"],
             "ans": 1,
             "level": "medium",
             "hint": "Hai góc bù nhau có sin góc này bằng sin góc kia; cos góc này bằng âm cos góc kia.",

@@ -68,7 +68,7 @@ label night_explore_loop:
 
     elif _act_type == "gate":
         if phase != "horror":
-            mc "Chưa thể ra về lúc này — bạn vẫn còn việc trực nhật và trang trí ở trường chưa xong!"
+            mc "Chưa thể ra về lúc này - bạn vẫn còn việc trực nhật và trang trí ở trường chưa xong!"
         elif not gate_unlocked:
             mc "Cổng chính đã bị khóa chặt bằng ổ khóa mật mã 4 số! Cần giải đủ 4 môn bắt buộc (Văn, Anh, Sử, Toán) để lấy đủ 4 chữ số."
         else:
@@ -81,7 +81,7 @@ label night_explore_loop:
                 mc "Vậy là xong, chuẩn bị thoát khỏi trường thôi!!!"
                 if can_trigger_hidden_ending():
                     $ play_sfx_safe("crying")
-                    "{i}...Hức... hức... Tiếng khóc thút thít khe khẽ bỗng vang lên giữa sân trường vắng lặng...{/i}"
+                    "...Hức... hức... Tiếng khóc thút thít khe khẽ bỗng vang lên giữa sân trường vắng lặng..."
                     mc "Hả?! Tiếng gì vậy...?! Nghe kỹ thì có vẻ như tiếng khóc đó phát ra từ phía dãy phòng STEM trên kia!"
                 menu:
                     "Bạn đã mở được Cổng Chính. Quyết định thế nào đây?"

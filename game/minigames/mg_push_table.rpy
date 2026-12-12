@@ -59,6 +59,7 @@ screen push_table_screen(st):
 
     frame at (ui_modal_pop if not persistent.reduce_motion else ui_no_motion):
         style "hud_panel"
+        background Frame(ui_panel_bg(getattr(store, "phase", "morning"), persistent.reduce_motion), Borders(28, 28, 28, 28))
         xalign 0.5
         yalign 0.5
         xsize 1060
@@ -69,17 +70,17 @@ screen push_table_screen(st):
             xalign 0.5
 
             if st.mode == "careful":
-                text "Bưng bàn cẩn thận" font "fonts/Lora-Bold.ttf" size 32 color "#f3c969" bold True xalign 0.5 substitute False
-                text "Mỗi lần bưng phải nghỉ 1 giây cho vững tay. Bấm SPACE hoặc nút BƯNG!" size 19 color "#86efac" xalign 0.5 substitute False
+                text _("Bưng bàn cẩn thận") font FONT_DISPLAY_FALLBACK size 34 color "#f2c96b" xalign 0.5
+                text _("Mỗi lần bưng cần nghỉ 1 giây cho vững. Bấm chuột vào nút BƯNG! (hoặc phím Space)") font FONT_HAND_FALLBACK size 25 color "#86efac" xalign 0.5
             else:
-                text "Đẩy bàn mạnh bạo" font "fonts/Lora-Bold.ttf" size 32 color "#f3c969" bold True xalign 0.5 substitute False
-                text "Không cần nghỉ, cứ bấm SPACE hoặc nút ĐẨY liên tục cho nhanh!" size 19 color "#fca5a5" xalign 0.5 substitute False
+                text _("Đẩy bàn mạnh bạo") font FONT_DISPLAY_FALLBACK size 34 color "#f2c96b" xalign 0.5
+                text _("Không cần nghỉ, cứ bấm chuột liên tục vào nút ĐẨY! (hoặc phím Space)") font FONT_HAND_FALLBACK size 25 color "#fca5a5" xalign 0.5
 
             frame:
                 style "hud_card"
-                padding (18, 6)
+                padding (20, 8)
                 xalign 0.5
-                text "Đã đẩy: {}/{}".format(st.presses, PUSH_TABLE_TARGET) font "fonts/Merriweather-Bold.ttf" size 20 color "#e2e8f0" substitute False
+                text "{}: {}/{}".format(__("Đã đẩy"), st.presses, PUSH_TABLE_TARGET) font FONT_MONO_BOLD size 22 color "#f7f4ee" substitute False
 
             ## Đường trượt: cái bàn gỗ chạy dần sang vùng đích bên phải
             $ track_w = 900
@@ -107,7 +108,7 @@ screen push_table_screen(st):
                         add Solid("#7c4d25", xysize=(table_w, 36)) ypos 10
                         add Solid("#523115", xysize=(14, 32)) xpos 12 ypos 46
                         add Solid("#523115", xysize=(14, 32)) xpos (table_w - 26) ypos 46
-                        text "BÀN" font "fonts/Merriweather-Bold.ttf" size 20 color "#fef3c7" bold True xalign 0.5 ypos 14 substitute False
+                        text "BÀN" font FONT_MONO_BOLD size 20 color "#fef3c7" xalign 0.5 ypos 14 substitute False
 
             ## 10 ô tiến độ
             hbox:
@@ -125,24 +126,25 @@ screen push_table_screen(st):
                     xalign 0.5
                     fixed:
                         xsize cd_w
-                        ysize 14
+                        ysize 18
                         xalign 0.5
-                        add Frame("gui/custom/hud_bar_bg.png", Borders(7, 5, 7, 5)) xysize (cd_w, 14)
-                        add Solid("#4ade80" if st.ready() else "#f59e0b", xysize=(cd_fill, 10)) xpos 2 ypos 2
+                        add Frame("gui/custom/hud_bar_bg.png", Borders(4, 2, 4, 2)) xysize (cd_w, 18)
+                        add Solid("#4ade80" if st.ready() else "#f59e0b", xysize=(cd_fill, 12)) xpos 2 ypos 3
                     if st.ready():
-                        text "Sẵn sàng!" font "fonts/Merriweather-Bold.ttf" size 18 color "#4ade80" xalign 0.5 substitute False
+                        text _("Sẵn sàng!") font FONT_MONO_BOLD size 20 color "#86efac" xalign 0.5
                     else:
-                        text "Đang lấy sức..." font "fonts/Merriweather-Bold.ttf" size 18 color "#fde047" xalign 0.5 substitute False
+                        text _("Đang lấy sức...") font FONT_MONO_BOLD size 20 color "#f2c96b" xalign 0.5
 
-            textbutton ("BƯNG!" if st.mode == "careful" else "ĐẨY!"):
+            textbutton (__("BƯNG!") if st.mode == "careful" else __("ĐẨY!")):
                 style "hud_btn_success"
                 action Function(push_table_press, st)
                 sensitive st.ready()
                 xalign 0.5
-                padding (52, 15)
-                insensitive_background Frame("gui/custom/btn_pill_idle.png", Borders(14, 12, 14, 12))
-                text_font "fonts/Merriweather-Bold.ttf"
-                text_size 24
+                padding (60, 18)
+                yminimum 64
+                insensitive_background Frame("gui/custom/btn_sharp_idle.png", Borders(12, 8, 12, 8))
+                text_font FONT_MONO_BOLD
+                text_size 27
                 text_color "#ffffff"
                 text_insensitive_color "#64748b"
 
@@ -151,5 +153,5 @@ label run_push_table_minigame(mode="rough"):
     $ _pt = PushTableState(mode)
     $ renpy.call_screen("push_table_screen", _pt)
     $ _pt = None
-    $ renpy.notify("Bàn ghế đã vào đúng chỗ!")
+    $ renpy.notify(__("Bàn ghế đã vào đúng chỗ!"))
     return

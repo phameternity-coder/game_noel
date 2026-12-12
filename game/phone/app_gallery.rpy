@@ -1,5 +1,5 @@
 ## ============================================================================
-## ỨNG DỤNG ẢNH (GALLERY) — Thư viện ảnh trong điện thoại
+## ỨNG DỤNG ẢNH (GALLERY) - Thư viện ảnh trong điện thoại
 ## ============================================================================
 
 default gallery_view_idx = None
@@ -112,7 +112,7 @@ screen phone_gallery_viewer():
             xalign 0.5
             ypos 24
 
-            text "{} / {}".format(_idx + 1, _total_photos) font "fonts/Merriweather-Bold.ttf" size 18 color "#f8fafc" yalign 0.5 substitute False
+            text "{} / {}".format(_idx + 1, _total_photos) font FONT_MONO_BOLD size 18 color "#f8fafc" yalign 0.5 substitute False
 
             textbutton "✕ Đóng":
                 style "hud_btn_pill"

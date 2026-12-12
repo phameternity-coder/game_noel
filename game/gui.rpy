@@ -25,17 +25,17 @@ define config.check_conflicting_properties = True
 ## The colors of text in the interface.
 
 ## An accent color used throughout the interface to label and highlight text.
-define gui.accent_color = '#f3c969'
+define gui.accent_color = '#f2c96b'
 
 ## The color used for a text button when it is neither selected nor hovered.
-define gui.idle_color = '#9aa6b5'
+define gui.idle_color = '#a8b2bd'
 
 ## The small color is used for small text, which needs to be brighter/darker to
 ## achieve the same effect.
-define gui.idle_small_color = '#c7d0dc'
+define gui.idle_small_color = '#d5dde5'
 
 ## The color that is used for buttons and bars that are hovered.
-define gui.hover_color = '#ffe5a3'
+define gui.hover_color = '#ffe49e'
 
 ## The color used for a text button when it is selected but not focused. A
 ## button is selected if it is the current screen or preference value.
@@ -46,12 +46,12 @@ define gui.insensitive_color = '#5b67767f'
 
 ## Colors used for the portions of bars that are not filled in. These are not
 ## used directly, but are used when re-generating bar image files.
-define gui.muted_color = '#121822'
-define gui.hover_muted_color = '#1f2937'
+define gui.muted_color = '#0b0e10'
+define gui.hover_muted_color = '#161b20'
 
 ## The colors used for dialogue and menu choice text.
-define gui.text_color = '#f5f1e8'
-define gui.interface_text_color = '#f5f1e8'
+define gui.text_color = '#f7f4ee'
+define gui.interface_text_color = '#f7f4ee'
 
 
 ## Fonts and Font Sizes ########################################################
@@ -59,55 +59,71 @@ define gui.interface_text_color = '#f5f1e8'
 init python:
     config.font_replacement_map["fonts/Lora-Regular.ttf", True, False] = ("fonts/Lora-Bold.ttf", False, False)
     config.font_replacement_map["fonts/Lora-Regular.ttf", False, True] = ("fonts/Lora-Italic.ttf", False, False)
-    config.font_replacement_map["fonts/Merriweather-Regular.ttf", True, False] = ("fonts/Merriweather-Bold.ttf", False, False)
+    config.font_replacement_map["fonts/JetBrainsMono-Regular.ttf", True, False] = ("fonts/JetBrainsMono-Bold.ttf", False, False)
 
+    FONT_HAND_FALLBACK = (
+        FontGroup()
+        .add("DejaVuSans.ttf", 0x0370, 0x03FF)
+        .add("DejaVuSans.ttf", 0x2190, 0x27BF)
+        .add("fonts/PatrickHand-Regular.ttf", None, None)
+    )
+    FONT_DISPLAY_FALLBACK = (
+        FontGroup()
+        .add("DejaVuSans.ttf", 0x0370, 0x03FF)
+        .add("DejaVuSans.ttf", 0x21BB, 0x21BB)
+        .add("DejaVuSans.ttf", 0x26A0, 0x27BF)
+        .add("fonts/ShantellSans-Bold.ttf", None, None)
+    )
+    FONT_MONO_FALLBACK = (
+        FontGroup()
+        .add("DejaVuSans.ttf", 0x21BB, 0x21BB)
+        .add("fonts/JetBrainsMono-Regular.ttf", None, None)
+    )
+    FONT_MONO_BOLD = (
+        FontGroup()
+        .add("DejaVuSans.ttf", 0x21BB, 0x21BB)
+        .add("fonts/JetBrainsMono-Bold.ttf", None, None)
+    )
     FONT_LORA_FALLBACK = (
         FontGroup()
         .add("DejaVuSans.ttf", 0x0370, 0x03FF)
         .add("DejaVuSans.ttf", 0x2190, 0x27BF)
         .add("fonts/Lora-Regular.ttf", None, None)
     )
-    FONT_MERRI_FALLBACK = (
-        FontGroup()
-        .add("DejaVuSans.ttf", 0x0370, 0x03FF)
-        .add("DejaVuSans.ttf", 0x21BB, 0x21BB)
-        .add("DejaVuSans.ttf", 0x2500, 0x27BF)
-        .add("fonts/Merriweather-Regular.ttf", None, None)
-    )
 
 ## The font used for in-game text.
-define gui.text_font = FONT_LORA_FALLBACK
+define gui.text_font = FONT_HAND_FALLBACK
 
 ## The font used for character names.
-define gui.name_text_font = "fonts/Lora-Bold.ttf"
+define gui.name_text_font = FONT_HAND_FALLBACK
 
 ## The font used for out-of-game text.
-define gui.interface_text_font = FONT_MERRI_FALLBACK
+define gui.interface_text_font = FONT_HAND_FALLBACK
 
 ## The size of normal dialogue text.
-define gui.text_size = 33
+define gui.text_size = 42
 
 ## The size of character names.
-define gui.name_text_size = 27
+define gui.name_text_size = 34
 
 ## The size of text in the game's user interface.
-define gui.interface_text_size = 26
+define gui.interface_text_size = 30
 
 ## The size of labels in the game's user interface.
-define gui.label_text_size = 32
+define gui.label_text_size = 40
 
 ## The size of text on the notify screen.
-define gui.notify_text_size = 22
+define gui.notify_text_size = 24
 
 ## The size of the game's title.
-define gui.title_text_size = 72
+define gui.title_text_size = 76
 
 
 ## Main and Game Menus #########################################################
 
 ## The images used for the main and game menus.
 define gui.main_menu_background = Transform("gui/main_menu.jpg", xysize=(1920, 1080), fit="cover")
-define gui.game_menu_background = Solid("#080e13f5")
+define gui.game_menu_background = Solid("#060709f6")
 
 
 ## Dialogue ####################################################################
@@ -180,7 +196,7 @@ define gui.button_tile = False
 define gui.button_text_font = gui.interface_text_font
 
 ## The size of the text used by the button.
-define gui.button_text_size = gui.interface_text_size
+define gui.button_text_size = 29
 
 ## The color of button text in various states.
 define gui.button_text_idle_color = gui.idle_color
@@ -329,7 +345,7 @@ define gui.frame_tile = False
 ## bars, scrollbars, and sliders.
 define gui.bar_size = 38
 define gui.scrollbar_size = 18
-define gui.slider_size = 38
+define gui.slider_size = 42
 
 ## True if bar images should be tiled. False if they should be linearly scaled.
 define gui.bar_tile = False

@@ -49,7 +49,7 @@ label afternoon_roam_loop(target_minutes):
         elif _r_type == "loot":
             call handle_room_loot(_r_arg)
         elif _r_type == "gate":
-            mc "Chưa thể ra về lúc này — bạn vẫn còn việc trực nhật và trang trí ở trường chưa xong!"
+            mc "Chưa thể ra về lúc này - bạn vẫn còn việc trực nhật và trang trí ở trường chưa xong!"
 
 
 label handle_stage_overtime(stage_name, left_tasks, next_phase=None):
@@ -115,13 +115,13 @@ label stage_transition_choice(stage_desc, next_time_str, target_minutes, next_ph
             jump midnight_late_penalty
         if game_minutes >= target_minutes:
             $ _cur_time = format_game_time()
-            mc "Đã đến [_cur_time] rồi — làm việc tiếp thôi!"
+            mc "Đã đến [_cur_time] rồi - làm việc tiếp thôi!"
             $ advance_to_stage_time(target_minutes, next_phase)
             return
 
         $ current_room = "R57"
         scene expression get_room_bg("R57")
-        $ _ft_prompt = "Thời gian tự do ({{cur}} → {}) — Chọn hoạt động:".format(next_time_str)
+        $ _ft_prompt = "Thời gian tự do ({{cur}} → {}) - Chọn hoạt động:".format(next_time_str)
         $ _ft_choice = renpy.call_screen(
             "stage_prompt_screen",
             prompt_fmt=_ft_prompt,

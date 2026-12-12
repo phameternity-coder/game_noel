@@ -34,6 +34,7 @@ screen timing_bar_screen(title, step_num, total_steps, speed, green_half, yellow
 
     frame at (ui_modal_pop if not persistent.reduce_motion else ui_no_motion):
         style "hud_panel"
+        background Frame(ui_panel_bg(getattr(store, "phase", "morning"), persistent.reduce_motion), Borders(28, 28, 28, 28))
         xalign 0.5
         yalign 0.5
         xsize 1060
@@ -43,7 +44,7 @@ screen timing_bar_screen(title, step_num, total_steps, speed, green_half, yellow
             spacing 18
             xalign 0.5
 
-            text title font "fonts/Lora-Bold.ttf" size 32 color "#f3c969" bold True xalign 0.5 substitute False
+            text __(title) font FONT_DISPLAY_FALLBACK size 34 color "#f2c96b" xalign 0.5 substitute False
 
             ## Hàng chỉ báo bước & số lỗi đỏ
             hbox:
@@ -51,22 +52,22 @@ screen timing_bar_screen(title, step_num, total_steps, speed, green_half, yellow
                 xalign 0.5
                 frame:
                     style "hud_card"
-                    padding (16, 7)
+                    padding (18, 9)
                     yalign 0.5
-                    text "Bước {}/{}".format(step_num, total_steps) font "fonts/Merriweather-Bold.ttf" size 17 color "#e2e8f0" substitute False
+                    text "{} {}/{}".format(__("Bước"), step_num, total_steps) font FONT_MONO_BOLD size 19 color "#f7f4ee" substitute False
 
                 frame:
                     style "hud_card"
-                    padding (16, 7)
+                    padding (18, 9)
                     yalign 0.5
                     hbox:
                         spacing 8
-                        text "Lỗi đỏ:" font "fonts/Merriweather-Bold.ttf" size 16 color "#cbd5e1" yalign 0.5 substitute False
+                        text _("Lỗi đỏ:") font FONT_MONO_BOLD size 18 color "#d5dde5" yalign 0.5
                         for f_i in range(3):
-                            add Solid("#ef4444" if f_i < fails else "#334155", xysize=(18, 12)) yalign 0.5
-                        text "{}/3".format(fails) font "fonts/Merriweather-Bold.ttf" size 16 color ("#fca5a5" if fails > 0 else "#9aa6b5") yalign 0.5 substitute False
+                            add Solid("#ef4444" if f_i < fails else "#334155", xysize=(20, 14)) yalign 0.5
+                        text "{}/3".format(fails) font FONT_MONO_BOLD size 18 color ("#ff8c99" if fails > 0 else "#a8b2bd") yalign 0.5 substitute False
 
-            text "Canh vạch sáng vào vùng XANH LÁ ở giữa rồi nhấn SPACE hoặc bấm nút CHỐT!" size 19 color "#86efac" xalign 0.5 substitute False
+            text _("Canh vạch sáng vào vùng XANH LÁ ở giữa rồi bấm chuột vào nút CHỐT! (hoặc phím Space)") font FONT_HAND_FALLBACK size 25 color "#86efac" xalign 0.5
 
             ## Thanh Timing rộng 900px bọc viền tối
             $ track_w = 900
@@ -100,24 +101,25 @@ screen timing_bar_screen(title, step_num, total_steps, speed, green_half, yellow
                 xalign 0.5
                 frame:
                     style "hud_card"
-                    padding (14, 7)
-                    text "■ Xanh: Hoàn thành" size 17 color "#4ade80" substitute False
+                    padding (16, 9)
+                    text _("■ Xanh: Hoàn thành") font FONT_HAND_FALLBACK size 24 color "#86efac"
                 frame:
                     style "hud_card"
-                    padding (14, 7)
-                    text "■ Vàng: Lệch nhẹ (Thử lại)" size 17 color "#fde047" substitute False
+                    padding (16, 9)
+                    text _("■ Vàng: Lệch nhẹ (Thử lại)") font FONT_HAND_FALLBACK size 24 color "#f2c96b"
                 frame:
                     style "hud_card"
-                    padding (14, 7)
-                    text "■ Đỏ: Trượt (+10% Stress)" size 17 color "#fca5a5" substitute False
+                    padding (16, 9)
+                    text _("■ Đỏ: Trượt (+10% Căng thẳng)") font FONT_HAND_FALLBACK size 24 color "#ff8c99"
 
-            textbutton "CHỐT! (Phím SPACE)":
+            textbutton _("CHỐT! (Phím Space)"):
                 style "hud_btn_success"
                 action Return(_eval_timing_hit(cur_pos, green_half, yellow_half))
                 xalign 0.5
-                padding (48, 15)
-                text_font "fonts/Merriweather-Bold.ttf"
-                text_size 24
+                padding (56, 18)
+                yminimum 64
+                text_font FONT_MONO_BOLD
+                text_size 26
 
 label run_tree_timing_minigame(mode="tree"):
     if mode == "tree":
@@ -128,7 +130,7 @@ label run_tree_timing_minigame(mode="tree"):
                 _spd = 0.014 + (_step - 1) * 0.006
                 _gh = 0.095 - (_step - 1) * 0.018
                 _yh = 0.22 - (_step - 1) * 0.03
-                _title = "Lắp thân cây thông giả (Phần {})".format(_step)
+                _title = "{} {}".format(__("Lắp thân cây thông (Phần"), "{})".format(_step))
             $ _hit = renpy.call_screen(
                 "timing_bar_screen",
                 title=_title,
@@ -142,11 +144,11 @@ label run_tree_timing_minigame(mode="tree"):
             if _hit == "green":
                 # Sửa: passive_hunger=True để hunger/stress tự thay đổi theo khung giờ
                 $ add_time(10, passive_hunger=True)
-                $ renpy.notify("Chuẩn xác! Lắp xong phần {} (+10 phút)".format(_step))
+                $ renpy.notify("{} {} (+10 {})".format(__("Chuẩn xác! Xong phần"), _step, __("phút")))
                 $ _step += 1
                 $ _fails = 0
             elif _hit == "yellow":
-                $ renpy.notify("Hơi lệch! Thử canh lại nhé.")
+                $ renpy.notify(__("Hơi lệch! Thử canh lại nhé."))
             else:
                 $ change_stress(10)
                 $ _fails += 1
@@ -164,7 +166,7 @@ label run_tree_timing_minigame(mode="tree"):
         while not _star_done:
             $ _hit = renpy.call_screen(
                 "timing_bar_screen",
-                title="Gắn ngôi sao lên đỉnh cây thông",
+                title=__("Gắn ngôi sao lên đỉnh cây thông"),
                 step_num=1,
                 total_steps=1,
                 speed=0.024,
@@ -177,7 +179,7 @@ label run_tree_timing_minigame(mode="tree"):
                 $ add_time(10, passive_hunger=True)
                 $ _star_done = True
             elif _hit == "yellow":
-                $ renpy.notify("Tay hơi run trên thang! Thử lại nào.")
+                $ renpy.notify(__("Tay hơi run trên thang! Thử lại nào."))
             else:
                 $ change_stress(10)
                 $ _fails += 1

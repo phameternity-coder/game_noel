@@ -1,4 +1,4 @@
-"""Kiểm thử toàn vẹn dự án: bản đồ, câu hỏi, quy chuẩn rule.md và tài nguyên ảnh/âm thanh."""
+"""Kiểm thử toàn vẹn dự án: bản đồ, câu hỏi, quy chuẩn AGENTS.md và tài nguyên ảnh/âm thanh."""
 import ast
 import os
 import re
@@ -264,6 +264,16 @@ class TestCodeRulesCompliance(unittest.TestCase):
                 500,
                 f"File {rpy_path.relative_to(ROOT)} vượt quá 500 dòng ({n_lines})",
             )
+
+    def test_no_long_dashes_in_game_scripts(self):
+        """Toàn bộ .rpy trong game/ và AGENTS.md chỉ dùng dấu gạch ngang ngắn '-', cấm U+2014/U+2013."""
+        for rpy_path in sorted(GAME_DIR.rglob("*.rpy")):
+            txt = rpy_path.read_text(encoding="utf-8")
+            self.assertNotIn("\u2014", txt, f"Còn em-dash trong {rpy_path.relative_to(ROOT)}")
+            self.assertNotIn("\u2013", txt, f"Còn en-dash trong {rpy_path.relative_to(ROOT)}")
+        agents_txt = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertNotIn("\u2014", agents_txt, "Còn em-dash trong AGENTS.md")
+        self.assertNotIn("\u2013", agents_txt, "Còn en-dash trong AGENTS.md")
 
     def test_agents_md_constraints(self):
         """AGENTS.md tồn tại, <= 200 dòng và mỗi dòng <= 1000 ký tự."""

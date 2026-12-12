@@ -13,15 +13,14 @@ init python:
         return ("#64748b", "#94a3b8", 14, "")
 
 
-screen phone_app_map():
-    default inspected_id = nav_target if (nav_target and (nav_target in ROOMS or nav_target == "PGATE")) else (current_room if current_room in ROOMS else "R57")
-    default map_top_tip = None
+screen phone_app_map(inspected_id=None, map_top_tip=None):
+    $ _insp = inspected_id if inspected_id else (nav_target if (nav_target and (nav_target in ROOMS or nav_target == "PGATE")) else (current_room if current_room in ROOMS else "R57"))
 
     $ _is_horror = (phase == "horror")
     $ _nav_info = get_nav_guidance(current_room, nav_target) if nav_target else None
     $ _path_dots = compute_path_dots(_nav_info["path"], 1024, 601, target_id=nav_target, step_px=16) if (_nav_info and _nav_info["path"]) else []
-    $ _c_idle = "gui/custom/btn_circle_horror_idle.png" if _is_horror else "gui/custom/btn_circle_idle.png"
-    $ _c_hover = "gui/custom/btn_circle_horror_hover.png" if _is_horror else "gui/custom/btn_circle_hover.png"
+    $ _c_idle = "gui/custom/btn_tool_horror_idle.png" if _is_horror else "gui/custom/btn_tool_idle.png"
+    $ _c_hover = "gui/custom/btn_tool_horror_hover.png" if _is_horror else "gui/custom/btn_tool_hover.png"
 
     vbox:
         spacing 10
@@ -33,11 +32,11 @@ screen phone_app_map():
             ysize 44
 
             hbox:
-                spacing 12
+                spacing 10
                 yalign 0.5
-                add "gui/custom/icon_phone.png" yalign 0.5
-                text "{}".format(format_game_time()) font "fonts/Merriweather-Bold.ttf" size 16 color "#9aa6b5" yalign 0.5 substitute False
-                text "BẢN ĐỒ TRƯỜNG QUỐC HỌC" font "fonts/Lora-Bold.ttf" size 24 color ("#ff8c99" if _is_horror else "#f3c969") bold True yalign 0.5 substitute False
+                add "gui/custom/map_compass.png" yalign 0.5
+                text "{}".format(format_game_time()) font FONT_MONO_BOLD size 16 color "#a8b2bd" yalign 0.5 substitute False
+                text _("BẢN ĐỒ TRƯỜNG QUỐC HỌC") font FONT_DISPLAY_FALLBACK size 24 color ("#ff6b78" if _is_horror else "#f2c96b") yalign 0.5
 
             hbox:
                 xalign 1.0
@@ -46,54 +45,63 @@ screen phone_app_map():
 
                 if map_top_tip:
                     $ _tip_labels = {
-                        "pin": ("Bỏ ghim bản đồ" if map_pinned else "Ghim bản đồ lên màn hình"),
-                        "home": "Màn hình chính điện thoại",
-                        "close": "Đóng điện thoại (Esc)",
+                        "pin": (__("Bỏ ghim bản đồ") if map_pinned else __("Ghim bản đồ lên màn hình")),
+                        "home": __("Màn hình chính điện thoại"),
+                        "close": __("Đóng điện thoại (Esc)"),
                     }
                     frame:
-                        background Frame("gui/custom/panel_horror.png" if _is_horror else "gui/custom/panel_glass.png", Borders(14, 10, 14, 10))
+                        background Frame(ui_panel_bg(phase, persistent.reduce_motion), Borders(16, 12, 16, 12))
                         yalign 0.5
                         padding (12, 6)
-                        text _tip_labels.get(map_top_tip, "") font gui.interface_text_font size 14 color "#ffe5a3" substitute False
+                        text _tip_labels.get(map_top_tip, "") font FONT_MONO_FALLBACK size 14 color "#ffe49e" substitute False
 
-                ## Nút tròn có hình cái ghim
+                ## Nút Ghim bản đồ có chữ rõ ràng
                 button:
-                    style "hud_circle_btn"
-                    alt "Ghim bản đồ"
-                    xysize (42, 42)
+                    style ("hud_btn_success" if map_pinned else "hud_btn_pill")
+                    alt _("Ghim bản đồ")
+                    ysize 42
+                    padding (14, 6)
                     yalign 0.5
-                    idle_background Transform(_c_hover if map_pinned else _c_idle, xysize=(42, 42))
-                    hover_background Transform(_c_hover, xysize=(42, 42))
                     action ToggleVariable("map_pinned")
                     hovered SetScreenVariable("map_top_tip", "pin")
                     unhovered SetScreenVariable("map_top_tip", None)
-                    add "gui/custom/icon_pin.png" xalign 0.5 yalign 0.5
+                    hbox:
+                        spacing 6
+                        yalign 0.5
+                        add Transform("gui/custom/icon_pin.png", xysize=(20, 20)) yalign 0.5
+                        text (__("Đã ghim") if map_pinned else __("Ghim")) font FONT_HAND_FALLBACK size 18 color "#f7f4ee" yalign 0.5 substitute False
 
-                ## Nút tròn Home điện thoại
+                ## Nút về Trang chủ điện thoại
                 button:
-                    style "hud_circle_btn"
-                    alt "Về màn hình chính điện thoại"
-                    xysize (42, 42)
+                    style "hud_btn_pill"
+                    alt _("Về trang chủ điện thoại")
+                    ysize 42
+                    padding (14, 6)
                     yalign 0.5
-                    idle_background Transform(_c_idle, xysize=(42, 42))
-                    hover_background Transform(_c_hover, xysize=(42, 42))
                     action SetVariable("phone_open_app", "home")
                     hovered SetScreenVariable("map_top_tip", "home")
                     unhovered SetScreenVariable("map_top_tip", None)
-                    add "gui/custom/nav_icon_home.png" xalign 0.5 yalign 0.5
+                    hbox:
+                        spacing 6
+                        yalign 0.5
+                        add Transform("gui/custom/nav_icon_home.png", xysize=(18, 18)) yalign 0.5
+                        text _("Trang chủ") font FONT_HAND_FALLBACK size 18 color "#f7f4ee" yalign 0.5
 
-                ## Nút tròn Đóng điện thoại
+                ## Nút Đóng điện thoại
                 button:
-                    style "hud_circle_btn"
-                    alt "Đóng điện thoại"
-                    xysize (42, 42)
+                    style "hud_btn_danger"
+                    alt _("Đóng điện thoại")
+                    ysize 42
+                    padding (14, 6)
                     yalign 0.5
-                    idle_background Transform(_c_idle, xysize=(42, 42))
-                    hover_background Transform(_c_hover, xysize=(42, 42))
                     action Hide("phone_screen")
                     hovered SetScreenVariable("map_top_tip", "close")
                     unhovered SetScreenVariable("map_top_tip", None)
-                    add "gui/custom/nav_icon_close.png" xalign 0.5 yalign 0.5
+                    hbox:
+                        spacing 6
+                        yalign 0.5
+                        add Transform("gui/custom/nav_icon_close.png", xysize=(18, 18)) yalign 0.5
+                        text _("Đóng") font FONT_HAND_FALLBACK size 18 color "#ffcbd1" yalign 0.5
 
         ## Phần thân: Khung bản đồ 1024x601 bên trái + Chú thích & Dẫn đường bên phải
         hbox:
@@ -117,7 +125,7 @@ screen phone_app_map():
                     ## Nút Cổng Chính (PGATE): rê chuột để xem chi tiết, bấm để bật/tắt dẫn đường
                     $ _gx, _gy = PLACES["PGATE"]["pos"]
                     if nav_target == "PGATE":
-                        add Solid("#38bdf8", xysize=(26, 26)) xpos int(_gx * 1024) ypos int(_gy * 601) xanchor 0.5 yanchor 0.5
+                        add Solid("#38bdf8", xysize=(26, 26)) xpos int(_gx * 1024) ypos int(_gy * 601) xanchor 0.5 yanchor 0.5 at (ui_no_motion if persistent.reduce_motion else ui_map_pulse)
                     button:
                         xpos int(_gx * 1024)
                         ypos int(_gy * 601)
@@ -136,7 +144,7 @@ screen phone_app_map():
                         $ rx, ry = rdata["pos"]
                         $ rcol, rhov, rsize, rchar = get_map_dot_style(rid)
                         if rid == nav_target:
-                            add Solid("#38bdf8", xysize=(rsize + 8, rsize + 8)) xpos int(rx * 1024) ypos int(ry * 601) xanchor 0.5 yanchor 0.5
+                            add Solid("#38bdf8", xysize=(rsize + 8, rsize + 8)) xpos int(rx * 1024) ypos int(ry * 601) xanchor 0.5 yanchor 0.5 at (ui_no_motion if persistent.reduce_motion else ui_map_pulse)
                         button:
                             xpos int(rx * 1024)
                             ypos int(ry * 601)
@@ -167,7 +175,7 @@ screen phone_app_map():
                             background "#ef4444"
                             padding (7, 2)
                             xalign 0.5
-                            text "BẠN" size 13 color "#ffffff" bold True substitute False
+                            text _("BẠN") size 13 color "#ffffff" bold True
                         text "▼" font "DejaVuSans.ttf" size 16 color "#ef4444" xalign 0.5 substitute False
 
             ## Bảng thông tin & chú thích bên phải (342 x 644, đồng bộ hud_card)
@@ -180,115 +188,130 @@ screen phone_app_map():
                 viewport:
                     scrollbars "vertical"
                     mousewheel True
+                    draggable True
                     vscrollbar_unscrollable "hide"
-                    vscrollbar_xsize 6
+                    vscrollbar_xsize 10
                     xfill True
                     yfill True
 
                     vbox:
-                        spacing 9
+                        spacing 6
                         xfill True
 
-                        text "VỊ TRÍ HIỆN TẠI" font "fonts/Merriweather-Bold.ttf" size 13 kerning 1 color "#93c5fd" substitute False
+                        text _("VỊ TRÍ HIỆN TẠI") font FONT_MONO_BOLD size 14 kerning 1 color "#f2c96b"
                         frame:
                             style "hud_card_active"
-                            padding (12, 8)
+                            padding (10, 6)
                             xfill True
-                            text "{} ({})".format(get_loc_name(current_room), current_room) font "fonts/Lora-Bold.ttf" size 17 color "#fef08a" substitute False
+                            text "{} ({})".format(get_loc_name(current_room), current_room) font FONT_DISPLAY_FALLBACK size 19 color "#ffe49e" substitute False
 
                         if _is_horror:
                             frame:
                                 style "hud_card_horror"
-                                padding (12, 8)
+                                padding (10, 6)
                                 xfill True
                                 vbox:
-                                    spacing 3
-                                    text "Mã cổng: [{}][{}][{}][{}]".format(gate_digits[0], gate_digits[1], gate_digits[2], gate_digits[3]) font "fonts/Merriweather-Bold.ttf" size 16 color "#ffe5a3" substitute False
-                                    text "Đã giải: {}/4 chính, {}/8 phụ".format(count_mandatory_solved(), count_electives_solved()) font gui.interface_text_font size 14 color "#e2e8f0" substitute False
+                                    spacing 2
+                                    text "{}: [{}][{}][{}][{}]".format(__("Mã cổng"), gate_digits[0], gate_digits[1], gate_digits[2], gate_digits[3]) font FONT_MONO_BOLD size 16 color "#ffe49e" substitute False
+                                    text "{}: {}/4 {}, {}/8 {}".format(__("Đã giải"), count_mandatory_solved(), __("chính"), count_electives_solved(), __("phụ")) font FONT_HAND_FALLBACK size 18 color "#e6e1d6" substitute False
 
-                        text "CHÚ THÍCH BẢN ĐỒ" font "fonts/Merriweather-Bold.ttf" size 13 kerning 1 color "#93c5fd" substitute False
-                        vbox:
-                            spacing 4
-                            text "● Ghim đỏ (BẠN): Vị trí đang đứng" size 14 color "#fca5a5" substitute False
-                            if _is_horror:
-                                text "★ Tím (★): Môn chính (Lấy mã cổng)" size 14 color "#d8b4fe" substitute False
-                                text "■ Vàng (!): Lời nguyền môn phụ" size 14 color "#fde047" substitute False
-                            text "■ Xanh lá: Đã mở / Vào được" size 14 color "#86efac" substitute False
-                            text "■ Xám: Phòng đang khóa" size 14 color "#94a3b8" substitute False
-                            if nav_target:
-                                text "• Chấm xanh dương: Đường ngắn nhất" size 14 color "#38bdf8" substitute False
+                        text _("CHI TIẾT ĐIỂM ĐANG CHỌN") font FONT_MONO_BOLD size 14 kerning 1 color "#f2c96b"
+                        $ _is_gate_sel = (_insp == "PGATE")
+                        $ _ir = PLACES["PGATE"] if _is_gate_sel else ROOMS.get(_insp, {})
+                        $ _ist = "unlocked" if _is_gate_sel else get_room_access_state(_insp)
+                        $ _isubj = None if _is_gate_sel else ROOM_TO_SUBJECT.get(_insp)
+                        $ _ist_txt = __("Cổng ra trường (Cần mã 4 số)") if _is_gate_sel else {
+                            "curse": __("Có lời nguyền (!)"),
+                            "unlocked": __("Đã mở - Có thể bước vào"),
+                            "door_only": __("Xem bên ngoài cửa phòng"),
+                            "locked_forever": __("Luôn đóng (không thể vào)"),
+                            "locked_no_interior": __("Đã giải lời nguyền (cửa đóng)"),
+                            "locked": __("Đang khóa"),
+                        }.get(_ist, __("Đang khóa"))
+                        $ _sel_nav = get_nav_guidance(current_room, _insp)
 
-                        add Solid("#94a3b828") xsize 308 ysize 1
-
-                        text "CHI TIẾT ĐIỂM ĐANG CHỌN" font "fonts/Merriweather-Bold.ttf" size 13 kerning 1 color "#93c5fd" substitute False
-                        $ _is_gate_sel = (inspected_id == "PGATE")
-                        $ _ir = PLACES["PGATE"] if _is_gate_sel else ROOMS.get(inspected_id, {})
-                        $ _ist = "unlocked" if _is_gate_sel else get_room_access_state(inspected_id)
-                        $ _isubj = None if _is_gate_sel else ROOM_TO_SUBJECT.get(inspected_id)
-                        $ _ist_txt = "Cổng ra trường (Cần mã 4 số)" if _is_gate_sel else {
-                            "curse": "Có lời nguyền (!)",
-                            "unlocked": "Đã mở — Có thể bước vào",
-                            "door_only": "Xem bên ngoài cửa phòng",
-                            "locked_forever": "Luôn đóng (không thể vào)",
-                            "locked_no_interior": "Đã giải lời nguyền (cửa đóng)",
-                            "locked": "Đang khóa",
-                        }.get(_ist, "Đang khóa")
-                        $ _sel_nav = get_nav_guidance(current_room, inspected_id)
-
+                        $ _accent_strip = "#c084fc" if (_isubj in MANDATORY_SUBJECTS and _ist == "curse") else ("#fde047" if _ist == "curse" else ("#86efac" if _ist in ("unlocked", "door_only") else "#64748b"))
                         frame:
                             style "hud_card"
-                            padding (12, 10)
+                            padding (10, 8)
                             xfill True
-                            vbox:
-                                spacing 6
-                                text "{}: {}".format(inspected_id, _ir.get("name", inspected_id)) font "fonts/Lora-Bold.ttf" size 18 color "#f3c969" substitute False
-                                text "Khu vực: {}".format(_ir.get("zone", "")) size 14 color "#cbd5e1" substitute False
-                                text "Trạng thái: {}".format(_ist_txt) size 14 color ("#d8b4fe" if (_isubj in MANDATORY_SUBJECTS and _ist == "curse") else ("#fde047" if _ist == "curse" else ("#86efac" if _ist in ("unlocked", "door_only") else "#94a3b8"))) substitute False
-                                if _isubj and _is_horror:
-                                    $ _solved_tag = " (Đã giải)" if _isubj in solved_subjects else (" (Đã có manh mối)" if _isubj in known_subjects else " (Chưa rõ manh mối)")
-                                    $ _main_tag = " [Môn chính]" if _isubj in MANDATORY_SUBJECTS else ""
-                                    text "Môn: {}{}{}".format(SUBJECT_META[_isubj]["name"], _solved_tag, _main_tag) size 14 color "#8ecae6" substitute False
+                            hbox:
+                                spacing 10
+                                xfill True
+                                frame:
+                                    background _accent_strip
+                                    xsize 4
+                                    yfill True
+                                    padding (0, 0)
+                                    null
+                                vbox:
+                                    spacing 4
+                                    xfill True
+                                    text "{}: {}".format(_insp, _ir.get("name", _insp)) font "fonts/Lora-Bold.ttf" size 18 color "#f3c969" substitute False
+                                    text "{}: {}  ·  {}".format(__("Khu vực"), _ir.get("zone", ""), _ist_txt) font FONT_HAND_FALLBACK size 17 color _accent_strip substitute False
+                                    if _isubj and _is_horror:
+                                        $ _solved_tag = __(" (Đã giải)") if _isubj in solved_subjects else (__(" (Đã có manh mối)") if _isubj in known_subjects else __(" (Chưa rõ manh mối)"))
+                                        $ _main_tag = __(" [Môn chính]") if _isubj in MANDATORY_SUBJECTS else ""
+                                        text "{}: {}{}{}".format(__("Môn"), __(SUBJECT_META[_isubj]["name"]), _solved_tag, _main_tag) font FONT_HAND_FALLBACK size 17 color "#8ecae6" substitute False
 
-                                if _sel_nav:
-                                    if _sel_nav["reached"]:
-                                        text "Khoảng cách: Bạn đang ở tại đây." size 14 color "#7ad3a4" substitute False
-                                    elif _sel_nav["highlight_room"]:
-                                        text "Khoảng cách: Ngay trước cửa (0 bước)" size 14 color "#7ad3a4" substitute False
-                                    else:
-                                        text "Đường ngắn nhất: {} bước P".format(_sel_nav["steps"]) size 14 color "#38bdf8" bold True substitute False
+                                    if _sel_nav:
+                                        if _sel_nav["reached"]:
+                                            text _("Khoảng cách: Bạn đang ở tại đây.") font FONT_HAND_FALLBACK size 17 color "#7ad3a4"
+                                        elif _sel_nav["highlight_room"]:
+                                            text _("Khoảng cách: Ngay trước cửa (0 bước)") font FONT_HAND_FALLBACK size 17 color "#7ad3a4"
+                                        else:
+                                            text "{}: {} {}".format(__("Đường ngắn nhất"), _sel_nav["steps"], __("bước")) font FONT_HAND_FALLBACK size 17 color "#38bdf8" bold True substitute False
 
-                                if nav_target == inspected_id:
-                                    textbutton "✕ Hủy dẫn đường":
-                                        style "hud_btn_danger"
-                                        action SetVariable("nav_target", None)
-                                        xfill True
-                                        padding (10, 7)
-                                        text_size 14
-                                        text_xalign 0.5
-                                elif _sel_nav and not _sel_nav["reached"]:
-                                    textbutton "★ Dẫn đường tới đây":
-                                        style "hud_btn_success"
-                                        action SetVariable("nav_target", inspected_id)
-                                        xfill True
-                                        padding (10, 7)
-                                        text_size 14
-                                        text_xalign 0.5
+                                    $ _room_whisper = ee_map_room_whisper(_insp, phase, gate_unlocked, cleaned_star, found_hidden_items, stress)
+                                    if _room_whisper:
+                                        text _room_whisper font FONT_MONO_FALLBACK size 13 color ("#ff8c99" if _is_horror else "#f2c96b") substitute False
+
+                                    if nav_target == _insp:
+                                        textbutton _("✕ Hủy dẫn đường"):
+                                            style "hud_btn_danger"
+                                            action SetVariable("nav_target", None)
+                                            xfill True
+                                            padding (12, 8)
+                                            text_size 18
+                                            text_xalign 0.5
+                                    elif _sel_nav and not _sel_nav["reached"]:
+                                        textbutton _("★ Dẫn đường tới đây"):
+                                            style "hud_btn_success"
+                                            action SetVariable("nav_target", _insp)
+                                            xfill True
+                                            padding (12, 8)
+                                            text_size 18
+                                            text_xalign 0.5
+
+                        add Solid("#f4efe624") xsize 308 ysize 1
+
+                        text _("CÁCH DÙNG & CHÚ THÍCH") font FONT_MONO_BOLD size 14 kerning 1 color "#f2c96b"
+                        vbox:
+                            spacing 2
+                            text _("Bấm chấm phòng bên trái để xem & dẫn đường ★") font FONT_HAND_FALLBACK size 17 color "#ffe49e"
+                            text _("● Ghim đỏ (BẠN): Vị trí đang đứng") font FONT_HAND_FALLBACK size 16 color "#ff8c99"
+                            if _is_horror:
+                                text _("★ Tím (★): Môn chính (Lấy mã cổng)") font FONT_HAND_FALLBACK size 16 color "#d8b4fe"
+                                text _("■ Vàng (!): Lời nguyền môn phụ") font FONT_HAND_FALLBACK size 16 color "#ffe49e"
+                            text _("■ Xanh lá: Đã mở / Vào được") font FONT_HAND_FALLBACK size 16 color "#86efac"
+                            text _("■ Xám: Phòng đang khóa") font FONT_HAND_FALLBACK size 16 color "#a8b2bd"
+                            if nav_target:
+                                text _("• Chấm xanh dương: Đường ngắn nhất") font FONT_HAND_FALLBACK size 16 color "#38bdf8"
 
 
-screen pinned_map_phone_widget():
-    default pin_hover_rid = None
+screen pinned_map_phone_widget(pin_hover_rid=None):
     $ _is_horror = (phase == "horror")
 
     $ _pnav = get_nav_guidance(current_room, nav_target) if nav_target else None
     $ _pdots = compute_path_dots(_pnav["path"], 380, 223, target_id=nav_target, step_px=10) if (_pnav and _pnav["path"]) else []
 
-    ## Điện thoại mini xoay ngang ghim dưới thanh Stress / Hunger 1 dòng (cách đều 14px)
+    ## Điện thoại mini xoay ngang ghim dưới thanh Stress / Hunger (cách đều 14px)
     frame:
         background Frame("gui/custom/phone_chassis.png", Borders(24, 24, 24, 24))
         xpos 22
         ypos 98
         xsize 432
-        ysize 280
+        ysize 292
         padding (12, 10)
 
         hbox:
@@ -301,24 +324,24 @@ screen pinned_map_phone_widget():
             frame:
                 style ("hud_panel_horror" if _is_horror else "hud_panel")
                 xsize 396
-                ysize 260
+                ysize 272
                 padding (8, 6)
 
                 vbox:
                     spacing 4
                     xfill True
 
-                    ## Thanh đầu siêu gọn: Vị trí + nút Mở to / Bỏ ghim
+                    ## Thanh đầu gọn rõ ràng: Vị trí + nút Mở to / Bỏ ghim
                     hbox:
                         xfill True
-                        ysize 24
+                        ysize 30
 
                         if pin_hover_rid:
-                            text "Chọn: {}: {}".format(pin_hover_rid, get_loc_name(pin_hover_rid)) font gui.interface_text_font size 13 color "#7dd3fc" bold True yalign 0.5 substitute False
+                            text "{}: {}: {}".format(__("Chọn"), pin_hover_rid, get_loc_name(pin_hover_rid)) font gui.interface_text_font size 14 color "#7dd3fc" bold True yalign 0.5 substitute False
                         elif nav_target and _pnav:
-                            text "Đi: {} ({}b)".format(nav_target, _pnav["steps"]) font gui.interface_text_font size 13 color "#7dd3fc" bold True yalign 0.5 substitute False
+                            text "{}: {} ({}{})".format(__("Đi"), nav_target, _pnav["steps"], __("b")) font gui.interface_text_font size 14 color "#7dd3fc" bold True yalign 0.5 substitute False
                         else:
-                            text "{} ({})".format(get_loc_name(current_room), current_room) font "fonts/Lora-Bold.ttf" size 14 color ("#ff8c99" if _is_horror else "#f3c969") xmaximum 250 yalign 0.5 substitute False
+                            text "{} ({})".format(get_loc_name(current_room), current_room) font "fonts/Lora-Bold.ttf" size 15 color ("#ff8c99" if _is_horror else "#f3c969") xmaximum 220 yalign 0.5 substitute False
 
                         hbox:
                             xalign 1.0
@@ -326,23 +349,23 @@ screen pinned_map_phone_widget():
                             spacing 5
 
                             if nav_target:
-                                textbutton "Hủy":
+                                textbutton _("Hủy"):
                                     style "hud_btn_danger"
                                     action SetVariable("nav_target", None)
-                                    padding (7, 2)
-                                    text_size 11
+                                    padding (8, 3)
+                                    text_size 14
 
-                            textbutton "Mở":
+                            textbutton _("Mở to"):
                                 style "hud_btn_pill"
                                 action [SetVariable("phone_open_app", "map"), Show("phone_screen")]
-                                padding (8, 2)
-                                text_size 11
+                                padding (9, 3)
+                                text_size 14
 
-                            textbutton "✕":
+                            textbutton _("Ẩn"):
                                 style "hud_btn_pill"
                                 action SetVariable("map_pinned", False)
-                                padding (7, 2)
-                                text_size 11
+                                padding (8, 3)
+                                text_size 14
                                 text_color "#fca5a5"
 
                     ## Bản đồ mini tương tác chọn trực tiếp phòng R để dẫn đường

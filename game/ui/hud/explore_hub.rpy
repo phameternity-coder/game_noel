@@ -11,40 +11,59 @@ screen room_explore_hub(loc_id, roam_target=None):
     $ _here_rooms = ldata.get("rooms", []) if is_place else []
     $ _show_bottom = (not is_place) or bool(_here_rooms) or (loc_id == "PGATE") or (roam_target is not None)
     $ _is_horror = (phase == "horror")
+    $ _hub_bg = ui_panel_bg(phase, persistent.reduce_motion)
     $ _nav = get_nav_guidance(loc_id, nav_target) if nav_target else None
 
     ## Khung trên bên phải: Di chuyển giữa các điểm P hoặc bước ra khỏi phòng R
     frame:
         style ("hud_panel_horror" if _is_horror else "hud_panel")
-        xpos 1554
-        ypos 136
-        xsize 344
-        ysize 360
+        background Frame(_hub_bg, Borders(28, 28, 28, 28))
+        xpos 1488
+        ypos 142
+        xsize 410
+        ysize 390
         padding (18, 14)
 
         vbox:
             spacing 7
             xfill True
+            yfill True
 
-            text "{} ({})".format(ldata["name"], loc_id) font "fonts/Lora-Bold.ttf" size 18 color ("#ff8c99" if _is_horror else "#f3c969") bold True substitute False
+            text "{} ({})".format(ldata["name"], loc_id) font FONT_DISPLAY_FALLBACK size 23 color ("#ff6b78" if _is_horror else "#f2c96b") substitute False
+
+            if _is_horror:
+                frame:
+                    style "hud_card_horror"
+                    padding (10, 5)
+                    xfill True
+                    text "{}: [{}][{}][{}][{}]  ·  {}: {}/8".format(__("Mã cổng"), gate_digits[0], gate_digits[1], gate_digits[2], gate_digits[3], __("Phụ"), count_electives_solved()) font FONT_MONO_BOLD size 13 color "#ffe49e" xalign 0.5 substitute False
 
             if is_place:
-                text "DI CHUYỂN (+1p, -1% Hunger)" font "fonts/Merriweather-Bold.ttf" size 12 kerning 1 color "#93c5fd" substitute False
+                hbox:
+                    xfill True
+                    text _("DI CHUYỂN (+1p, -1% Độ no)") font FONT_MONO_BOLD size 15 color "#a8b2bd" yalign 0.5
+                    if len(ldata["connections"]) > 4:
+                        text _("↓ Cuộn thêm") font FONT_MONO_BOLD size 14 color "#f2c96b" xalign 1.0 yalign 0.5
             else:
-                text "LỐI RA NGOÀI (0 phút)" font "fonts/Merriweather-Bold.ttf" size 12 kerning 1 color "#93c5fd" substitute False
+                hbox:
+                    xfill True
+                    text _("LỐI RA NGOÀI (0 phút)") font FONT_MONO_BOLD size 15 color "#a8b2bd" yalign 0.5
+                    if len(ldata.get("exits", [])) > 4:
+                        text _("↓ Cuộn thêm") font FONT_MONO_BOLD size 14 color "#f2c96b" xalign 1.0 yalign 0.5
 
-            add Solid("#94a3b828") xsize 308 ysize 1
+            add Solid("#f4efe624") xsize 374 ysize 1
 
             if is_place:
                 viewport:
                     scrollbars "vertical"
                     mousewheel True
+                    draggable True
                     vscrollbar_unscrollable "hide"
-                    vscrollbar_xsize 8
-                    ysize 262
+                    vscrollbar_xsize 12
+                    yfill True
                     xfill True
                     vbox:
-                        spacing 6
+                        spacing 8
                         xfill True
                         for nid in ldata["connections"]:
                             $ ndata = PLACES[nid]
@@ -56,163 +75,185 @@ screen room_explore_hub(loc_id, roam_target=None):
                                 style ("hud_btn_nav_target" if _is_nav_next else ("hud_btn_danger" if _has_curse_here else "hud_btn_pill"))
                                 substitute False
                                 action Return(("move_place", nid))
-                                padding (12, 8)
+                                padding (14, 11)
+                                yminimum 48
                                 xfill True
-                                text_size 15
+                                text_size 23
             else:
                 viewport:
                     scrollbars "vertical"
                     mousewheel True
+                    draggable True
                     vscrollbar_unscrollable "hide"
-                    vscrollbar_xsize 8
-                    ysize 262
+                    vscrollbar_xsize 12
+                    yfill True
                     xfill True
                     vbox:
-                        spacing 6
+                        spacing 8
                         xfill True
                         $ _exits = ldata.get("exits", [])
                         for eid in _exits:
                             $ edata = PLACES[eid]
                             $ _is_nav_exit = bool(_nav and _nav["next_exit"] == eid)
-                            $ _exit_prefix = "★ ← Ra: " if _is_nav_exit else "← Ra: "
+                            $ _exit_prefix = __("★ ← Ra: ") if _is_nav_exit else __("← Ra: ")
                             textbutton "{}{} ({})".format(_exit_prefix, edata["name"], eid):
                                 style ("hud_btn_nav_target" if _is_nav_exit else "hud_btn_pill")
                                 substitute False
                                 action Return(("exit_room", eid))
-                                padding (12, 8)
+                                padding (14, 11)
+                                yminimum 48
                                 xfill True
-                                text_size 15
+                                text_size 23
 
     ## Khung dưới bên phải: Vào phòng R / Hành động tại chỗ
     if _show_bottom:
         frame:
             style ("hud_panel_horror" if _is_horror else "hud_panel")
-            xpos 1554
-            ypos 510
-            xsize 344
-            ysize 360
+            background Frame(_hub_bg, Borders(28, 28, 28, 28))
+            xpos 1488
+            ypos 544
+            xsize 410
+            ysize 396
             padding (18, 14)
 
-            vbox:
-                spacing 7
+            fixed:
                 xfill True
+                yfill True
 
-                if is_place:
-                    text ("CÁC PHÒNG TẠI ĐÂY" if _here_rooms else "HÀNH ĐỘNG TẠI ĐÂY") font "fonts/Merriweather-Bold.ttf" size 13 kerning 1 color "#93c5fd" substitute False
-                else:
-                    text "TRONG PHÒNG" font "fonts/Merriweather-Bold.ttf" size 13 kerning 1 color "#93c5fd" substitute False
-
-                add Solid("#94a3b828") xsize 308 ysize 1
-
-                $ _bot_vp_h = 236 if roam_target is not None else 284
-                viewport:
-                    scrollbars "vertical"
-                    mousewheel True
-                    vscrollbar_unscrollable "hide"
-                    vscrollbar_xsize 8
-                    ysize _bot_vp_h
+                vbox:
+                    spacing 7
                     xfill True
 
-                    vbox:
-                        spacing 6
+                    if is_place:
+                        text (__("CÁC PHÒNG TẠI ĐÂY") if _here_rooms else __("HÀNH ĐỘNG TẠI ĐÂY")) font FONT_MONO_BOLD size 15 kerning 1 color "#a8b2bd" substitute False
+                    else:
+                        text _("TRONG PHÒNG") font FONT_MONO_BOLD size 15 kerning 1 color "#a8b2bd"
+
+                    add Solid("#f4efe624") xsize 374 ysize 1
+
+                    viewport:
+                        scrollbars "vertical"
+                        mousewheel True
+                        draggable True
+                        vscrollbar_unscrollable "hide"
+                        vscrollbar_xsize 12
+                        ysize (256 if roam_target is not None else 320)
                         xfill True
 
-                        if is_place:
-                            if loc_id == "PGATE":
-                                $ _is_nav_gate = bool(_nav and _nav["highlight_room"] == "PGATE")
-                                textbutton ("★ Kiểm tra Cổng Chính" if _is_nav_gate else "Kiểm tra Cổng Chính"):
-                                    style ("hud_btn_nav_target" if _is_nav_gate else ("hud_btn_success" if (phase == "horror" and gate_unlocked) else "hud_btn_pill"))
-                                    substitute False
-                                    action Return(("gate", None))
-                                    padding (12, 8)
-                                    xfill True
-                                    text_size 15
+                        vbox:
+                            spacing 8
+                            xfill True
 
-                            for rid in _here_rooms:
-                                $ rmeta = ROOMS[rid]
-                                $ rst = get_room_access_state(rid)
-                                $ rsubj = ROOM_TO_SUBJECT.get(rid)
-                                $ _is_nav_room = bool(_nav and _nav["highlight_room"] == rid)
-                                $ _r_prefix = "★ " if _is_nav_room else ""
-                                if rst == "curse":
-                                    textbutton "{}Giải Lời Nguyền ({}): {}".format(_r_prefix, rid, SUBJECT_META[rsubj]["name"]):
-                                        style ("hud_btn_nav_target" if _is_nav_room else "hud_btn_danger")
+                            if is_place:
+                                if loc_id == "PGATE":
+                                    $ _is_nav_gate = bool(_nav and _nav["highlight_room"] == "PGATE")
+                                    textbutton (__("★ Kiểm tra Cổng Chính") if _is_nav_gate else __("Kiểm tra Cổng Chính")):
+                                        style ("hud_btn_nav_target" if _is_nav_gate else ("hud_btn_success" if (phase == "horror" and gate_unlocked) else "hud_btn_pill"))
                                         substitute False
-                                        action Return(("curse", (rsubj, rid)))
-                                        padding (12, 8)
+                                        action Return(("gate", None))
+                                        padding (14, 11)
+                                        yminimum 48
                                         xfill True
-                                        text_size 15
-                                elif rst in ("unlocked", "door_only"):
-                                    $ _door_tag = " [Xem cửa]" if rst == "door_only" else ""
-                                    textbutton "{}Vào {}: {}{}".format(_r_prefix, rid, rmeta["name"], _door_tag):
-                                        style ("hud_btn_nav_target" if _is_nav_room else "hud_btn_pill")
-                                        substitute False
-                                        action Return(("enter_room", rid))
-                                        padding (12, 8)
-                                        xfill True
-                                        text_size 15
-                                        text_color ("#7dd3fc" if _is_nav_room else "#dcfce7")
-                                elif rst == "locked_no_interior":
-                                    textbutton "{}{}: {} [Cửa đóng]".format(_r_prefix, rid, rmeta["name"]):
-                                        style ("hud_btn_nav_target" if _is_nav_room else "hud_btn_pill")
-                                        substitute False
-                                        action Return(("no_interior_msg", rid))
-                                        padding (12, 8)
-                                        xfill True
-                                        text_size 15
-                                        text_color ("#7dd3fc" if _is_nav_room else "#94a3b8")
-                                        text_hover_color "#cbd5e1"
-                                else:
-                                    textbutton "{}{}: {} [Khóa]".format(_r_prefix, rid, rmeta["name"]):
-                                        style ("hud_btn_nav_target" if _is_nav_room else "hud_btn_pill")
-                                        substitute False
-                                        action Return(("locked_msg", rid))
-                                        padding (12, 8)
-                                        xfill True
-                                        text_size 15
-                                        text_color ("#7dd3fc" if _is_nav_room else "#64748b")
-                                        text_hover_color "#94a3b8"
-                        else:
-                            if loc_id == "R57":
-                                textbutton "Đổi góc nhìn ({})".format("Góc 1" if stem_view == "R57_1" else "Góc 2 — Cây thông"):
-                                    style "hud_btn_pill"
-                                    substitute False
-                                    action Return(("toggle_stem", None))
-                                    padding (12, 8)
-                                    xfill True
-                                    text_size 15
+                                        text_size 23
 
-                            if loc_id == "R54":
-                                textbutton "Kiểm tra Cổng Phụ":
-                                    style "hud_btn_pill"
-                                    action Return(("loot", loc_id))
-                                    padding (12, 8)
-                                    xfill True
-                                    text_size 15
-                            elif loc_id in LOOTABLE_ROOMS and loc_id not in looted_spots:
-                                textbutton "Lục tìm vật phẩm (+5 phút)":
-                                    style "hud_btn_pill"
-                                    action Return(("loot", loc_id))
-                                    padding (12, 8)
-                                    xfill True
-                                    text_size 15
-                            elif loc_id in looted_spots:
-                                frame:
-                                    style "hud_card_active"
-                                    padding (12, 10)
-                                    xfill True
-                                    text "Bạn đã kiểm tra kỹ phòng này rồi." size 14 color "#7ad3a4" xalign 0.5 text_align 0.5 substitute False
+                                for rid in _here_rooms:
+                                    $ rmeta = ROOMS[rid]
+                                    $ rst = get_room_access_state(rid)
+                                    $ rsubj = ROOM_TO_SUBJECT.get(rid)
+                                    $ _is_nav_room = bool(_nav and _nav["highlight_room"] == rid)
+                                    $ _r_prefix = "★ " if _is_nav_room else ""
+                                    if rst == "curse":
+                                        $ _is_mand_c = rsubj in MANDATORY_SUBJECTS
+                                        $ _c_lbl = "★ {} ({}): {}".format(__("Môn chính"), rid, __(SUBJECT_META[rsubj]["name"])) if _is_mand_c else "{} ({}): {}".format(__("Giải Lời Nguyền"), rid, __(SUBJECT_META[rsubj]["name"]))
+                                        textbutton _c_lbl:
+                                            style ("hud_btn_nav_target" if _is_nav_room else "hud_btn_danger")
+                                            substitute False
+                                            action Return(("curse", (rsubj, rid)))
+                                            padding (14, 11)
+                                            yminimum 48
+                                            xfill True
+                                            text_size 23
+                                            if _is_mand_c and not _is_nav_room:
+                                                text_color "#ffe49e"
+                                    elif rst in ("unlocked", "door_only"):
+                                        $ _door_tag = __(" [Xem cửa]") if rst == "door_only" else ""
+                                        textbutton "{}{} {}: {}{}".format(_r_prefix, __("Vào"), rid, rmeta["name"], _door_tag):
+                                            style ("hud_btn_nav_target" if _is_nav_room else "hud_btn_pill")
+                                            substitute False
+                                            action Return(("enter_room", rid))
+                                            padding (14, 11)
+                                            yminimum 48
+                                            xfill True
+                                            text_size 23
+                                            text_color ("#7dd3fc" if _is_nav_room else "#dcfce7")
+                                    elif rst == "locked_no_interior":
+                                        textbutton "{}{}: {} [{}]".format(_r_prefix, rid, rmeta["name"], __("Cửa đóng")):
+                                            style ("hud_btn_nav_target" if _is_nav_room else "hud_btn_pill")
+                                            substitute False
+                                            action Return(("no_interior_msg", rid))
+                                            padding (14, 11)
+                                            yminimum 48
+                                            xfill True
+                                            text_size 23
+                                            text_color ("#7dd3fc" if _is_nav_room else "#94a3b8")
+                                            text_hover_color "#cbd5e1"
+                                    else:
+                                        textbutton "{}{}: {} [{}]".format(_r_prefix, rid, rmeta["name"], __("Khóa")):
+                                            style ("hud_btn_nav_target" if _is_nav_room else "hud_btn_pill")
+                                            substitute False
+                                            action Return(("locked_msg", rid))
+                                            padding (14, 11)
+                                            yminimum 48
+                                            xfill True
+                                            text_size 23
+                                            text_color ("#7dd3fc" if _is_nav_room else "#64748b")
+                                            text_hover_color "#94a3b8"
                             else:
-                                frame:
-                                    style "hud_card_locked"
-                                    padding (12, 10)
-                                    xfill True
-                                    text "Trong phòng chỉ có bàn ghế trống, không có gì đặc biệt." size 14 color "#9aa6b5" xalign 0.5 text_align 0.5 substitute False
+                                if loc_id == "R57":
+                                    textbutton "{} ({})".format(__("Đổi góc nhìn"), __("Góc 1") if stem_view == "R57_1" else __("Góc 2 - Cây thông")):
+                                        style "hud_btn_pill"
+                                        substitute False
+                                        action Return(("toggle_stem", None))
+                                        padding (14, 11)
+                                        yminimum 48
+                                        xfill True
+                                        text_size 23
+
+                                if loc_id == "R54":
+                                    textbutton _("Kiểm tra Cổng Phụ"):
+                                        style "hud_btn_pill"
+                                        action Return(("loot", loc_id))
+                                        padding (14, 11)
+                                        yminimum 48
+                                        xfill True
+                                        text_size 23
+                                elif loc_id in LOOTABLE_ROOMS and loc_id not in looted_spots:
+                                    textbutton _("Lục tìm vật phẩm (+5 phút)"):
+                                        style "hud_btn_pill"
+                                        action Return(("loot", loc_id))
+                                        padding (14, 11)
+                                        yminimum 48
+                                        xfill True
+                                        text_size 23
+                                elif loc_id in looted_spots:
+                                    frame:
+                                        style "hud_card_active"
+                                        padding (14, 12)
+                                        xfill True
+                                        text _("Bạn đã kiểm tra kỹ phòng này rồi.") font FONT_HAND_FALLBACK size 21 color "#86efac" xalign 0.5 text_align 0.5
+                                else:
+                                    frame:
+                                        style "hud_card_locked"
+                                        padding (14, 12)
+                                        xfill True
+                                        text _("Trong phòng chỉ có bàn ghế trống, không có gì đặc biệt.") font FONT_HAND_FALLBACK size 21 color "#a8b2bd" xalign 0.5 text_align 0.5
 
                 if roam_target is not None:
-                    textbutton "Về Phòng STEM":
+                    textbutton _("Về Phòng STEM"):
                         style "hud_btn_success"
                         action Return(("end_roam", None))
                         xfill True
-                        padding (12, 8)
-                        text_size 16
+                        yalign 1.0
+                        padding (14, 11)
+                        yminimum 48
+                        text_size 24

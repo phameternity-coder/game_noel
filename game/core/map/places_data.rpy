@@ -28,7 +28,7 @@ init -2 python:
             "rooms": ["R01", "R02", "R03", "R04", "R05", "R06"],
             "pos": (0.7767, 0.5896),
             "ghost_rate": 0.15,
-            "note": "Dọc hành lang tầng 1 Dãy A trước dãy phòng 1 – 6.",
+            "note": "Dọc hành lang tầng 1 Dãy A trước dãy phòng 1 - 6.",
         },
         "PA3": {
             "name": "Chân cầu thang đầu Dãy A",
@@ -58,13 +58,13 @@ init -2 python:
             "note": "Đầu hành lang lầu Dãy A ngay cửa Phòng Vi Tính.",
         },
         "PA6": {
-            "name": "Hành lang tầng 2 Dãy A (P.07–P.12)",
+            "name": "Hành lang tầng 2 Dãy A (P.07-P.12)",
             "zone": "Cổng & Dãy A",
             "connections": ["PA5", "PA7"],
             "rooms": ["R07", "R08", "R09", "R10", "R11", "R12"],
             "pos": (0.8444, 0.6415),
             "ghost_rate": 0.15,
-            "note": "Hành lang tầng 2 Dãy A trước các phòng 7 – 12.",
+            "note": "Hành lang tầng 2 Dãy A trước các phòng 7 - 12.",
         },
         "PA7": {
             "name": "Trên cầu thang cuối Dãy A",
@@ -194,7 +194,7 @@ init -2 python:
             "rooms": ["R20", "R19", "R18", "R17"],
             "pos": (0.3173, 0.2112),
             "ghost_rate": 0.15,
-            "note": "Góc trên Dãy C, trước dãy phòng 17 – 20.",
+            "note": "Góc trên Dãy C, trước dãy phòng 17 - 20.",
         },
         "PC5": {
             "name": "Giữa tầng 2 Dãy C",
@@ -369,7 +369,7 @@ init -2 python:
             "rooms": [],
             "pos": (0.5603, 0.1080),
             "ghost_rate": 0.15,
-            "note": "Chân cầu thang khu Phòng Thí Nghiệm — STEM.",
+            "note": "Chân cầu thang khu Phòng Thí Nghiệm - STEM.",
         },
         "PT11": {
             "name": "Trước Phòng Thí Nghiệm Hóa",

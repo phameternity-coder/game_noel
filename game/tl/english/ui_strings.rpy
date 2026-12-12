@@ -1,15 +1,19 @@
-## Bản dịch Tiếng Anh cho toàn bộ giao diện (chuyển đổi tức thì qua Language("english") / Language(None))
+## English UI/UX Translations - Menus, Settings, Dialogue & Help (Part 1/3)
 
 translate english strings:
 
+    ## Main Menu & Navigation
     old "Cây thông, kỳ thi và Giáng sinh"
     new "Christmas Tree, Exams & Christmas"
+
+    old "Dự án Visual Novel Kinh dị / Sinh tồn - EPIC 2.0 x AIoT.\n\nCây thông, kỳ thi và Giáng sinh (Demo Core)."
+    new "A Survival Horror & Exam Visual Novel by EPIC 2.0 x AIoT.\n\nChristmas Tree, Exams & Christmas (Core Demo)."
 
     old "Bắt đầu chơi"
     new "Start Game"
 
     old "Lịch sử thoại"
-    new "History"
+    new "Dialogue Log"
 
     old "Lưu game"
     new "Save"
@@ -18,13 +22,13 @@ translate english strings:
     new "Load"
 
     old "Cài đặt"
-    new "Preferences"
+    new "Settings"
 
     old "Thành tựu"
     new "Achievements"
 
     old "Kết thúc Replay"
-    new "End Replay"
+    new "Stop Replay"
 
     old "Về Menu chính"
     new "Main Menu"
@@ -36,7 +40,7 @@ translate english strings:
     new "Help"
 
     old "Thoát game"
-    new "Quit"
+    new "Quit Game"
 
     old "Thoát"
     new "Quit"
@@ -45,13 +49,17 @@ translate english strings:
     new "QUOC HOC QUY NHON HIGH SCHOOL  •  25.12.2026"
 
     old "Quay lại"
-    new "Return"
+    new "Back"
 
+    old "Menu"
+    new "Menu"
+
+    ## Dialogue & Quick Menu
     old "Lùi"
     new "Back"
 
     old "Lịch sử"
-    new "History"
+    new "Log"
 
     old "Tua"
     new "Skip"
@@ -68,23 +76,42 @@ translate english strings:
     old "Tải nhanh"
     new "Q.Load"
 
+    old "Đang tua"
+    new "Skipping"
+
+    old "Click chuột để tiếp  (hoặc Enter / Z  ·  X: Hiện ngay)"
+    new "Click to continue  (or Enter / Z  ·  X: Show all)"
+
+    old "(Click hoặc bấm Space / Z để tiếp tục)"
+    new "(Click or press Space / Z to continue)"
+
+    old "Bạn"
+    new "You"
+
+    ## Game Menu, About, Save & Confirm
     old "Phiên bản [config.version!t]"
     new "Version [config.version!t]"
 
-    old "Phiên bản [config.version!t]\n"
-    new "Version [config.version!t]\n"
-
     old "Phát triển bằng {a=https://www.renpy.org/}Ren'Py{/a} [renpy.version_only].\n\n[renpy.license!t]"
-    new "Made with {a=https://www.renpy.org/}Ren'Py{/a} [renpy.version_only].\n\n[renpy.license!t]"
+    new "Built with {a=https://www.renpy.org/}Ren'Py{/a} [renpy.version_only].\n\n[renpy.license!t]"
+
+    old "Ghi chú lề vở: Z/X lật trang · C sổ thoại · Ngôi sao sạch bụi phản chiếu sự thật."
+    new "Margin note: Z/X next page · C dialogue log · A clean star reflects the truth."
+
+    old "25/12 - Đừng ngủ gật trong lớp nữa."
+    new "25/12 - Stop nodding off in class."
+
+    old "Cổng trường vẫn đang khóa."
+    new "The school gate is still locked."
 
     old "Trang {}"
     new "Page {}"
 
     old "Lưu tự động"
-    new "Automatic saves"
+    new "Auto Saves"
 
     old "Ô trống"
-    new "Empty slot"
+    new "Empty Slot"
 
     old "Đồng bộ lên"
     new "Upload Sync"
@@ -92,6 +119,28 @@ translate english strings:
     old "Đồng bộ về"
     new "Download Sync"
 
+    old "{#auto_page}A"
+    new "{#auto_page}A"
+
+    old "{#quick_page}Q"
+    new "{#quick_page}Q"
+
+    old "{#file_time}%d/%m/%Y, %H:%M"
+    new "{#file_time}%d/%m/%Y, %H:%M"
+
+    old "<"
+    new "<"
+
+    old ">"
+    new ">"
+
+    old "Có"
+    new "Yes"
+
+    old "Không"
+    new "No"
+
+    ## Settings (Preferences)
     old "Hiển thị"
     new "Display"
 
@@ -101,92 +150,126 @@ translate english strings:
     old "Toàn màn hình"
     new "Fullscreen"
 
+    old "Ngôn ngữ / Language"
+    new "Language"
+
+    old "Cỡ cửa sổ:"
+    new "Window Size:"
+
+    old "Vừa màn hình"
+    new "Fit Screen"
+
+    old "Tỷ lệ cửa sổ đang khác 16:9 - bấm 'Vừa màn hình' để vừa khung đẹp nhất."
+    new "Window aspect differs from 16:9 - click 'Fit Screen' for the best view."
+
+    old "Bấm chọn khung màn hình hoặc đổi ngôn ngữ bất cứ lúc nào."
+    new "Pick your display mode or switch language anytime."
+
     old "Tua nhanh"
-    new "Skip"
+    new "Skipping"
 
     old "Chữ chưa đọc"
-    new "Unseen Text"
+    new "Unread Text"
 
     old "Sau lựa chọn"
     new "After Choices"
 
     old "Hiệu ứng chuyển cảnh"
-    new "Transitions"
+    new "Scene Transitions"
 
     old "Hiệu ứng & Trải nghiệm"
-    new "Effects & Accessibility"
+    new "Effects & Comfort"
 
     old "Giảm hiệu ứng nhấp nháy"
-    new "Reduce Motion / Flashing"
+    new "Reduce Shaking & Flashes"
 
-    old "Ngôn ngữ / Language"
-    new "Language"
+    old "Bật mục này nếu bạn thấy chữ rung hoặc chớp sáng khó đọc."
+    new "Turn this on if shaking text or flashing horror effects feel hard to read."
 
     old "Tốc độ chữ"
     new "Text Speed"
 
+    old "Hiện ngay"
+    new "Instant"
+
+    old "chữ/s"
+    new "cps"
+
+    old "Chậm"
+    new "Slow"
+
+    old "Nhanh (hết cỡ = hiện ngay)"
+    new "Fast (max = instant)"
+
     old "Thời gian tự chuyển"
-    new "Auto-Forward Time"
+    new "Auto-Advance Delay"
+
+    old "Chờ ít (nhanh)"
+    new "Shorter wait"
+
+    old "Chờ lâu (chậm)"
+    new "Longer wait"
 
     old "Âm lượng nhạc nền"
     new "Music Volume"
 
     old "Âm lượng hiệu ứng"
-    new "Sound Volume"
+    new "Sound Effects"
 
     old "Âm lượng giọng nói"
     new "Voice Volume"
 
-    old "Thử"
+    old "Thử âm"
     new "Test"
 
     old "Tắt toàn bộ âm"
     new "Mute All"
 
     old "Chưa có lịch sử hội thoại nào."
-    new "The dialogue history is empty."
+    new "No dialogue history yet."
 
-    old "Bàn phím"
-    new "Keyboard"
+    ## Help Guide
+    old "Cơ bản"
+    new "Basics"
 
     old "Chuột"
     new "Mouse"
 
+    old "Bàn phím"
+    new "Keyboard"
+
     old "Tay cầm"
-    new "Gamepad"
+    new "Controller"
 
-    old "Chuyển sang lời thoại tiếp theo hoặc bấm nút."
-    new "Advances dialogue and activates the interface."
+    old "Đọc & Chọn"
+    new "Read & Pick"
 
-    old "Chuyển lời thoại mà không chọn đáp án."
-    new "Advances dialogue without selecting choices."
+    old "Chỉ cần bấm Chuột trái vào hộp thoại để đọc tiếp, hoặc bấm thẳng vào lựa chọn muốn đi."
+    new "Left-click the dialogue box to keep reading, or click straight on any choice."
 
-    old "Di chuyển qua các nút trên giao diện."
-    new "Navigate the interface."
+    old "Thanh công cụ"
+    new "Quick Bar"
 
-    old "Mở menu trò chơi."
-    new "Accesses the game menu."
+    old "Dưới đáy hộp thoại có các nút bấm nhanh (Lùi, Lịch sử, Lưu, Cài đặt). Nhấn Esc hoặc Chuột phải để mở Menu."
+    new "Quick buttons sit under the box (Back, Log, Save, Settings). Press Esc or Right-click for the menu."
 
-    old "Giữ để tua nhanh lời thoại."
-    new "Skips dialogue while held down."
+    old "Chỉ số Sinh tồn"
+    new "Survival Stats"
 
-    old "Bật / tắt chế độ tua nhanh."
-    new "Toggles dialogue skipping."
+    old "Góc trên trái: giữ Căng thẳng (Stress) dưới 100% và Độ no (Hunger) trên 0%. Căng thẳng quá hãy bấm Hít thở ở góc phải."
+    new "Top-left: keep Stress under 100% and Hunger above 0%. Feeling tense? Click Breathe at the top-right."
 
-    old "Quay lại lời thoại trước đó."
-    new "Rolls back to earlier dialogue."
+    old "Bản đồ & Dẫn đường"
+    new "Map & Waypoints"
 
-    old "Đi tiếp tới lời thoại sau."
-    new "Rolls forward to later dialogue."
+    old "Mở Điện thoại (góc phải) → Bản đồ, bấm vào chấm tên phòng để bật mũi tên ★ chỉ đường từng bước trên bảng Di chuyển."
+    new "Open Phone (top-right) -> Map, then click any room dot to turn on ★ step-by-step arrows in the Move panel."
 
-    old "Ẩn / hiện giao diện."
-    new "Hides the user interface."
+    old "Lưu & Tải lại"
+    new "Save & Reload"
 
-    old "Chụp ảnh màn hình."
-    new "Takes a screenshot."
-
-    old "Mở menu trợ năng."
-    new "Opens the accessibility menu."
+    old "Bạn có thể bấm Lưu bất kỳ lúc nào trước khi vào phòng nguy hiểm để chơi lại dễ dàng nếu chọn nhầm."
+    new "Save anytime before entering risky rooms so you can reload right away if things go wrong."
 
     old "Chuột trái"
     new "Left Click"
@@ -198,19 +281,91 @@ translate english strings:
     new "Right Click"
 
     old "Cuộn lên"
-    new "Mouse Wheel Up"
+    new "Scroll Up"
 
     old "Cuộn xuống"
-    new "Mouse Wheel Down"
+    new "Scroll Down"
 
-    old "Có"
-    new "Yes"
+    old "Chuyển sang lời thoại tiếp theo hoặc bấm nút."
+    new "Show the next line or click a button."
 
-    old "Không"
-    new "No"
+    old "Chuyển lời thoại mà không chọn đáp án."
+    new "Move forward without picking an option."
 
-    old "Đang tua"
-    new "Skipping"
+    old "Di chuyển qua các nút trên giao diện."
+    new "Move between buttons."
 
-    old "[Z] Tiếp  ·  [X] Hiện ngay"
-    new "[Z] Next  ·  [X] Instant"
+    old "Mở menu trò chơi."
+    new "Open the game menu."
+
+    old "Giữ để tua nhanh lời thoại."
+    new "Hold to fast-forward text."
+
+    old "Bật / tắt chế độ tua nhanh."
+    new "Turn fast-forward on or off."
+
+    old "Quay lại lời thoại trước đó."
+    new "Go back to the previous line."
+
+    old "Đi tiếp tới lời thoại sau."
+    new "Step forward to the next line."
+
+    old "Ẩn / hiện giao diện."
+    new "Hide or show the HUD."
+
+    old "Chụp ảnh màn hình."
+    new "Take a screenshot."
+
+    old "Bật / tắt {a=https://www.renpy.org/l/voicing}đọc hỗ trợ{/a}."
+    new "Turn {a=https://www.renpy.org/l/voicing}self-voicing{/a} on or off."
+
+    old "Mở menu trợ năng."
+    new "Open accessibility options."
+
+    old "Enter / Z / X"
+    new "Enter / Z / X"
+
+    old "Space"
+    new "Space"
+
+    old "Phím mũi tên"
+    new "Arrow Keys"
+
+    old "Escape"
+    new "Escape"
+
+    old "Ctrl"
+    new "Ctrl"
+
+    old "Tab"
+    new "Tab"
+
+    old "Page Up / Lăn lên"
+    new "Page Up / Scroll Up"
+
+    old "Page Down / Lăn xuống"
+    new "Page Down / Scroll Down"
+
+    old "Nút cò phải / A / Nút dưới"
+    new "Right Trigger / A / Bottom"
+
+    old "Đọc lời thoại tiếp theo hoặc chọn nút."
+    new "Advance dialogue or press a button."
+
+    old "Nút cò trái / Nút vai trái"
+    new "Left Trigger / Left Bumper"
+
+    old "Nút vai phải"
+    new "Right Bumper"
+
+    old "Phím điều hướng / Cần gạt"
+    new "D-Pad / Sticks"
+
+    old "Start / B / Nút phải"
+    new "Start / B / Right"
+
+    old "Y / Nút trên"
+    new "Y / Top"
+
+    old "Hiệu chỉnh tay cầm"
+    new "Calibrate Controller"

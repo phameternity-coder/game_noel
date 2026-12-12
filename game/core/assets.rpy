@@ -21,10 +21,10 @@ init -2 python:
 
     def make_bg_placeholder(room_id, room_name, cur_phase, note="", fb_id=None):
         palettes = {
-            "morning": ("#2b3d4f", "#e9c46a", "PHA BUỔI SÁNG — ÁNH SÁNG LỚP HỌC"),
-            "afternoon": ("#4a2c18", "#f4a261", "PHA CHIỀU TỐI (17h-18h30) — HOÀNG HÔN ẤM"),
-            "night": ("#0d1b2a", "#4ea8de", "PHA BUỔI TỐI (18h30-00h) — LẠNH LẼO"),
-            "horror": ("#1a090d", "#c1121f", "PHA NỬA ĐÊM (00h-6h45) — ÁM ĐỎ/LAM"),
+            "morning": ("#2b3d4f", "#e9c46a", "PHA BUỔI SÁNG - ÁNH SÁNG LỚP HỌC"),
+            "afternoon": ("#4a2c18", "#f4a261", "PHA CHIỀU TỐI (17h-18h30) - HOÀNG HÔN ẤM"),
+            "night": ("#0d1b2a", "#4ea8de", "PHA BUỔI TỐI (18h30-00h) - LẠNH LẼO"),
+            "horror": ("#1a090d", "#c1121f", "PHA NỬA ĐÊM (00h-6h45) - ÁM ĐỎ/LAM"),
         }
         bg_hex, accent_hex, phase_title = palettes.get(cur_phase, palettes["afternoon"])
         target_folder = "morning" if cur_phase == "morning" else cur_phase
@@ -39,7 +39,7 @@ init -2 python:
             Frame(
                 VBox(
                     Text(phase_title, size=24, color=accent_hex, bold=True, substitute=False),
-                    Text("{} — {}".format(room_id, room_name), size=44, color="#f8fafc", bold=True, substitute=False),
+                    Text("{} - {}".format(room_id, room_name), size=44, color="#f8fafc", bold=True, substitute=False),
                     Text("Chưa có ảnh chụp trường Quốc Học. Bỏ ảnh vào: {}".format(hint_path), size=24, color="#cbd5e1", substitute=False),
                     Text("Ghi chú góc chụp: {}".format(note if note else "Giữ cao độ 1m50-1m60, chừa 1/3 đáy cho hộp thoại."), size=22, color="#94a3b8", substitute=False),
                     spacing=10,

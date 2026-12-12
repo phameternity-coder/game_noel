@@ -1,5 +1,5 @@
 ## ============================================================================
-## ỨNG DỤNG FLAPPY BIRD — Minigame hoàn chỉnh trong điện thoại
+## ỨNG DỤNG FLAPPY BIRD - Minigame hoàn chỉnh trong điện thoại
 ## ============================================================================
 
 init python:
@@ -365,7 +365,7 @@ init python:
             mx, my = cx + 24, cy + 34
             self._blit_rect(r, "#c4bc78", mx, my, 76, 76)
             self._blit_rect(r, "#e8e2a8", mx + 3, my + 3, 70, 70)
-            self._blit_text(r, "HUY HIỆU", mx + 38, my + 8, size=11, color="#78350f", font="fonts/Merriweather-Bold.ttf", shadow=None)
+            self._blit_text(r, "HUY HIỆU", mx + 38, my + 8, size=11, color="#78350f", font=FONT_MONO_BOLD, shadow=None)
             if self.score >= 30:
                 medal_col, medal_txt = "#facc15", "VÀNG"
             elif self.score >= 20:
@@ -373,30 +373,30 @@ init python:
             elif self.score >= 10:
                 medal_col, medal_txt = "#d97706", "ĐỒNG"
             else:
-                medal_col, medal_txt = "#94a3b8", "—"
+                medal_col, medal_txt = "#94a3b8", "-"
             self._blit_rect(r, "#543847", mx + 20, my + 28, 36, 36)
             self._blit_rect(r, medal_col, mx + 22, my + 30, 32, 32)
-            self._blit_text(r, medal_txt, mx + 38, my + 39, size=10, color="#1c1917", font="fonts/Merriweather-Bold.ttf", shadow=None)
+            self._blit_text(r, medal_txt, mx + 38, my + 39, size=10, color="#1c1917", font=FONT_MONO_BOLD, shadow=None)
 
             # Điểm & Kỷ lục bên phải
             rx = cx + 216
-            self._blit_text(r, "ĐIỂM", rx, cy + 24, size=13, color="#b45309", font="fonts/Merriweather-Bold.ttf", shadow=None)
+            self._blit_text(r, "ĐIỂM", rx, cy + 24, size=13, color="#b45309", font=FONT_MONO_BOLD, shadow=None)
             self._blit_text(r, str(self.score), rx, cy + 42, size=24, color="#ffffff", shadow="#543847")
 
             best_val = int(store.persistent.flappy_high_score)
-            self._blit_text(r, "KỶ LỤC", rx, cy + 78, size=13, color="#b45309", font="fonts/Merriweather-Bold.ttf", shadow=None)
+            self._blit_text(r, "KỶ LỤC", rx, cy + 78, size=13, color="#b45309", font=FONT_MONO_BOLD, shadow=None)
             self._blit_text(r, str(best_val), rx, cy + 96, size=24, color="#ffffff", shadow="#543847")
 
             if self.is_new_best:
                 self._blit_rect(r, "#dc2626", rx + 38, cy + 77, 42, 18)
-                self._blit_text(r, "MỚI!", rx + 59, cy + 79, size=11, color="#ffffff", font="fonts/Merriweather-Bold.ttf", shadow=None)
+                self._blit_text(r, "MỚI!", rx + 59, cy + 79, size=11, color="#ffffff", font=FONT_MONO_BOLD, shadow=None)
 
             # Nút chơi lại gọn gàng, không giãn chữ
             bx, by, bw, bh = cx + 24, cy + 150, cw - 48, 46
             self._blit_rect(r, "#543847", bx, by, bw, bh)
             self._blit_rect(r, "#0284c7", bx + 2, by + 2, bw - 4, bh - 4)
             self._blit_rect(r, "#38bdf8", bx + 2, by + 2, bw - 4, 3)
-            self._blit_text(r, "↻  Chạm hoặc SPACE để chơi lại", self.WIDTH // 2, by + 13, size=15, color="#ffffff", font="fonts/Merriweather-Bold.ttf", shadow="#0c4a6e")
+            self._blit_text(r, "↻  Chạm hoặc SPACE để chơi lại", self.WIDTH // 2, by + 13, size=15, color="#ffffff", font=FONT_MONO_BOLD, shadow="#0c4a6e")
 
         def render(self, width, height, st, at):
             dt = 0.0 if self.last_st is None else max(0.0, min(0.05, st - self.last_st))
@@ -414,12 +414,12 @@ init python:
 
             if self.state == "idle":
                 self._blit_text(r, "FLAPPY BIRD", self.WIDTH // 2, 108, size=32, color="#fef08a", shadow="#1c1917")
-                self._blit_text(r, "Sẵn sàng bay!", self.WIDTH // 2, 152, size=18, color="#ffffff", font="fonts/Merriweather-Bold.ttf", shadow="#0369a1")
+                self._blit_text(r, "Sẵn sàng bay!", self.WIDTH // 2, 152, size=18, color="#ffffff", font=FONT_MONO_BOLD, shadow="#0369a1")
 
                 hx, hy, hw, hh = 56, 336, self.WIDTH - 112, 44
                 self._blit_rect(r, "#1c1917cc", hx, hy, hw, hh)
                 self._blit_rect(r, "#facc15", hx, hy, hw, 2)
-                self._blit_text(r, "Chạm màn hình hoặc SPACE để bay", self.WIDTH // 2, hy + 13, size=14, color="#f8fafc", font="fonts/Merriweather-Bold.ttf", shadow=None)
+                self._blit_text(r, "Chạm màn hình hoặc SPACE để bay", self.WIDTH // 2, hy + 13, size=14, color="#f8fafc", font=FONT_MONO_BOLD, shadow=None)
 
             elif self.state == "dead":
                 self._draw_game_over_card(r)
@@ -457,7 +457,7 @@ screen phone_app_flappy():
             xfill True
             ysize 38
             text "FLAPPY BIRD" font "fonts/Lora-Bold.ttf" size 21 color ("#ff8c99" if phase == "horror" else "#f3c969") bold True yalign 0.5 substitute False
-            text "Kỷ lục: [persistent.flappy_high_score]" font "fonts/Merriweather-Bold.ttf" size 14 color "#ffe5a3" xalign 1.0 yalign 0.5
+            text "Kỷ lục: [persistent.flappy_high_score]" font FONT_MONO_BOLD size 14 color "#ffe5a3" xalign 1.0 yalign 0.5
 
         frame:
             background Solid("#0f172a")

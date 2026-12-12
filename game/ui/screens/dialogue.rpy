@@ -1,58 +1,79 @@
-## Dialogue, Input, Choice & Quick Menu screens
+## Dialogue, Input, Choice & Quick Menu screens (OMORI Black Box + Borderless Quick Menu)
 init offset = -1
 
-################################################################################
-## In-game screens
-################################################################################
-
-
 ## Say screen ##################################################################
-##
-## The say screen is used to display dialogue to the player. It takes two
-## parameters, who and what, which are the name of the speaking character and
-## the text to be displayed, respectively. (The who parameter can be None if no
-## name is given.)
+
+init -1 python:
+    def _is_folded_dialogue(who_val, cur_phase, cur_star, cur_mins, hidden_items):
+        if who_val in ("Hệ Thống", "System"):
+            return True
+        if who_val is None and (cur_phase in ("night", "horror") or cur_star or cur_mins >= 810 or len(hidden_items) > 0):
+            return True
+        return False
+
+    def _is_pivotal_choice(caption_txt, cur_phase):
+        low = str(caption_txt).lower()
+        keys = ("ngôi sao", "từ từ", "trốn thoát", "nín thở", "chạy thục mạng", "kiểm tra", "lục tìm")
+        if any(k in low for k in keys):
+            return True
+        return cur_phase == "horror"
+
 
 screen say(who, what):
 
     $ _is_horror = (phase == "horror")
+    $ _use_fold = _is_folded_dialogue(who, phase, cleaned_star, game_minutes, found_hidden_items)
+    $ _spk = atmo_speaker_style(who, phase, stress)
+    $ _fx = atmo_textbox_fx(phase, stress, hunger, who, what, game_minutes, persistent.reduce_motion, epilogue_calm_text)
+    $ _narr_col = "#f0eadc" if phase in ("morning", "afternoon") else ("#dce3ee" if phase == "night" else "#f3d7da")
 
-    window:
+    window at (ui_horror_tremble if _fx["tremble"] else ui_no_motion):
         id "window"
-        background Frame("gui/custom/textbox_horror.png" if _is_horror else "gui/custom/textbox_normal.png", Borders(28, 28, 28, 28))
+        background (ui_textbox_folded_bg(phase, stress, persistent.reduce_motion) if _use_fold else ui_textbox_bg(phase, stress, persistent.reduce_motion))
 
         if who is not None:
 
             window:
                 id "namebox"
                 style "namebox"
-                background Frame("gui/custom/namebox_horror.png" if _is_horror else "gui/custom/namebox_normal.png", Borders(20, 12, 20, 12))
-                text who id "who"
+                background Frame(ui_namebox_bg(phase, persistent.reduce_motion), Borders(22, 12, 20, 12))
+                hbox:
+                    spacing 10
+                    yalign 0.5
+                    add Solid(_spk["bar_color"], xysize=(4, 28)) yalign 0.5
+                    if _spk["glitch"]:
+                        text who id "who" style "say_label" font "DejaVuSans.ttf" color _spk["name_color"] yalign 0.5
+                    else:
+                        text who id "who" style "say_label" color _spk["name_color"] yalign 0.5
 
         if (stress >= 75 or hunger <= 25) and not persistent.reduce_motion and not epilogue_calm_text:
-            text what id "what" at vital_text_distort
+            if who is None:
+                text what id "what" style "say_dialogue" color _narr_col at vital_text_distort
+            else:
+                text what id "what" style "say_dialogue" at vital_text_distort
         else:
-            text what id "what"
+            if who is None:
+                text what id "what" style "say_dialogue" color _narr_col
+            else:
+                text what id "what" style "say_dialogue"
 
+    if _fx["crack"]:
+        add "gui/custom/textbox_crack.png" xalign 0.5 ypos 780 at (ui_horror_tremble if _fx["tremble"] else ui_no_motion)
 
-    ## If there's a side image, display it above the text. Do not display on the
-    ## phone variant - there's no room.
+    if _fx["bleed"] == "b":
+        add "gui/custom/textbox_bleed_b.png" xalign 0.5 ypos 780 at (ui_horror_tremble if _fx["tremble"] else ui_no_motion)
+    elif _fx["bleed"] == "a":
+        add "gui/custom/textbox_bleed_a.png" xalign 0.5 ypos 780 at (ui_horror_tremble if _fx["tremble"] else ui_no_motion)
+
     if not renpy.variant("small"):
         add SideImage() xalign 0.0 yalign 1.0
 
     key "c" action ShowMenu("history")
 
     if not renpy.variant("touch"):
-        frame:
-            background Frame("gui/custom/btn_nav_idle.png", Borders(14, 10, 14, 10))
-            xpos 1824
-            xanchor 1.0
-            ypos 1026
-            padding (16, 6)
-            text _("[Z] Tiếp  ·  [X] Hiện ngay") font gui.interface_text_font size 17 color "#9aa6b5" substitute False yalign 0.5
+        text _("Click chuột để tiếp  (hoặc Enter / Z  ·  X: Hiện ngay)") font FONT_MONO_FALLBACK size 19 color "#e6e1d6" outlines [(2, "#05070af2", 0, 0)] xpos 1824 xanchor 1.0 ypos 1026
 
 
-## Make the namebox available for styling through the Character object.
 init python:
     config.character_id_prefixes.append('namebox')
 
@@ -64,26 +85,23 @@ style say_thought is say_dialogue
 style namebox is default
 style namebox_label is say_label
 
-
 style window:
     xalign 0.5
     xsize 1740
-    ypos 794
+    ypos 780
     yanchor 0.0
-    ysize 222
-
-    background Frame("gui/custom/textbox_normal.png", Borders(28, 28, 28, 28))
+    ysize 238
+    background "gui/custom/textbox_normal_f0.png"
 
 style namebox:
-    xpos 34
+    xpos 28
     xanchor 0.0
     xsize gui.namebox_width
-    ypos 0
-    yanchor 0.5
-    ysize gui.namebox_height
-
-    background Frame("gui/custom/namebox_normal.png", Borders(20, 12, 20, 12))
-    padding (26, 8, 24, 8)
+    ypos 10
+    yanchor 1.0
+    ysize 58
+    background Frame("gui/custom/namebox_normal_f0.png", Borders(22, 12, 20, 12))
+    padding (18, 6, 24, 6)
 
 style say_label:
     properties gui.text_properties("name", accent=True)
@@ -93,59 +111,81 @@ style say_label:
 
 style say_dialogue:
     properties gui.text_properties("dialogue")
-
-    xpos gui.dialogue_xpos
+    xpos 48
     xsize 1644
-    ypos gui.dialogue_ypos
-    line_spacing 6
-
+    ypos 32
+    line_spacing 5
     adjust_spacing False
+
 
 ## Input screen ################################################################
 
 screen input(prompt):
     style_prefix "input"
-    $ _is_horror = (phase == "horror")
 
     window:
-        background Frame("gui/custom/textbox_horror.png" if _is_horror else "gui/custom/textbox_normal.png", Borders(28, 28, 28, 28))
+        background ui_textbox_bg(phase, stress, persistent.reduce_motion)
 
         vbox:
-            xanchor gui.dialogue_text_xalign
-            xpos gui.dialogue_xpos
+            xanchor 0.0
+            xpos 48
             xsize 1644
-            ypos gui.dialogue_ypos
+            ypos 32
             spacing 10
 
             text prompt style "input_prompt"
             input id "input"
+            add Solid("#f2c96b99") xsize 620 ysize 2
 
 style input_prompt is default
 
 style input_prompt:
-    xalign gui.dialogue_text_xalign
+    xalign 0.0
     properties gui.text_properties("input_prompt")
 
 style input:
-    xalign gui.dialogue_text_xalign
-    xmaximum 1644
+    xalign 0.0
+    xmaximum 1648
+    color "#ffe49e"
 
 
 ## Choice screen ###############################################################
 
 screen choice(items):
     style_prefix "choice"
+    default hovered_choice = 0
     $ _is_horror = (phase == "horror")
+    $ _hand_disp = ui_hand_cursor(_is_horror, persistent.reduce_motion, phase)
 
-    add Solid("#07030678" if _is_horror else "#05090f55")
+    add Solid("#04020488" if _is_horror else "#05070a66")
 
     vbox at (ui_choice_fade if not persistent.reduce_motion else ui_no_motion):
-        for i in items:
-            textbutton i.caption:
-                action i.action
-                idle_background Frame("gui/custom/btn_choice_horror_idle.png" if _is_horror else "gui/custom/btn_choice_idle.png", Borders(24, 16, 24, 16))
-                hover_background Frame("gui/custom/btn_choice_horror_hover.png" if _is_horror else "gui/custom/btn_choice_hover.png", Borders(24, 16, 24, 16))
-                text_hover_color ("#ffd2d7" if _is_horror else "#ffe5a3")
+        for idx, i in enumerate(items):
+            $ _is_hov = (hovered_choice == idx)
+            hbox:
+                spacing 14
+                xalign 0.5
+                fixed:
+                    xysize (48, 70)
+                    yalign 0.5
+                    if _is_hov:
+                        add _hand_disp xalign 0.5 yalign 0.5 at (ui_no_motion if persistent.reduce_motion else ui_hand_bob)
+                $ _is_piv = _is_pivotal_choice(i.caption, phase)
+                if _is_piv:
+                    $ _idle_img = "gui/custom/btn_choice_folded_horror_idle.png" if _is_horror else "gui/custom/btn_choice_folded_idle.png"
+                    $ _hov_img = "gui/custom/btn_choice_folded_horror_hover.png" if _is_horror else "gui/custom/btn_choice_folded_hover.png"
+                else:
+                    $ _idle_img = "gui/custom/btn_choice_horror_idle.png" if _is_horror else "gui/custom/btn_choice_idle.png"
+                    $ _hov_img = "gui/custom/btn_choice_horror_hover.png" if _is_horror else "gui/custom/btn_choice_hover.png"
+                textbutton i.caption:
+                    action i.action
+                    hovered SetScreenVariable("hovered_choice", idx)
+                    idle_background Frame(_hov_img if _is_hov else _idle_img, Borders(18, 12, 18, 12))
+                    hover_background Frame(_hov_img, Borders(18, 12, 18, 12))
+                    text_color ("#ff8c99" if (_is_hov and _is_horror) else ("#ffe49e" if _is_hov else "#f7f4ee"))
+                    text_hover_color ("#ff8c99" if _is_horror else "#ffe49e")
+                fixed:
+                    xysize (48, 70)
 
 
 style choice_vbox is vbox
@@ -154,84 +194,81 @@ style choice_button_text is button_text
 
 style choice_vbox:
     xalign 0.5
-    ypos 405
+    ypos 395
     yanchor 0.5
-
-    spacing 22
+    spacing 18
 
 style choice_button is default:
     properties gui.button_properties("choice_button")
-    xsize 1060
-    padding (42, 18)
-    idle_background Frame("gui/custom/btn_choice_idle.png", Borders(24, 16, 24, 16))
-    hover_background Frame("gui/custom/btn_choice_hover.png", Borders(24, 16, 24, 16))
+    xsize 1100
+    yminimum 70
+    padding (38, 16)
+    idle_background Frame("gui/custom/btn_choice_idle.png", Borders(18, 12, 18, 12))
+    hover_background Frame("gui/custom/btn_choice_hover.png", Borders(18, 12, 18, 12))
     hover_sound "audio/sfx/hover.ogg"
     activate_sound "audio/sfx/click.ogg"
 
 style choice_button_text is default:
     properties gui.text_properties("choice_button")
-    font gui.text_font
-    size 27
-    color "#f5f1e8"
-    hover_color "#ffe5a3"
+    font FONT_HAND_FALLBACK
+    size 35
+    color "#f7f4ee"
+    hover_color "#ffe49e"
     xalign 0.5
 
 
-## Quick Menu screen ###########################################################
+## Quick Menu screen (Borderless Editorial Subtitle Line) #######################
 
 screen quick_menu():
 
-    ## Ensure this appears on top of other screens.
     zorder 100
 
     if quick_menu:
 
-        frame:
-            style "quick_menu_bar"
-            hbox:
-                style_prefix "quick"
-                style "quick_menu"
+        hbox:
+            style_prefix "quick"
+            style "quick_menu"
 
-                textbutton _("Lùi") action Rollback()
-                textbutton _("Lịch sử") action ShowMenu('history')
-                textbutton _("Tua") action Skip() alternate Skip(fast=True, confirm=True)
-                textbutton _("Tự động") action Preference("auto-forward", "toggle")
-                textbutton _("Lưu") action ShowMenu('save')
-                textbutton _("Lưu nhanh") action QuickSave()
-                textbutton _("Tải nhanh") action QuickLoad()
-                textbutton _("Cài đặt") action ShowMenu('preferences')
+            textbutton _("Lùi") action Rollback()
+            textbutton _("Lịch sử") action ShowMenu('history')
+            textbutton _("Tua") action Skip() alternate Skip(fast=True, confirm=True)
+            textbutton _("Tự động") action Preference("auto-forward", "toggle")
+            textbutton _("Lưu") action ShowMenu('save')
+            textbutton _("Lưu nhanh") action QuickSave()
+            textbutton _("Tải nhanh") action QuickLoad()
+            textbutton _("Cài đặt") action ShowMenu('preferences')
 
 
-## This code ensures that the quick_menu screen is displayed in-game, whenever
-## the player has not explicitly hidden the interface.
 define config.overlay_screens += [ "quick_menu" ]
 
 default quick_menu = True
 
-style quick_menu_bar is empty
 style quick_menu is hbox
 style quick_button is default
 style quick_button_text is button_text
 
-style quick_menu_bar:
-    xpos 96
-    ypos 1026
-    background Frame("gui/custom/btn_nav_idle.png", Borders(14, 10, 14, 10))
-    padding (16, 5)
-
 style quick_menu:
-    spacing 12
+    xpos 96
+    ypos 1020
+    spacing 8
 
 style quick_button:
     properties gui.button_properties("quick_button")
-    padding (8, 2)
+    padding (12, 5)
+    yminimum 36
+    idle_background Frame("gui/custom/btn_sharp_idle.png", Borders(8, 6, 8, 6))
+    hover_background Frame("gui/custom/btn_sharp_hover.png", Borders(8, 6, 8, 6))
+    selected_background Frame("gui/custom/btn_sharp_hover.png", Borders(8, 6, 8, 6))
+    insensitive_background Frame(Transform("gui/custom/btn_sharp_idle.png", alpha=0.45), Borders(8, 6, 8, 6))
     hover_sound "audio/sfx/hover.ogg"
     activate_sound "audio/sfx/click.ogg"
 
 style quick_button_text:
     properties gui.text_properties("quick_button")
-    font gui.interface_text_font
-    size 17
-    color "#9aa6b5"
-    hover_color "#ffe5a3"
-    selected_color "#f3c969"
+    font FONT_MONO_BOLD
+    size 18
+    color "#e6e1d6"
+    hover_color "#ffe49e"
+    selected_color "#f2c96b"
+    insensitive_color "#64748b"
+    outlines [(2, "#05070af2", 0, 0)]

@@ -41,7 +41,7 @@ label duty_stage1_loop:
             _sw_lbl = "Qua bên trái phòng {}".format("(Còn việc)" if _other_todo else "")
             _s1_choices.append((_sw_lbl, "switch_view"))
 
-    $ _s1_prompt = "Trực nhật (17h-18h30 | Hiện tại: {cur}) — Chọn việc:"
+    $ _s1_prompt = "Trực nhật (17h-18h30 | Hiện tại: {cur}) - Chọn việc:"
     $ _s1_act = renpy.call_screen(
         "stage_prompt_screen",
         prompt_fmt=_s1_prompt,
@@ -65,8 +65,8 @@ label duty_stage1_loop:
                 $ add_time(15, passive_hunger=False)
                 $ change_hunger(-5)
                 $ change_stress(10)
-                mc "Két—! Tiếng chân bàn rít lên khiến mình hơi giật mình."
-        $ renpy.notify("Hoàn thành việc đẩy bàn")
+                mc "Két-! Tiếng chân bàn rít lên khiến mình hơi giật mình."
+        $ renpy.notify(__("Hoàn thành việc đẩy bàn"))
         $ duty_done.add("push_tables")
         call check_vital_jump
 
@@ -83,8 +83,9 @@ label duty_stage1_loop:
                 $ current_room = "R57"
                 $ stem_view = "R57_2"
                 scene expression get_room_bg("R57") with dissolve
+                call run_wipe_board_minigame("careful")
                 $ add_time(10, passive_hunger=False)
-                mc "Khăn sạch nên lau bảng rất nhanh (tốn thêm 10 phút)."
+            mc "Khăn sạch nên lau bảng rất nhanh (tốn thêm 10 phút)."
 
             "Nhúng nước qua loa rồi vắt lên luôn (5 phút)":
                 $ add_time(5, passive_hunger=False)
@@ -92,10 +93,11 @@ label duty_stage1_loop:
                 $ current_room = "R57"
                 $ stem_view = "R57_2"
                 scene expression get_room_bg("R57") with dissolve
+                call run_wipe_board_minigame("rough")
                 $ add_time(15, passive_hunger=False)
                 $ change_stress(10)
                 mc "Khăn còn dính phấn nên lau mãi mới xong (+15 phút, +10%% Stress)."
-        $ renpy.notify("Hoàn thành việc lau bảng")
+        $ renpy.notify(__("Hoàn thành việc lau bảng"))
         call check_vital_jump
 
     elif _s1_act == "throw_trash":
@@ -114,14 +116,14 @@ label duty_stage1_loop:
                 menu:
                     "Cúi xuống kiểm tra (5 phút)":
                         $ add_time(5, passive_hunger=False)
-                        mc "Một chiếc thẻ học sinh từ niên khóa rất lâu rồi... phần tên đã bị gạch nát bằng bút đỏ."
+                        mc "Một chiếc thẻ học sinh từ niên khóa rất lâu rồi... phần tên đã bị {s}gạch nát{/s} bằng bút đỏ."
                         mc "Hmm cứ giữ xem sao"
                         $ collect_hidden_item("key_id_card")
                     "Thôi kệ, quay về phòng STEM":
                         mc "Chắc là rác của ai đó bỏ đi thôi."
                 $ current_room = "R57"
                 $ stem_view = "R57_1"
-        $ renpy.notify("Hoàn thành việc vứt rác")
+        $ renpy.notify(__("Hoàn thành việc vứt rác"))
         $ duty_done.add("throw_trash")
         call check_vital_jump
 

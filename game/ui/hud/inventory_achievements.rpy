@@ -1,9 +1,81 @@
-## Inventory & Achievements modal screens
+## Inventory & Achievements modal screens (0px Survival Sandbox Grid + OMORI Sketchbook)
+
+init python:
+    INV_RELIC_INFO = {
+        "key_id_card": (
+            "[ID]",
+            "Một tấm thẻ học sinh cũ bị gạch chéo tên bằng bút mực đỏ, rơi lại gần dãy C.",
+        ),
+        "key_exam_5": (
+            "[5đ]",
+            "Bài kiểm tra điểm 5 nhàu nát với nét chữ run rẩy - ai đó từng rất sợ kỳ thi này.",
+        ),
+        "key_sedative": (
+            "[Rx]",
+            "Vỏ lọ thuốc an thần đã cạn sạch từ nhiều năm trước trong phòng Y tế.",
+        ),
+    }
+
+    def inv_item_meta(iid):
+        idef = ITEM_DEFS.get(iid)
+        if not idef:
+            return {
+                "cat": "Kỷ vật",
+                "cat_col": "#86efac",
+                "chips": [("Kỷ vật quan trọng", "#86efac"), ("Mảnh ghép sự thật", "#f2c96b")],
+            }
+        if iid == "cheat_sheet":
+            return {
+                "cat": "Hỗ trợ thi",
+                "cat_col": "#93c5fd",
+                "chips": [("Bỏ 2 đáp án sai", "#f2c96b"), ("Dùng trong đề thi", "#93c5fd")],
+            }
+        if iid in ("water", "half_water", "tea", "milk"):
+            cat, ccol = "Nước uống", "#7dd3fc"
+        elif iid in ("snack", "bread", "candy"):
+            cat, ccol = "Đồ ăn", "#f2c96b"
+        else:
+            cat, ccol = "Vật phẩm lạ", "#ff8c99"
+
+        chips = []
+        if idef.get("random_effect"):
+            chips.append(("Hiệu ứng ngẫu nhiên", "#f2c96b"))
+            chips.append(("Tức thì (0 phút)", "#93c5fd"))
+            return {"cat": cat, "cat_col": ccol, "chips": chips}
+        if idef.get("ending"):
+            chips.append(("Không rõ thành phần", "#a8b2bd"))
+            chips.append(("Tức thì (0 phút)", "#93c5fd"))
+            return {"cat": cat, "cat_col": ccol, "chips": chips}
+
+        st = idef.get("stress", 0)
+        hu = idef.get("hunger", 0)
+        tm = idef.get("time", 0)
+        if st < 0:
+            chips.append(("{}% {}".format(st, __("Căng thẳng")), "#86efac"))
+        elif st > 0:
+            chips.append(("+{}% {}".format(st, __("Căng thẳng")), "#ff8c99"))
+        if hu > 0:
+            chips.append(("+{}% {}".format(hu, __("Độ no")), "#86efac"))
+        elif hu < 0:
+            chips.append(("{}% {}".format(hu, __("Độ no")), "#ff8c99"))
+        if tm > 0:
+            chips.append(("{} {}".format(tm, __("phút")), "#f2c96b"))
+        else:
+            chips.append(("Tức thì (0 phút)", "#93c5fd"))
+        return {"cat": cat, "cat_col": ccol, "chips": chips}
+
 
 screen inventory_screen():
     modal True
     zorder 100
+    default selected_slot = None
     $ _is_horror = (phase == "horror")
+    $ _inv_bg = ui_panel_bg(phase, persistent.reduce_motion)
+
+    $ _inv_owned = [iid for iid, qty in inventory.items() if ITEM_DEFS.get(iid) and (ITEM_DEFS[iid].get("consumable") or ITEM_DEFS[iid].get("show_in_inventory")) and qty > 0]
+    $ _valid_relics = [k for k in HIDDEN_ITEM_LABELS if k in found_hidden_items]
+    $ _all_valid = _inv_owned + _valid_relics
+    $ _sel_id = selected_slot if (selected_slot in _all_valid) else (_inv_owned[0] if _inv_owned else (_valid_relics[0] if _valid_relics else None))
 
     key "K_ESCAPE" action Hide("inventory_screen")
 
@@ -11,15 +83,17 @@ screen inventory_screen():
 
     frame at (ui_modal_pop if not persistent.reduce_motion else ui_no_motion):
         style ("hud_panel_horror" if _is_horror else "hud_panel")
+        background Frame(_inv_bg, Borders(28, 28, 28, 28))
         xalign 0.5
         yalign 0.5
-        xsize 1180
-        ysize 820
-        padding (36, 28)
+        xsize 1240
+        ysize 850
+        padding (36, 26)
 
         vbox:
-            spacing 16
+            spacing 14
             xfill True
+            yfill True
 
             hbox:
                 xfill True
@@ -27,86 +101,203 @@ screen inventory_screen():
                     spacing 12
                     yalign 0.5
                     add "gui/custom/icon_backpack.png" yalign 0.5
-                    text "TÚI ĐỒ & NHU YẾU PHẨM" font "fonts/Lora-Bold.ttf" size 30 color ("#ff8c99" if _is_horror else "#f3c969") bold True yalign 0.5 substitute False
-                textbutton "Đóng (Esc)":
+                    text _("TÚI ĐỒ & NHU YẾU PHẨM") font FONT_DISPLAY_FALLBACK size 32 color ("#ff6b78" if _is_horror else "#f2c96b") yalign 0.5
+                textbutton _("Đóng (Esc)"):
                     style "hud_btn_pill"
                     action Hide("inventory_screen")
                     xalign 1.0
-                    padding (20, 8)
-                    text_size 19
+                    padding (24, 11)
+                    text_size 25
 
-            add Solid("#94a3b828") xsize 1108 ysize 1
+            add Solid("#f4efe624") xsize 1168 ysize 1
 
-            if len(found_hidden_items) > 0:
-                vbox:
-                    spacing 8
-                    text "VẬT PHẨM BÍ ẨN ({}/3)".format(len(found_hidden_items)) font "fonts/Merriweather-Bold.ttf" size 14 kerning 1 color "#93c5fd" substitute False
+            if _is_horror:
+                $ _inv_note = (__("Ghi chú góc giấy: Ngôi sao trên cây thông vẫn còn bám bụi.") if not cleaned_star else (__("Ghi chú góc giấy: Còn mảnh ký ức bị rơi ở hành lang cũ ({}/3).").format(len(found_hidden_items)) if len(found_hidden_items) < 3 else (__("Ghi chú góc giấy: Nhịp tim quá bình thản... màn sương chưa mở.") if stress <= 65 else __("Ghi chú góc giấy: Mọi mảnh ghép đã đủ - hãy quay về gốc cây thông."))))
+                text _inv_note font FONT_MONO_FALLBACK size 18 color "#ff8c99" substitute False
 
-                    hbox:
-                        spacing 12
-                        for kid, klabel in HIDDEN_ITEM_LABELS.items():
-                            $ got_it = kid in found_hidden_items
-                            frame:
-                                style ("hud_card_active" if got_it else "hud_card_locked")
-                                padding (16, 10)
-                                text ("[Đã có] " + klabel if got_it else "[Chưa tìm thấy] ???") size 17 color ("#7ad3a4" if got_it else "#64748b") substitute False
-
-            viewport:
-                scrollbars "vertical"
-                mousewheel True
-                ysize (490 if len(found_hidden_items) > 0 else 590)
+            hbox:
+                spacing 20
                 xfill True
+                yfill True
 
-                vbox:
-                    spacing 12
-                    $ has_items = False
-                    for iid, qty in inventory.items():
-                        $ idef = ITEM_DEFS.get(iid)
-                        if idef and (idef.get("consumable") or idef.get("show_in_inventory")) and qty > 0:
-                            $ has_items = True
-                            $ _item_img = "images/items/{}.png".format(iid)
-                            frame:
-                                style "hud_card"
-                                padding (18, 14)
-                                xfill True
-                                hbox:
-                                    spacing 18
-                                    xfill True
-                                    frame:
-                                        style "hud_card_locked"
-                                        xysize (76, 76)
-                                        padding (6, 6)
-                                        yalign 0.5
-                                        if renpy.loadable(_item_img):
-                                            add _item_img xalign 0.5 yalign 0.5
-                                        else:
-                                            text "?" size 28 color "#8ecae6" bold True xalign 0.5 yalign 0.5 substitute False
-                                    vbox:
-                                        spacing 5
-                                        xsize 750
-                                        yalign 0.5
-                                        hbox:
-                                            spacing 10
-                                            text idef["name"] font "fonts/Lora-Bold.ttf" size 23 color "#f8fafc" bold True yalign 0.5 substitute False
-                                            frame:
-                                                background "#1e293b"
-                                                padding (10, 2)
-                                                yalign 0.5
-                                                text "x{}".format(qty) font "fonts/Merriweather-Bold.ttf" size 15 color "#f3c969" substitute False
-                                        text idef["desc"] size 17 color "#9aa6b5" substitute False
-                                    textbutton "Sử dụng":
-                                        style "hud_btn_success"
-                                        action Function(use_item, iid)
-                                        xalign 1.0
-                                        yalign 0.5
-                                        padding (22, 10)
-                                        text_size 20
-                    if not has_items:
-                        frame:
-                            style "hud_card_locked"
-                            padding (28, 24)
+                ## CỘT TRÁI: Lưới 12 ô hành trang kiểu Sandbox + 3 ô Kỷ vật bí ẩn
+                frame:
+                    style "hud_card"
+                    xsize 548
+                    yfill True
+                    padding (20, 16)
+
+                    vbox:
+                        spacing 12
+                        xfill True
+
+                        hbox:
                             xfill True
-                            text "Hiện bạn không còn vật phẩm nào trong túi!" size 22 color "#9aa6b5" xalign 0.5 substitute False
+                            text _("LƯỚI HÀNH TRANG") font FONT_MONO_BOLD size 15 kerning 1 color "#f2c96b" yalign 0.5
+                            text "{}/12 {}".format(len(_inv_owned), __("ô đang dùng")) font FONT_MONO_FALLBACK size 15 color "#94a3b8" xalign 1.0 yalign 0.5 substitute False
+
+                        grid 4 3:
+                            spacing 14
+                            xalign 0.5
+                            for slot_i in range(12):
+                                if slot_i < len(_inv_owned):
+                                    $ _iid = _inv_owned[slot_i]
+                                    $ _qty = inventory.get(_iid, 0)
+                                    $ _item_img = "images/items/{}.png".format(_iid)
+                                    $ _is_sel = (_sel_id == _iid)
+                                    $ _idle_slot = "gui/custom/slot_selected.png" if _is_sel else ("gui/custom/slot_horror_idle.png" if _is_horror else "gui/custom/slot_idle.png")
+                                    button:
+                                        xysize (112, 112)
+                                        padding (0, 0)
+                                        alt __(ITEM_DEFS[_iid]["name"])
+                                        idle_background Frame(_idle_slot, Borders(8, 8, 8, 8))
+                                        hover_background Frame("gui/custom/slot_selected.png" if _is_sel else "gui/custom/slot_hover.png", Borders(8, 8, 8, 8))
+                                        hover_sound "audio/sfx/hover.ogg"
+                                        activate_sound "audio/sfx/click.ogg"
+                                        action SetScreenVariable("selected_slot", _iid)
+
+                                        fixed:
+                                            xysize (112, 112)
+                                            if renpy.loadable(_item_img):
+                                                add Transform(_item_img, xysize=(64, 64)) xalign 0.5 yalign 0.46
+                                            else:
+                                                text "?" size 30 color "#8ecae6" bold True xalign 0.5 yalign 0.46 substitute False
+                                            text "x{}".format(_qty) font FONT_MONO_BOLD size 19 color ("#ffe49e" if _qty > 1 else "#cbd5e1") outlines [(2, "#05070af5", 0, 0)] xpos 100 xanchor 1.0 ypos 102 yanchor 1.0 substitute False
+                                else:
+                                    frame:
+                                        xysize (112, 112)
+                                        padding (0, 0)
+                                        background Frame("gui/custom/slot_empty.png", Borders(8, 8, 8, 8))
+                                        null
+
+                        add Solid("#f4efe624") xsize 508 ysize 1
+
+                        hbox:
+                            xfill True
+                            text _("KỶ VẬT BÍ ẨN") font FONT_MONO_BOLD size 15 kerning 1 color "#f2c96b" yalign 0.5
+                            text "{}/3".format(len(found_hidden_items)) font FONT_MONO_BOLD size 15 color ("#86efac" if len(found_hidden_items) == 3 else "#94a3b8") xalign 1.0 yalign 0.5 substitute False
+
+                        hbox:
+                            spacing 16
+                            xalign 0.5
+                            for kid, klabel in HIDDEN_ITEM_LABELS.items():
+                                $ _got = (kid in found_hidden_items)
+                                $ _is_rsel = (_sel_id == kid)
+                                if _got:
+                                    $ _rbadge, _rdesc = INV_RELIC_INFO.get(kid, ("[?]", ""))
+                                    button:
+                                        xysize (112, 112)
+                                        padding (4, 4)
+                                        alt __(klabel)
+                                        idle_background Frame("gui/custom/slot_selected.png" if _is_rsel else "gui/custom/slot_relic_found.png", Borders(8, 8, 8, 8))
+                                        hover_background Frame("gui/custom/slot_selected.png" if _is_rsel else "gui/custom/slot_hover.png", Borders(8, 8, 8, 8))
+                                        hover_sound "audio/sfx/hover.ogg"
+                                        activate_sound "audio/sfx/click.ogg"
+                                        action SetScreenVariable("selected_slot", kid)
+
+                                        vbox:
+                                            spacing 4
+                                            xalign 0.5
+                                            yalign 0.5
+                                            text _rbadge font FONT_MONO_BOLD size 24 color "#86efac" xalign 0.5 substitute False
+                                            text _("Đã có") font FONT_HAND_FALLBACK size 15 color "#d1fae5" xalign 0.5
+                                else:
+                                    frame:
+                                        xysize (112, 112)
+                                        padding (4, 4)
+                                        background Frame("gui/custom/slot_relic_locked.png", Borders(8, 8, 8, 8))
+                                        text "?" font FONT_MONO_BOLD size 28 color "#64748b" xalign 0.5 yalign 0.5 substitute False
+
+                ## CỘT PHẢI: Khung soi chi tiết vật phẩm (Inspector Panel)
+                frame:
+                    style ("hud_card_horror" if _is_horror else "hud_card")
+                    xfill True
+                    yfill True
+                    padding (26, 22)
+
+                    if _sel_id is None:
+                        vbox:
+                            spacing 14
+                            xalign 0.5
+                            yalign 0.5
+                            add "gui/custom/slot_empty.png" xalign 0.5
+                            text _("TÚI ĐỒ ĐANG TRỐNG") font FONT_DISPLAY_FALLBACK size 28 color "#e2e8f0" xalign 0.5
+                            text _("Hãy lục tìm ở các phòng mở cửa để kiếm nước uống, đồ ăn hoặc kỷ vật.") font FONT_HAND_FALLBACK size 23 color "#94a3b8" xalign 0.5 text_align 0.5
+                    else:
+                        $ _meta = inv_item_meta(_sel_id)
+                        $ _is_item = (_sel_id in ITEM_DEFS)
+                        $ _sel_name = __(ITEM_DEFS[_sel_id]["name"]) if _is_item else __(HIDDEN_ITEM_LABELS[_sel_id])
+                        $ _sel_desc = __(ITEM_DEFS[_sel_id]["desc"]) if _is_item else __(INV_RELIC_INFO[_sel_id][1])
+                        $ _sel_qty = inventory.get(_sel_id, 0) if _is_item else 1
+                        $ _sel_img = "images/items/{}.png".format(_sel_id)
+
+                        vbox:
+                            spacing 14
+                            xfill True
+                            yfill True
+
+                            hbox:
+                                spacing 18
+                                xfill True
+                                frame:
+                                    background Frame("gui/custom/slot_selected.png" if _is_item else "gui/custom/slot_relic_found.png", Borders(8, 8, 8, 8))
+                                    xysize (96, 96)
+                                    padding (6, 6)
+                                    yalign 0.5
+                                    if _is_item and renpy.loadable(_sel_img):
+                                        add Transform(_sel_img, xysize=(72, 72)) xalign 0.5 yalign 0.5
+                                    elif not _is_item:
+                                        text INV_RELIC_INFO[_sel_id][0] font FONT_MONO_BOLD size 28 color "#86efac" xalign 0.5 yalign 0.5 substitute False
+                                    else:
+                                        text "?" font FONT_MONO_BOLD size 30 color "#8ecae6" xalign 0.5 yalign 0.5 substitute False
+
+                                vbox:
+                                    spacing 5
+                                    yalign 0.5
+                                    frame:
+                                        background "#121a24"
+                                        padding (10, 3)
+                                        text __(_meta["cat"]) font FONT_MONO_BOLD size 14 color _meta["cat_col"] substitute False
+                                    text _sel_name font FONT_DISPLAY_FALLBACK size 29 color "#f7f4ee" substitute False
+                                    if _is_item:
+                                        text "{}: x{}".format(__("Đang có"), _sel_qty) font FONT_MONO_BOLD size 17 color "#f2c96b" substitute False
+                                    else:
+                                        text _("Kỷ vật đã thu thập") font FONT_MONO_BOLD size 16 color "#86efac"
+
+                            add Solid("#f4efe624", xsize=548, ysize=1)
+
+                            hbox:
+                                spacing 10
+                                for c_txt, c_col in _meta["chips"]:
+                                    frame:
+                                        background "#0d131c"
+                                        padding (12, 6)
+                                        text __(c_txt) font FONT_MONO_BOLD size 15 color c_col substitute False
+
+                            frame:
+                                background "#080b10cc"
+                                padding (18, 16)
+                                xfill True
+                                ysize 190
+                                text _sel_desc font FONT_HAND_FALLBACK size 25 color "#e2e8f0" line_spacing 5 substitute False
+
+                            if _is_item:
+                                textbutton _("Sử dụng"):
+                                    style "hud_btn_success"
+                                    action Function(use_item, _sel_id)
+                                    xfill True
+                                    ysize 56
+                                    yalign 1.0
+                                    padding (20, 10)
+                                    text_size 27
+                                    text_xalign 0.5
+                            else:
+                                frame:
+                                    background "#0c1b15"
+                                    padding (14, 12)
+                                    xfill True
+                                    yalign 1.0
+                                    text _("Kỷ vật cốt truyện - Tự động lưu giữ trong hành trang") font FONT_MONO_FALLBACK size 16 color "#86efac" xalign 0.5
 
 
 screen achievements_screen():
@@ -127,30 +318,30 @@ screen achievements_screen():
                     spacing 10
                     hbox:
                         xfill True
-                        text "Tiến độ mở khóa" font "fonts/Lora-Bold.ttf" size 24 color "#f8fafc" yalign 0.5 substitute False
-                        text "{}/{}".format(_ach_done, _ach_total) font "fonts/Merriweather-Bold.ttf" size 22 color "#f3c969" xalign 1.0 yalign 0.5 substitute False
+                        text _("Tiến độ mở khóa") font FONT_DISPLAY_FALLBACK size 28 color "#f7f4ee" yalign 0.5
+                        text "{}/{}".format(_ach_done, _ach_total) font FONT_MONO_BOLD size 25 color "#f2c96b" xalign 1.0 yalign 0.5 substitute False
                     bar:
                         value StaticValue(_ach_done, max(1, _ach_total))
                         xsize 1232
-                        ysize 14
-                        left_bar Frame("gui/custom/hud_bar_hunger_ok.png", Borders(7, 5, 7, 5))
-                        right_bar Frame("gui/custom/hud_bar_bg.png", Borders(7, 5, 7, 5))
+                        ysize 24
+                        left_bar Frame("gui/custom/hud_bar_hunger_ok.png", Borders(4, 2, 4, 2))
+                        right_bar Frame("gui/custom/hud_bar_bg.png", Borders(4, 2, 4, 2))
 
             for aid, (atitle, hint_desc, unlocked_desc) in ACHIEVEMENTS.items():
                 $ unlocked = aid in persistent.achievements
                 frame:
                     background Frame("gui/custom/card_active.png" if unlocked else "gui/custom/card_locked.png", Borders(16, 16, 16, 16))
-                    padding (22, 16)
+                    padding (22, 18)
                     xfill True
                     vbox:
-                        spacing 8
+                        spacing 6
                         hbox:
                             spacing 12
                             frame:
                                 background ("#103c2a" if unlocked else "#1a2230")
-                                padding (10, 3)
+                                padding (12, 4)
                                 yalign 0.5
-                                text ("MỞ KHÓA" if unlocked else "CHƯA MỞ") font "fonts/Merriweather-Bold.ttf" size 13 color ("#6ee7b7" if unlocked else "#64748b") substitute False
-                            text atitle font "fonts/Lora-Bold.ttf" size 25 color ("#f8fafc" if unlocked else "#9aa6b5") bold True yalign 0.5 substitute False
-                        $ shown_desc = unlocked_desc if unlocked else hint_desc
-                        text shown_desc size 19 color ("#d1fae5" if unlocked else "#64748b") substitute False
+                                text (__("MỞ KHÓA") if unlocked else __("CHƯA MỞ")) font FONT_MONO_BOLD size 16 color ("#86efac" if unlocked else "#64748b") substitute False
+                            text __(atitle) font FONT_DISPLAY_FALLBACK size 27 color ("#f7f4ee" if unlocked else "#a8b2bd") yalign 0.5 substitute False
+                        $ shown_desc = __(unlocked_desc) if unlocked else __(hint_desc)
+                        text shown_desc font FONT_HAND_FALLBACK size 26 color ("#d1fae5" if unlocked else "#64748b") substitute False

@@ -225,7 +225,7 @@ init -2 python:
             "choices": ["A. Khí canh", "B. Thủy canh", "C. Canh tác theo chiều dọc", "D. Nông nghiệp chính xác"],
             "ans": 1,
             "level": "easy",
-            "hint": "Chú ý từ khóa \"dung dịch dinh dưỡng\" — tiền tố nào trong tiếng Việt có nghĩa là \"nước\"?",
+            "hint": "Chú ý từ khóa \"dung dịch dinh dưỡng\" - tiền tố nào trong tiếng Việt có nghĩa là \"nước\"?",
         },
         {
             "q": "Đâu là lợi ích nổi bật của việc ứng dụng cảm biến IoT và drone trong nông nghiệp?",

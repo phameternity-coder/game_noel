@@ -7,7 +7,7 @@ screen help():
 
     tag menu
 
-    default device = "keyboard"
+    default device = "basics"
 
     use game_menu(_("Hướng dẫn"), scroll="viewport"):
 
@@ -20,20 +20,32 @@ screen help():
             hbox:
                 spacing 12
 
-                textbutton _("Bàn phím") action SetScreenVariable("device", "keyboard")
+                textbutton _("Cơ bản") action SetScreenVariable("device", "basics")
                 textbutton _("Chuột") action SetScreenVariable("device", "mouse")
+                textbutton _("Bàn phím") action SetScreenVariable("device", "keyboard")
 
                 if GamepadExists():
                     textbutton _("Tay cầm") action SetScreenVariable("device", "gamepad")
 
             add Solid("#94a3b828") xsize 1280 ysize 1
 
-            if device == "keyboard":
-                use keyboard_help
+            if device == "basics":
+                use basics_help
             elif device == "mouse":
                 use mouse_help
+            elif device == "keyboard":
+                use keyboard_help
             elif device == "gamepad":
                 use gamepad_help
+
+
+screen basics_help():
+
+    use help_row(_("Đọc & Chọn"), _("Chỉ cần bấm Chuột trái vào hộp thoại để đọc tiếp, hoặc bấm thẳng vào lựa chọn muốn đi."))
+    use help_row(_("Thanh công cụ"), _("Dưới đáy hộp thoại có các nút bấm nhanh (Lùi, Lịch sử, Lưu, Cài đặt). Nhấn Esc hoặc Chuột phải để mở Menu."))
+    use help_row(_("Chỉ số Sinh tồn"), _("Góc trên trái: giữ Căng thẳng (Stress) dưới 100% và Độ no (Hunger) trên 0%. Căng thẳng quá hãy bấm Hít thở ở góc phải."))
+    use help_row(_("Bản đồ & Dẫn đường"), _("Mở Điện thoại (góc phải) → Bản đồ, bấm vào chấm tên phòng để bật mũi tên ★ chỉ đường từng bước trên bảng Di chuyển."))
+    use help_row(_("Lưu & Tải lại"), _("Bạn có thể bấm Lưu bất kỳ lúc nào trước khi vào phòng nguy hiểm để chơi lại dễ dàng nếu chọn nhầm."))
 
 
 screen help_row(key_label, desc_text):
@@ -45,11 +57,11 @@ screen help_row(key_label, desc_text):
             spacing 24
             frame:
                 background Frame("gui/custom/card_locked.png", Borders(12, 10, 12, 10))
-                padding (16, 8)
-                xsize 300
+                padding (16, 10)
+                xsize 320
                 yalign 0.5
-                text key_label font "fonts/Merriweather-Bold.ttf" size 20 color "#f3c969" xalign 0.5 text_align 0.5
-            text desc_text font gui.interface_text_font size 22 color "#e2e8f0" yalign 0.5
+                text key_label font FONT_MONO_BOLD size 21 color "#f2c96b" outlines [(1, "#05070ae0", 0, 0)] xalign 0.5 text_align 0.5
+            text desc_text font FONT_HAND_FALLBACK size 30 color "#f7f4ee" yalign 0.5
 
 
 screen keyboard_help():
@@ -79,14 +91,14 @@ screen mouse_help():
 
 screen gamepad_help():
 
-    use help_row(_("Right Trigger\nA/Bottom Button"), _("Advances dialogue and activates the interface."))
-    use help_row(_("Left Trigger\nLeft Shoulder"), _("Rolls back to earlier dialogue."))
-    use help_row(_("Right Shoulder"), _("Rolls forward to later dialogue."))
-    use help_row(_("D-Pad, Sticks"), _("Navigate the interface."))
-    use help_row(_("Start, Guide, B/Right Button"), _("Accesses the game menu."))
-    use help_row(_("Y/Top Button"), _("Hides the user interface."))
+    use help_row(_("Nút cò phải / A / Nút dưới"), _("Đọc lời thoại tiếp theo hoặc chọn nút."))
+    use help_row(_("Nút cò trái / Nút vai trái"), _("Quay lại lời thoại trước đó."))
+    use help_row(_("Nút vai phải"), _("Đi tiếp tới lời thoại sau."))
+    use help_row(_("Phím điều hướng / Cần gạt"), _("Di chuyển qua các nút trên giao diện."))
+    use help_row(_("Start / B / Nút phải"), _("Mở menu trò chơi."))
+    use help_row(_("Y / Nút trên"), _("Ẩn / hiện giao diện."))
 
-    textbutton _("Calibrate") action GamepadCalibrate()
+    textbutton _("Hiệu chỉnh tay cầm") action GamepadCalibrate()
 
 
 style help_button is gui_button
@@ -97,20 +109,21 @@ style help_text is gui_text
 
 style help_button:
     properties gui.button_properties("help_button")
-    padding (24, 10)
-    idle_background Frame("gui/custom/btn_pill_idle.png", Borders(12, 10, 12, 10))
-    hover_background Frame("gui/custom/btn_pill_hover.png", Borders(12, 10, 12, 10))
-    selected_background Frame("gui/custom/btn_nav_selected.png", Borders(12, 10, 12, 10))
+    padding (28, 12)
+    yminimum 52
+    idle_background Frame("gui/custom/btn_sharp_idle.png", Borders(12, 8, 12, 8))
+    hover_background Frame("gui/custom/btn_sharp_hover.png", Borders(12, 8, 12, 8))
+    selected_background Frame("gui/custom/btn_sharp_hover.png", Borders(12, 8, 12, 8))
     hover_sound "audio/sfx/hover.ogg"
     activate_sound "audio/sfx/click.ogg"
 
 style help_button_text:
     properties gui.text_properties("help_button")
-    font gui.interface_text_font
-    size 21
-    color "#c7d0dc"
-    hover_color "#ffe5a3"
-    selected_color "#f3c969"
+    font FONT_HAND_FALLBACK
+    size 28
+    color "#d5dde5"
+    hover_color "#ffe49e"
+    selected_color "#f2c96b"
 
 style help_label:
     xsize 375
@@ -136,47 +149,74 @@ screen confirm(message, yes_action, no_action):
 
     zorder 200
 
+    default confirm_hover = "yes"
+    $ _cur_phase = "morning" if main_menu else getattr(store, "phase", "morning")
+    $ _is_horror = (not main_menu) and (_cur_phase == "horror")
+    $ _panel_disp = ui_panel_bg(_cur_phase, persistent.reduce_motion)
+    $ _rule_disp = ui_chalk_rule(_is_horror, persistent.reduce_motion, _cur_phase)
+    $ _hand_disp = ui_hand_cursor(_is_horror, persistent.reduce_motion, _cur_phase)
+
     style_prefix "confirm"
 
     add "gui/overlay/confirm.png"
 
     frame at (ui_modal_pop if not persistent.reduce_motion else ui_no_motion):
+        background Frame(_panel_disp, Borders(28, 28, 28, 28))
 
         vbox:
             xalign .5
             yalign .5
-            spacing 28
-            xsize 660
+            spacing 24
+            xsize 740
 
             label _(message):
                 style "confirm_prompt"
                 xalign 0.5
 
-            add Solid("#f3c96944") xsize 480 ysize 1 xalign 0.5
+            if _is_horror:
+                text _("Cổng trường vẫn đang khóa.") font FONT_MONO_FALLBACK size 19 color "#ff8c99" xalign 0.5
+
+            add _rule_disp xsize 520 ysize 8 xalign 0.5
 
             hbox:
                 xalign 0.5
-                spacing 48
+                spacing 44
 
-                textbutton _("Có"):
-                    action yes_action
-                    xsize 200
-                    ysize 54
-                    idle_background Frame("gui/custom/btn_nav_primary_idle.png", Borders(14, 12, 14, 12))
-                    hover_background Frame("gui/custom/btn_nav_primary_hover.png", Borders(14, 12, 14, 12))
-                    text_color "#fff7db"
-                    text_hover_color "#ffffff"
-                    text_xalign 0.5
+                hbox:
+                    spacing 10
+                    fixed:
+                        xysize (48, 64)
+                        yalign 0.5
+                        if confirm_hover == "yes":
+                            add _hand_disp xalign 0.5 yalign 0.5 at (ui_no_motion if persistent.reduce_motion else ui_hand_bob)
+                    textbutton _("Có"):
+                        action yes_action
+                        hovered SetScreenVariable("confirm_hover", "yes")
+                        xsize 220
+                        ysize 64
+                        idle_background Frame("gui/custom/btn_danger_idle.png" if _is_horror else "gui/custom/btn_sharp_hover.png", Borders(12, 8, 12, 8))
+                        hover_background Frame("gui/custom/btn_danger_hover.png" if _is_horror else "gui/custom/card_active.png", Borders(12, 8, 12, 8))
+                        text_color ("#ffb4be" if _is_horror else "#ffe49e")
+                        text_hover_color "#ffffff"
+                        text_xalign 0.5
 
-                textbutton _("Không"):
-                    action no_action
-                    xsize 200
-                    ysize 54
-                    idle_background Frame("gui/custom/btn_pill_idle.png", Borders(14, 12, 14, 12))
-                    hover_background Frame("gui/custom/btn_pill_hover.png", Borders(14, 12, 14, 12))
-                    text_color "#e2e8f0"
-                    text_hover_color "#ffe5a3"
-                    text_xalign 0.5
+                hbox:
+                    spacing 10
+                    fixed:
+                        xysize (48, 64)
+                        yalign 0.5
+                        if confirm_hover == "no":
+                            add _hand_disp xalign 0.5 yalign 0.5 at (ui_no_motion if persistent.reduce_motion else ui_hand_bob)
+                    textbutton _("Không"):
+                        action no_action
+                        hovered SetScreenVariable("confirm_hover", "no")
+                        xsize 220
+                        ysize 64
+                        idle_background Frame("gui/custom/btn_sharp_idle.png", Borders(12, 8, 12, 8))
+                        hover_background Frame("gui/custom/btn_sharp_hover.png", Borders(12, 8, 12, 8))
+                        text_color "#e6e1d6"
+                        text_hover_color "#ffe49e"
+                        text_xalign 0.5
 
     ## Right-click and escape answer "no".
     key "game_menu" action no_action
@@ -189,15 +229,15 @@ style confirm_button is gui_medium_button
 style confirm_button_text is gui_medium_button_text
 
 style confirm_frame:
-    background Frame("gui/custom/panel_glass.png", Borders(24, 24, 24, 24))
+    background Frame("gui/custom/panel_sketch_f0.png", Borders(28, 28, 28, 28))
     padding (48, 38)
     xalign .5
     yalign .5
 
 style confirm_prompt_text:
-    font "fonts/Lora-Bold.ttf"
-    size 28
-    color "#f8fafc"
+    font FONT_HAND_FALLBACK
+    size 36
+    color "#f7f4ee"
     textalign 0.5
     layout "subtitle"
 
@@ -208,8 +248,8 @@ style confirm_button:
 
 style confirm_button_text:
     properties gui.text_properties("confirm_button")
-    font gui.interface_text_font
-    size 22
+    font FONT_HAND_FALLBACK
+    size 30
 
 
 ## Skip indicator screen #######################################################
@@ -256,9 +296,9 @@ style skip_frame:
     padding (26, 10, 20, 10)
 
 style skip_text:
-    font gui.interface_text_font
-    size gui.notify_text_size
-    color "#ffe5a3"
+    font FONT_MONO_FALLBACK
+    size 21
+    color "#ffe49e"
 
 style skip_triangle:
     ## We have to use a font that has the BLACK RIGHT-POINTING SMALL TRIANGLE
@@ -299,5 +339,6 @@ style notify_frame:
 
 style notify_text:
     properties gui.text_properties("notify")
-    font gui.interface_text_font
-    color "#f5f1e8"
+    font FONT_MONO_FALLBACK
+    size 22
+    color "#f7f4ee"

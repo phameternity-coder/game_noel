@@ -1,15 +1,10 @@
-## Mobile & Touch screen/style variants
+## Mobile & Touch screen/style variants (WHITE CHALK / BLACK SPACE 0px compatible)
 init offset = -1
-
-## Mobile Variants
-################################################################################
 
 style pref_vbox:
     variant "medium"
-    xsize 675
+    xsize 280
 
-## Since a mouse may not be present, we replace the quick menu with a version
-## that uses fewer and bigger buttons that are easier to touch.
 screen quick_menu():
     variant "touch"
 
@@ -20,20 +15,23 @@ screen quick_menu():
         frame:
             style "quick_menu_bar"
             hbox:
-                style "quick_menu"
+                spacing 12
                 style_prefix "quick"
 
                 textbutton _("Lùi") action Rollback()
+                textbutton _("Lịch sử") action ShowMenu("history")
                 textbutton _("Tua") action Skip() alternate Skip(fast=True, confirm=True)
                 textbutton _("Tự động") action Preference("auto-forward", "toggle")
-                textbutton _("Menu") action ShowMenu()
+                textbutton _("Lưu") action ShowMenu("save")
+                textbutton _("Cài đặt") action ShowMenu("preferences")
 
 
 style window:
     variant "small"
     xsize 1740
-    ypos 728
-    ysize 276
+    xalign 0.5
+    ypos 700
+    ysize 320
 
 style say_dialogue:
     variant "small"
@@ -42,89 +40,42 @@ style say_dialogue:
 style quick_menu_bar:
     variant "touch"
     xpos 96
-    ypos 1018
-    padding (20, 8)
+    ypos 1012
+    padding (12, 6)
+    background Frame(Solid("#0b0e10e8"), Borders(12, 8, 12, 8))
+
+style quick_button:
+    variant "touch"
+    padding (16, 8)
+    yminimum 44
+    idle_background Frame("gui/custom/btn_sharp_idle.png", Borders(8, 6, 8, 6))
+    hover_background Frame("gui/custom/btn_sharp_hover.png", Borders(8, 6, 8, 6))
+    selected_background Frame("gui/custom/btn_sharp_hover.png", Borders(8, 6, 8, 6))
+    insensitive_background Frame(Transform("gui/custom/btn_sharp_idle.png", alpha=0.45), Borders(8, 6, 8, 6))
+    hover_sound "audio/sfx/hover.ogg"
+    activate_sound "audio/sfx/click.ogg"
 
 style quick_button_text:
     variant "touch"
-    size 24
-
-style radio_button:
-    variant "small"
-    foreground "gui/phone/button/radio_[prefix_]foreground.png"
-
-style check_button:
-    variant "small"
-    foreground "gui/phone/button/check_[prefix_]foreground.png"
-
-style main_menu_frame:
-    variant "small"
-    background "gui/phone/overlay/main_menu.png"
-
-style game_menu_outer_frame:
-    variant "small"
-    background "gui/phone/overlay/game_menu.png"
-
-style game_menu_sidebar:
-    variant "small"
-    xsize 430
-
-style game_menu_navigation_frame:
-    variant "small"
-    xsize 470
-
-style game_menu_content_frame:
-    variant "small"
-    top_margin 0
+    font FONT_MONO_BOLD
+    size 22
+    color "#e6e1d6"
+    hover_color "#ffe49e"
+    selected_color "#f2c96b"
+    insensitive_color "#64748b"
 
 style game_menu_viewport:
     variant "small"
-    xsize 1305
+    xsize 1280
 
 style pref_vbox:
     variant "small"
-    xsize 580
-
-style bar:
-    variant "small"
-    ysize gui.bar_size
-    left_bar Frame("gui/phone/bar/left.png", gui.bar_borders, tile=gui.bar_tile)
-    right_bar Frame("gui/phone/bar/right.png", gui.bar_borders, tile=gui.bar_tile)
-
-style vbar:
-    variant "small"
-    xsize gui.bar_size
-    top_bar Frame("gui/phone/bar/top.png", gui.vbar_borders, tile=gui.bar_tile)
-    bottom_bar Frame("gui/phone/bar/bottom.png", gui.vbar_borders, tile=gui.bar_tile)
-
-style scrollbar:
-    variant "small"
-    ysize gui.scrollbar_size
-    base_bar Frame("gui/phone/scrollbar/horizontal_[prefix_]bar.png", gui.scrollbar_borders, tile=gui.scrollbar_tile)
-    thumb Frame("gui/phone/scrollbar/horizontal_[prefix_]thumb.png", gui.scrollbar_borders, tile=gui.scrollbar_tile)
-
-style vscrollbar:
-    variant "small"
-    xsize gui.scrollbar_size
-    base_bar Frame("gui/phone/scrollbar/vertical_[prefix_]bar.png", gui.vscrollbar_borders, tile=gui.scrollbar_tile)
-    thumb Frame("gui/phone/scrollbar/vertical_[prefix_]thumb.png", gui.vscrollbar_borders, tile=gui.scrollbar_tile)
-
-style slider:
-    variant "small"
-    ysize gui.slider_size
-    base_bar Frame("gui/phone/slider/horizontal_[prefix_]bar.png", gui.slider_borders, tile=gui.slider_tile)
-    thumb "gui/phone/slider/horizontal_[prefix_]thumb.png"
-
-style vslider:
-    variant "small"
-    xsize gui.slider_size
-    base_bar Frame("gui/phone/slider/vertical_[prefix_]bar.png", gui.vslider_borders, tile=gui.slider_tile)
-    thumb "gui/phone/slider/vertical_[prefix_]thumb.png"
+    xsize 280
 
 style slider_vbox:
     variant "small"
-    xsize None
+    xsize 590
 
 style slider_slider:
     variant "small"
-    xsize 900
+    xsize 460

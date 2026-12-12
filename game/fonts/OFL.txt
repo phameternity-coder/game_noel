@@ -1,4 +1,7 @@
-Copyright 2021 The Be Vietnam Pro Project Authors (https://github.com/bettergui/BeVietnamPro),
+Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic), with Reserved Font Name "Lora".
+Copyright (c) 2012 Patrick Wagesreiter (mail@patrickwagesreiter.at), with Reserved Font Name "Patrick Hand".
+Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono), with Reserved Font Name "JetBrains Mono".
+Copyright 2022 The Shantell Sans Project Authors (https://github.com/arrowtype/shantell-sans), with Reserved Font Name "Shantell Sans".
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

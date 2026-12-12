@@ -229,7 +229,7 @@ init -2 python:
             "choices": ["A. Cỏ", "B. Rắn", "C. Châu chấu", "D. Vi sinh vật"],
             "ans": 2,
             "level": "medium",
-            "hint": "Một loài côn trùng chuyên nhảy tanh tách trên đồng cỏ và rất thích gặm lá non — ếch chỉ việc thè lưỡi ra là tóm gọn!",
+            "hint": "Một loài côn trùng chuyên nhảy tanh tách trên đồng cỏ và rất thích gặm lá non - ếch chỉ việc thè lưỡi ra là tóm gọn!",
         },
     ]
 
@@ -285,10 +285,10 @@ init -2 python:
         },
         {
             "q": "Hướng chạy chính của các dãy núi ở Bình Định là hướng nào?",
-            "choices": ["A. Tây Bắc – Đông Nam", "B. Đông Bắc – Tây Nam", "C. Bắc – Nam", "D. Đông – Tây"],
+            "choices": ["A. Tây Bắc - Đông Nam", "B. Đông Bắc - Tây Nam", "C. Bắc - Nam", "D. Đông - Tây"],
             "ans": 2,
             "level": "hard",
-            "hint": "Các dãy núi ở Bình Định chủ yếu chạy theo hướng Bắc – Nam.",
+            "hint": "Các dãy núi ở Bình Định chủ yếu chạy theo hướng Bắc - Nam.",
         },
         {
             "q": "Thắng cảnh Eo Gió với những vách đá dựng đứng kỳ vĩ bị sóng biển bào mòn thuộc xã nào của thành phố Quy Nhơn?",
