@@ -22,62 +22,80 @@ screen survival_hud():
             padding (26, 10)
             text "CẢNH BÁO 06:30 — SẮP HẾT GIỜ! Hãy nhập mã thoát ra Cổng Chính trước 06:45!" font FONT_MONO_BOLD size 19 color "#ffe49e" xalign 0.5 substitute False
 
-    ## Trái: Bảng chỉ số sinh tồn 0px (Stress & Hunger kẻ sọc chì)
+    ## Trái: Bảng chỉ số sinh tồn 0px 2 hàng siêu gọn (cột cố định, 2 thanh thẳng tuyệt đối)
     frame:
         style ("hud_panel_horror" if _is_horror else "hud_panel")
         background Frame(_hud_bg, Borders(28, 28, 28, 28))
         xpos 22
         ypos 14
-        xsize 354
-        padding (22, 14)
+        xsize 374
+        padding (18, 11)
 
         vbox:
-            spacing 8
+            spacing 6
             xfill True
 
-            ## Stress
-            vbox:
-                spacing 4
-                xfill True
-                hbox:
-                    xfill True
-                    text "CĂNG THẲNG (STRESS)" font FONT_MONO_BOLD size 14 color ("#ff8c99" if stress >= 80 else "#a8b2bd") yalign 0.5 substitute False
-                    text "{}%".format(stress) font FONT_MONO_BOLD size 18 color ("#ff6b78" if stress >= 80 else ("#f2c96b" if stress >= 65 else "#f7f4ee")) xalign 1.0 yalign 0.5 substitute False
+            ## Stress (1 hàng)
+            hbox:
+                spacing 8
+                frame:
+                    background None
+                    padding (0, 0)
+                    xsize 68
+                    yalign 0.5
+                    text "STRESS" font FONT_MONO_BOLD size 15 bold True color ("#ff8c99" if stress >= 80 else "#f7f4ee") outlines [(1, "#05070b", 0, 0)] yalign 0.5 substitute False
 
                 $ _stress_bar = "gui/custom/hud_bar_stress_high.png" if stress >= 80 else ("gui/custom/hud_bar_stress_mid.png" if stress >= 65 else "gui/custom/hud_bar_stress_low.png")
                 bar:
                     value StaticValue(stress, 100)
-                    xsize 310
-                    ysize 24
+                    xsize 206
+                    ysize 18
+                    yalign 0.5
                     left_bar _stress_bar
                     right_bar "gui/custom/hud_bar_bg.png"
 
-            ## Hunger
-            vbox:
-                spacing 4
-                xfill True
-                hbox:
-                    xfill True
-                    text "ĐỘ NO (HUNGER)" font FONT_MONO_BOLD size 14 color ("#ff8c99" if hunger <= 25 else "#a8b2bd") yalign 0.5 substitute False
-                    text "{}%".format(hunger) font FONT_MONO_BOLD size 18 color ("#ff6b78" if hunger <= 25 else ("#f2c96b" if hunger <= 45 else "#86efac")) xalign 1.0 yalign 0.5 substitute False
+                frame:
+                    background None
+                    padding (0, 0)
+                    xsize 48
+                    yalign 0.5
+                    text "{}%".format(stress) font FONT_MONO_BOLD size 16 bold True color ("#ff6b78" if stress >= 80 else ("#f2c96b" if stress >= 65 else "#f7f4ee")) xalign 0.0 yalign 0.5 substitute False
+
+            ## Hunger (1 hàng, thẳng cột tuyệt đối với Stress)
+            hbox:
+                spacing 8
+                frame:
+                    background None
+                    padding (0, 0)
+                    xsize 68
+                    yalign 0.5
+                    text "HUNGER" font FONT_MONO_BOLD size 15 bold True color ("#ff8c99" if hunger <= 25 else "#f7f4ee") outlines [(1, "#05070b", 0, 0)] yalign 0.5 substitute False
 
                 $ _hunger_bar = "gui/custom/hud_bar_hunger_low.png" if hunger <= 25 else ("gui/custom/hud_bar_hunger_mid.png" if hunger <= 45 else "gui/custom/hud_bar_hunger_ok.png")
                 bar:
                     value StaticValue(hunger, 100)
-                    xsize 310
-                    ysize 24
+                    xsize 206
+                    ysize 18
+                    yalign 0.5
                     left_bar _hunger_bar
                     right_bar "gui/custom/hud_bar_bg.png"
 
-    ## Giữa: Đồng hồ & Địa điểm hiện tại
+                frame:
+                    background None
+                    padding (0, 0)
+                    xsize 48
+                    yalign 0.5
+                    text "{}%".format(hunger) font FONT_MONO_BOLD size 16 bold True color ("#ff6b78" if hunger <= 25 else ("#f2c96b" if hunger <= 45 else "#86efac")) xalign 0.0 yalign 0.5 substitute False
+
+    ## Giữa: Đồng hồ & Địa điểm hiện tại (rút gọn khoảng cách giữa 2 dòng)
     frame:
         style ("hud_panel_horror" if _is_horror else "hud_panel")
         background Frame(_hud_bg, Borders(28, 28, 28, 28))
         xalign 0.5
         ypos 14
-        padding (36, 12)
+        padding (32, 9)
         vbox:
-            spacing 3
+            spacing -6
             xalign 0.5
             hbox:
                 spacing 10

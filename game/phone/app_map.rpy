@@ -299,7 +299,7 @@ screen pinned_map_phone_widget():
     frame:
         background Frame("gui/custom/phone_chassis.png", Borders(24, 24, 24, 24))
         xpos 22
-        ypos 164
+        ypos 98
         xsize 432
         ysize 292
         padding (12, 10)
