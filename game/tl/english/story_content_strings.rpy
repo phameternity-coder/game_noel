@@ -1,4 +1,4 @@
-## English UI/UX Translations — Items, Achievements, Exams, Minigames & System Prompts (Part 3/3)
+## English UI/UX Translations - Items, Achievements, Exams, Minigames & System Prompts (Part 3/3)
 
 translate english strings:
 
@@ -130,8 +130,8 @@ translate english strings:
     old "Mặt sao sạch bụi trên đỉnh cây thông, 3 kỷ vật bỏ quên và tâm trí bất ổn có thể mở ra một ngã rẽ khác..."
     new "A clean mirror-bright star, 3 lost keepsakes, and a frayed mind may open another path..."
 
-    old "Đạt Kết cục Ẩn — quay lưng với lối thoát để trở thành người gác đêm mới."
-    new "Reach the Hidden Ending — turn away from the gate and take the night watch."
+    old "Đạt Kết cục Ẩn - quay lưng với lối thoát để trở thành người gác đêm mới."
+    new "Reach the Hidden Ending - turn away from the gate and take the night watch."
 
     old "Đừng dại với hóa chất lạ"
     new "Never Taste Unknown Chemicals"
@@ -237,8 +237,8 @@ translate english strings:
     old "Đã bỏ bởi Phao"
     new "Removed by Crib Sheet"
 
-    old "Dùng Phao — Còn"
-    new "Use Crib Sheet — Left"
+    old "Dùng Phao - Còn"
+    new "Use Crib Sheet - Left"
 
     old "Không có Phao cứu sinh."
     new "No crib sheets left."
@@ -246,8 +246,8 @@ translate english strings:
     old "Rút lui (+10% Căng thẳng)"
     new "Step Back (+10% Stress)"
 
-    old "— Hết —  Thí sinh không được dùng tài liệu (trừ Phao cứu sinh)."
-    new "— End —  Outside notes are forbidden (except your Crib Sheet)."
+    old "- Hết -  Thí sinh không được dùng tài liệu (trừ Phao cứu sinh)."
+    new "- End -  Outside notes are forbidden (except your Crib Sheet)."
 
     old "Bạn chạm vào tờ đề cương bị nguyền rủa của môn {}."
     new "You pick up the cursed exam sheet for {}."
@@ -283,7 +283,7 @@ translate english strings:
     new "Shove Desks Fast"
 
     old "Không cần nghỉ, cứ bấm chuột liên tục vào nút ĐẨY! (hoặc phím Space)"
-    new "No rest needed — click SHOVE! rapidly (or mash Space)"
+    new "No rest needed - click SHOVE! rapidly (or mash Space)"
 
     old "Đã đẩy"
     new "Progress"
@@ -385,8 +385,8 @@ translate english strings:
     old "Hoàn thành việc vứt rác"
     new "Finished taking out the trash"
 
-    old "GIAI ĐOẠN SINH TỒN (00:00 — 06:45) BẮT ĐẦU!"
-    new "SURVIVAL PHASE (00:00 — 06:45) BEGINS!"
+    old "GIAI ĐOẠN SINH TỒN (00:00 - 06:45) BẮT ĐẦU!"
+    new "SURVIVAL PHASE (00:00 - 06:45) BEGINS!"
 
     old "Hãy giải các lời nguyền môn học để tìm 4 chữ số mở Cổng Chính trước 06:45!"
     new "Break subject curses to collect all 4 Main Gate digits before 06:45!"
@@ -415,42 +415,42 @@ translate english strings:
     old "Quay về Menu Chính"
     new "Back to Main Menu"
 
-    old "Học sinh xuất sắc — Vượt qua cả lời nguyền lẫn kỳ thi!"
-    new "Honor Student — Broke the curse and aced the exam!"
+    old "Học sinh xuất sắc - Vượt qua cả lời nguyền lẫn kỳ thi!"
+    new "Honor Student - Broke the curse and aced the exam!"
 
     old "Sống sót trở về kịp giờ thi, nhưng vẫn còn vài môn phụ bỏ ngỏ."
     new "Made it out before dawn, though a few elective doors stayed shut."
 
-    old "Không thoát kịp trước 06:45 — mắc kẹt mãi mãi trong ngôi trường."
-    new "Trapped past 06:45 — never stepped outside the school gate again."
+    old "Không thoát kịp trước 06:45 - mắc kẹt mãi mãi trong ngôi trường."
+    new "Trapped past 06:45 - never stepped outside the school gate again."
 
     old "Mẹo: Hãy uống nước, bình trà, ăn kẹo hoặc bấm Hít thở ở góc phải để hạ Căng thẳng kịp lúc!"
     new "Tip: Drink water or warm tea, eat candy, or click Breathe at top-right to lower Stress!"
 
-    old "Căng thẳng chạm mức 100% — Quá tải tinh thần giữa đêm thi."
-    new "Stress hit 100% — overwhelmed before morning ever came."
+    old "Căng thẳng chạm mức 100% - Quá tải tinh thần giữa đêm thi."
+    new "Stress hit 100% - overwhelmed before morning ever came."
 
     old "Mẹo: Mở Balo ăn bánh mì, snack, kẹo hoặc tìm sữa trong các lớp học để giữ Độ no!"
     new "Tip: Open your Bag to eat bread, chips, or candy, or search classrooms for milk!"
 
-    old "Độ no tụt về 0% — Kiệt sức vì đói giữa đêm Giáng sinh."
-    new "Hunger dropped to 0% — collapsed from exhaustion in the cold."
+    old "Độ no tụt về 0% - Kiệt sức vì đói giữa đêm Giáng sinh."
+    new "Hunger dropped to 0% - collapsed from exhaustion in the cold."
 
-    old "Vòng lặp đêm Giáng sinh — Bạn đã trở thành người gác đêm mới."
-    new "Christmas Night Loop — You stayed behind as the school's new watch."
+    old "Vòng lặp đêm Giáng sinh - Bạn đã trở thành người gác đêm mới."
+    new "Christmas Night Loop - You stayed behind as the school's new watch."
 
     old "Mẹo: Đừng bao giờ đụng hay nếm thử hóa chất không nhãn mác trong phòng thí nghiệm!"
     new "Tip: Never taste unlabeled bottles sitting in a chemistry lab!"
 
-    old "Đừng dại với hóa chất mất nhãn — Ngộ độc axit sunfuric đậm đặc."
-    new "Never Taste Unknown Chemicals — fatal acid burn in the lab."
+    old "Đừng dại với hóa chất mất nhãn - Ngộ độc axit sunfuric đậm đặc."
+    new "Never Taste Unknown Chemicals - fatal acid burn in the lab."
 
     ## Breathe / Cheat sheet popups
     old "Đây là phao cứu sinh quý giá của mình... Phải giữ kỹ để dùng lúc giải lời nguyền môn học, không thể dùng bừa lúc này được!"
     new "My precious crib sheet... Better keep it safe for a cursed exam instead of wasting it now."
 
     old "Mình liếc nhanh qua tờ đề cương viết tay... Chữ nhỏ li ti nhưng đủ để cứu nguy khi gặp câu hỏi khó trong phòng bị nguyền."
-    new "I glance over the tiny handwritten notes — cramped, yet enough to save me on a hard question."
+    new "I glance over the tiny handwritten notes - cramped, yet enough to save me on a hard question."
 
     old "Gấp gọn tờ phao cứu sinh lại thôi. Chỉ khi chạm vào đề cương bị nguyền rủa thì nó mới phát huy tác dụng."
     new "I fold the crib sheet neatly away. It only helps when facing a cursed exam."

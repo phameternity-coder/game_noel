@@ -227,6 +227,28 @@ transform horror_vignette_pulse:
         easeout_quad 1.4 alpha 0.58
         repeat
 
+transform ui_horror_tremble:
+    xoffset 0
+    yoffset 0
+    block:
+        linear 0.06 xoffset -2 yoffset 1
+        linear 0.06 xoffset 2 yoffset -1
+        linear 0.06 xoffset -1 yoffset -1
+        linear 0.06 xoffset 1 yoffset 1
+        linear 0.08 xoffset 0 yoffset 0
+        pause 0.35
+        repeat
+
+transform ui_word_jitter:
+    xoffset 0
+    yoffset 0
+    block:
+        linear 0.05 xoffset -1 yoffset 1
+        linear 0.05 xoffset 1 yoffset -1
+        linear 0.05 xoffset 1 yoffset 1
+        linear 0.05 xoffset -1 yoffset 0
+        repeat
+
 
 ################################################################################
 ## Base Styles

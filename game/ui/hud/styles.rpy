@@ -1,4 +1,4 @@
-## Giao diện HUD sinh tồn, Bản đồ điện thoại, Túi đồ, Thành tựu, Khám phá phòng & Bàn phím Cổng (WHITE CHALK / BLACK SPACE — 0px)
+## Giao diện HUD sinh tồn, Bản đồ điện thoại, Túi đồ, Thành tựu, Khám phá phòng & Bàn phím Cổng (WHITE CHALK / BLACK SPACE - 0px)
 
 style hud_panel is frame:
     background Frame("gui/custom/panel_sketch_f0.png", Borders(28, 28, 28, 28))

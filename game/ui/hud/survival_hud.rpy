@@ -1,9 +1,10 @@
-## Top survival HUD (stress/hunger bars, clock & quick tools — 0px OMORI sketchbook)
+## Top survival HUD (stress/hunger bars, clock & quick tools - 0px OMORI sketchbook)
 
 screen survival_hud():
     zorder 50
     default hud_hover_tip = None
     default _clock_tick = 0
+    default pin_hover_rid = None
     $ _is_horror = (phase == "horror")
     $ _hud_bg = ui_panel_bg(phase, persistent.reduce_motion)
 
@@ -24,7 +25,7 @@ screen survival_hud():
             xalign 0.5
             ypos 126
             padding (26, 10)
-            text _("CẢNH BÁO 06:30 — SẮP HẾT GIỜ! Hãy ra Cổng Chính nhập mã thoát trước 06:45!") font FONT_MONO_BOLD size 19 color "#ffe49e" xalign 0.5
+            text _("CẢNH BÁO 06:30 - SẮP HẾT GIỜ! Hãy ra Cổng Chính nhập mã thoát trước 06:45!") font FONT_MONO_BOLD size 19 color "#ffe49e" xalign 0.5
 
     ## Trái: Bảng chỉ số sinh tồn 0px 2 hàng siêu gọn (cột cố định, 2 thanh thẳng tuyệt đối)
     frame:
@@ -183,4 +184,4 @@ screen survival_hud():
             text _tip_map.get(hud_hover_tip, "") font FONT_MONO_FALLBACK size 16 color "#ffe49e" substitute False
 
     if map_pinned and not renpy.get_screen("phone_screen"):
-        use pinned_map_phone_widget
+        use pinned_map_phone_widget(pin_hover_rid)

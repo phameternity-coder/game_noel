@@ -23,8 +23,11 @@ screen say(who, what):
 
     $ _is_horror = (phase == "horror")
     $ _use_fold = _is_folded_dialogue(who, phase, cleaned_star, game_minutes, found_hidden_items)
+    $ _spk = atmo_speaker_style(who, phase, stress)
+    $ _fx = atmo_textbox_fx(phase, stress, hunger, who, what, game_minutes, persistent.reduce_motion, epilogue_calm_text)
+    $ _narr_col = "#f0eadc" if phase in ("morning", "afternoon") else ("#dce3ee" if phase == "night" else "#f3d7da")
 
-    window:
+    window at (ui_horror_tremble if _fx["tremble"] else ui_no_motion):
         id "window"
         background (ui_textbox_folded_bg(phase, stress, persistent.reduce_motion) if _use_fold else ui_textbox_bg(phase, stress, persistent.reduce_motion))
 
@@ -34,12 +37,33 @@ screen say(who, what):
                 id "namebox"
                 style "namebox"
                 background Frame(ui_namebox_bg(phase, persistent.reduce_motion), Borders(22, 12, 20, 12))
-                text who id "who"
+                hbox:
+                    spacing 10
+                    yalign 0.5
+                    add Solid(_spk["bar_color"], xysize=(4, 28)) yalign 0.5
+                    if _spk["glitch"]:
+                        text who id "who" style "say_label" font "DejaVuSans.ttf" color _spk["name_color"] yalign 0.5
+                    else:
+                        text who id "who" style "say_label" color _spk["name_color"] yalign 0.5
 
         if (stress >= 75 or hunger <= 25) and not persistent.reduce_motion and not epilogue_calm_text:
-            text what id "what" at vital_text_distort
+            if who is None:
+                text what id "what" style "say_dialogue" color _narr_col at vital_text_distort
+            else:
+                text what id "what" style "say_dialogue" at vital_text_distort
         else:
-            text what id "what"
+            if who is None:
+                text what id "what" style "say_dialogue" color _narr_col
+            else:
+                text what id "what" style "say_dialogue"
+
+    if _fx["crack"]:
+        add "gui/custom/textbox_crack.png" xalign 0.5 ypos 780 at (ui_horror_tremble if _fx["tremble"] else ui_no_motion)
+
+    if _fx["bleed"] == "b":
+        add "gui/custom/textbox_bleed_b.png" xalign 0.5 ypos 780 at (ui_horror_tremble if _fx["tremble"] else ui_no_motion)
+    elif _fx["bleed"] == "a":
+        add "gui/custom/textbox_bleed_a.png" xalign 0.5 ypos 780 at (ui_horror_tremble if _fx["tremble"] else ui_no_motion)
 
     if not renpy.variant("small"):
         add SideImage() xalign 0.0 yalign 1.0
@@ -77,7 +101,7 @@ style namebox:
     yanchor 1.0
     ysize 58
     background Frame("gui/custom/namebox_normal_f0.png", Borders(22, 12, 20, 12))
-    padding (30, 6, 26, 6)
+    padding (18, 6, 24, 6)
 
 style say_label:
     properties gui.text_properties("name", accent=True)

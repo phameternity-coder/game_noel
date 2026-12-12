@@ -678,6 +678,126 @@ def _make_tape_and_stamps(scale=4):
     im.resize((32, 32), Image.Resampling.LANCZOS).save(CUSTOM_DIR / "map_compass.png")
 
 
+def _make_inventory_slots(scale=4):
+    # 108x108 Minecraft-inspired beveled 0px OMORI sketchbook inventory slots
+    specs = (
+        ("slot_idle.png", "#0b0f14eb", "#07090df2", "#f4efe678", "#020306bb", "#f4efe624", None, 2101),
+        ("slot_hover.png", "#1b170ef5", "#110e09f8", "#f2c96b", "#050402aa", "#ffe49e44", None, 2102),
+        ("slot_selected.png", "#211c10f7", "#141009fa", "#ffe49e", "#050402aa", "#ffe49e66", "#f2c96b", 2103),
+        ("slot_empty.png", "#06080be0", "#050609e6", "#64748b48", "#020305cc", "#64748b22", None, 2104),
+        ("slot_horror_idle.png", "#130609ee", "#090305f4", "#e6394688", "#030102cc", "#ff6b7828", None, 2105),
+        ("slot_relic_locked.png", "#080b10e4", "#06080ce8", "#64748b58", "#020305cc", "#47556922", None, 2106),
+        ("slot_relic_found.png", "#0c1e17f2", "#08140ff6", "#6ee7b7cc", "#030a07bb", "#a7f3d044", "#f2c96b", 2107),
+    )
+    w, h = 108, 108
+    for fname, top_h, bot_h, bd_h, bevel_dark, bevel_light, bracket_h, seed in specs:
+        img = _sketch_box(
+            w,
+            h,
+            top_h,
+            bot_h,
+            bd_h,
+            seed=seed,
+            jitter=0.45,
+            border_w=1.8,
+            inset=3,
+            overshoot=1.4,
+            grain=2.5,
+        )
+        sw, sh = w * scale, h * scale
+        ov = Image.new("RGBA", (sw, sh), (0, 0, 0, 0))
+        d = ImageDraw.Draw(ov)
+        pad = 6 * scale
+        bw = max(2, int(2.2 * scale))
+        # Recessed Minecraft-style top/left inner shadow & bottom/right subtle rim
+        d.line([(pad, pad), (sw - pad, pad)], fill=_hex_to_rgba(bevel_dark), width=bw)
+        d.line([(pad, pad), (pad, sh - pad)], fill=_hex_to_rgba(bevel_dark), width=bw)
+        d.line([(pad, sh - pad), (sw - pad, sh - pad)], fill=_hex_to_rgba(bevel_light), width=max(1, int(1.4 * scale)))
+        d.line([(sw - pad, pad), (sw - pad, sh - pad)], fill=_hex_to_rgba(bevel_light), width=max(1, int(1.4 * scale)))
+        if bracket_h:
+            bcol = _hex_to_rgba(bracket_h)
+            c = 16 * scale
+            o = 4 * scale
+            lw = max(2, int(2.6 * scale))
+            for (cx, cy), (dx, dy) in (
+                ((o, o), (1, 1)),
+                ((sw - 1 - o, o), (-1, 1)),
+                ((o, sh - 1 - o), (1, -1)),
+                ((sw - 1 - o, sh - 1 - o), (-1, -1)),
+            ):
+                d.line([(cx, cy), (cx + dx * c, cy)], fill=bcol, width=lw)
+                d.line([(cx, cy), (cx, cy + dy * c)], fill=bcol, width=lw)
+        img = Image.alpha_composite(img, ov.resize((w, h), Image.Resampling.LANCZOS))
+        img.save(CUSTOM_DIR / fname)
+
+
+def _make_atmosphere_fx(scale=4):
+    # Dialogue box blood/ink drips & cracks (1740x238, keeps central text box clear!)
+    w, h = 1740, 238
+    for fname, drips, smear_alpha, seed in (
+        ("textbox_bleed_a.png", 14, 150, 3101),
+        ("textbox_bleed_b.png", 28, 205, 3202),
+    ):
+        rng = random.Random(seed)
+        img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        # Edge corner crimson vignettes/smears (only outermost edges)
+        for edge_x, rad in ((14, 24), (w - 14, 24), (24, h - 12), (w - 24, h - 12)):
+            for _ in range(3 if drips < 20 else 6):
+                ox = edge_x + rng.randint(-12, 12)
+                oy = rng.randint(6, 22) if edge_x < 40 else (h - rng.randint(6, 20))
+                if edge_x > w - 40 and _ % 2 == 0:
+                    oy = rng.randint(6, 24)
+                r0 = rng.randint(3, 8)
+                d.ellipse((ox - r0, oy - r0, ox + r0, oy + r0), fill=(155, 16, 30, smear_alpha // 2))
+        # Hanging top-edge ink/blood drips (confined safely to outer left/right flanks or shallow top edge <= 26px)
+        for i in range(drips):
+            # Cluster slightly near edges & behind namebox area while keeping top 16px shallow over text
+            if i % 3 == 0:
+                dx = rng.randint(18, 280)
+            elif i % 3 == 1:
+                dx = rng.randint(w - 300, w - 18)
+            else:
+                dx = rng.randint(290, w - 310)
+            max_len = 28 if (dx < 290 or dx > w - 310) else (18 if drips > 20 else 12)
+            dlen = rng.randint(8, max_len)
+            dw = rng.randint(2, 5)
+            col = (rng.randint(155, 210), 14, 28, smear_alpha)
+            d.rounded_rectangle((dx - dw // 2, 5, dx + dw // 2, 5 + dlen), radius=dw // 2, fill=col)
+            d.ellipse((dx - dw, 3 + dlen, dx + dw, 3 + dlen + dw * 2), fill=(215, 28, 44, min(230, smear_alpha + 25)))
+        img.save(CUSTOM_DIR / fname)
+
+    # Hairline chalk fracture lines on outer corners of textbox
+    cr = Image.new("RGBA", (w * scale, h * scale), (0, 0, 0, 0))
+    cd = ImageDraw.Draw(cr)
+    crack_paths = [
+        [(1732, 8), (1704, 24), (1686, 46), (1658, 62)],
+        [(1704, 24), (1688, 18), (1662, 26)],
+        [(10, 230), (36, 214), (62, 198), (78, 178)],
+        [(36, 214), (48, 222), (76, 226)],
+        [(1728, 228), (1696, 214), (1674, 194)],
+    ]
+    for ci, path in enumerate(crack_paths):
+        for seg_i in range(len(path) - 1):
+            p0 = (path[seg_i][0] * scale, path[seg_i][1] * scale)
+            p1 = (path[seg_i + 1][0] * scale, path[seg_i + 1][1] * scale)
+            col = _hex_to_rgba("#ff5c6a99" if ci % 2 == 0 else "#f4efe6aa")
+            _sketch_line(cd, p0, p1, col, 1.5 * scale, seed=3300 + ci * 10 + seg_i, jitter=1.1 * scale, overshoot=0.0, seg_len=12.0 * scale)
+    cr.resize((w, h), Image.Resampling.LANCZOS).save(CUSTOM_DIR / "textbox_crack.png")
+
+    # 12x12 Ambient Dust / Ash Motes for SnowBlossom atmosphere depth
+    for mname, core_hex, halo_hex in (
+        ("mote_warm.png", "#ffe8a3cc", "#fde68a44"),
+        ("mote_cold.png", "#bae6fdcc", "#7dd3fc44"),
+        ("mote_ash.png", "#fca5a5cc", "#dc262655"),
+    ):
+        m = Image.new("RGBA", (12 * scale, 12 * scale), (0, 0, 0, 0))
+        md = ImageDraw.Draw(m)
+        md.ellipse((2 * scale, 2 * scale, 10 * scale, 10 * scale), fill=_hex_to_rgba(halo_hex))
+        md.ellipse((4 * scale, 4 * scale, 8 * scale, 8 * scale), fill=_hex_to_rgba(core_hex))
+        m.resize((12, 12), Image.Resampling.LANCZOS).save(CUSTOM_DIR / mname)
+
+
 def main():
     CUSTOM_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -723,7 +843,6 @@ def main():
             "#0f1317f6",
             "#0b0e10f8",
             "#f4efe6",
-            left_bar_hex="#f2c96b",
             seed=300 + idx * 17,
             jitter=0.75,
             border_w=2.2,
@@ -739,7 +858,6 @@ def main():
             "#0c0406f8",
             "#050203fa",
             "#f8fafc",
-            left_bar_hex="#e63946",
             seed=400 + idx * 29,
             jitter=1.1,
             border_w=2.3,
@@ -876,9 +994,11 @@ def main():
     _make_vignette_sketch_horror().save(CUSTOM_DIR / "vignette_sketch_horror.png")
     _make_exam_paper().save(CUSTOM_DIR / "exam_paper_bg.png")
 
-    # 5) Hand-drawn 32x32 Icons, Folded/Tape/Stamp Details & Stock 0px Chrome (with Polaroid slots!)
+    # 5) Hand-drawn 32x32 Icons, Folded/Tape/Stamp/Slot Details & Stock 0px Chrome
     _draw_icons()
     _make_tape_and_stamps()
+    _make_inventory_slots()
+    _make_atmosphere_fx()
     _generate_stock_gui_chrome()
     print("Generated all WHITE CHALK / BLACK SPACE (OMORI 0px) UI assets successfully.")
 

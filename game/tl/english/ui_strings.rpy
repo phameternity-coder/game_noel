@@ -1,4 +1,4 @@
-## English UI/UX Translations — Menus, Settings, Dialogue & Help (Part 1/3)
+## English UI/UX Translations - Menus, Settings, Dialogue & Help (Part 1/3)
 
 translate english strings:
 
@@ -6,7 +6,7 @@ translate english strings:
     old "Cây thông, kỳ thi và Giáng sinh"
     new "Christmas Tree, Exams & Christmas"
 
-    old "Dự án Visual Novel Kinh dị / Sinh tồn — EPIC 2.0 x AIoT.\n\nCây thông, kỳ thi và Giáng sinh (Demo Core)."
+    old "Dự án Visual Novel Kinh dị / Sinh tồn - EPIC 2.0 x AIoT.\n\nCây thông, kỳ thi và Giáng sinh (Demo Core)."
     new "A Survival Horror & Exam Visual Novel by EPIC 2.0 x AIoT.\n\nChristmas Tree, Exams & Christmas (Core Demo)."
 
     old "Bắt đầu chơi"
@@ -98,8 +98,8 @@ translate english strings:
     old "Ghi chú lề vở: Z/X lật trang · C sổ thoại · Ngôi sao sạch bụi phản chiếu sự thật."
     new "Margin note: Z/X next page · C dialogue log · A clean star reflects the truth."
 
-    old "25/12 — Đừng ngủ gật trong lớp nữa."
-    new "25/12 — Stop nodding off in class."
+    old "25/12 - Đừng ngủ gật trong lớp nữa."
+    new "25/12 - Stop nodding off in class."
 
     old "Cổng trường vẫn đang khóa."
     new "The school gate is still locked."
@@ -159,8 +159,8 @@ translate english strings:
     old "Vừa màn hình"
     new "Fit Screen"
 
-    old "Tỷ lệ cửa sổ đang khác 16:9 — bấm 'Vừa màn hình' để vừa khung đẹp nhất."
-    new "Window aspect differs from 16:9 — click 'Fit Screen' for the best view."
+    old "Tỷ lệ cửa sổ đang khác 16:9 - bấm 'Vừa màn hình' để vừa khung đẹp nhất."
+    new "Window aspect differs from 16:9 - click 'Fit Screen' for the best view."
 
     old "Bấm chọn khung màn hình hoặc đổi ngôn ngữ bất cứ lúc nào."
     new "Pick your display mode or switch language anytime."

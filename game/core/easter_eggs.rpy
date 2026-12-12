@@ -1,7 +1,7 @@
 ## ============================================================================
 ## EASTER EGGS & UNCANNY MICRO-DETAILS (OMORI x BLACK SPACE)
 ## ============================================================================
-## Pure, deterministic helpers — safe both in live Ren'Py and unit tests.
+## Pure, deterministic helpers - safe both in live Ren'Py and unit tests.
 
 init -1 python:
 
@@ -21,7 +21,7 @@ init -1 python:
             return {
                 "tag": _ee_t("FILE 25.12 // NGƯỜI GÁC ĐÊM MỚI"),
                 "color": "#ff6b78",
-                "marginalia": _ee_t("Bạn đã chạm tay vào chân tướng — nhưng bóng đêm vẫn giữ riêng vài mảnh."),
+                "marginalia": _ee_t("Bạn đã chạm tay vào chân tướng - nhưng bóng đêm vẫn giữ riêng vài mảnh."),
                 "red_accent": True,
             }
         if "true_end" in ach:
@@ -42,7 +42,7 @@ init -1 python:
             return {
                 "tag": _ee_t("FILE 24.12 // TRỰC NHẬT CHƯA XONG"),
                 "color": "#fca5a5",
-                "marginalia": _ee_t("25/12 — Đừng đi một mình khi đồng hồ điểm quá nửa đêm."),
+                "marginalia": _ee_t("25/12 - Đừng đi một mình khi đồng hồ điểm quá nửa đêm."),
                 "red_accent": False,
             }
         if "survival_end" in ach:
@@ -71,18 +71,18 @@ init -1 python:
                     return _ee_t("Gợi ý lề vở: Phía trên ngọn cây thông phòng STEM vẫn còn lớp bụi chưa được lau sạch.")
                 if hidden_count < 3:
                     return _ee_t("Gợi ý lề vở: Khi ngôi sao đã sạch, vẫn còn những kỷ vật lặng lẽ nằm ở góc khuất trước bình minh.")
-                return _ee_t("Gợi ý lề vở: Mọi mảnh ghép đều đã đủ — chỉ thiếu chút căng thẳng để cổng sự thật chịu hé mở.")
+                return _ee_t("Gợi ý lề vở: Mọi mảnh ghép đều đã đủ - chỉ thiếu chút căng thẳng để cổng sự thật chịu hé mở.")
             return _ee_t("Lối về Quốc Học đã sáng. Cảm ơn bạn vì một đêm trực nhật không bỏ cuộc.")
         if ending_title == "SURVIVAL ENDING":
             if mandatory_solved >= 4 and elective_solved < 8:
                 return _ee_t("Gợi ý lề vở: Cổng đã mở nhờ 4 môn chính, nhưng 8 dãy phòng phụ vẫn giữ nguyên mật ngữ.")
-            return _ee_t("Gợi ý lề vở: Bạn đã thoát ra trước khi quá muộn — thử đi sâu hơn vào các phòng bị khóa ở lượt sau.")
+            return _ee_t("Gợi ý lề vở: Bạn đã thoát ra trước khi quá muộn - thử đi sâu hơn vào các phòng bị khóa ở lượt sau.")
         if ending_title == "BAD ENDING":
             return _ee_t("Gợi ý lề vở: Đồng hồ điểm 06:45 là giới hạn cuối. Hãy ưu tiên mở bản đồ và tìm 4 môn chính trước tiên.")
         if ending_title == "STRESS ENDING":
             return _ee_t("Gợi ý lề vở: Đừng quên nút Hít thở, nước suối và tránh đọc nhầm tài liệu khi tinh thần đã chạm ngưỡng 75%.")
         if ending_title == "HUNGER ENDING":
-            return _ee_t("Gợi ý lề vở: Di chuyển qua nhiều dãy nhà tốn thể lực rất nhanh — hãy ghé tìm bánh kẹo ở các phòng mở.")
+            return _ee_t("Gợi ý lề vở: Di chuyển qua nhiều dãy nhà tốn thể lực rất nhanh - hãy ghé tìm bánh kẹo ở các phòng mở.")
         if ending_title == "H2SO4 ENDING":
             return _ee_t("Gợi ý lề vở: Không phải thứ gì phát sáng trong phòng Hóa đều là vật phẩm cứu sinh.")
         return ""
@@ -101,29 +101,29 @@ init -1 python:
     def ee_map_room_whisper(room_id, phase, gate_unlocked, cleaned_star, hidden_items, stress):
         if phase != "horror":
             if room_id == "R57":
-                return _ee_t("— Cây thông trong phòng STEM trông hơi nghiêng dưới ánh đèn. —")
+                return _ee_t("- Cây thông trong phòng STEM trông hơi nghiêng dưới ánh đèn. -")
             return ""
         hitems = set(hidden_items or ())
         if room_id == "R57":
             if gate_unlocked:
-                return _ee_t("— 2512 · quay về gốc cây thông? —")
+                return _ee_t("- 2512 · quay về gốc cây thông? -")
             if cleaned_star:
-                return _ee_t("— Ngôi sao trên đỉnh đang phản chiếu một ánh nhìn khác. —")
-            return _ee_t("— Dưới gốc cây thông vẫn còn dấu chân ai đó. —")
+                return _ee_t("- Ngôi sao trên đỉnh đang phản chiếu một ánh nhìn khác. -")
+            return _ee_t("- Dưới gốc cây thông vẫn còn dấu chân ai đó. -")
         if room_id == "R55":
-            return _ee_t("— Mùi hắc nồng từ ngăn tủ Hóa — cẩn thận kẻo đụng nhầm bình thủy tinh. —")
+            return _ee_t("- Mùi hắc nồng từ ngăn tủ Hóa - cẩn thận kẻo đụng nhầm bình thủy tinh. -")
         if room_id == "R59":
             if "key_exam_5" not in hitems:
-                return _ee_t("— Tờ giấy nháp dưới gầm bàn không ghi ngày tháng. —")
-            return _ee_t("— Khoảng trống dưới ngăn bàn đã trống không. —")
+                return _ee_t("- Tờ giấy nháp dưới gầm bàn không ghi ngày tháng. -")
+            return _ee_t("- Khoảng trống dưới ngăn bàn đã trống không. -")
         if room_id == "R38":
             if "key_sedative" not in hitems:
-                return _ee_t("— Giường bệnh phòng Y tế vẫn còn ấm hơi người. —")
-            return _ee_t("— Tủ thuốc bật mở, gió luồn qua khe cửa sổ. —")
+                return _ee_t("- Giường bệnh phòng Y tế vẫn còn ấm hơi người. -")
+            return _ee_t("- Tủ thuốc bật mở, gió luồn qua khe cửa sổ. -")
         if room_id == "PGATE":
             if gate_unlocked:
-                return _ee_t("— Khóa cổng đã mở. Bóng sương ngoài sân đang chờ. —")
-            return _ee_t("— Ổ khóa sắt 4 số lạnh ngắt giữa sương khuya. —")
+                return _ee_t("- Khóa cổng đã mở. Bóng sương ngoài sân đang chờ. -")
+            return _ee_t("- Ổ khóa sắt 4 số lạnh ngắt giữa sương khuya. -")
         return ""
 
     def ee_about_peek_note(achievements):
@@ -139,7 +139,7 @@ init -1 python:
         if phase == "horror" and stress >= 75:
             return _ee_t("Đừng ngoái lại xem ai vừa đứng sau hàng ghế cuối.")
         if len(ach) > 0:
-            return _ee_t("25/12 — Đừng ngủ gật trong lớp nữa.")
+            return _ee_t("25/12 - Đừng ngủ gật trong lớp nữa.")
         return _ee_t("Trang vở vẫn còn mới. Mọi lựa chọn đêm nay đều để lại dấu mực.")
 
     def ee_save_footer_note(phase, stress):

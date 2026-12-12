@@ -1,4 +1,4 @@
-## English UI/UX Translations — HUD, Exploration, Phone OS & Map (Part 2/3)
+## English UI/UX Translations - HUD, Exploration, Phone OS & Map (Part 2/3)
 
 translate english strings:
 
@@ -33,11 +33,11 @@ translate english strings:
     old "Hiện tại"
     new "Now"
 
-    old "CẢNH BÁO 06:30 — SẮP HẾT GIỜ! Hãy ra Cổng Chính nhập mã thoát trước 06:45!"
-    new "06:30 WARNING — ALMOST OUT OF TIME! Reach the Main Gate before 06:45!"
+    old "CẢNH BÁO 06:30 - SẮP HẾT GIỜ! Hãy ra Cổng Chính nhập mã thoát trước 06:45!"
+    new "06:30 WARNING - ALMOST OUT OF TIME! Reach the Main Gate before 06:45!"
 
     old "CẢNH BÁO 06:30! Thời gian sắp hết, hãy mau thoát ra!"
-    new "06:30 WARNING! Time is almost up — escape right away!"
+    new "06:30 WARNING! Time is almost up - escape right away!"
 
     old "Điện thoại"
     new "Phone"
@@ -118,8 +118,8 @@ translate english strings:
     old "Góc 1"
     new "Angle 1"
 
-    old "Góc 2 — Cây thông"
-    new "Angle 2 — Tree"
+    old "Góc 2 - Cây thông"
+    new "Angle 2 - Tree"
 
     old "Kiểm tra Cổng Phụ"
     new "Check Side Gate"
@@ -131,7 +131,7 @@ translate english strings:
     new "You've already searched every corner here."
 
     old "Trong phòng chỉ có bàn ghế trống, không có gì đặc biệt."
-    new "Just empty desks and chairs — nothing unusual here."
+    new "Just empty desks and chairs - nothing unusual here."
 
     old "Về Phòng STEM"
     new "Return to STEM Room"
@@ -176,8 +176,8 @@ translate english strings:
     old "Ghi chú góc giấy: Nhịp tim quá bình thản... màn sương chưa mở."
     new "Corner note: Too calm inside... the fog stays shut until panic rises."
 
-    old "Ghi chú góc giấy: Mọi mảnh ghép đã đủ — hãy quay về gốc cây thông."
-    new "Corner note: Every piece is in place — go back beneath the Christmas tree."
+    old "Ghi chú góc giấy: Mọi mảnh ghép đã đủ - hãy quay về gốc cây thông."
+    new "Corner note: Every piece is in place - go back beneath the Christmas tree."
 
     old "Sử dụng"
     new "Use"
@@ -243,8 +243,8 @@ translate english strings:
     old "2. TRÌNH DUYỆT & FLAPPY POINT"
     new "2. BROWSER & FLAPPY POINT"
 
-    old "• Điện thoại đang mất mạng — mở Trình duyệt để chơi khủng long Dino giải trí (không tốn giờ hay tăng Căng thẳng)."
-    new "• No Wi-Fi — open the Browser to play Dino Run anytime (costs 0 time or Stress)."
+    old "• Điện thoại đang mất mạng - mở Trình duyệt để chơi khủng long Dino giải trí (không tốn giờ hay tăng Căng thẳng)."
+    new "• No Wi-Fi - open the Browser to play Dino Run anytime (costs 0 time or Stress)."
 
     old "• Flappy Point dùng để giải trí và lưu điểm kỷ lục."
     new "• Flappy Point lets you take a quick break and chase high scores."
@@ -336,8 +336,8 @@ translate english strings:
     old "Có lời nguyền (!)"
     new "Cursed exam inside (!)"
 
-    old "Đã mở — Có thể bước vào"
-    new "Unlocked — Safe to enter"
+    old "Đã mở - Có thể bước vào"
+    new "Unlocked - Safe to enter"
 
     old "Xem bên ngoài cửa phòng"
     new "Inspect from outside the door"
@@ -381,8 +381,8 @@ translate english strings:
     old "bước"
     new "steps"
 
-    old "— 2512 · quay về gốc cây thông? —"
-    new "— 2512 · return beneath the tree? —"
+    old "- 2512 · quay về gốc cây thông? -"
+    new "- 2512 · return beneath the tree? -"
 
     old "✕ Hủy dẫn đường"
     new "✕ Cancel Route"

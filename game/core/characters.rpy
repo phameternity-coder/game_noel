@@ -16,13 +16,13 @@ init -1 python:
                     renpy.music.play(path, channel="textbleep", loop=True)
         return _cb
 
-define mc = Character("Bạn", color="#90e0ef", callback=_make_bleep_cb("main_say"))
+define mc = Character("Bạn", color="#ffe8a3", callback=_make_bleep_cb("main_say"))
 define gv = Character("Thầy giáo", color="#ffb703", callback=_make_bleep_cb("teacher"))
-define ban = Character("Bạn Cùng Bàn", color="#8ecae6", callback=_make_bleep_cb("friend"))
-define ai_do = Character("ai_do_name", dynamic=True, who_font="DejaVuSans.ttf", color="#e63946", what_italic=True, callback=_make_bleep_cb("ghost"))
-define hs_moi = Character("Học sinh nào đó", color="#a8dadc", callback=_make_bleep_cb("new_student"))
-define sys = Character("Hệ Thống", color="#ffd166", callback=_make_bleep_cb("chung"))
-define narrator = Character(kind=_narrator, callback=_make_bleep_cb("main_think"))
+define ban = Character("Bạn Cùng Bàn", color="#7dd3fc", callback=_make_bleep_cb("friend"))
+define ai_do = Character("ai_do_name", dynamic=True, who_font="DejaVuSans.ttf", color="#ff4d6d", what_italic=True, callback=_make_bleep_cb("ghost"))
+define hs_moi = Character("Học sinh nào đó", color="#86efac", callback=_make_bleep_cb("new_student"))
+define sys = Character("Hệ Thống", color="#93c5fd", callback=_make_bleep_cb("chung"))
+define narrator = Character(kind=_narrator, what_italic=True, callback=_make_bleep_cb("main_think"))
 
 init python:
     if "K_z" not in config.keymap["dismiss"]:
@@ -30,7 +30,7 @@ init python:
     if "K_x" not in config.keymap["dismiss"]:
         config.keymap["dismiss"].append("K_x")
 
-## Sprites người thật (CLB đóng) — tự động lấy ảnh thật nếu có
+## Sprites người thật (CLB đóng) - tự động lấy ảnh thật nếu có
 image teacher angry = DynamicDisplayable(_dyn_sprite, "teacher", "angry", "Thầy Giám Thị", "#ffb703")
 image teacher cross = DynamicDisplayable(_dyn_sprite, "teacher", "cross", "Thầy Giám Thị (Khoanh tay)", "#ffb703")
 image friend normal = DynamicDisplayable(_dyn_sprite, "friend", "normal", "Bạn Cùng Bàn", "#8ecae6")
@@ -48,8 +48,8 @@ image cg classroom_morning = DynamicDisplayable(_dyn_cg, "classroom_morning", "P
 image cg gate_noon = DynamicDisplayable(_dyn_cg, "gate_noon", "Cổng trường buổi trưa", "Cổng trường Quốc Học nắng gắt lúc tan học buổi trưa.", "morning")
 image cg gate_dawn = DynamicDisplayable(_dyn_cg, "gate_dawn", "Cổng trường lúc bình minh", "Ánh bình minh rực rỡ trước cổng trường Quốc Học.", "morning")
 image cg PB3_morning = DynamicDisplayable(_dyn_cg, "PB3_morning", "Trước cầu thang Dãy B buổi sáng", "Khung cảnh buổi sáng trước cầu thang Dãy B.", "morning")
-image cg ending_bad = DynamicDisplayable(_dyn_cg, "ending_bad", "BAD ENDING — Mắc kẹt vĩnh viễn", "06h45 trong làn sương đỏ sẫm. Bàn tay lạnh ngắt đặt lên vai...", "horror")
-image cg ending_h2so4 = DynamicDisplayable(_dyn_cg, "ending_h2so4", "H2SO4 ENDING — Hóa chất mất nhãn", "Đừng bao giờ uống thử dung dịch không nhãn trong phòng thí nghiệm Hóa...", "horror")
+image cg ending_bad = DynamicDisplayable(_dyn_cg, "ending_bad", "BAD ENDING - Mắc kẹt vĩnh viễn", "06h45 trong làn sương đỏ sẫm. Bàn tay lạnh ngắt đặt lên vai...", "horror")
+image cg ending_h2so4 = DynamicDisplayable(_dyn_cg, "ending_h2so4", "H2SO4 ENDING - Hóa chất mất nhãn", "Đừng bao giờ uống thử dung dịch không nhãn trong phòng thí nghiệm Hóa...", "horror")
 
 transform epilogue_left:
     xpos 0.25 xanchor 0.5 ypos 1.0 yanchor 1.0

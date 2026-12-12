@@ -13,7 +13,7 @@ label intro_morning:
 
     $ play_bgm_safe("school_noise1")
     "Xin chào, tôi là [player_name]"
-    "Hôm nay là ngày 24 tháng 12. Tuyết rơi lất phất bên ngoài khung cửa sổ lớp học trường Quốc Học."
+    "Hôm nay là ngày {imp}24 tháng 12{/imp}. Tuyết rơi lất phất bên ngoài khung cửa sổ lớp học trường Quốc Học."
     "Ngày mai đã là ngày kiểm tra cuối kỳ I, nhưng đêm qua thức khuya ôn bài khiến mí mắt tôi nặng trĩu..."
     "Không gian ồn ào xung quanh bỗng mờ dần đi..."
 
@@ -37,20 +37,20 @@ label intro_morning:
             $ change_stress(10)
             show teacher cross at center with dissolve
             mc "Dạ em xin lỗi thầy, tối qua em ôn bài khuya quá nên lỡ thiếp đi..."
-            gv "Thái độ nhận lỗi được, nhưng kỷ luật vẫn là kỷ luật. Chiều nay ở lại trực nhật và trang trí cây thông Noel ở phòng STEM cho tôi!"
+            gv "Thái độ nhận lỗi được, nhưng kỷ luật vẫn là kỷ luật. Chiều nay ở lại {b}trực nhật{/b} và trang trí cây thông Noel ở {imp}phòng STEM{/imp} cho tôi!"
 
         "Cố cãi ráng giữ sĩ diện":
             $ morning_choice = 2
             $ change_stress(5)
             show teacher cross at center with dissolve
             mc "Dạ không phải ngủ đâu thầy, em đang nhắm mắt để tập trung suy nghĩ bài toán thôi ạ!"
-            gv "Lý sự giỏi lắm! Vậy chiều nay ở lại phòng STEM vừa trực nhật vừa trang trí cây thông mà suy nghĩ tiếp nhé!"
+            gv "Lý sự giỏi lắm! Vậy chiều nay ở lại {imp}phòng STEM{/imp} vừa trực nhật vừa trang trí cây thông mà suy nghĩ tiếp nhé!"
 
         "Đổ thừa cho bạn ngồi cạnh":
             $ morning_choice = 3
             show teacher cross at center with dissolve
             mc "Dạ tại bạn bên cạnh nói nhiều quá nên em bị nhức đầu, gục xuống một lát thôi ạ..."
-            gv "Giỏi quá? Vậy chiều nay hai bạn ở lại phòng STEM trực nhật đi."
+            gv "Giỏi quá? Vậy chiều nay hai bạn ở lại {imp}phòng STEM{/imp} trực nhật đi."
 
     hide teacher with dissolve
 
@@ -63,13 +63,13 @@ label intro_morning:
         ban "Này... ban nãy mày đổ thừa cho tao hay lắm nhỉ?"
         mc "À ừ... lúc đó tao hoảng quá..."
         ban "Thôi, chiều nay mày ở lại trực phòng STEM một mình nha." 
-        ban "À mà nhắc trước, người ta đồn nhiều năm trước có học sinh từng mất tích ở trường mình đó. Tự lo thân đi nhé."
+        ban "À mà nhắc trước, người ta đồn nhiều năm trước có học sinh từng {u}mất tích{/u} ở trường mình đó. Tự lo thân đi nhé."
         hide friend mad with dissolve
     else:
         show friend normal at center with dissolve
         ban "Khổ thân bạn tao quá, mai thi rồi mà còn bị phạt trực phòng STEM."
         show friend serious at center
-        ban "À mà nhớ cẩn thận đấy... Trường mình từng có lời đồn về một học sinh biến mất bí ẩn nhiều năm trước á nha."
+        ban "À mà nhớ cẩn thận đấy... Trường mình từng có lời đồn về một học sinh {u}biến mất bí ẩn{/u} nhiều năm trước á nha."
         mc "Xời, chuyện đồn nhảm thôi mà. Tao làm nhanh rồi ngủ một giấc là sáng mai thi luôn."
         ban "Ừ, giữ sức đấy. Cầm lấy mấy viên kẹo này ăn cho đỡ tụt đường huyết."
         python:
@@ -89,7 +89,7 @@ label intro_morning:
     $ play_bgm_safe("aternoon")
 
     scene expression get_room_bg("PT10") with dissolve
-    "17:00 — Cả ngôi trường đã vắng lặng không một bóng người. Hoàng hôn cam vàng rọi qua dãy sân bóng chuyền dẫn lên Khu Phòng Bộ Môn."
+    "{b}17:00{/b} - Cả ngôi trường đã vắng lặng không một bóng người. Hoàng hôn cam vàng rọi qua dãy sân bóng chuyền dẫn lên {b}Khu Phòng Bộ Môn{/b}."
     mc "Thôi, tranh thủ đi thẳng lên Phòng STEM dọn dẹp sớm cho xong vậy."
 
     $ _sys_tip0 = __("HƯỚNG DẪN NHANH:")
@@ -116,6 +116,6 @@ label intro_morning:
     $ current_room = "R57"
     $ last_place = "PT14"
     scene expression get_room_bg("R57") with dissolve
-    "Bạn đẩy cửa bước vào Phòng STEM — nơi ngổn ngang bàn ghế và đồ đạc."
+    "Bạn đẩy cửa bước vào {b}Phòng STEM{/b} - nơi ngổn ngang bàn ghế và đồ đạc."
 
     jump afternoon_duty_start

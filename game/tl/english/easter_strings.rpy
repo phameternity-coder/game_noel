@@ -1,4 +1,4 @@
-## English UI/UX Translations — Easter Eggs, Marginalia & Uncanny Micro-Details
+## English UI/UX Translations - Easter Eggs, Marginalia & Uncanny Micro-Details
 
 translate english strings:
 
@@ -11,8 +11,8 @@ translate english strings:
     old "FILE 25.12 // NGƯỜI GÁC ĐÊM MỚI"
     new "FILE 25.12 // THE NEW WATCHMAN"
 
-    old "Bạn đã chạm tay vào chân tướng — nhưng bóng đêm vẫn giữ riêng vài mảnh."
-    new "You reached the truth — though the dark still keeps a few pieces."
+    old "Bạn đã chạm tay vào chân tướng - nhưng bóng đêm vẫn giữ riêng vài mảnh."
+    new "You reached the truth - though the dark still keeps a few pieces."
 
     old "FILE 25.12 // BÌNH MINH QUỐC HỌC"
     new "FILE 25.12 // QUOC HOC DAWN"
@@ -29,8 +29,8 @@ translate english strings:
     old "FILE 24.12 // TRỰC NHẬT CHƯA XONG"
     new "FILE 24.12 // UNFINISHED DUTY"
 
-    old "25/12 — Đừng đi một mình khi đồng hồ điểm quá nửa đêm."
-    new "25/12 — Don't walk the halls alone past midnight."
+    old "25/12 - Đừng đi một mình khi đồng hồ điểm quá nửa đêm."
+    new "25/12 - Don't walk the halls alone past midnight."
 
     old "FILE 25.12 // TRỐN KHỎI DÃY PHÒNG"
     new "FILE 25.12 // OUT OF THE CORRIDORS"
@@ -53,8 +53,8 @@ translate english strings:
     old "Gợi ý lề vở: Khi ngôi sao đã sạch, vẫn còn những kỷ vật lặng lẽ nằm ở góc khuất trước bình minh."
     new "Margin note: Even after dusting the star, quiet keepsakes remain in hidden corners."
 
-    old "Gợi ý lề vở: Mọi mảnh ghép đều đã đủ — chỉ thiếu chút căng thẳng để cổng sự thật chịu hé mở."
-    new "Margin note: You held every piece — only a higher pulse would crack the real ending open."
+    old "Gợi ý lề vở: Mọi mảnh ghép đều đã đủ - chỉ thiếu chút căng thẳng để cổng sự thật chịu hé mở."
+    new "Margin note: You held every piece - only a higher pulse would crack the real ending open."
 
     old "Lối về Quốc Học đã sáng. Cảm ơn bạn vì một đêm trực nhật không bỏ cuộc."
     new "The path out of Quoc Hoc shines bright. Thank you for seeing this duty through."
@@ -62,8 +62,8 @@ translate english strings:
     old "Gợi ý lề vở: Cổng đã mở nhờ 4 môn chính, nhưng 8 dãy phòng phụ vẫn giữ nguyên mật ngữ."
     new "Margin note: The gate answered 4 core exams, yet 8 side classrooms still keep their secrets."
 
-    old "Gợi ý lề vở: Bạn đã thoát ra trước khi quá muộn — thử đi sâu hơn vào các phòng bị khóa ở lượt sau."
-    new "Margin note: You slipped out in time — try unlocking deeper classrooms on your next run."
+    old "Gợi ý lề vở: Bạn đã thoát ra trước khi quá muộn - thử đi sâu hơn vào các phòng bị khóa ở lượt sau."
+    new "Margin note: You slipped out in time - try unlocking deeper classrooms on your next run."
 
     old "Gợi ý lề vở: Đồng hồ điểm 06:45 là giới hạn cuối. Hãy ưu tiên mở bản đồ và tìm 4 môn chính trước tiên."
     new "Margin note: 06:45 is the hard cutoff. Check your map early and prioritize the 4 core exams."
@@ -71,8 +71,8 @@ translate english strings:
     old "Gợi ý lề vở: Đừng quên nút Hít thở, nước suối và tránh đọc nhầm tài liệu khi tinh thần đã chạm ngưỡng 75%."
     new "Margin note: Remember to Breathe, sip water, and go easy on cheat sheets past 75% Stress."
 
-    old "Gợi ý lề vở: Di chuyển qua nhiều dãy nhà tốn thể lực rất nhanh — hãy ghé tìm bánh kẹo ở các phòng mở."
-    new "Margin note: Crossing halls drains hunger fast — search open rooms for snacks."
+    old "Gợi ý lề vở: Di chuyển qua nhiều dãy nhà tốn thể lực rất nhanh - hãy ghé tìm bánh kẹo ở các phòng mở."
+    new "Margin note: Crossing halls drains hunger fast - search open rooms for snacks."
 
     old "Gợi ý lề vở: Không phải thứ gì phát sáng trong phòng Hóa đều là vật phẩm cứu sinh."
     new "Margin note: Not everything glowing inside the Chemistry lab is a survival item."
@@ -86,35 +86,35 @@ translate english strings:
     old "R57 // ĐANG GỌI..."
     new "R57 // CALLING..."
 
-    old "— Cây thông trong phòng STEM trông hơi nghiêng dưới ánh đèn. —"
-    new "— The STEM room tree tilts slightly under the lights. —"
+    old "- Cây thông trong phòng STEM trông hơi nghiêng dưới ánh đèn. -"
+    new "- The STEM room tree tilts slightly under the lights. -"
 
-    old "— Ngôi sao trên đỉnh đang phản chiếu một ánh nhìn khác. —"
-    new "— The clean star on top reflects another pair of eyes. —"
+    old "- Ngôi sao trên đỉnh đang phản chiếu một ánh nhìn khác. -"
+    new "- The clean star on top reflects another pair of eyes. -"
 
-    old "— Dưới gốc cây thông vẫn còn dấu chân ai đó. —"
-    new "— Faint footprints still linger beneath the Christmas tree. —"
+    old "- Dưới gốc cây thông vẫn còn dấu chân ai đó. -"
+    new "- Faint footprints still linger beneath the Christmas tree. -"
 
-    old "— Mùi hắc nồng từ ngăn tủ Hóa — cẩn thận kẻo đụng nhầm bình thủy tinh. —"
-    new "— Sharp chemical fumes by the cabinet — watch where you reach. —"
+    old "- Mùi hắc nồng từ ngăn tủ Hóa - cẩn thận kẻo đụng nhầm bình thủy tinh. -"
+    new "- Sharp chemical fumes by the cabinet - watch where you reach. -"
 
-    old "— Tờ giấy nháp dưới gầm bàn không ghi ngày tháng. —"
-    new "— An undated scrap of exam paper lies under the desk. —"
+    old "- Tờ giấy nháp dưới gầm bàn không ghi ngày tháng. -"
+    new "- An undated scrap of exam paper lies under the desk. -"
 
-    old "— Khoảng trống dưới ngăn bàn đã trống không. —"
-    new "— The hollow space under the desk sits empty now. —"
+    old "- Khoảng trống dưới ngăn bàn đã trống không. -"
+    new "- The hollow space under the desk sits empty now. -"
 
-    old "— Giường bệnh phòng Y tế vẫn còn ấm hơi người. —"
-    new "— The infirmary cot still feels oddly warm. —"
+    old "- Giường bệnh phòng Y tế vẫn còn ấm hơi người. -"
+    new "- The infirmary cot still feels oddly warm. -"
 
-    old "— Tủ thuốc bật mở, gió luồn qua khe cửa sổ. —"
-    new "— The medicine cabinet hangs open in the draft. —"
+    old "- Tủ thuốc bật mở, gió luồn qua khe cửa sổ. -"
+    new "- The medicine cabinet hangs open in the draft. -"
 
-    old "— Khóa cổng đã mở. Bóng sương ngoài sân đang chờ. —"
-    new "— The gate latch is open. Mist waits beyond the yard. —"
+    old "- Khóa cổng đã mở. Bóng sương ngoài sân đang chờ. -"
+    new "- The gate latch is open. Mist waits beyond the yard. -"
 
-    old "— Ổ khóa sắt 4 số lạnh ngắt giữa sương khuya. —"
-    new "— Four cold iron dials gleam in the night mist. —"
+    old "- Ổ khóa sắt 4 số lạnh ngắt giữa sương khuya. -"
+    new "- Four cold iron dials gleam in the night mist. -"
 
     old "Bạn đã đọc đến tận dòng cuối cùng của đêm trực nhật 24/12."
     new "You've read down to the final line of December 24th duty."

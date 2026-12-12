@@ -13,9 +13,8 @@ init python:
         return ("#64748b", "#94a3b8", 14, "")
 
 
-screen phone_app_map():
-    default inspected_id = nav_target if (nav_target and (nav_target in ROOMS or nav_target == "PGATE")) else (current_room if current_room in ROOMS else "R57")
-    default map_top_tip = None
+screen phone_app_map(inspected_id=None, map_top_tip=None):
+    $ _insp = inspected_id if inspected_id else (nav_target if (nav_target and (nav_target in ROOMS or nav_target == "PGATE")) else (current_room if current_room in ROOMS else "R57"))
 
     $ _is_horror = (phase == "horror")
     $ _nav_info = get_nav_guidance(current_room, nav_target) if nav_target else None
@@ -216,35 +215,20 @@ screen phone_app_map():
                                     text "{}: [{}][{}][{}][{}]".format(__("Mã cổng"), gate_digits[0], gate_digits[1], gate_digits[2], gate_digits[3]) font FONT_MONO_BOLD size 16 color "#ffe49e" substitute False
                                     text "{}: {}/4 {}, {}/8 {}".format(__("Đã giải"), count_mandatory_solved(), __("chính"), count_electives_solved(), __("phụ")) font FONT_HAND_FALLBACK size 18 color "#e6e1d6" substitute False
 
-                        text _("CÁCH DÙNG & CHÚ THÍCH") font FONT_MONO_BOLD size 14 kerning 1 color "#f2c96b"
-                        vbox:
-                            spacing 2
-                            text _("Bấm chấm phòng bên trái để xem & dẫn đường ★") font FONT_HAND_FALLBACK size 17 color "#ffe49e"
-                            text _("● Ghim đỏ (BẠN): Vị trí đang đứng") font FONT_HAND_FALLBACK size 16 color "#ff8c99"
-                            if _is_horror:
-                                text _("★ Tím (★): Môn chính (Lấy mã cổng)") font FONT_HAND_FALLBACK size 16 color "#d8b4fe"
-                                text _("■ Vàng (!): Lời nguyền môn phụ") font FONT_HAND_FALLBACK size 16 color "#ffe49e"
-                            text _("■ Xanh lá: Đã mở / Vào được") font FONT_HAND_FALLBACK size 16 color "#86efac"
-                            text _("■ Xám: Phòng đang khóa") font FONT_HAND_FALLBACK size 16 color "#a8b2bd"
-                            if nav_target:
-                                text _("• Chấm xanh dương: Đường ngắn nhất") font FONT_HAND_FALLBACK size 16 color "#38bdf8"
-
-                        add Solid("#f4efe624") xsize 308 ysize 1
-
                         text _("CHI TIẾT ĐIỂM ĐANG CHỌN") font FONT_MONO_BOLD size 14 kerning 1 color "#f2c96b"
-                        $ _is_gate_sel = (inspected_id == "PGATE")
-                        $ _ir = PLACES["PGATE"] if _is_gate_sel else ROOMS.get(inspected_id, {})
-                        $ _ist = "unlocked" if _is_gate_sel else get_room_access_state(inspected_id)
-                        $ _isubj = None if _is_gate_sel else ROOM_TO_SUBJECT.get(inspected_id)
+                        $ _is_gate_sel = (_insp == "PGATE")
+                        $ _ir = PLACES["PGATE"] if _is_gate_sel else ROOMS.get(_insp, {})
+                        $ _ist = "unlocked" if _is_gate_sel else get_room_access_state(_insp)
+                        $ _isubj = None if _is_gate_sel else ROOM_TO_SUBJECT.get(_insp)
                         $ _ist_txt = __("Cổng ra trường (Cần mã 4 số)") if _is_gate_sel else {
                             "curse": __("Có lời nguyền (!)"),
-                            "unlocked": __("Đã mở — Có thể bước vào"),
+                            "unlocked": __("Đã mở - Có thể bước vào"),
                             "door_only": __("Xem bên ngoài cửa phòng"),
                             "locked_forever": __("Luôn đóng (không thể vào)"),
                             "locked_no_interior": __("Đã giải lời nguyền (cửa đóng)"),
                             "locked": __("Đang khóa"),
                         }.get(_ist, __("Đang khóa"))
-                        $ _sel_nav = get_nav_guidance(current_room, inspected_id)
+                        $ _sel_nav = get_nav_guidance(current_room, _insp)
 
                         $ _accent_strip = "#c084fc" if (_isubj in MANDATORY_SUBJECTS and _ist == "curse") else ("#fde047" if _ist == "curse" else ("#86efac" if _ist in ("unlocked", "door_only") else "#64748b"))
                         frame:
@@ -263,7 +247,7 @@ screen phone_app_map():
                                 vbox:
                                     spacing 4
                                     xfill True
-                                    text "{}: {}".format(inspected_id, _ir.get("name", inspected_id)) font "fonts/Lora-Bold.ttf" size 18 color "#f3c969" substitute False
+                                    text "{}: {}".format(_insp, _ir.get("name", _insp)) font "fonts/Lora-Bold.ttf" size 18 color "#f3c969" substitute False
                                     text "{}: {}  ·  {}".format(__("Khu vực"), _ir.get("zone", ""), _ist_txt) font FONT_HAND_FALLBACK size 17 color _accent_strip substitute False
                                     if _isubj and _is_horror:
                                         $ _solved_tag = __(" (Đã giải)") if _isubj in solved_subjects else (__(" (Đã có manh mối)") if _isubj in known_subjects else __(" (Chưa rõ manh mối)"))
@@ -278,11 +262,11 @@ screen phone_app_map():
                                         else:
                                             text "{}: {} {}".format(__("Đường ngắn nhất"), _sel_nav["steps"], __("bước")) font FONT_HAND_FALLBACK size 17 color "#38bdf8" bold True substitute False
 
-                                    $ _room_whisper = ee_map_room_whisper(inspected_id, phase, gate_unlocked, cleaned_star, found_hidden_items, stress)
+                                    $ _room_whisper = ee_map_room_whisper(_insp, phase, gate_unlocked, cleaned_star, found_hidden_items, stress)
                                     if _room_whisper:
                                         text _room_whisper font FONT_MONO_FALLBACK size 13 color ("#ff8c99" if _is_horror else "#f2c96b") substitute False
 
-                                    if nav_target == inspected_id:
+                                    if nav_target == _insp:
                                         textbutton _("✕ Hủy dẫn đường"):
                                             style "hud_btn_danger"
                                             action SetVariable("nav_target", None)
@@ -293,15 +277,29 @@ screen phone_app_map():
                                     elif _sel_nav and not _sel_nav["reached"]:
                                         textbutton _("★ Dẫn đường tới đây"):
                                             style "hud_btn_success"
-                                            action SetVariable("nav_target", inspected_id)
+                                            action SetVariable("nav_target", _insp)
                                             xfill True
                                             padding (12, 8)
                                             text_size 18
                                             text_xalign 0.5
 
+                        add Solid("#f4efe624") xsize 308 ysize 1
 
-screen pinned_map_phone_widget():
-    default pin_hover_rid = None
+                        text _("CÁCH DÙNG & CHÚ THÍCH") font FONT_MONO_BOLD size 14 kerning 1 color "#f2c96b"
+                        vbox:
+                            spacing 2
+                            text _("Bấm chấm phòng bên trái để xem & dẫn đường ★") font FONT_HAND_FALLBACK size 17 color "#ffe49e"
+                            text _("● Ghim đỏ (BẠN): Vị trí đang đứng") font FONT_HAND_FALLBACK size 16 color "#ff8c99"
+                            if _is_horror:
+                                text _("★ Tím (★): Môn chính (Lấy mã cổng)") font FONT_HAND_FALLBACK size 16 color "#d8b4fe"
+                                text _("■ Vàng (!): Lời nguyền môn phụ") font FONT_HAND_FALLBACK size 16 color "#ffe49e"
+                            text _("■ Xanh lá: Đã mở / Vào được") font FONT_HAND_FALLBACK size 16 color "#86efac"
+                            text _("■ Xám: Phòng đang khóa") font FONT_HAND_FALLBACK size 16 color "#a8b2bd"
+                            if nav_target:
+                                text _("• Chấm xanh dương: Đường ngắn nhất") font FONT_HAND_FALLBACK size 16 color "#38bdf8"
+
+
+screen pinned_map_phone_widget(pin_hover_rid=None):
     $ _is_horror = (phase == "horror")
 
     $ _pnav = get_nav_guidance(current_room, nav_target) if nav_target else None

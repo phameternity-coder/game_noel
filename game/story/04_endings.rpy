@@ -107,14 +107,14 @@ label ending_true:
         $ unlock_achievement("speedrunner")
 
     scene cg gate_dawn with dissolve
-    "Bạn bấm đúng mật mã 2-5-1-2. Cánh cổng sắt trường Quốc Học bật mở!"
+    "Bạn bấm đúng mật mã {imp}2-5-1-2{/imp}. Cánh cổng sắt trường Quốc Học bật mở!"
     "Chỉ trong chớp mắt, màn sương đêm tan biến, ánh bình minh rực rỡ ùa vào cùng tiếng nói cười của học sinh đến trường."
 
     scene cg classroom_morning with dissolve
-    "Bạn chạy vội vào phòng thi cuối kỳ I. Khi lật tờ đề thi lên, bạn sững người — từng câu hỏi trong đề giống hệt những lời nguyền bạn vừa phá giải suốt đêm qua!"
+    "Bạn chạy vội vào phòng thi cuối kỳ I. Khi lật tờ đề thi lên, bạn sững người - từng câu hỏi trong đề giống hệt những lời nguyền bạn vừa phá giải suốt đêm qua!"
     "Một thời gian sau, bảng điểm được công bố với kết quả rực rỡ. Bạn mỉm cười mãn nguyện, tự nhủ từ nay sẽ không bao giờ lười biếng trước kỳ thi nữa."
 
-    $ _end_sub = __("Học sinh xuất sắc — Vượt qua cả lời nguyền lẫn kỳ thi!")
+    $ _end_sub = __("Học sinh xuất sắc - Vượt qua cả lời nguyền lẫn kỳ thi!")
     call screen ending_summary_screen("TRUE ENDING", _end_sub, "#4ade80")
     $ renpy.full_restart()
 
@@ -128,7 +128,7 @@ label ending_survival:
         $ unlock_achievement("speedrunner")
 
     scene cg gate_dawn with dissolve
-    "Bạn nhập mã 2-5-1-2 và lao qua cổng trường ngay trước giờ thi."
+    "Bạn nhập mã {imp}2-5-1-2{/imp} và lao qua cổng trường ngay trước giờ thi."
 
     scene cg classroom_morning with dissolve
     "Vào phòng thi, 4 môn chính bạn làm trôi chảy nhờ những lời nguyền đã phá giải trong đêm. Nhưng ở những môn lựa chọn chưa kịp giải, bạn đành cắn bút suy đoán."
@@ -146,13 +146,13 @@ label ending_bad:
     $ unlock_achievement("bad_end")
 
     scene cg ending_bad with vpunch
-    "06:45 — Tiếng chuông trường réo lên. Không gian quanh bạn chìm trong màu đỏ sẫm nặng nề và màn sương dày đặc."
-    "Bạn hoảng loạn chạy ra phía cổng trường nhưng cổng đã khóa chặt. Bất thình lình, một bàn tay lạnh ngắt, nhơm nhớp nước đặt lên vai bạn từ phía sau..."
-    ai_do "Cậu giải bài chậm quá... Kẻ thất bại sẽ phải ở lại đây học phụ đạo... CÙNG TÔI... MÃI MÃI."
+    "{b}06:45{/b} - Tiếng chuông trường réo lên. Không gian quanh bạn chìm trong màu {u}đỏ sẫm nặng nề{/u} và màn sương dày đặc."
+    "Bạn hoảng loạn chạy ra phía cổng trường nhưng cổng đã khóa chặt. Bất thình lình, một {shk}bàn tay lạnh ngắt, nhơm nhớp nước{/shk} đặt lên vai bạn từ phía sau..."
+    ai_do "Cậu giải bài chậm quá... Kẻ thất bại sẽ phải ở lại đây học phụ đạo... {shk}CÙNG TÔI... MÃI MÃI.{/shk}"
     "Sau đêm Giáng sinh năm ấy, ngôi trường Quốc Học lại có thêm một lời đồn về học sinh mất tích."
 
     $ play_sfx_safe("scream_noise_high")
-    $ _end_sub = __("Không thoát kịp trước 06:45 — mắc kẹt mãi mãi trong ngôi trường.")
+    $ _end_sub = __("Không thoát kịp trước 06:45 - mắc kẹt mãi mãi trong ngôi trường.")
     call screen ending_summary_screen("BAD ENDING", _end_sub, "#ef4444")
     $ renpy.full_restart()
 
@@ -174,11 +174,11 @@ label ending_stress:
 
     scene black with vpunch
     mc "[_quote]"
-    "Nhịp tim dồn dập đến nghẹt thở. Màn hình trước mắt nhiễu loạn rồi tối sầm lại — bạn gục ngã vì căng thẳng tột độ (Căng thẳng đạt 100%%)."
+    "Nhịp tim dồn dập đến nghẹt thở. Màn hình trước mắt nhiễu loạn rồi tối sầm lại - bạn gục ngã vì căng thẳng tột độ ({b}Căng thẳng đạt 100%%{/b})."
     $ _sys_tip = __("Mẹo: Hãy uống nước, bình trà, ăn kẹo hoặc bấm Hít thở ở góc phải để hạ Căng thẳng kịp lúc!")
     sys "[_sys_tip]"
 
-    $ _end_sub = __("Căng thẳng chạm mức 100% — Quá tải tinh thần giữa đêm thi.")
+    $ _end_sub = __("Căng thẳng chạm mức 100% - Quá tải tinh thần giữa đêm thi.")
     call screen ending_summary_screen("STRESS ENDING", _end_sub, "#f97316")
     $ renpy.full_restart()
 
@@ -199,11 +199,11 @@ label ending_hunger:
 
     scene black with dissolve
     mc "[_quote]"
-    "Cơn đói kéo dài rút cạn chút sức lực cuối cùng. Bạn ngã quỵ xuống nền gạch lạnh buốt và chìm vào màn đêm (Độ no tụt về 0%%)."
+    "Cơn đói kéo dài rút cạn chút sức lực cuối cùng. Bạn ngã quỵ xuống nền gạch lạnh buốt và chìm vào màn đêm ({b}Độ no tụt về 0%%{/b})."
     $ _sys_tip = __("Mẹo: Mở Balo ăn bánh mì, snack, kẹo hoặc tìm sữa trong các lớp học để giữ Độ no!")
     sys "[_sys_tip]"
 
-    $ _end_sub = __("Độ no tụt về 0% — Kiệt sức vì đói giữa đêm Giáng sinh.")
+    $ _end_sub = __("Độ no tụt về 0% - Kiệt sức vì đói giữa đêm Giáng sinh.")
     call screen ending_summary_screen("HUNGER ENDING", _end_sub, "#eab308")
     $ renpy.full_restart()
 
@@ -217,7 +217,7 @@ label ending_hidden:
 
     scene expression get_room_bg("R57_2") with dissolve
     show ghost crying at center, ghost_fade
-    "Đẩy cửa bước vào phòng STEM, ở góc tối dưới gốc cây thông, \"Ai đó\" đang thu mình run rẩy ôm chặt xấp đề cương."
+    "Đẩy cửa bước vào {b}phòng STEM{/b}, ở góc tối dưới gốc cây thông, \"Ai đó\" đang thu mình run rẩy ôm chặt xấp đề cương."
     ai_do "...Hức... Chưa xong... Mình vẫn chưa thể rời đi..."
     mc "Đủ rồi... Cậu đã làm rất tốt. Hãy nghỉ ngơi đi, từ giờ... để tôi làm thay cậu."
 
@@ -230,11 +230,11 @@ label ending_hidden:
     "Căn phòng sáng bừng lên trong vài giây rồi dần chìm vào bóng tối tĩnh mịch. Bạn đứng yên dưới gốc cây thông, khóe miệng khẽ cong lên đầy mãn nguyện..."
     mc "Từ nay... đến lượt mình trông coi ngôi trường này rồi."
 
-    ## Epilogue — Nhiều năm sau
+    ## Epilogue - Nhiều năm sau
     scene black with dissolve
     $ epilogue_calm_text = True
     $ play_bgm_safe("school_noise1")
-    sys "Giáng Sinh năm 20##..."
+    sys "Giáng Sinh năm {redacted}20##{/redacted}..."
 
     scene cg PB3_morning with dissolve
     show teacher angry at epilogue_left with dissolve
@@ -257,7 +257,7 @@ label ending_hidden:
     hs_moi "Thôi, bắt đầu dọn dẹp nhanh cho xong. Xong sớm nghỉ sớm!"
     "Phía trên dãy phòng STEM khép hờ trong bóng tối, một bóng người quen thuộc khẽ nở nụ cười đáng sợ..."
 
-    $ _end_sub = __("Vòng lặp đêm Giáng sinh — Bạn đã trở thành người gác đêm mới.")
+    $ _end_sub = __("Vòng lặp đêm Giáng sinh - Bạn đã trở thành người gác đêm mới.")
     call screen ending_summary_screen("HIDDEN ENDING", _end_sub, "#e63946")
     $ renpy.full_restart()
 
@@ -270,10 +270,10 @@ label ending_h2so4:
 
     scene cg ending_h2so4 with vpunch
     "Bạn mở nắp lọ hóa chất mất nhãn và uống thử một ngụm... Ngay lập tức, cổ họng và thực quản như bị lửa thiêu đốt dữ dội!"
-    "Chất lỏng sánh nặng đó là axit sunfuric (H2SO4) đậm đặc! Bạn ngã quỵ xuống sàn phòng thí nghiệm, không thể thở nổi khi màn đêm nuốt chửng mọi thứ..."
+    "Chất lỏng sánh nặng đó là {imp}axit sunfuric (H2SO4){/imp} đậm đặc! Bạn ngã quỵ xuống sàn phòng thí nghiệm, không thể thở nổi khi màn đêm nuốt chửng mọi thứ..."
     $ _sys_tip = __("Mẹo: Đừng bao giờ đụng hay nếm thử hóa chất không nhãn mác trong phòng thí nghiệm!")
     sys "[_sys_tip]"
 
-    $ _end_sub = __("Đừng dại với hóa chất mất nhãn — Ngộ độc axit sunfuric đậm đặc.")
+    $ _end_sub = __("Đừng dại với hóa chất mất nhãn - Ngộ độc axit sunfuric đậm đặc.")
     call screen ending_summary_screen("H2SO4 ENDING", _end_sub, "#ef4444")
     $ renpy.full_restart()

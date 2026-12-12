@@ -1,5 +1,5 @@
 ## ============================================================================
-## ỨNG DỤNG ẢNH (GALLERY) — Dành cho team mở rộng tiếp
+## ỨNG DỤNG ẢNH (GALLERY) - Dành cho team mở rộng tiếp
 ## ============================================================================
 ## Hướng dẫn nhanh:
 ## - Screen này được nhúng bên trong khung điện thoại dọc (vùng hiển thị: 432 x 742 px).
@@ -31,7 +31,7 @@ init python:
             "id": "noon_gate",
             "title": "Cổng trường ban trưa",
             "category": "Kỷ niệm",
-            "caption": "Nắng trưa gay gắt trước cổng trường — thật khác hẳn màn đêm lạnh lẽo.",
+            "caption": "Nắng trưa gay gắt trước cổng trường - thật khác hẳn màn đêm lạnh lẽo.",
             "image": "images/cg/gate_noon.webp",
         },
         {
@@ -53,8 +53,7 @@ init python:
     }
 
 
-screen phone_app_gallery():
-    default selected_photo_idx = None
+screen phone_app_gallery(selected_photo_idx=None):
     $ _photos = list(PHONE_GALLERY_PHOTOS)
     if ee_gallery_extra_unlocked(phase, cleaned_star, found_hidden_items, persistent.achievements):
         $ _photos.append(PHONE_GALLERY_SECRET)
@@ -94,19 +93,19 @@ screen phone_app_gallery():
                     text "{}: {}".format(__("Thể loại"), __(_p["category"])) font FONT_MONO_BOLD size 15 color "#38bdf8" substitute False
 
                     fixed:
-                        xsize 408
-                        ysize 404
+                        xsize 404
+                        ysize 336
                         xalign 0.5
                         frame:
                             background "#020617"
-                            xsize 408
-                            ysize 404
+                            xsize 404
+                            ysize 336
                             padding (4, 4)
                             if renpy.loadable(_p["image"]):
                                 if _p.get("horror_tint"):
-                                    add Transform(_p["image"], fit="contain", xysize=(400, 396), matrixcolor=TintMatrix("#ff9aa6")) xalign 0.5 yalign 0.5
+                                    add Transform(_p["image"], fit="contain", xysize=(396, 328), matrixcolor=TintMatrix("#ff9aa6")) xalign 0.5 yalign 0.5
                                 else:
-                                    add Transform(_p["image"], fit="contain", xysize=(400, 396)) xalign 0.5 yalign 0.5
+                                    add Transform(_p["image"], fit="contain", xysize=(396, 328)) xalign 0.5 yalign 0.5
                             else:
                                 text "?" font FONT_HAND_FALLBACK size 24 color "#94a3b8" xalign 0.5 yalign 0.5 substitute False
                         add Transform("gui/custom/tape_strip.png", xysize=(78, 18)) xalign 0.5 ypos -6
@@ -134,6 +133,7 @@ screen phone_app_gallery():
                     for idx, item in enumerate(_photos):
                         button:
                             style "hud_btn_pill"
+                            alt __(item["title"])
                             xysize (206, 186)
                             padding (8, 8)
                             action SetScreenVariable("selected_photo_idx", idx)

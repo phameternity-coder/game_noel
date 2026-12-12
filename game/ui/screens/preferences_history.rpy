@@ -104,7 +104,7 @@ screen preferences():
                                         style "pref_preset_button"
                                         action Function(ux_set_window_preset, 960, 540)
                                 if _wm["is_wide_mismatch"]:
-                                    text _("Tỷ lệ cửa sổ đang khác 16:9 — bấm 'Vừa màn hình' để vừa khung đẹp nhất.") font FONT_HAND_FALLBACK size 19 color "#ffe49e"
+                                    text _("Tỷ lệ cửa sổ đang khác 16:9 - bấm 'Vừa màn hình' để vừa khung đẹp nhất.") font FONT_HAND_FALLBACK size 19 color "#ffe49e"
                         else:
                             text _("Bấm chọn khung màn hình hoặc đổi ngôn ngữ bất cứ lúc nào.") font FONT_HAND_FALLBACK size 21 color "#94a3b8"
 
@@ -394,12 +394,15 @@ screen history():
 
                         if h.who:
 
+                            $ _h_spk = atmo_speaker_style(h.who, phase, stress)
                             label h.who:
                                 style "history_name"
                                 substitute False
-
-                                if "color" in h.who_args:
-                                    text_color h.who_args["color"]
+                                if _h_spk["glitch"]:
+                                    text_font "DejaVuSans.ttf"
+                                elif "font" in h.who_args:
+                                    text_font h.who_args["font"]
+                                text_color (h.who_args["color"] if "color" in h.who_args else _h_spk["name_color"])
 
                         $ what = renpy.filter_text_tags(h.what, allow=gui.history_allow_tags)
                         text what:
@@ -421,7 +424,7 @@ screen history():
 
 ## This determines what tags are allowed to be displayed on the history screen.
 
-define gui.history_allow_tags = { "alt", "noalt", "rt", "rb", "art" }
+define gui.history_allow_tags = { "alt", "noalt", "rt", "rb", "art", "b", "i", "u", "s", "color", "shk", "imp", "redacted" }
 
 
 style history_window is empty

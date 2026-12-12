@@ -1,5 +1,5 @@
 ## ============================================================================
-## ỨNG DỤNG FLAPPY POINT — Dành cho team code gameplay chính thức
+## ỨNG DỤNG FLAPPY POINT - Dành cho team code gameplay chính thức
 ## ============================================================================
 ## Ý tưởng thiết kế:
 ## - Chơi giống Flappy Bird, nhưng nhân vật là một dấu chấm (Point) bay qua các ống xanh.
@@ -21,11 +21,11 @@ screen phone_app_flappy():
             text "FLAPPY POINT" font FONT_DISPLAY_FALLBACK size 23 color ("#ff8c99" if phase == "horror" else "#f3c969") yalign 0.5 substitute False
             text "{}: [persistent.flappy_high_score]".format(__("Kỷ lục")) font FONT_MONO_BOLD size 16 color "#ffe5a3" xalign 1.0 yalign 0.5
 
-        ## Vùng sân chơi mẫu (tự khớp chiều cao)
+        ## Vùng sân chơi mẫu (cố định chiều cao trong khung 734px, không đè thanh đáy)
         frame:
             background "#075985"
             xfill True
-            yfill True
+            ysize 586
             padding (20, 20)
 
             vbox:

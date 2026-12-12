@@ -1,4 +1,4 @@
-## Navigation & Main Menu screens (OMORI Typographic Dossier — 0px borders)
+## Navigation & Main Menu screens (OMORI Typographic Dossier - 0px borders)
 init offset = -1
 
 screen navigation(from_main_menu=False):

@@ -29,7 +29,7 @@ define config.version = "1.0"
 ## Text that is placed on the game's about screen. Place the text between the
 ## triple-quotes, and leave a blank line between paragraphs.
 
-define gui.about = _p("""Dự án Visual Novel Kinh dị / Sinh tồn — EPIC 2.0 x AIoT.
+define gui.about = _p("""Dự án Visual Novel Kinh dị / Sinh tồn - EPIC 2.0 x AIoT.
 Cây thông, kỳ thi và Giáng sinh (Demo Core).""")
 
 
@@ -195,8 +195,6 @@ init python:
     build.classify('**__pycache__**', None)
     build.classify('**.pyc', None)
     build.classify('**/README.txt', None)
-    build.classify('rule.md', None)
-    build.classify('ASSET_GUIDE.md', None)
     build.classify('README.md', None)
     build.classify('pytest.ini', None)
     build.classify('AGENTS.md', None)

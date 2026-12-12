@@ -217,7 +217,7 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
                     spacing 14
                     xfill True
                     if not hint_shown and inventory.get("cheat_sheet", 0) > 0:
-                        textbutton "{}: {}".format(__("Dùng Phao — Còn"), inventory.get("cheat_sheet", 0)):
+                        textbutton "{}: {}".format(__("Dùng Phao - Còn"), inventory.get("cheat_sheet", 0)):
                             substitute False
                             action Return(("cheat", None, remaining))
                             padding (24, 13)
@@ -245,7 +245,7 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
                         text_color "#334155"
                         text_hover_color "#991b1b"
 
-                text _("— Hết —  Thí sinh không được dùng tài liệu (trừ Phao cứu sinh).") font "fonts/Lora-Italic.ttf" size 16 color "#64748b" xalign 0.5
+                text _("- Hết -  Thí sinh không được dùng tài liệu (trừ Phao cứu sinh).") font "fonts/Lora-Italic.ttf" size 16 color "#64748b" xalign 0.5
 
 
 label run_curse_quiz(subject_id):
@@ -352,7 +352,7 @@ label run_curse_quiz(subject_id):
             _digit_char = _meta.get("digit_char")
             _code_str = "[{}][{}][{}][{}]".format(gate_digits[0], gate_digits[1], gate_digits[2], gate_digits[3])
 
-        mc "Thành công rồi! Đạt [_score]/[_total_q] câu — phong ấn môn [_subj_name] đã vỡ tan! ([_cost_note])"
+        mc "Thành công rồi! Đạt [_score]/[_total_q] câu - phong ấn môn [_subj_name] đã vỡ tan! ([_cost_note])"
         if _digit_char:
             $ _sys_d = __("Nhận được chữ số mật mã Cổng Chính: số {}! Mã hiện tại: {}").format(_digit_char, _code_str)
             sys "[_sys_d]"

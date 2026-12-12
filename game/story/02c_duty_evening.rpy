@@ -4,7 +4,7 @@ label maybe_trigger_phone_call:
     if {"hangup_rope_1", "hangup_rope_2"}.issubset(duty_done) and "phone_call" not in duty_done:
         $ play_sfx_loop_safe("ringtone")
         menu:
-            "Điện thoại bất ngờ đổ chuông vang dội trong phòng STEM tối om!"
+            "Điện thoại bất ngờ {b}đổ chuông vang dội{/b} trong phòng STEM tối om!"
             "Bắt máy nghe bạn nói chuyện (20 phút, +10%% Stress)":
                 $ stop_sfx_safe()
                 ban "He-lô cu, đang làm gì đó"
@@ -22,9 +22,9 @@ label maybe_trigger_phone_call:
                         ban "Thì là á, sau khi tao tìm hiểu kĩ thì cái người mà tao nói ấy, ảnh mất tích cũng vì bị phạt trực nhật, và..."
             
                 mc "Và..."
-                ban "... cũng là vào ngày giáng sinh này luôn..."
+                ban "... cũng là vào {u}ngày Giáng sinh{/u} này luôn..."
                 mc "Mày đùa tao à???"
-                ban "Tao nói thật mà. Lần cuối mọi người thấy anh ấy là khi anh ấy trong phòng bộ môn làm gì đó, và sau đó đi đến Thư viện để..."
+                ban "Tao nói thật mà. Lần cuối mọi người thấy anh ấy là khi anh ấy trong {b}phòng bộ môn{/b} làm gì đó, và sau đó đi đến {b}Thư viện{/b} để..."
                 mc "Thôi, bớt đi cu. Đừng có dọa ma giờ này nữa! Tắt máy đây!"
                 
                 $ add_time(20, passive_hunger=True)
@@ -89,9 +89,9 @@ label duty_stage2_loop:
             _s2_choices.append((_sw_lbl, "switch_view"))
 
         if stem_view == "R57_2" and not _got_box:
-            _s2_prompt = "Trang trí (18h30-22h00 | Hiện tại: {cur}) — Cần sang bên kia lấy thùng đồ trang trí trước!"
+            _s2_prompt = "Trang trí (18h30-22h00 | Hiện tại: {cur}) - Cần sang bên kia lấy thùng đồ trang trí trước!"
         else:
-            _s2_prompt = "Trang trí (18h30-22h00 | Hiện tại: {cur}) — Chọn việc:"
+            _s2_prompt = "Trang trí (18h30-22h00 | Hiện tại: {cur}) - Chọn việc:"
 
     $ _s2_act = renpy.call_screen(
         "stage_prompt_screen",

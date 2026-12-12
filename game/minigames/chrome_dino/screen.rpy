@@ -80,12 +80,12 @@ screen chrome_dino_browser_screen():
                             text_size 22
                             text_color "#5f6368"
 
-                    ## Nút điều khiển cửa sổ (— □ ✕) ở góc phải trên
+                    ## Nút điều khiển cửa sổ (- □ ✕) ở góc phải trên
                     hbox:
                         spacing 0
                         xalign 1.0
                         yalign 0.0
-                        textbutton "—":
+                        textbutton "-":
                             action Notify(__("Đang thu nhỏ? Bấm ✕ để thoát trình duyệt nhé!"))
                             xysize (56, 44)
                             background None

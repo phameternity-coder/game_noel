@@ -210,7 +210,7 @@ screen room_explore_hub(loc_id, roam_target=None):
                                             text_hover_color "#94a3b8"
                             else:
                                 if loc_id == "R57":
-                                    textbutton "{} ({})".format(__("Đổi góc nhìn"), __("Góc 1") if stem_view == "R57_1" else __("Góc 2 — Cây thông")):
+                                    textbutton "{} ({})".format(__("Đổi góc nhìn"), __("Góc 1") if stem_view == "R57_1" else __("Góc 2 - Cây thông")):
                                         style "hud_btn_pill"
                                         substitute False
                                         action Return(("toggle_stem", None))

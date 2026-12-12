@@ -1,4 +1,4 @@
-## English UI/UX Translations — Phone Gallery, Flappy & Chrome Dino Browser (Part 4/4)
+## English UI/UX Translations - Phone Gallery, Flappy & Chrome Dino Browser (Part 4/4)
 
 translate english strings:
 
@@ -128,8 +128,8 @@ translate english strings:
     old "Cổng trường ban trưa"
     new "Noon School Gate"
 
-    old "Nắng trưa gay gắt trước cổng trường — thật khác hẳn màn đêm lạnh lẽo."
-    new "Harsh noon sun at the front gate — worlds apart from the cold night."
+    old "Nắng trưa gay gắt trước cổng trường - thật khác hẳn màn đêm lạnh lẽo."
+    new "Harsh noon sun at the front gate - worlds apart from the cold night."
 
     old "Cây thông phòng STEM"
     new "STEM Room Tree"
@@ -154,3 +154,69 @@ translate english strings:
 
     old "LƯU HỒ SƠ"
     new "ARCHIVED"
+
+    old "LƯỚI HÀNH TRANG"
+    new "BACKPACK GRID"
+
+    old "ô đang dùng"
+    new "slots used"
+
+    old "KỶ VẬT BÍ ẨN"
+    new "MYSTERY KEEPSAKES"
+
+    old "TÚI ĐỒ ĐANG TRỐNG"
+    new "BACKPACK EMPTY"
+
+    old "Hãy lục tìm ở các phòng mở cửa để kiếm nước uống, đồ ăn hoặc kỷ vật."
+    new "Search unlocked classrooms for drinks, snacks, or hidden keepsakes."
+
+    old "Đang có"
+    new "Owned"
+
+    old "Kỷ vật đã thu thập"
+    new "Keepsake Collected"
+
+    old "Kỷ vật cốt truyện - Tự động lưu giữ trong hành trang"
+    new "Story Keepsake - Automatically kept in your pack"
+
+    old "Kỷ vật quan trọng"
+    new "Story Keepsake"
+
+    old "Mảnh ghép sự thật"
+    new "Piece of the Truth"
+
+    old "Hỗ trợ thi"
+    new "Exam Aid"
+
+    old "Bỏ 2 đáp án sai"
+    new "Cut 2 Wrong Answers"
+
+    old "Dùng trong đề thi"
+    new "Use During Exam"
+
+    old "Nước uống"
+    new "Drink"
+
+    old "Đồ ăn"
+    new "Food"
+
+    old "Vật phẩm lạ"
+    new "Strange Item"
+
+    old "Hiệu ứng ngẫu nhiên"
+    new "Random Effect"
+
+    old "Tức thì (0 phút)"
+    new "Instant (0 min)"
+
+    old "Không rõ thành phần"
+    new "Unknown Contents"
+
+    old "Một tấm thẻ học sinh cũ bị gạch chéo tên bằng bút mực đỏ, rơi lại gần dãy C."
+    new "An old student ID with its name crossed out in red ink, dropped near Wing C."
+
+    old "Bài kiểm tra điểm 5 nhàu nát với nét chữ run rẩy - ai đó từng rất sợ kỳ thi này."
+    new "A crumpled 5-point exam paper in shaky handwriting - someone truly feared this test."
+
+    old "Vỏ lọ thuốc an thần đã cạn sạch từ nhiều năm trước trong phòng Y tế."
+    new "An old sedative bottle left empty for years inside the Infirmary."

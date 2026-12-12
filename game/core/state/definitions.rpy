@@ -133,7 +133,7 @@ init -2 python:
         "hidden_end": (
             "Vòng lặp đêm Giáng sinh",
             "Mặt sao sạch bụi trên đỉnh cây thông, 3 kỷ vật bỏ quên và tâm trí bất ổn có thể mở ra một ngã rẽ khác...",
-            "Đạt Kết cục Ẩn — quay lưng với lối thoát để trở thành người gác đêm mới.",
+            "Đạt Kết cục Ẩn - quay lưng với lối thoát để trở thành người gác đêm mới.",
         ),
         "h2so4_end": (
             "Đừng dại với hóa chất lạ",

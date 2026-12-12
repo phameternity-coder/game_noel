@@ -19,8 +19,12 @@ style phone_nav_btn is button:
 screen phone_screen(initial_app=None):
     modal True
     zorder 100
+    default selected_photo_idx = None
+    default inspected_id = None
+    default map_top_tip = None
 
-    on "show" action If(initial_app is not None, SetVariable("phone_open_app", initial_app))
+    on "show" action [If(initial_app is not None, SetVariable("phone_open_app", initial_app)), SetScreenVariable("selected_photo_idx", None), SetScreenVariable("inspected_id", None), SetScreenVariable("map_top_tip", None)]
+    on "hide" action [SetScreenVariable("selected_photo_idx", None), SetScreenVariable("inspected_id", None), SetScreenVariable("map_top_tip", None)]
     $ _is_horror = (phase == "horror")
 
     key "K_ESCAPE" action If(phone_open_app == "home", Hide("phone_screen"), SetVariable("phone_open_app", "home"))
@@ -56,7 +60,7 @@ screen phone_screen(initial_app=None):
                     ysize 728
                     padding (16, 12)
 
-                    use phone_app_map
+                    use phone_app_map(inspected_id, map_top_tip)
 
                 ## Viền phải: Thanh gạt cạnh bên
                 add Solid("#475569", xysize=(4, 120)) yalign 0.5
@@ -114,15 +118,16 @@ screen phone_screen(initial_app=None):
 
                         add Solid("#94a3b828", xysize=(432, 1))
 
-                        ## Vùng nội dung App (432 x 734 khả dụng bên trong padding)
+                        ## Vùng nội dung App (432 x 734 khả dụng bên trong padding, clipping bảo vệ thanh trên/dưới)
                         frame:
                             background None
                             padding (0, 0)
                             xsize 432
                             ysize 734
+                            clipping True
 
                             if phone_open_app == "gallery":
-                                use phone_app_gallery
+                                use phone_app_gallery(selected_photo_idx)
                             elif phone_open_app == "browser":
                                 use phone_app_browser
                             elif phone_open_app == "flappy":
@@ -142,7 +147,7 @@ screen phone_screen(initial_app=None):
                             button:
                                 style "phone_nav_btn"
                                 alt _("Quay lại")
-                                action If(phone_open_app == "home", Hide("phone_screen"), SetVariable("phone_open_app", "home"))
+                                action [SetScreenVariable("selected_photo_idx", None), If(phone_open_app == "home", Hide("phone_screen"), SetVariable("phone_open_app", "home"))]
                                 xsize 144
                                 ysize 48
                                 yalign 0.5
@@ -156,7 +161,7 @@ screen phone_screen(initial_app=None):
                             button:
                                 style "phone_nav_btn"
                                 alt _("Trang chủ")
-                                action SetVariable("phone_open_app", "home")
+                                action [SetScreenVariable("selected_photo_idx", None), SetVariable("phone_open_app", "home")]
                                 xsize 144
                                 ysize 48
                                 yalign 0.5
@@ -336,7 +341,7 @@ screen phone_app_info():
                     vbox:
                         spacing 6
                         text _("2. TRÌNH DUYỆT & FLAPPY POINT") font FONT_MONO_BOLD size 15 kerning 1 color "#7dd3fc"
-                        text _("• Điện thoại đang mất mạng — mở Trình duyệt để chơi khủng long Dino giải trí (không tốn giờ hay tăng Căng thẳng).") font FONT_HAND_FALLBACK size 19 color "#e2e8f0"
+                        text _("• Điện thoại đang mất mạng - mở Trình duyệt để chơi khủng long Dino giải trí (không tốn giờ hay tăng Căng thẳng).") font FONT_HAND_FALLBACK size 19 color "#e2e8f0"
                         text _("• Flappy Point dùng để giải trí và lưu điểm kỷ lục.") font FONT_HAND_FALLBACK size 19 color "#e2e8f0"
 
                 frame:
