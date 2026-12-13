@@ -27,6 +27,9 @@ translate english strings:
     old "Thành tựu"
     new "Achievements"
 
+    old "Ghi chú (!)"
+    new "Notes (!)"
+
     old "Kết thúc Replay"
     new "Stop Replay"
 

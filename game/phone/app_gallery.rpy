@@ -92,14 +92,19 @@ screen phone_app_gallery(selected_photo_idx=None):
                         activate_sound "audio/sfx/click.ogg"
                         action [If(_is_secret, Function(unlock_lore_note, "n16_photo00")), SetVariable("gallery_view_idx", idx), Show("phone_gallery_viewer")]
 
-                        if _is_secret and renpy.loadable(item["image"]):
-                            add Transform(item["image"], fit="cover", xysize=(128, 128), matrixcolor=TintMatrix("#ff9aa6")) xalign 0.5 yalign 0.5
-                        elif renpy.loadable(_thumb):
-                            add Transform(_thumb, xysize=(128, 128)) xalign 0.5 yalign 0.5
-                        elif renpy.loadable(item["image"]):
-                            add Transform(item["image"], fit="cover", xysize=(128, 128)) xalign 0.5 yalign 0.5
-                        else:
-                            text "?" size 24 color "#64748b" xalign 0.5 yalign 0.5 substitute False
+                        fixed:
+                            xysize (128, 128)
+                            xalign 0.5
+                            yalign 0.5
+                            clipping True
+                            if _is_secret and renpy.loadable(item["image"]):
+                                add Transform(item["image"], fit="cover", xysize=(128, 128), matrixcolor=TintMatrix("#ff9aa6")) xalign 0.5 yalign 0.5
+                            elif renpy.loadable(_thumb):
+                                add Transform(_thumb, xysize=(128, 128)) xalign 0.5 yalign 0.5
+                            elif renpy.loadable(item["image"]):
+                                add Transform(item["image"], fit="cover", xysize=(128, 128)) xalign 0.5 yalign 0.5
+                            else:
+                                text "?" size 24 color "#64748b" xalign 0.5 yalign 0.5 substitute False
 
 
 screen phone_gallery_viewer():

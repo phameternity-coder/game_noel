@@ -48,17 +48,23 @@ translate english strings:
     old "Chưa đủ mảnh ghép..."
     new "Still missing pieces..."
 
+    old "Chọn một mẩu ghi chú ở danh sách bên trái để đọc nội dung."
+    new "Select a note from the list on the left to read its contents."
+
+    old "Chọn một hồ sơ đã khớp ở danh sách bên trái để xem chi tiết."
+    new "Select a linked case file from the list on the left to inspect it."
+
     old "HƯỚNG DẪN"
     new "GUIDE"
 
     old "• Bản đồ: Bấm vào chấm phòng để dẫn đường, bấm Ghim để thu nhỏ ra ngoài."
     new "• Map: Tap any room dot to guide, or Pin to keep it on screen."
 
-    old "• Ghi chú: Tự lưu các mẩu giấy nhặt được và khớp hồ sơ qua nhiều lượt chơi."
-    new "• Notes: Keeps scattered scraps and links files across runs."
+    old "• Ghi chú: Mở Menu (Esc) -> Ghi chú để đọc các mẩu giấy và hồ sơ."
+    new "• Notes: Open Menu (Esc) -> Notes to read scattered scraps and case files."
 
-    old "• Ảnh & Giải trí: Xem lại kỷ niệm, chơi Dino hoặc Flappy Point không tốn giờ."
-    new "• Gallery & Games: View photos or play Dino / Flappy at zero time cost."
+    old "• Ảnh & Giải trí: Xem lại kỷ niệm hoặc chơi Flappy Point không tốn giờ."
+    new "• Gallery & Games: View photos or play Flappy Point at zero time cost."
 
     old "• Phím đáy: Quay lại, về Trang chủ hoặc bấm Esc để cất điện thoại."
     new "• Bottom bar: Back, Home, or press Esc to put the phone away."

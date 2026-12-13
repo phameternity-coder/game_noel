@@ -27,11 +27,11 @@
 - **`game/logic/` (Pure Python, No `renpy` Import, Python 3.9+ Compatible):**
   - `balance_config.py`, `models.py`, `advance_time.py`: Immutable dataclasses, passive drain windows, time dilation math.
 - **`game/ui/`, `game/curses/`, `game/minigames/`, `game/phone/`, `game/story/`, `game/tl/`:**
-  - `ui/screens/` (`init -1`): `styles.rpy` (3-frame boil & folded helpers + `reduce_motion` guard), `dialogue.rpy`, `main_menu.rpy`, `game_menu.rpy`, `preferences_history.rpy`, `help_system.rpy`, `mobile.rpy`.
+  - `ui/screens/` (`init -1`): `styles.rpy` (3-frame boil & folded helpers + `reduce_motion` guard), `dialogue.rpy`, `main_menu.rpy`, `game_menu.rpy`, `notes_menu.rpy` (lore scraps & case files), `preferences_history.rpy`, `help_system.rpy`, `mobile.rpy`.
   - `ui/hud/` (`0`): `styles.rpy`, `survival_hud.rpy`, `phone_map.rpy`, `inventory_achievements.rpy` (12-slot sandbox grid + 3-slot relic hotbar + docked inspector), `explore_hub.rpy`, `dialogs_keypad.rpy`.
   - `curses/`: `quiz_engine.rpy`, `questions/{main_subjects,science_tech,social_applied}.rpy` (13 subjects, 123 questions; each item needs `q`, 4x `choices`, `ans` `0..3`, `hint`).
   - `minigames/`: `mg_pipe_piano.rpy` (3 guided/meme songs + demo), `mg_push_table.rpy` (classic 10-press desk push), `mg_star_timing.rpy`, `mg_wipe_board.rpy`, `mg_lockpick.rpy` (4-ring concentric lockpick for `R38`), `chrome_dino/{sprites,engine,screen}.rpy`.
-  - `phone/`: `phone_shell.rpy`, `app_map.rpy`, `app_browser.rpy`, `app_gallery.rpy`, `app_flappy.rpy`, `app_notes.rpy` (fragments & case-board synthesis app).
+  - `phone/`: `phone_shell.rpy` (map-locked after 00h), `app_map.rpy`, `app_browser.rpy`, `app_gallery.rpy`, `app_flappy.rpy`.
   - `story/`: `01_intro_morning.rpy`, `02a_duty_helpers.rpy`, `02b_duty_afternoon.rpy`, `02c_duty_evening.rpy`, `02d_duty_tree_midnight.rpy`, `03_night_explore.rpy`, `04_endings.rpy`.
   - `tl/english/`: `ui_strings.rpy`, `hud_phone_strings.rpy`, `story_content_strings.rpy`, `phone_app_strings.rpy`, `easter_strings.rpy`, `lore_strings.rpy`, `minigame_strings.rpy` (all `<= 500` lines).
 

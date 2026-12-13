@@ -132,7 +132,7 @@ screen survival_hud():
             alt _("Điện thoại")
             idle_background Frame(_c_idle, Borders(14, 14, 14, 14))
             hover_background Frame(_c_hover, Borders(14, 14, 14, 14))
-            action [SetVariable("phone_open_app", "home"), Show("phone_screen")]
+            action [SetVariable("phone_open_app", "map" if _is_horror else "home"), Show("phone_screen")]
             hovered SetScreenVariable("hud_hover_tip", "phone")
             unhovered SetScreenVariable("hud_hover_tip", None)
             fixed:
@@ -143,8 +143,6 @@ screen survival_hud():
                     yalign 0.5
                     add "gui/custom/icon_phone.png" xalign 0.5
                     text _("Điện thoại") font FONT_HAND_FALLBACK size 17 color "#f7f4ee" xalign 0.5
-                if lore_has_unread():
-                    add Solid("#ef4444", xysize=(10, 10)) xpos 77 ypos 7
 
         button:
             style "hud_circle_btn"

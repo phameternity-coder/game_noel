@@ -122,9 +122,12 @@ class TestEasterEggs(unittest.TestCase):
 
         gal = self.ee["ee_gallery_extra_unlocked"]
         self.assertFalse(gal("afternoon", False, set(), set()))
-        self.assertTrue(gal("afternoon", True, set(), set()))
-        self.assertTrue(gal("horror", False, set(), set()))
-        self.assertTrue(gal("afternoon", False, {"key_id_card"}, set()))
+        self.assertFalse(gal("afternoon", True, set(), set()))
+        self.assertFalse(gal("horror", False, set(), set()))
+        self.assertFalse(gal("afternoon", False, {"key_id_card"}, set()))
+        self.assertFalse(gal("horror", True, {"key_id_card"}, {"bad_end", "stress_end"}))
+        self.assertTrue(gal("afternoon", False, set(), {"true_end"}))
+        self.assertTrue(gal("afternoon", False, set(), {"survival_end"}))
         self.assertTrue(gal("afternoon", False, set(), {"hidden_end"}))
 
         is_p = self.ee["ee_is_peek"]

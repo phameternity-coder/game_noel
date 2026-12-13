@@ -22,19 +22,18 @@ screen phone_screen(initial_app=None):
     default selected_photo_idx = None
     default inspected_id = None
     default map_top_tip = None
-    default notes_tab = "notes"
-    default selected_note_id = None
-    default selected_thread_id = None
+    default nav_hover_tip = None
 
-    on "show" action [If(initial_app is not None, SetVariable("phone_open_app", initial_app)), SetScreenVariable("selected_photo_idx", None), SetScreenVariable("inspected_id", None), SetScreenVariable("map_top_tip", None), SetScreenVariable("selected_note_id", None), SetScreenVariable("selected_thread_id", None)]
-    on "hide" action [SetScreenVariable("selected_photo_idx", None), SetScreenVariable("inspected_id", None), SetScreenVariable("map_top_tip", None), SetScreenVariable("selected_note_id", None), SetScreenVariable("selected_thread_id", None)]
+    on "show" action [If(phase == "horror", SetVariable("phone_open_app", "map"), If(initial_app is not None, SetVariable("phone_open_app", initial_app))), SetScreenVariable("selected_photo_idx", None), SetScreenVariable("inspected_id", None), SetScreenVariable("map_top_tip", None), SetScreenVariable("nav_hover_tip", None)]
+    on "hide" action [SetScreenVariable("selected_photo_idx", None), SetScreenVariable("inspected_id", None), SetScreenVariable("map_top_tip", None), SetScreenVariable("nav_hover_tip", None)]
     $ _is_horror = (phase == "horror")
+    $ _active_app = "map" if _is_horror else phone_open_app
 
-    key "K_ESCAPE" action If(phone_open_app == "home", Hide("phone_screen"), SetVariable("phone_open_app", "home"))
+    key "K_ESCAPE" action If(_is_horror or _active_app == "home", Hide("phone_screen"), SetVariable("phone_open_app", "home"))
 
     add Solid("#05080fd6")
 
-    if phone_open_app == "map":
+    if _active_app == "map":
         ## Điện thoại xoay ngang cho ứng dụng Bản đồ (tỷ lệ khớp khung dọc)
         frame at (ui_modal_pop if not persistent.reduce_motion else ui_no_motion):
             background Frame("gui/custom/phone_chassis.png", Borders(24, 24, 24, 24))
@@ -129,22 +128,20 @@ screen phone_screen(initial_app=None):
                             ysize 734
                             clipping True
 
-                            if phone_open_app == "gallery":
+                            if _active_app == "gallery":
                                 use phone_app_gallery(selected_photo_idx)
-                            elif phone_open_app == "notes":
-                                use phone_app_notes(notes_tab, selected_note_id, selected_thread_id)
-                            elif phone_open_app == "browser":
+                            elif _active_app == "browser":
                                 use phone_app_browser
-                            elif phone_open_app == "flappy":
+                            elif _active_app == "flappy":
                                 use phone_app_flappy
-                            elif phone_open_app == "info":
+                            elif _active_app == "info":
                                 use phone_app_info
                             else:
                                 use phone_home_grid
 
                         add Solid("#94a3b828", xysize=(432, 1))
 
-                        ## Thanh thao tác dưới cùng có nhãn chữ rõ ràng (Quay lại / Trang chủ / Đóng)
+                        ## Thanh thao tác dưới cùng chỉ hiện icon (rê chuột để hiện popup tên nút)
                         hbox:
                             xfill True
                             ysize 48
@@ -152,52 +149,53 @@ screen phone_screen(initial_app=None):
                             button:
                                 style "phone_nav_btn"
                                 alt _("Quay lại")
-                                action [SetScreenVariable("selected_photo_idx", None), SetScreenVariable("selected_note_id", None), SetScreenVariable("selected_thread_id", None), If(phone_open_app == "home", Hide("phone_screen"), SetVariable("phone_open_app", "home"))]
+                                action [SetScreenVariable("selected_photo_idx", None), If(_active_app == "home", Hide("phone_screen"), SetVariable("phone_open_app", "home"))]
+                                hovered SetScreenVariable("nav_hover_tip", "back")
+                                unhovered SetScreenVariable("nav_hover_tip", None)
                                 xsize 144
                                 ysize 48
                                 yalign 0.5
-                                hbox:
-                                    spacing 6
-                                    xalign 0.5
-                                    yalign 0.5
-                                    add Transform("gui/custom/nav_icon_back.png", xysize=(18, 18)) yalign 0.5
-                                    text _("Quay lại") font FONT_HAND_FALLBACK size 18 color "#e6e1d6" yalign 0.5
+                                add Transform("gui/custom/nav_icon_back.png", xysize=(22, 22)) xalign 0.5 yalign 0.5
 
                             button:
                                 style "phone_nav_btn"
                                 alt _("Trang chủ")
-                                action [SetScreenVariable("selected_photo_idx", None), SetScreenVariable("selected_note_id", None), SetScreenVariable("selected_thread_id", None), SetVariable("phone_open_app", "home")]
+                                action [SetScreenVariable("selected_photo_idx", None), SetVariable("phone_open_app", "home")]
+                                hovered SetScreenVariable("nav_hover_tip", "home")
+                                unhovered SetScreenVariable("nav_hover_tip", None)
                                 xsize 144
                                 ysize 48
                                 yalign 0.5
-                                hbox:
-                                    spacing 6
-                                    xalign 0.5
-                                    yalign 0.5
-                                    add Transform("gui/custom/nav_icon_home.png", xysize=(18, 18), alpha=(1.0 if phone_open_app == "home" else 0.72)) yalign 0.5
-                                    text _("Trang chủ") font FONT_HAND_FALLBACK size 18 color "#e6e1d6" yalign 0.5
+                                add Transform("gui/custom/nav_icon_home.png", xysize=(22, 22), alpha=(1.0 if _active_app == "home" else 0.72)) xalign 0.5 yalign 0.5
 
                             button:
                                 style "phone_nav_btn"
                                 alt _("Đóng điện thoại")
                                 action Hide("phone_screen")
+                                hovered SetScreenVariable("nav_hover_tip", "close")
+                                unhovered SetScreenVariable("nav_hover_tip", None)
                                 xsize 144
                                 ysize 48
                                 yalign 0.5
                                 hover_background Solid("#7f1d1d")
-                                hbox:
-                                    spacing 6
-                                    xalign 0.5
-                                    yalign 0.5
-                                    add Transform("gui/custom/nav_icon_close.png", xysize=(18, 18)) yalign 0.5
-                                    text _("Đóng") font FONT_HAND_FALLBACK size 18 color "#fca5a5" yalign 0.5
+                                add Transform("gui/custom/nav_icon_close.png", xysize=(22, 22)) xalign 0.5 yalign 0.5
+
+        if nav_hover_tip:
+            $ _nav_tips = {"back": __("Quay lại"), "home": __("Trang chủ"), "close": __("Đóng")}
+            $ _nav_xoff = -144 if nav_hover_tip == "back" else (144 if nav_hover_tip == "close" else 0)
+            frame:
+                background Frame(ui_panel_bg(phase, persistent.reduce_motion), Borders(16, 12, 16, 12))
+                xalign 0.5
+                xoffset _nav_xoff
+                yalign 0.5
+                yoffset 472
+                padding (14, 6)
+                text _nav_tips.get(nav_hover_tip, "") font FONT_MONO_FALLBACK size 15 color ("#fca5a5" if nav_hover_tip == "close" else "#ffe49e") substitute False
 
 
 screen phone_home_grid():
     $ _is_horror = (phase == "horror")
     $ _dot_col = "#ef4444" if _is_horror else ("#60a5fa" if phase == "night" else "#f59e0b")
-    $ _hn, _tn, _ht, _tt = lore_progress_stats()
-    $ _h_unread = lore_has_unread()
 
     fixed:
         xsize 432
@@ -258,25 +256,7 @@ screen phone_home_grid():
                         add Transform("gui/custom/app_icon_map.png", xysize=(64, 64)) xalign 0.5
                         text _("Bản đồ") font FONT_HAND_FALLBACK size 19 color "#f5f1e8" xalign 0.5 text_align 0.5
 
-                ## 3. Ghi chú (kèm chấm báo đỏ tinh tế khi có mảnh mới)
-                button:
-                    style "phone_icon_tile"
-                    alt _("Ghi chú")
-                    xsize 124
-                    padding (6, 10)
-                    action SetVariable("phone_open_app", "notes")
-                    vbox:
-                        spacing 8
-                        xalign 0.5
-                        fixed:
-                            xysize (64, 64)
-                            xalign 0.5
-                            add Transform("gui/custom/app_icon_notes.png", xysize=(64, 64))
-                            if _h_unread:
-                                add Solid("#ef4444", xysize=(12, 12)) xpos 52 ypos 0
-                        text _("Ghi chú") font FONT_HAND_FALLBACK size 19 color ("#ffe49e" if _h_unread else "#f5f1e8") xalign 0.5 text_align 0.5
-
-                ## 4. Trình duyệt
+                ## 3. Trình duyệt
                 button:
                     style "phone_icon_tile"
                     xsize 124
@@ -288,7 +268,7 @@ screen phone_home_grid():
                         add Transform("gui/custom/app_icon_browser.png", xysize=(64, 64)) xalign 0.5
                         text _("Trình duyệt") font FONT_HAND_FALLBACK size 19 color "#f5f1e8" xalign 0.5 text_align 0.5
 
-                ## 5. Flappy Point
+                ## 4. Flappy Point
                 button:
                     style "phone_icon_tile"
                     xsize 124
@@ -300,7 +280,7 @@ screen phone_home_grid():
                         add Transform("gui/custom/app_icon_flappy.png", xysize=(64, 64)) xalign 0.5
                         text "Flappy Point" font FONT_HAND_FALLBACK size 18 color "#f5f1e8" xalign 0.5 text_align 0.5 substitute False
 
-                ## 6. Hướng dẫn
+                ## 5. Hướng dẫn
                 button:
                     style "phone_icon_tile"
                     xsize 124
@@ -311,6 +291,11 @@ screen phone_home_grid():
                         xalign 0.5
                         add Transform("gui/custom/app_icon_info.png", xysize=(64, 64)) xalign 0.5
                         text _("Hướng dẫn") font FONT_HAND_FALLBACK size 19 color "#cbd5e1" xalign 0.5 text_align 0.5
+
+                ## 6. Ô trống (giữ nguyên lưới 3x2)
+                fixed:
+                    xsize 124
+                    ysize 110
 
 
 screen phone_app_info():
@@ -330,7 +315,7 @@ screen phone_app_info():
             vbox:
                 spacing 14
                 xfill True
-                text _("• Bản đồ: Bấm vào chấm phòng để dẫn đường, bấm Ghim để thu nhỏ ra ngoài.") font FONT_HAND_FALLBACK size 20 color "#e2e8f0" line_spacing 4
-                text _("• Ghi chú: Tự lưu các mẩu giấy nhặt được và khớp hồ sơ qua nhiều lượt chơi.") font FONT_HAND_FALLBACK size 20 color "#e2e8f0" line_spacing 4
-                text _("• Ảnh & Giải trí: Xem lại kỷ niệm, chơi Dino hoặc Flappy Point không tốn giờ.") font FONT_HAND_FALLBACK size 20 color "#e2e8f0" line_spacing 4
-                text _("• Phím đáy: Quay lại, về Trang chủ hoặc bấm Esc để cất điện thoại.") font FONT_HAND_FALLBACK size 20 color "#cbd5e1" line_spacing 4
+                text _("• Bản đồ: Xem vị trí của bản thân và xem trạng thái của các phòng. AÁn chọn một phòng bất kì để được chỉ dẫn đến đó.") font FONT_HAND_FALLBACK size 20 color "#e2e8f0" line_spacing 4
+                text _("• Ghi chú: Trong menu, dùng để xem thông tin của những mẫu giấy thu thập được.") font FONT_HAND_FALLBACK size 20 color "#e2e8f0" line_spacing 4
+                text _("• Ảnh & Giải trí: Xem lại kỷ niệm hoặc chơi Flappy Point.") font FONT_HAND_FALLBACK size 20 color "#e2e8f0" line_spacing 4
+                text _("• Thanh điều hướng: Quay lại, về Trang chủ hoặc bấm Esc để cất điện thoại.") font FONT_HAND_FALLBACK size 20 color "#cbd5e1" line_spacing 4

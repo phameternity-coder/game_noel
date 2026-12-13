@@ -163,8 +163,7 @@ init -1 python:
 
     def ee_gallery_extra_unlocked(phase, cleaned_star, hidden_items, achievements):
         ach = set(achievements or ())
-        hitems = set(hidden_items or ())
-        return bool(cleaned_star or len(hitems) > 0 or "hidden_end" in ach or phase == "horror")
+        return bool({"true_end", "survival_end", "hidden_end"} & ach)
 
     _EE_PEEK = {}
 

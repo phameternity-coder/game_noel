@@ -59,6 +59,9 @@ translate english strings:
     old "• Kiểm tra lại Wi-Fi hoặc dữ liệu di động"
     new "• Checking Wi-Fi or mobile data"
 
+    old "• Tắt chế độ máy bay"
+    new "• Turning off airplane mode"
+
     old "• Chạm màn hình / SPACE / ↑ để nhảy"
     new "• Pressing SPACE / UP or clicking to jump"
 

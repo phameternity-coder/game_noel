@@ -4,6 +4,7 @@ init offset = -1
 screen navigation(from_main_menu=False):
 
     default nav_hover = "01"
+    $ _notes_unread = lore_has_unread()
 
     if from_main_menu:
         $ _unlocked_hidden = "hidden_end" in persistent.achievements
@@ -11,9 +12,9 @@ screen navigation(from_main_menu=False):
         $ _hand_disp = ui_hand_cursor(_unlocked_hidden, persistent.reduce_motion)
         $ _rule_disp = ui_chalk_rule(_unlocked_hidden, persistent.reduce_motion)
 
-        $ _mm_items = [("01", _("Bắt đầu chơi"), Start(), True), ("02", _("Tải game"), ShowMenu("load"), False), ("03", _("Thành tựu"), ShowMenu("achievements_screen"), False), ("04", _("Cài đặt"), ShowMenu("preferences"), False)]
+        $ _mm_items = [("01", _("Bắt đầu chơi"), Start(), True), ("02", _("Tải game"), ShowMenu("load"), False), ("03", _("Thành tựu"), ShowMenu("achievements_screen"), False), ("04", _("Ghi chú"), ShowMenu("notes_screen"), False), ("05", _("Cài đặt"), ShowMenu("preferences"), False)]
         if renpy.variant("pc"):
-            $ _mm_items.append(("05", _("Thoát"), Quit(confirm=False), False))
+            $ _mm_items.append(("06", _("Thoát"), Quit(confirm=False), False))
 
         vbox:
             xalign 0.0
@@ -41,6 +42,8 @@ screen navigation(from_main_menu=False):
                                     add _hand_disp xalign 0.0 yalign 0.5 at (ui_no_motion if persistent.reduce_motion else ui_hand_bob)
                             text _code font FONT_MONO_BOLD size 19 color (_accent_col if (_is_hov or _is_primary) else "#64748b") outlines [(1, "#05070ae0", 0, 0)] yalign 0.5 substitute False
                             text _label font FONT_HAND_FALLBACK size (44 if _is_primary else 36) bold _is_primary color (_accent_col if _is_hov else ("#fff8e6" if _is_primary else "#e6e1d6")) outlines [(2, "#05070ae6", 0, 0)] yalign 0.5
+                            if _code == "04" and _notes_unread:
+                                add Solid("#ef4444", xysize=(11, 11)) yalign 0.5
                         if _is_hov:
                             add _rule_disp xsize 320 ysize 8 xpos 60
                         else:
@@ -51,9 +54,9 @@ screen navigation(from_main_menu=False):
         vbox:
             style_prefix "navigation"
             xpos 40
-            ypos 510
+            ypos 520
             yanchor 0.5
-            spacing 8
+            spacing 6
 
             textbutton _("Lịch sử thoại") action ShowMenu("history")
 
@@ -64,6 +67,8 @@ screen navigation(from_main_menu=False):
             textbutton _("Cài đặt") action ShowMenu("preferences")
 
             textbutton _("Thành tựu") action ShowMenu("achievements_screen")
+
+            textbutton (_("Ghi chú (!)") if _notes_unread else _("Ghi chú")) action ShowMenu("notes_screen")
 
             if _in_replay:
 

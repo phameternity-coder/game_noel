@@ -30,9 +30,9 @@ init python:
         """Minigame Flappy Point: điều khiển dấu chấm tròn phát sáng bay qua khe ống."""
 
         WIDTH = 432
-        HEIGHT = 616
+        HEIGHT = 684
         GROUND_H = 56
-        PLAY_H = 560
+        PLAY_H = 628
         BIRD_X = 114
         BIRD_R = 11
         GRAVITY = 1460.0
@@ -405,25 +405,7 @@ screen phone_app_flappy():
         frame:
             background Solid("#0f172a")
             xsize 432
-            ysize 616
+            ysize 684
             padding (0, 0)
             clipping True
             add flappy_game
-
-        hbox:
-            spacing 10
-            xfill True
-            textbutton "↻ Chơi lại":
-                style "hud_btn_pill"
-                action Function(flappy_game.reset, False)
-                xsize 132
-                padding (10, 10)
-                text_size 15
-                text_xalign 0.5
-            textbutton "Màn hình chính":
-                style "hud_btn_pill"
-                action SetVariable("phone_open_app", "home")
-                xfill True
-                padding (12, 10)
-                text_size 15
-                text_xalign 0.5

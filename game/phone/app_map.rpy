@@ -71,21 +71,22 @@ screen phone_app_map(inspected_id=None, map_top_tip=None):
                         add Transform("gui/custom/icon_pin.png", xysize=(20, 20)) yalign 0.5
                         text (__("Đã ghim") if map_pinned else __("Ghim")) font FONT_HAND_FALLBACK size 18 color "#f7f4ee" yalign 0.5 substitute False
 
-                ## Nút về Trang chủ điện thoại
-                button:
-                    style "hud_btn_pill"
-                    alt _("Về trang chủ điện thoại")
-                    ysize 42
-                    padding (14, 6)
-                    yalign 0.5
-                    action SetVariable("phone_open_app", "home")
-                    hovered SetScreenVariable("map_top_tip", "home")
-                    unhovered SetScreenVariable("map_top_tip", None)
-                    hbox:
-                        spacing 6
+                ## Nút về Trang chủ điện thoại (chỉ hiện trước 0h; sau 0h điện thoại khóa vào Bản đồ)
+                if not _is_horror:
+                    button:
+                        style "hud_btn_pill"
+                        alt _("Về trang chủ điện thoại")
+                        ysize 42
+                        padding (14, 6)
                         yalign 0.5
-                        add Transform("gui/custom/nav_icon_home.png", xysize=(18, 18)) yalign 0.5
-                        text _("Trang chủ") font FONT_HAND_FALLBACK size 18 color "#f7f4ee" yalign 0.5
+                        action SetVariable("phone_open_app", "home")
+                        hovered SetScreenVariable("map_top_tip", "home")
+                        unhovered SetScreenVariable("map_top_tip", None)
+                        hbox:
+                            spacing 6
+                            yalign 0.5
+                            add Transform("gui/custom/nav_icon_home.png", xysize=(18, 18)) yalign 0.5
+                            text _("Trang chủ") font FONT_HAND_FALLBACK size 18 color "#f7f4ee" yalign 0.5
 
                 ## Nút Đóng điện thoại
                 button:
@@ -296,19 +297,19 @@ screen pinned_map_phone_widget(pin_hover_rid=None):
     $ _is_horror = (phase == "horror")
 
     $ _pnav = get_nav_guidance(current_room, nav_target) if nav_target else None
-    $ _pdots = compute_path_dots(_pnav["path"], 380, 223, target_id=nav_target, step_px=10) if (_pnav and _pnav["path"]) else []
+    $ _pdots = compute_path_dots(_pnav["path"], 440, 258, target_id=nav_target, step_px=10) if (_pnav and _pnav["path"]) else []
 
-    ## Điện thoại mini xoay ngang ghim dưới thanh Stress / Hunger (cách đều 14px)
+    ## Điện thoại mini xoay ngang ghim dưới thanh Stress / Hunger (xóa thanh chữ trên để map to rõ hơn)
     frame:
         background Frame("gui/custom/phone_chassis.png", Borders(24, 24, 24, 24))
         xpos 22
         ypos 98
-        xsize 432
+        xsize 488
         ysize 292
         padding (12, 10)
 
         hbox:
-            spacing 8
+            spacing 6
             yfill True
 
             ## Loa nhỏ bên trái khung điện thoại mini
@@ -316,103 +317,104 @@ screen pinned_map_phone_widget(pin_hover_rid=None):
 
             frame:
                 style ("hud_panel_horror" if _is_horror else "hud_panel")
-                xsize 396
+                xsize 454
                 ysize 272
-                padding (8, 6)
+                padding (6, 6)
 
-                vbox:
-                    spacing 4
-                    xfill True
+                ## Bản đồ mini tương tác phủ tối đa màn hình điện thoại
+                frame:
+                    background "#090e16"
+                    padding (1, 1)
+                    xalign 0.5
+                    yalign 0.5
+                    fixed:
+                        xsize 440
+                        ysize 258
 
-                    ## Thanh đầu gọn rõ ràng: Vị trí + nút Mở to / Bỏ ghim
-                    hbox:
-                        xfill True
-                        ysize 30
+                        add Transform("images/ui/school_map.webp", size=(440, 258))
 
-                        if pin_hover_rid:
-                            text "{}: {}: {}".format(__("Chọn"), pin_hover_rid, get_loc_name(pin_hover_rid)) font gui.interface_text_font size 14 color "#7dd3fc" bold True yalign 0.5 substitute False
-                        elif nav_target and _pnav:
-                            text "{}: {} ({}{})".format(__("Đi"), nav_target, _pnav["steps"], __("b")) font gui.interface_text_font size 14 color "#7dd3fc" bold True yalign 0.5 substitute False
-                        else:
-                            text "{} ({})".format(get_loc_name(current_room), current_room) font "fonts/Lora-Bold.ttf" size 15 color ("#ff8c99" if _is_horror else "#f3c969") xmaximum 220 yalign 0.5 substitute False
+                        for dx, dy in _pdots:
+                            add Solid("#38bdf8", xysize=(4, 4)) xpos dx ypos dy xanchor 0.5 yanchor 0.5
 
-                        hbox:
-                            xalign 1.0
-                            yalign 0.5
-                            spacing 5
+                        ## Nút Cổng Chính
+                        $ _gx, _gy = PLACES["PGATE"]["pos"]
+                        if nav_target == "PGATE":
+                            add Solid("#38bdf8", xysize=(15, 15)) xpos int(_gx * 440) ypos int(_gy * 258) xanchor 0.5 yanchor 0.5
+                        button:
+                            xpos int(_gx * 440)
+                            ypos int(_gy * 258)
+                            xanchor 0.5
+                            yanchor 0.5
+                            xysize (11, 11)
+                            padding (0, 0)
+                            background "#38bdf8"
+                            hover_background "#bae6fd"
+                            hovered SetScreenVariable("pin_hover_rid", "PGATE")
+                            unhovered SetScreenVariable("pin_hover_rid", None)
+                            action SetVariable("nav_target", None if nav_target == "PGATE" else "PGATE")
 
-                            if nav_target:
-                                textbutton _("Hủy"):
-                                    style "hud_btn_danger"
-                                    action SetVariable("nav_target", None)
-                                    padding (8, 3)
-                                    text_size 14
-
-                            textbutton _("Mở to"):
-                                style "hud_btn_pill"
-                                action [SetVariable("phone_open_app", "map"), Show("phone_screen")]
-                                padding (9, 3)
-                                text_size 14
-
-                            textbutton _("Ẩn"):
-                                style "hud_btn_pill"
-                                action SetVariable("map_pinned", False)
-                                padding (8, 3)
-                                text_size 14
-                                text_color "#fca5a5"
-
-                    ## Bản đồ mini tương tác chọn trực tiếp phòng R để dẫn đường
-                    frame:
-                        background "#090e16"
-                        padding (1, 1)
-                        xalign 0.5
-                        fixed:
-                            xsize 380
-                            ysize 223
-
-                            add Transform("images/ui/school_map.webp", size=(380, 223))
-
-                            for dx, dy in _pdots:
-                                add Solid("#38bdf8", xysize=(4, 4)) xpos dx ypos dy xanchor 0.5 yanchor 0.5
-
-                            ## Nút Cổng Chính
-                            $ _gx, _gy = PLACES["PGATE"]["pos"]
-                            if nav_target == "PGATE":
-                                add Solid("#38bdf8", xysize=(14, 14)) xpos int(_gx * 380) ypos int(_gy * 223) xanchor 0.5 yanchor 0.5
+                        ## Các nút R trên mini map (bấm để chọn/hủy mục tiêu dẫn đường)
+                        for rid, rdata in ROOMS.items():
+                            $ rx, ry = rdata["pos"]
+                            $ rcol, rhov, rsize, rchar = get_map_dot_style(rid)
+                            $ _mini_sz = 12 if rchar else 9
+                            if rid == nav_target:
+                                add Solid("#38bdf8", xysize=(_mini_sz + 5, _mini_sz + 5)) xpos int(rx * 440) ypos int(ry * 258) xanchor 0.5 yanchor 0.5
                             button:
-                                xpos int(_gx * 380)
-                                ypos int(_gy * 223)
+                                xpos int(rx * 440)
+                                ypos int(ry * 258)
                                 xanchor 0.5
                                 yanchor 0.5
-                                xysize (10, 10)
+                                xysize (_mini_sz, _mini_sz)
                                 padding (0, 0)
-                                background "#38bdf8"
-                                hover_background "#bae6fd"
-                                hovered SetScreenVariable("pin_hover_rid", "PGATE")
+                                background rcol
+                                hover_background rhov
+                                hovered SetScreenVariable("pin_hover_rid", rid)
                                 unhovered SetScreenVariable("pin_hover_rid", None)
-                                action SetVariable("nav_target", None if nav_target == "PGATE" else "PGATE")
+                                action SetVariable("nav_target", None if nav_target == rid else rid)
 
-                            ## Các nút R trên mini map (bấm để chọn/hủy mục tiêu dẫn đường)
-                            for rid, rdata in ROOMS.items():
-                                $ rx, ry = rdata["pos"]
-                                $ rcol, rhov, rsize, rchar = get_map_dot_style(rid)
-                                $ _mini_sz = 11 if rchar else 8
-                                if rid == nav_target:
-                                    add Solid("#38bdf8", xysize=(_mini_sz + 5, _mini_sz + 5)) xpos int(rx * 380) ypos int(ry * 223) xanchor 0.5 yanchor 0.5
-                                button:
-                                    xpos int(rx * 380)
-                                    ypos int(ry * 223)
-                                    xanchor 0.5
-                                    yanchor 0.5
-                                    xysize (_mini_sz, _mini_sz)
-                                    padding (0, 0)
-                                    background rcol
-                                    hover_background rhov
-                                    hovered SetScreenVariable("pin_hover_rid", rid)
-                                    unhovered SetScreenVariable("pin_hover_rid", None)
-                                    action SetVariable("nav_target", None if nav_target == rid else rid)
+                        ## Ghim đỏ vị trí người chơi
+                        $ _px, _py = get_loc_pos(current_room)
+                        add Solid("#ef4444", xysize=(12, 12)) xpos int(_px * 440) ypos int(_py * 258) xanchor 0.5 yanchor 0.5
+                        add Solid("#ffffff", xysize=(5, 5)) xpos int(_px * 440) ypos int(_py * 258) xanchor 0.5 yanchor 0.5
 
-                            ## Ghim đỏ vị trí người chơi
-                            $ _px, _py = get_loc_pos(current_room)
-                            add Solid("#ef4444", xysize=(11, 11)) xpos int(_px * 380) ypos int(_py * 223) xanchor 0.5 yanchor 0.5
-                            add Solid("#ffffff", xysize=(5, 5)) xpos int(_px * 380) ypos int(_py * 223) xanchor 0.5 yanchor 0.5
+    ## Cụm nút ngoài điện thoại (bên phải): Ẩn ở trên, Mở to ở dưới (+ Hủy khi đang dẫn đường)
+    vbox:
+        xpos 518
+        ypos 106
+        spacing 8
+
+        textbutton _("Ẩn"):
+            style "hud_btn_pill"
+            action SetVariable("map_pinned", False)
+            xsize 96
+            padding (12, 7)
+            text_size 16
+            text_xalign 0.5
+            text_color "#fca5a5"
+
+        textbutton _("Mở to"):
+            style "hud_btn_pill"
+            action [SetVariable("phone_open_app", "map"), Show("phone_screen")]
+            xsize 96
+            padding (12, 7)
+            text_size 16
+            text_xalign 0.5
+
+        if nav_target:
+            textbutton _("Hủy"):
+                style "hud_btn_danger"
+                action SetVariable("nav_target", None)
+                xsize 96
+                padding (12, 7)
+                text_size 16
+                text_xalign 0.5
+
+    ## Tên phòng 1 dòng bên dưới khung khi rê chuột (không làm xê dịch bản đồ bên trong)
+    if pin_hover_rid:
+        frame:
+            style ("hud_panel_horror" if _is_horror else "hud_panel")
+            xpos 22
+            ypos 396
+            padding (12, 5)
+            text "{}: {}".format(pin_hover_rid, get_loc_name(pin_hover_rid)) font gui.interface_text_font size 15 color "#7dd3fc" bold True substitute False
