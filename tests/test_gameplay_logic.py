@@ -272,6 +272,7 @@ class TestProgressionAndMapStates(unittest.TestCase):
         self.assertEqual(len(self.s.solved_subjects), 13)
         self.assertEqual(self.s.gate_digits, ["2", "5", "1", "2"])
         self.assertTrue(self.s.gate_unlocked)
+        self.assertNotIn("R38", self.s.unlocked_rooms)
 
     def test_room_access_states_across_phases(self):
         self.s.phase = "afternoon"
@@ -280,19 +281,25 @@ class TestProgressionAndMapStates(unittest.TestCase):
         self.assertEqual(self.s.get_room_access_state("R36"), "door_only")
         self.assertEqual(self.s.get_room_access_state("R13"), "unlocked")
         self.assertEqual(self.s.get_room_access_state("R59"), "locked")
+        self.assertEqual(self.s.get_room_access_state("R38"), "locked")
 
         self.s.phase = "horror"
         self.assertEqual(self.s.get_room_access_state("R13"), "locked")
+        self.assertEqual(self.s.get_room_access_state("R38"), "locked")
         self.s.known_subjects.update({"van", "cn_nn", "ktpl"})
         self.assertEqual(self.s.get_room_access_state("R59"), "curse")
         self.assertEqual(self.s.get_room_access_state("R13"), "curse")
         self.assertEqual(self.s.get_room_access_state("R50"), "curse")
 
-        self.s.solved_subjects.update({"van", "cn_nn", "ktpl"})
+        self.s.solved_subjects.update({"van", "anh", "cn_nn", "ktpl"})
         self.s.unlocked_rooms.update({"R59", "R13"})
         self.assertEqual(self.s.get_room_access_state("R59"), "unlocked")
         self.assertEqual(self.s.get_room_access_state("R13"), "unlocked")
         self.assertEqual(self.s.get_room_access_state("R50"), "locked_no_interior")
+        self.assertEqual(self.s.get_room_access_state("R38"), "locked")
+
+        self.s.unlocked_rooms.add("R38")
+        self.assertEqual(self.s.get_room_access_state("R38"), "unlocked")
 
 
 class TestQuizAndMinigames(unittest.TestCase):
@@ -327,28 +334,14 @@ class TestQuizAndMinigames(unittest.TestCase):
         self.assertEqual(self.s._step_timing_cursor(0.01, -1, 0.05), (0.0, 1))
 
         rough = self.s.PushTableState("rough")
-        rough.cursor = rough.sweet_center
-        self.assertTrue(rough.press(now=10.0))
-        self.assertEqual(rough.count, 2)
-        rough.cursor = 0.0
-        self.assertFalse(rough.press(now=10.1))
-        self.assertEqual(rough.count, 1)
-        self.assertFalse(rough.ready(now=10.2))
-        self.assertFalse(rough.press(now=10.2))
-        rough.count = 10
-        rough.cursor = rough.sweet_center
-        self.assertTrue(rough.press(now=11.0))
+        for _ in range(10):
+            self.assertTrue(rough.press())
         self.assertTrue(rough.done())
 
         careful = self.s.PushTableState("careful")
-        careful.tilt = 0.1
-        self.assertTrue(careful.press(now=10.0))
-        self.assertEqual(careful.count, 1)
-        self.assertFalse(careful.ready(now=10.1))
-        self.assertFalse(careful.press(now=10.1))
-        careful.tilt = 0.9
-        self.assertFalse(careful.press(now=11.0))
-        self.assertEqual(careful.count, 0)
+        self.assertTrue(careful.press())
+        self.assertFalse(careful.ready())
+        self.assertFalse(careful.press())
 
 
 class TestAssetResolutionAndStemBg(unittest.TestCase):

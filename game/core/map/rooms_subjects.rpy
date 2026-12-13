@@ -128,7 +128,7 @@ init -1 python:
             "digit_idx": 1,
             "digit_char": "5",
             "unlocks_subjects": ["su"],
-            "unlocks_rooms": ["R07", "R08", "R09", "R10", "R11", "R12", "R38"],
+            "unlocks_rooms": ["R07", "R08", "R09", "R10", "R11", "R12"],
         },
         "su": {
             "name": "Lịch Sử",

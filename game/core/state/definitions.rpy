@@ -179,16 +179,6 @@ init -2 python:
             "Chơi trọn cả 3 bản nhạc mẫu trên Đàn ống nhựa phòng STEM.",
             "Hoàn thành 3 bản nhạc mẫu trên Đàn ống nhựa (Jingle Bells, Rickroll PVC, Coffin Dance).",
         ),
-        "steel_nerves": (
-            "Thần kinh thép",
-            "Giữ nhịp thở vững vàng vượt qua bóng tối hành lang Dãy B.",
-            "Vượt qua thử thách Nín Thở Vượt Bóng Tối tại Cầu thang Dãy B (PB3).",
-        ),
-        "campus_tinkerer": (
-            "Cao thủ sân trường",
-            "Chinh phục đủ 4 thử thách khắp Dãy A, Dãy B, Dãy C và Sân trường.",
-            "Hoàn thành đủ 4 minigame mới tại R37, PT4, PC3 và PB3.",
-        ),
     }
 
     CHEAT_SHEET_DIALOG_LINES = [

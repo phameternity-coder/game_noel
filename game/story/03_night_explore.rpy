@@ -70,8 +70,12 @@ label night_explore_loop:
     elif _act_type == "loot":
         call handle_room_loot(_act_arg)
 
-    elif _act_type == "region_mg":
-        call run_region_minigame(_act_arg)
+    elif _act_type == "lockpick_r38":
+        if "R38" not in unlocked_rooms:
+            call run_lockpick_minigame
+            if "R38" in unlocked_rooms:
+                $ last_place = current_room
+                $ current_room = "R38"
 
     elif _act_type == "gate":
         if phase != "horror":

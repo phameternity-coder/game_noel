@@ -9,7 +9,7 @@ screen room_explore_hub(loc_id, roam_target=None):
     $ is_place = loc_id in PLACES
     $ ldata = PLACES[loc_id] if is_place else ROOMS[loc_id]
     $ _here_rooms = ldata.get("rooms", []) if is_place else []
-    $ _show_bottom = (not is_place) or bool(_here_rooms) or (loc_id in ("PGATE", "PT4", "PC3", "PB3")) or (roam_target is not None)
+    $ _show_bottom = (not is_place) or bool(_here_rooms) or (loc_id == "PGATE") or (roam_target is not None)
     $ _is_horror = (phase == "horror")
     $ _hub_bg = ui_panel_bg(phase, persistent.reduce_motion)
     $ _nav = get_nav_guidance(loc_id, nav_target) if nav_target else None
@@ -156,19 +156,6 @@ screen room_explore_hub(loc_id, roam_target=None):
                                         xfill True
                                         text_size 23
 
-                                $ _place_mg_map = {"PT4": ("simon_pt4", _("Tủ điện Ma trận (TB-Khó)")), "PC3": ("lockpick_pc3", _("Phá khóa Tủ đồ (Khó)")), "PB3": ("stealth_pb3", _("Vượt bóng tối Dãy B (Rất Khó)"))}
-                                if loc_id in _place_mg_map:
-                                    $ _mg_id, _mg_lbl = _place_mg_map[loc_id]
-                                    $ _mg_done = _mg_id in getattr(store, "minigames_cleared", set())
-                                    textbutton (("✓ " + _mg_lbl) if _mg_done else _mg_lbl):
-                                        style ("hud_btn_success" if _mg_done else "hud_btn_pill")
-                                        substitute False
-                                        action Return(("region_mg", _mg_id))
-                                        padding (14, 11)
-                                        yminimum 48
-                                        xfill True
-                                        text_size 22
-
                                 for rid in _here_rooms:
                                     $ rmeta = ROOMS[rid]
                                     $ rst = get_room_access_state(rid)
@@ -211,16 +198,26 @@ screen room_explore_hub(loc_id, roam_target=None):
                                             text_color ("#7dd3fc" if _is_nav_room else "#94a3b8")
                                             text_hover_color "#cbd5e1"
                                     else:
-                                        textbutton "{}{}: {} [{}]".format(_r_prefix, rid, rmeta["name"], __("Khóa")):
-                                            style ("hud_btn_nav_target" if _is_nav_room else "hud_btn_pill")
-                                            substitute False
-                                            action Return(("locked_msg", rid))
-                                            padding (14, 11)
-                                            yminimum 48
-                                            xfill True
-                                            text_size 23
-                                            text_color ("#7dd3fc" if _is_nav_room else "#64748b")
-                                            text_hover_color "#94a3b8"
+                                        if rid == "R38" and phase == "horror":
+                                            textbutton "{}{}: {} [{}]".format(_r_prefix, rid, rmeta["name"], __("Phá khóa")):
+                                                style ("hud_btn_nav_target" if _is_nav_room else "hud_btn_danger")
+                                                substitute False
+                                                action Return(("lockpick_r38", rid))
+                                                padding (14, 11)
+                                                yminimum 48
+                                                xfill True
+                                                text_size 23
+                                        else:
+                                            textbutton "{}{}: {} [{}]".format(_r_prefix, rid, rmeta["name"], __("Khóa")):
+                                                style ("hud_btn_nav_target" if _is_nav_room else "hud_btn_pill")
+                                                substitute False
+                                                action Return(("locked_msg", rid))
+                                                padding (14, 11)
+                                                yminimum 48
+                                                xfill True
+                                                text_size 23
+                                                text_color ("#7dd3fc" if _is_nav_room else "#64748b")
+                                                text_hover_color "#94a3b8"
                             else:
                                 if loc_id == "R57":
                                     textbutton "{} ({})".format(__("Đổi góc nhìn"), __("Góc 1") if stem_view == "R57_1" else __("Góc 2 - Cây thông")):
@@ -231,18 +228,6 @@ screen room_explore_hub(loc_id, roam_target=None):
                                         yminimum 48
                                         xfill True
                                         text_size 23
-
-                                if loc_id == "R37":
-                                    $ _mg_done_r37 = "circuit_r37" in getattr(store, "minigames_cleared", set())
-                                    $ _r37_lbl = _("Ghép mạch đèn (Trung bình)")
-                                    textbutton (("✓ " + _r37_lbl) if _mg_done_r37 else _r37_lbl):
-                                        style ("hud_btn_success" if _mg_done_r37 else "hud_btn_pill")
-                                        substitute False
-                                        action Return(("region_mg", "circuit_r37"))
-                                        padding (14, 11)
-                                        yminimum 48
-                                        xfill True
-                                        text_size 22
 
                                 if loc_id == "R54":
                                     textbutton _("Kiểm tra Cổng Phụ"):

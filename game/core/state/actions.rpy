@@ -40,7 +40,6 @@ init -1 python:
         store.ghost_encounters = 0
         store.lore_flags = set()
         store.pipe_songs_done = set()
-        store.minigames_cleared = set()
         store.hunger_carry = 0.0
         store.stress_carry = 0.0
 
@@ -85,18 +84,6 @@ init -1 python:
             persistent.achievements.add(ach_id)
             title = _t(ACHIEVEMENTS[ach_id][0])
             renpy.notify("{}: {}".format(_t("Thành tựu mới"), title))
-
-    def mark_minigame_cleared(mg_id):
-        done_set = getattr(store, "minigames_cleared", None)
-        if done_set is None:
-            done_set = set()
-            store.minigames_cleared = done_set
-        is_first = mg_id not in done_set
-        done_set.add(mg_id)
-        required = ("circuit_r37", "simon_pt4", "lockpick_pc3", "stealth_pb3")
-        if all(k in done_set for k in required):
-            unlock_achievement("campus_tinkerer")
-        return is_first
 
     def change_stress(delta, silent=False):
         store.stress = max(0, min(100, int(store.stress) + int(delta)))

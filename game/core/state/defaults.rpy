@@ -37,7 +37,6 @@ default duty_done = set()
 default ghost_encounters = 0
 default lore_flags = set()
 default pipe_songs_done = set()
-default minigames_cleared = set()
 
 default persistent.achievements = set()
 default persistent.reduce_motion = False
