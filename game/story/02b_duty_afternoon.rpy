@@ -113,6 +113,7 @@ label duty_stage1_loop:
             "Chịu khó mang ra khu tập kết rác ở Dãy C (PC4, 20 phút)":
                 call auto_navigate_to_target("PC4", "Khu vực Dãy C (PC4)")
                 scene expression get_room_bg("PC4") with dissolve
+                call run_trash_sort_minigame
                 $ add_time(20, passive_hunger=False)
                 $ change_hunger(-5)
                 mc "Tới khu Dãy C rồi. Khoan... có vật gì lấp ló trong góc thùng rác?"
