@@ -1,5 +1,5 @@
 ## ============================================================================
-## ỨNG DỤNG FLAPPY BIRD - Minigame hoàn chỉnh trong điện thoại
+## ỨNG DỤNG FLAPPY POINT - Minigame dấu chấm bay qua ống trong điện thoại
 ## ============================================================================
 
 init python:
@@ -7,83 +7,27 @@ init python:
     import random
     import pygame
 
-    # Palette pixel-art cho chim Flappy Bird cổ điển (17x12, px=2 -> 34x24)
-    _FLAPPY_PALETTE = {
-        "K": "#1c1917", "L": "#fef08a", "Y": "#facc15", "O": "#f59e0b",
-        "W": "#ffffff", "G": "#cbd5e1", "R": "#f97316", "D": "#dc2626",
-    }
-
-    _FLAPPY_BIRD_FRAMES = [
-        # 0: Cánh giơ lên
-        [
-            "......KKKKKK.....",
-            "....KKLLLLYYKK...",
-            "...KLLYYYKWWWWK..",
-            ".KKKKKYYYKWWKWK..",
-            "KWWWWWKYYKWWKWK..",
-            "KWWWWGKYYYKKKK...",
-            ".KKKKKYYYYKRRRRK.",
-            "..KOOOOOOOKKKKKK.",
-            "..KOOOOOOKDDDDDK.",
-            "...KOOOOOKKKKKK..",
-            "....KKKKKK.......",
-            ".................",
-        ],
-        # 1: Cánh ngang
-        [
-            "......KKKKKK.....",
-            "....KKLLLLYYKK...",
-            "...KLLYYYKWWWWK..",
-            "..KLYYYYYKWWKWK..",
-            ".KWWWWKYYKWWKWK..",
-            "KWWWWWWKYYKKKK...",
-            "KWWWWWGKYYKRRRRK.",
-            ".KKKKKKOOOKKKKKK.",
-            "..KOOOOOOKDDDDDK.",
-            "...KOOOOOKKKKKK..",
-            "....KKKKKK.......",
-            ".................",
-        ],
-        # 2: Cánh vỗ xuống
-        [
-            "......KKKKKK.....",
-            "....KKLLLLYYKK...",
-            "...KLLYYYKWWWWK..",
-            "..KLYYYYYKWWKWK..",
-            "..KYYYYYYKWWKWK..",
-            ".KKKKKKYYYKKKK...",
-            "KWWWWWWKYYKRRRRK.",
-            "KWWWWWGKOOKKKKKK.",
-            ".KKKKKKOOKDDDDDK.",
-            "...KOOOOOKKKKKK..",
-            "....KKKKKK.......",
-            ".................",
-        ],
-    ]
-
-    def _build_flappy_bird_sprite(rows, px=2):
-        """Tạo sprite chim nhiều màu từ lưới ASCII bằng các dải Solid nén ngang."""
-        h = len(rows) * px
-        w = (len(rows[0]) if rows else 0) * px
+    def _flappy_make_circle_dot(radius, rings):
+        """Dựng dấu chấm tròn sắc nét bằng các dải Solid ngang đối xứng."""
+        size = radius * 2
         children = []
-        for ry, row in enumerate(rows):
-            x = 0
-            n = len(row)
-            while x < n:
-                ch = row[x]
-                if ch != "." and ch in _FLAPPY_PALETTE:
-                    start = x
-                    while x < n and row[x] == ch:
-                        x += 1
-                    children.append(Transform(Solid(_FLAPPY_PALETTE[ch], xysize=((x - start) * px, px)), xpos=start * px, ypos=ry * px))
-                else:
-                    x += 1
-        return Fixed(*children, xysize=(w, h))
+        for y in range(size):
+            dy = (y + 0.5) - radius
+            for r_lim, col in rings:
+                if abs(dy) < r_lim:
+                    half_w = math.sqrt(max(0.0, r_lim * r_lim - dy * dy))
+                    w = max(1, int(round(half_w * 2)))
+                    x0 = int(round(radius - half_w))
+                    children.append(Transform(Solid(col, xysize=(w, 1)), xpos=x0, ypos=y))
+        children.append(Transform(Solid("#ffffff", xysize=(4, 3)), xpos=max(2, radius - 5), ypos=max(2, radius - 6)))
+        return Fixed(*children, xysize=(size, size))
 
-    _FLAPPY_BIRD_SPRITES = [_build_flappy_bird_sprite(rows, px=2) for rows in _FLAPPY_BIRD_FRAMES]
+    _FLAPPY_POINT_IDLE = _flappy_make_circle_dot(12, [(12.0, "#1c1917"), (10.0, "#f59e0b"), (8.2, "#facc15"), (5.0, "#fef08a")])
+    _FLAPPY_POINT_FLAP = _flappy_make_circle_dot(13, [(13.0, "#fef08a66"), (11.5, "#1c1917"), (9.8, "#f59e0b"), (8.0, "#fde047"), (5.0, "#ffffff")])
+    _FLAPPY_POINT_DEAD = _flappy_make_circle_dot(12, [(12.0, "#1c1917"), (10.0, "#dc2626"), (8.0, "#f87171"), (4.5, "#fecaca")])
 
     class FlappyPointGame(renpy.Displayable):
-        """Minigame Flappy Bird: điều khiển chú chim vàng bay qua khe ống."""
+        """Minigame Flappy Point: điều khiển dấu chấm tròn phát sáng bay qua khe ống."""
 
         WIDTH = 432
         HEIGHT = 616
@@ -338,15 +282,14 @@ init python:
             self._blit_rect(r, "#d0c874", 0, self.PLAY_H + 22, self.WIDTH, 4)
 
         def _draw_bird(self, r):
-            if self.state == "idle":
-                idx = int((self.bob_t * 8.0) % 3)
-            elif self.state != "dead" and self.flap_anim_t > 0.0:
-                idx = int((self.flap_anim_t * 18.0) % 3)
+            if self.state == "dead":
+                disp, sz = _FLAPPY_POINT_DEAD, 24
+            elif self.flap_anim_t > 0.0:
+                disp, sz = _FLAPPY_POINT_FLAP, 26
             else:
-                idx = 1
-            disp = Transform(_FLAPPY_BIRD_SPRITES[idx], rotate=self.bird_angle)
-            br = renpy.render(disp, 64, 64, 0, 0)
-            r.blit(br, (int(self.BIRD_X - br.width // 2), int(self.bird_y - br.height // 2)))
+                disp, sz = _FLAPPY_POINT_IDLE, 24
+            br = renpy.render(disp, sz, sz, 0, 0)
+            r.blit(br, (int(self.BIRD_X - sz // 2), int(self.bird_y - sz // 2)))
 
         def _draw_game_over_card(self, r):
             cw, ch = 328, 224
@@ -413,7 +356,7 @@ init python:
                 self._blit_text(r, str(self.score), self.WIDTH // 2, 18, size=38, color="#ffffff", shadow="#1c1917")
 
             if self.state == "idle":
-                self._blit_text(r, "FLAPPY BIRD", self.WIDTH // 2, 108, size=32, color="#fef08a", shadow="#1c1917")
+                self._blit_text(r, "FLAPPY POINT", self.WIDTH // 2, 108, size=32, color="#fef08a", shadow="#1c1917")
                 self._blit_text(r, "Sẵn sàng bay!", self.WIDTH // 2, 152, size=18, color="#ffffff", font=FONT_MONO_BOLD, shadow="#0369a1")
 
                 hx, hy, hw, hh = 56, 336, self.WIDTH - 112, 44
@@ -456,7 +399,7 @@ screen phone_app_flappy():
         hbox:
             xfill True
             ysize 38
-            text "FLAPPY BIRD" font "fonts/Lora-Bold.ttf" size 21 color ("#ff8c99" if phase == "horror" else "#f3c969") bold True yalign 0.5 substitute False
+            text "FLAPPY POINT" font "fonts/Lora-Bold.ttf" size 21 color ("#ff8c99" if phase == "horror" else "#f3c969") bold True yalign 0.5 substitute False
             text "Kỷ lục: [persistent.flappy_high_score]" font FONT_MONO_BOLD size 14 color "#ffe5a3" xalign 1.0 yalign 0.5
 
         frame:
