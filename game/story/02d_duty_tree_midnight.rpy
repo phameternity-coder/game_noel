@@ -106,7 +106,8 @@ label build_christmas_tree_sequence:
             if not persistent.reduce_motion:
                 show layer master at stress_shake_heavy
             mc "HẢ?! Phản chiếu trong ngôi sao... {shk}có một người đang đứng ngay sau lưng mình!!{/shk}"
-            "Bạn hoảng hốt trượt chân ngã khỏi thang. Khi mở mắt dậy, ngôi sao đã nằm ngay ngắn trên đỉnh cây thông từ lúc nào..."
+            "Bạn hoảng hốt trượt chân ngã khỏi thang. Khi mở mắt ra, ngôi sao đã nằm ngay ngắn trên đỉnh cây thông - dưới chân thang rơi lại một mẩu giấy cuộn nhỏ xíu."
+            $ unlock_lore_note("n05_star")
             call check_vital_jump
 
         "Kệ, không lau - Gắn thẳng lên cây":
@@ -158,6 +159,7 @@ label midnight_transformation:
         "{b}BOONG-! BOONG-!{/b} Tiếng chuông đồng hồ nửa đêm hòa cùng tiếng trống trường rền vang khắp không gian."
 
     mc "Ánh sáng xanh đỏ quái dị phủ kín hành lang... Trên cánh cửa các phòng học bỗng hiện ra những ổ khóa vô hình không có lỗ chìa!"
+    $ unlock_lore_note("n06_midnight")
     $ _mid_t1 = __("GIAI ĐOẠN SINH TỒN (00:00 - 06:45) BẮT ĐẦU!")
     $ _mid_t2 = __("Hãy giải các lời nguyền môn học để tìm 4 chữ số mở Cổng Chính trước 06:45!")
     sys "[_mid_t1]"

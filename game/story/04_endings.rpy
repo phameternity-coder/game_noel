@@ -113,6 +113,8 @@ label ending_true:
     scene cg classroom_morning with dissolve
     "Bạn chạy vội vào phòng thi cuối kỳ I. Khi lật tờ đề thi lên, bạn sững người - từng câu hỏi trong đề giống hệt những lời nguyền bạn vừa phá giải suốt đêm qua!"
     "Một thời gian sau, bảng điểm được công bố với kết quả rực rỡ. Bạn mỉm cười mãn nguyện, tự nhủ từ nay sẽ không bao giờ lười biếng trước kỳ thi nữa."
+    "Chỉ là mỗi lần ngước lên ô cửa Phòng STEM tầng trên, bạn vẫn có cảm giác trên ấy còn ai đó chưa kịp tan học."
+    $ unlock_lore_note("n17_dawn")
 
     $ _end_sub = __("Học sinh xuất sắc - Vượt qua cả lời nguyền lẫn kỳ thi!")
     call screen ending_summary_screen("TRUE ENDING", _end_sub, "#4ade80")
@@ -133,6 +135,7 @@ label ending_survival:
     scene cg classroom_morning with dissolve
     "Vào phòng thi, 4 môn chính bạn làm trôi chảy nhờ những lời nguyền đã phá giải trong đêm. Nhưng ở những môn lựa chọn chưa kịp giải, bạn đành cắn bút suy đoán."
     "Khi có điểm, ai cũng ngạc nhiên vì mấy môn chính cao chót vót còn mấy môn kia lại lè tè. Chỉ mình bạn ngước nhìn bầu trời Giáng sinh, khẽ mỉm cười vì vẫn còn sống sót trở về."
+    $ unlock_lore_note("n17_dawn")
 
     $ _end_sub = __("Sống sót trở về kịp giờ thi, nhưng vẫn còn vài môn phụ bỏ ngỏ.")
     call screen ending_summary_screen("SURVIVAL ENDING", _end_sub, "#38bdf8")
@@ -218,16 +221,16 @@ label ending_hidden:
     scene expression get_room_bg("R57_2") with dissolve
     show ghost crying at center, ghost_fade
     "Đẩy cửa bước vào phòng STEM, ở góc tối dưới gốc cây thông, \"Ai đó\" đang thu mình run rẩy ôm chặt xấp đề cương."
-    ai_do "...Hức... Chưa xong... Mình vẫn chưa thể rời đi..."
-    mc "Đủ rồi... Cậu đã làm rất tốt. Hãy nghỉ ngơi đi, từ giờ... để tôi làm thay cậu."
+    ai_do "...Hức... Chưa xong... Nếu không giải hết, tên mình sẽ mất luôn mất... Mình chỉ muốn gắn xong cây thông thôi mà..."
+    mc "Đủ rồi... Không ai gạch tên cậu nữa đâu. Cậu làm tốt lắm rồi. Nghỉ đi, phần còn lại... để tôi trông cho."
 
     $ ai_do_name = "???"
     show ghost smile at center with dissolve
-    ai_do "Cảm ơn cậu... Cuối cùng... cũng đến sáng rồi."
+    ai_do "Cảm ơn cậu... Cuối cùng cũng có người nhìn thấy mình."
     "Bóng ma sững sờ ngước lên. Cơ thể \"Ai đó\" dần tan biến thành những hạt tuyết lấp lánh, cuốn bay ra ngoài cửa sổ đón ánh bình minh."
     hide ghost with dissolve
 
-    "Căn phòng sáng bừng lên trong vài giây rồi dần chìm vào bóng tối tĩnh mịch. Bạn đứng yên dưới gốc cây thông, khóe miệng khẽ cong lên đầy mãn nguyện..."
+    "Căn phòng sáng bừng lên trong vài giây rồi dần chìm vào bóng tối tĩnh mịch. Bạn ngồi xuống chiếc ghế trống dưới gốc cây thông, khóe miệng khẽ cong lên đầy mãn nguyện..."
     mc "Từ nay... đến lượt mình trông coi ngôi trường này rồi."
 
     ## Epilogue - Nhiều năm sau
@@ -243,6 +246,7 @@ label ending_hidden:
     hs_moi "Dạ em xin lỗi thầy... tối qua em thức khuya ôn bài nên lỡ thiếp đi..."
     show teacher cross at epilogue_left with dissolve
     gv "Lần nào cũng lấy lý do đó! Chiều nay cậu ở lại trực nhật và trang trí cây thông Noel ở phòng STEM cho tôi!"
+    "Quay lưng đi rồi, thầy chợt dừng lại nửa nhịp, tay vô thức chạm vào cây bút chì cũ cài trên túi áo."
     hide teacher with dissolve
     hide new_student with dissolve
 
@@ -256,6 +260,7 @@ label ending_hidden:
     "Cậu học sinh mới vươn vai một cái thật dài."
     hs_moi "Thôi, bắt đầu dọn dẹp nhanh cho xong. Xong sớm nghỉ sớm!"
     "Phía trên dãy phòng STEM khép hờ trong bóng tối, một bóng người quen thuộc khẽ nở nụ cười đáng sợ..."
+    $ unlock_lore_note("n18_watch")
 
     $ _end_sub = __("Vòng lặp đêm Giáng sinh - Bạn đã trở thành người gác đêm mới.")
     call screen ending_summary_screen("HIDDEN ENDING", _end_sub, "#e63946")

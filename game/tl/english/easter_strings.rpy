@@ -104,17 +104,26 @@ translate english strings:
     old "- Khoảng trống dưới ngăn bàn đã trống không. -"
     new "- The hollow space under the desk sits empty now. -"
 
-    old "- Giường bệnh phòng Y tế vẫn còn ấm hơi người. -"
-    new "- The infirmary cot still feels oddly warm. -"
+    old "- Ngăn tủ Phòng Bộ môn vẫn còn mùi thuốc đắng và tờ lịch gạch chéo. -"
+    new "- The Department Room drawer still smells of bitter pills and crossed-off dates. -"
 
-    old "- Tủ thuốc bật mở, gió luồn qua khe cửa sổ. -"
-    new "- The medicine cabinet hangs open in the draft. -"
+    old "- Ngăn tủ bật mở, gió khuya luồn qua khe cửa sổ. -"
+    new "- The drawer hangs open in the cold night draft. -"
+
+    old "- Ấm trà nhài trong Phòng Truyền thống vẫn còn hơi ấm như vừa có người rời đi. -"
+    new "- The jasmine teapot in the Heritage Room is still warm, as if someone just left. -"
+
+    old "- Dưới khe cửa Phòng Giáo vụ có một góc sổ điểm danh bị kẹt lại. -"
+    new "- A yellowed attendance sheet corner sticks out under the Academic Office door. -"
 
     old "- Khóa cổng đã mở. Bóng sương ngoài sân đang chờ. -"
     new "- The gate latch is open. Mist waits beyond the yard. -"
 
     old "- Ổ khóa sắt 4 số lạnh ngắt giữa sương khuya. -"
     new "- Four cold iron dials gleam in the night mist. -"
+
+    old "Hồ sơ 25/12 vẫn chưa khép - cánh cửa khu hành chính Dãy B vẫn đang đợi người mở."
+    new "Case 25/12 remains open - the sealed Block B administrative doors still wait."
 
     old "Bạn đã đọc đến tận dòng cuối cùng của đêm trực nhật 24/12."
     new "You've read down to the final line of December 24th duty."
@@ -146,5 +155,5 @@ translate english strings:
     old "Bí mật"
     new "Secret"
 
-    old "Bạn không nhớ mình đã bấm máy lúc nửa đêm. Ánh đèn trên cây trông khác hẳn."
-    new "You don't remember taking this at midnight. The lights on the tree look wrong."
+    old "Bạn không nhớ mình đã bấm máy lúc nửa đêm. Ánh đèn trên cây trông khác hẳn - và ngoài cửa kính hành lang dường như có bóng người đứng nhìn vào."
+    new "You don't remember taking this at midnight. The tree lights look wrong - and beyond the hall window, a silhouette seems to be looking in."

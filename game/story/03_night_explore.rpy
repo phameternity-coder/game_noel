@@ -49,7 +49,11 @@ label night_explore_loop:
         $ _locked_name = get_loc_name(_act_arg)
         $ _locked_st = get_room_access_state(_act_arg)
         if _locked_st == "locked_forever":
-            mc "Cửa [_locked_name] đã khóa chặt từ bên trong, không thể mở được."
+            if _act_arg in ("R41", "R42", "R43", "R44", "R45", "R46", "R47", "R48", "R49") and "n08_blockb" not in lore_unlocked_notes_set():
+                mc "Cửa [_locked_name] khóa chặt từ bên trong... Dưới khe cửa kẹt một góc sổ điểm danh đã ngả vàng."
+                $ unlock_lore_note("n08_blockb")
+            else:
+                mc "Cửa [_locked_name] đã khóa chặt từ bên trong, không thể mở được."
         else:
             mc "Cửa [_locked_name] đang bị phong ấn. Mình cần tìm manh mối môn học liên quan trước!"
 
@@ -71,7 +75,11 @@ label night_explore_loop:
             mc "Chưa thể ra về lúc này - bạn vẫn còn việc trực nhật và trang trí ở trường chưa xong!"
         elif not gate_unlocked:
             mc "Cổng chính đã bị khóa chặt bằng ổ khóa mật mã 4 số! Cần giải đủ 4 môn bắt buộc (Văn, Anh, Sử, Toán) để lấy đủ 4 chữ số."
+            if "n14_gate" not in lore_unlocked_notes_set():
+                "Trong khe ổ khóa lạnh ngắt kẹp một mẩu giấy gấp tư viết bằng bút chì."
+                $ unlock_lore_note("n14_gate")
         else:
+            $ unlock_lore_note("n14_gate", silent=True)
             $ _gate_ok = renpy.call_screen("gate_keypad_screen")
             if _gate_ok:
                 if game_minutes >= 825:
@@ -126,6 +134,7 @@ label maybe_ghost_encounter:
                 $ change_hunger(-5)
                 $ change_stress(15)
         hide ghost crying with dissolve
+        $ unlock_lore_note("n15_ghost")
         call check_vital_jump
     return
 
@@ -141,6 +150,7 @@ label handle_room_loot(room_id):
     if room_id == "R55":
         $ give_item("h2so4", 1)
         mc "Trên bàn thí nghiệm Hóa có một lọ hóa chất không nhãn, chất lỏng không màu sánh như dầu... Vài giọt rò rỉ làm mặt gỗ bên dưới sủi bọt cháy đen!"
+        $ unlock_lore_note("n12_acid")
     elif room_id == "R36":
         mc "Trên kệ Phòng Kho có một mẩu giấy gấp gọn. Mở ra đọc: \"Nếu bạn đang đọc những dòng này thì bạn đang công nhận rằng tôi rất đẹp trai\"..."
         mc "Trời đất ơi... Bạn vo cục tờ giấy lại rồi vứt thẳng vào góc phòng."
@@ -150,24 +160,32 @@ label handle_room_loot(room_id):
     elif room_id == "R40":
         $ give_item("tea", 1)
         mc "Trên bàn trưng bày Phòng Truyền thống có đặt sẵn 1 ấm trà còn ấm một cách kỳ lạ!"
+        mc "Mùi trà nhài thoang thoảng... quen lạ lùng. Dưới khay còn kẹp một mẩu giấy bút chì."
+        $ unlock_lore_note("n07_tea")
     elif room_id == "R39":
         $ give_item("water", 2)
         mc "Trong giỏ xe ở Nhà xe Dãy A có 2 chai nước lọc còn nguyên."
+        $ unlock_lore_note("n13_bike")
     elif room_id == "R59":
         $ collect_hidden_item("key_exam_5")
         $ give_item("cheat_sheet", 1)
         mc "Dưới gầm tủ Thư viện Dãy trên có một bài kiểm tra cũ chỉ được 5 điểm, nét chữ run rẩy... Kèm theo 1 tờ đề cương sót lại!"
+        $ unlock_lore_note("n09_exam5")
+        $ unlock_lore_note("n04_rumor", silent=True)
     elif room_id == "R38":
         $ collect_hidden_item("key_sedative")
         mc "Trong ngăn tủ Phòng Bộ môn có một lọ thuốc an thần cũ..."
+        $ unlock_lore_note("n10_sedative")
     elif room_id == "R58":
         $ give_item("cheat_sheet", 1)
         mc "Trong ngăn bàn Phòng Thí nghiệm Lý có 1 tờ phao cứu sinh!"
+        $ unlock_lore_note("n11_physics")
     elif room_id == "R12":
         $ give_item("cheat_sheet", 1)
         mc "Dưới hộc bàn Phòng 12 có kẹp sẵn 1 tờ đề cương tiếng Anh sót lại."
     elif room_id == "R37":
         $ give_item("cheat_sheet", 1)
+        $ unlock_lore_note("n13_bike")
         mc "Khe bàn máy tính Phòng Tin Dãy A có nhét 1 tờ phao cứu sinh!"
     elif room_id == "R24":
         $ give_item("cheat_sheet", 1)

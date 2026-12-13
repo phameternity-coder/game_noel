@@ -4,15 +4,15 @@ init python:
     INV_RELIC_INFO = {
         "key_id_card": (
             "[ID]",
-            "Một tấm thẻ học sinh cũ bị gạch chéo tên bằng bút mực đỏ, rơi lại gần dãy C.",
+            "Một tấm thẻ học sinh cũ bị gạch chéo tên bằng bút mực đỏ, mặt sau còn hằn mã số HS-2412-00 bị cào xước.",
         ),
         "key_exam_5": (
             "[5đ]",
-            "Bài kiểm tra điểm 5 nhàu nát với nét chữ run rẩy - ai đó từng rất sợ kỳ thi này.",
+            "Bài kiểm tra điểm 5 nhàu nát với nét chữ run rẩy - phía sau chi chít vết tẩy xóa của một người sợ bị bỏ lại.",
         ),
         "key_sedative": (
             "[Rx]",
-            "Vỏ lọ thuốc an thần đã cạn sạch từ nhiều năm trước trong phòng Y tế.",
+            "Vỏ lọ thuốc an thần đã cạn sạch tìm thấy trong ngăn tủ Phòng Bộ môn, nhãn sau gạch kín ngày đếm ngược tới 25/12.",
         ),
     }
 

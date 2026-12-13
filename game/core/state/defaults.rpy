@@ -35,11 +35,16 @@ default gate_digits = [" ", " ", " ", " "]
 default gate_unlocked = False
 default duty_done = set()
 default ghost_encounters = 0
+default lore_flags = set()
 
 default persistent.achievements = set()
 default persistent.reduce_motion = False
 default persistent.dino_high_score = 0
 default persistent.flappy_high_score = 0
+default persistent.unlocked_notes = set()
+default persistent.seen_notes = set()
+default persistent.unlocked_threads = set()
+default persistent.seen_threads = set()
 
 ## Trạng thái điện thoại & dẫn đường bản đồ
 default phone_open_app = "home"

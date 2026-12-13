@@ -85,7 +85,7 @@ label duty_stage1_loop:
                 scene expression get_room_bg("R57") with dissolve
                 call run_wipe_board_minigame("careful")
                 $ add_time(10, passive_hunger=False)
-            mc "Khăn sạch nên lau bảng rất nhanh (tốn thêm 10 phút)."
+                mc "Khăn sạch nên lau bảng rất nhanh (tốn thêm 10 phút)."
 
             "Nhúng nước qua loa rồi vắt lên luôn (5 phút)":
                 $ add_time(5, passive_hunger=False)
@@ -98,6 +98,9 @@ label duty_stage1_loop:
                 $ change_stress(10)
                 mc "Khăn còn dính phấn nên lau mãi mới xong (+15 phút, +10%% Stress)."
         $ renpy.notify(__("Hoàn thành việc lau bảng"))
+        if "n02_lights" not in lore_unlocked_notes_set():
+            "Kẹt dưới máng phấn có một trang vở xé góc, nét mực xanh đã nhạt."
+            $ unlock_lore_note("n02_lights")
         call check_vital_jump
 
     elif _s1_act == "throw_trash":
@@ -117,8 +120,9 @@ label duty_stage1_loop:
                     "Cúi xuống kiểm tra (5 phút)":
                         $ add_time(5, passive_hunger=False)
                         mc "Một chiếc thẻ học sinh từ niên khóa rất lâu rồi... phần tên đã bị {s}gạch nát{/s} bằng bút đỏ."
-                        mc "Hmm cứ giữ xem sao"
+                        mc "Mặt sau có dãy số bị cào xước... Thôi cứ giữ lại xem sao."
                         $ collect_hidden_item("key_id_card")
+                        $ unlock_lore_note("n03_idcard")
                     "Thôi kệ, quay về phòng STEM":
                         mc "Chắc là rác của ai đó bỏ đi thôi."
                 $ current_room = "R57"

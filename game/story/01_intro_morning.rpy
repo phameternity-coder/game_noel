@@ -52,6 +52,8 @@ label intro_morning:
             mc "Dạ tại bạn bên cạnh nói nhiều quá nên em bị nhức đầu, gục xuống một lát thôi ạ..."
             gv "Giỏi quá? Vậy chiều nay hai bạn ở lại phòng STEM trực nhật đi."
 
+    "Thầy đặt lại ly trà nhài lên bàn, dừng lại một nhịp."
+    gv "À, làm cho xong trước 12 giờ. Ngôi sao trên cây đừng để bám bụi."
     hide teacher with dissolve
 
     ## Cảnh ra về lúc trưa tại cổng/sân trường
@@ -117,5 +119,7 @@ label intro_morning:
     $ last_place = "PT14"
     scene expression get_room_bg("R57") with dissolve
     "Bạn đẩy cửa bước vào Phòng STEM - nơi ngổn ngang bàn ghế và đồ đạc."
+    "Vừa mở cặp ra, một mẩu giấy nháp gấp tư rơi xuống sàn - trên giấy có vài dòng viết vội bằng bút chì gỗ đã cùn."
+    $ unlock_lore_note("n01_chalk")
 
     jump afternoon_duty_start
