@@ -70,7 +70,7 @@ init -1 python:
                     newly.append(tid)
         if newly and not silent:
             tname = _lore_t(LORE_THREAD_BY_ID[newly[-1]]["title"])
-            _lore_notify("{}: {}".format(_lore_t("Hồ sơ đã khớp mạch mới"), tname))
+            _lore_notify("{}: {}".format(_lore_t("Hồ sơ đã khớp"), tname))
         return newly
 
     def unlock_lore_note(note_id, silent=False):
@@ -83,7 +83,7 @@ init -1 python:
         unotes.add(note_id)
         if not silent:
             ndef = LORE_NOTE_BY_ID[note_id]
-            _lore_notify("{}: {}".format(_lore_t("Đã kẹp mảnh giấy mới"), _lore_t(ndef["title"])))
+            _lore_notify("{}: {}".format(_lore_t("Ghi chú mới"), _lore_t(ndef["title"])))
         sync_lore_threads(silent=silent)
         return True
 

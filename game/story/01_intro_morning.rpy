@@ -25,7 +25,6 @@ label intro_morning:
     show teacher angry at center
     with vpunch
     gv "Này! Trò [player_name]! Đứng dậy ngay cho tôi!"
-    "Bàn giáo viên thoảng mùi trà nhài quen thuộc. Túi áo sơ mi thầy gài một cây bút chì gỗ đã gọt ngắn."
 
     mc "Á...! Dạ... có em ạ!"
     gv "Mai thi học kỳ đến nơi rồi mà còn ngủ trong giờ của tôi à?!"
@@ -53,7 +52,8 @@ label intro_morning:
             mc "Dạ tại bạn bên cạnh nói nhiều quá nên em bị nhức đầu, gục xuống một lát thôi ạ..."
             gv "Giỏi quá? Vậy chiều nay hai bạn ở lại phòng STEM trực nhật đi."
 
-    gv "À... nhớ làm xong trước nửa đêm. Đừng để ngôi sao trên đỉnh cây thông bám bụi."
+    "Thầy đặt lại ly trà nhài lên bàn, dừng lại một nhịp."
+    gv "À, làm cho xong trước 12 giờ. Ngôi sao trên cây đừng để bám bụi."
     hide teacher with dissolve
 
     ## Cảnh ra về lúc trưa tại cổng/sân trường
@@ -119,7 +119,7 @@ label intro_morning:
     $ last_place = "PT14"
     scene expression get_room_bg("R57") with dissolve
     "Bạn đẩy cửa bước vào Phòng STEM - nơi ngổn ngang bàn ghế và đồ đạc."
-    "Khi mở cặp lấy khăn lau, một mẩu giấy nháp gấp nhỏ rơi ra từ mép vở - chắc bị kẹp lẫn từ bàn giáo viên sáng nay."
+    "Vừa mở cặp ra, một mẩu giấy nháp gấp tư rơi xuống sàn - trên giấy có vài dòng viết vội bằng bút chì gỗ đã cùn."
     $ unlock_lore_note("n01_chalk")
 
     jump afternoon_duty_start

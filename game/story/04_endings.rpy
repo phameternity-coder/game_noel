@@ -113,7 +113,7 @@ label ending_true:
     scene cg classroom_morning with dissolve
     "Bạn chạy vội vào phòng thi cuối kỳ I. Khi lật tờ đề thi lên, bạn sững người - từng câu hỏi trong đề giống hệt những lời nguyền bạn vừa phá giải suốt đêm qua!"
     "Một thời gian sau, bảng điểm được công bố với kết quả rực rỡ. Bạn mỉm cười mãn nguyện, tự nhủ từ nay sẽ không bao giờ lười biếng trước kỳ thi nữa."
-    "Nhưng mỗi lần ngước lên dãy Phòng STEM tầng trên, bạn vẫn thấy một khoảng lặng kỳ lạ - như thể trên đỉnh cây thông kia còn một cái tên chưa từng được gọi trong buổi sáng."
+    "Chỉ là mỗi lần ngước lên ô cửa Phòng STEM tầng trên, bạn vẫn có cảm giác trên ấy còn ai đó chưa kịp tan học."
     $ unlock_lore_note("n17_dawn")
 
     $ _end_sub = __("Học sinh xuất sắc - Vượt qua cả lời nguyền lẫn kỳ thi!")
@@ -221,12 +221,12 @@ label ending_hidden:
     scene expression get_room_bg("R57_2") with dissolve
     show ghost crying at center, ghost_fade
     "Đẩy cửa bước vào phòng STEM, ở góc tối dưới gốc cây thông, \"Ai đó\" đang thu mình run rẩy ôm chặt xấp đề cương."
-    ai_do "...Hức... Chưa xong... Nếu không giải hết, tên mình sẽ bị gạch khỏi danh sách mất... Mình chỉ muốn dựng xong cây thông này trước sáng thôi mà..."
-    mc "Đủ rồi... Cậu không phải một con số trên tờ giấy điểm đó đâu. Cậu đã làm rất tốt rồi. Hãy nghỉ ngơi đi, từ giờ... để tôi làm thay cậu."
+    ai_do "...Hức... Chưa xong... Nếu không giải hết, tên mình sẽ mất luôn mất... Mình chỉ muốn gắn xong cây thông thôi mà..."
+    mc "Đủ rồi... Không ai gạch tên cậu nữa đâu. Cậu làm tốt lắm rồi. Nghỉ đi, phần còn lại... để tôi trông cho."
 
     $ ai_do_name = "???"
     show ghost smile at center with dissolve
-    ai_do "Cảm ơn cậu... Cuối cùng... cũng có người chịu nhìn thấy mình trước khi trời sáng."
+    ai_do "Cảm ơn cậu... Cuối cùng cũng có người nhìn thấy mình."
     "Bóng ma sững sờ ngước lên. Cơ thể \"Ai đó\" dần tan biến thành những hạt tuyết lấp lánh, cuốn bay ra ngoài cửa sổ đón ánh bình minh."
     hide ghost with dissolve
 
@@ -246,7 +246,7 @@ label ending_hidden:
     hs_moi "Dạ em xin lỗi thầy... tối qua em thức khuya ôn bài nên lỡ thiếp đi..."
     show teacher cross at epilogue_left with dissolve
     gv "Lần nào cũng lấy lý do đó! Chiều nay cậu ở lại trực nhật và trang trí cây thông Noel ở phòng STEM cho tôi!"
-    "Trước khi quay bước khỏi lớp, thầy khựng lại nửa giây, bàn tay khẽ chạm vào cây bút chì gỗ gài trước túi áo."
+    "Quay lưng đi rồi, thầy chợt dừng lại nửa nhịp, tay vô thức chạm vào cây bút chì cũ cài trên túi áo."
     hide teacher with dissolve
     hide new_student with dissolve
 

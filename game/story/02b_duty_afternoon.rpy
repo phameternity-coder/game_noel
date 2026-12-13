@@ -99,7 +99,7 @@ label duty_stage1_loop:
                 mc "Khăn còn dính phấn nên lau mãi mới xong (+15 phút, +10%% Stress)."
         $ renpy.notify(__("Hoàn thành việc lau bảng"))
         if "n02_lights" not in lore_unlocked_notes_set():
-            "Kẹt dưới khe máng phấn là một trang vở xé góc viết bằng mực xanh đã nhạt màu."
+            "Kẹt dưới máng phấn có một trang vở xé góc, nét mực xanh đã nhạt."
             $ unlock_lore_note("n02_lights")
         call check_vital_jump
 
@@ -120,7 +120,7 @@ label duty_stage1_loop:
                     "Cúi xuống kiểm tra (5 phút)":
                         $ add_time(5, passive_hunger=False)
                         mc "Một chiếc thẻ học sinh từ niên khóa rất lâu rồi... phần tên đã bị {s}gạch nát{/s} bằng bút đỏ."
-                        mc "Mặt sau còn hằn dãy mã số bị cào xước sâu... Hmm cứ giữ xem sao."
+                        mc "Mặt sau có dãy số bị cào xước... Thôi cứ giữ lại xem sao."
                         $ collect_hidden_item("key_id_card")
                         $ unlock_lore_note("n03_idcard")
                     "Thôi kệ, quay về phòng STEM":

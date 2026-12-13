@@ -1,37 +1,16 @@
-## English Translations - Lore Fragments, Case Threads & Phone Notes App
+## English Translations - Minimal Lore Notes, Case Board & Clean Phone UI
 
 translate english strings:
 
-    ## Phone Notes App & Shell UI
+    ## Phone Notes, Home & Compact Info / Map UI
     old "← Toàn bộ"
     new "← List"
 
-    old "HỒ SƠ & MẢNH GIẤY"
-    new "CASE FILES & NOTES"
+    old "GHI CHÚ"
+    new "NOTES"
 
-    old "Hồ sơ & Mảnh giấy"
-    new "Case Files & Notes"
-
-    old "Lưu giữ mẩu giấy rải rác và tự ghép giả thuyết."
-    new "Keep scattered notes and piece together the truth."
-
-    old "3. ẢNH, HỒ SƠ & THANH THAO TÁC ĐÁY"
-    new "3. GALLERY, CASE FILES & BOTTOM BAR"
-
-    old "• Hồ sơ & Mảnh giấy tự kẹp các mẩu ghi chú nhặt được và ghép mạch giả thuyết xuyên suốt các lượt chơi."
-    new "• Case Files collects scattered notes and pieces together theories across playthroughs."
-
-    old "Mảnh vụn"
-    new "Fragments"
-
-    old "Ghép hồ sơ"
-    new "Case Board"
-
-    old "mảnh"
-    new "notes"
-
-    old "mạch"
-    new "threads"
+    old "Hồ sơ"
+    new "Files"
 
     old "Tất cả"
     new "All"
@@ -42,356 +21,419 @@ translate english strings:
     old "Bút chì"
     new "Pencil"
 
-    old "Hồ sơ"
-    new "Dossier"
-
     old "Dị thường"
     new "Anomaly"
 
     old "Khác"
     new "Odd"
 
-    old "MỚI"
-    new "NEW"
-
     old "ĐÃ KHỚP"
     new "LINKED"
 
-    old "MỚI · ĐÃ KHỚP"
-    new "NEW · LINKED"
+    old "Ghi chú mới"
+    new "New note"
 
-    old "MẢNH LIÊN QUAN:"
-    new "LINKED FRAGMENTS:"
+    old "Hồ sơ đã khớp"
+    new "File linked"
 
-    old "Nhặt đủ các mảnh giấy rời để tự động khớp giả thuyết:"
-    new "Collect enough fragments to link each theory:"
+    old "Chưa có mẩu giấy nào được kẹp lại."
+    new "No scraps clipped here yet."
 
-    old "Chưa đủ mảnh vụn để khớp hồ sơ này."
-    new "Not enough fragments yet to piece this file together."
+    old "Những mảnh ghi chú nhặt được trong trường sẽ tự lưu tại đây."
+    new "Notes you find around school will be kept here."
 
-    old "Đã kẹp mảnh giấy mới"
-    new "New fragment clipped"
+    old "Còn {} mẩu giấy thất lạc đâu đó trong trường..."
+    new "{} more scraps still hidden somewhere on campus..."
 
-    old "Hồ sơ đã khớp mạch mới"
-    new "New theory linked"
+    old "Chưa đủ mảnh ghép..."
+    new "Still missing pieces..."
 
-    ## Fragment Codes
-    old "MẢNH #01"
-    new "NOTE #01"
+    old "HƯỚNG DẪN"
+    new "GUIDE"
 
-    old "MẢNH #02"
-    new "NOTE #02"
+    old "• Bản đồ: Bấm vào chấm phòng để dẫn đường, bấm Ghim để thu nhỏ ra ngoài."
+    new "• Map: Tap any room dot to guide, or Pin to keep it on screen."
 
-    old "MẢNH #03"
-    new "NOTE #03"
+    old "• Ghi chú: Tự lưu các mẩu giấy nhặt được và khớp hồ sơ qua nhiều lượt chơi."
+    new "• Notes: Keeps scattered scraps and links files across runs."
 
-    old "MẢNH #04"
-    new "NOTE #04"
+    old "• Ảnh & Giải trí: Xem lại kỷ niệm, chơi Dino hoặc Flappy Point không tốn giờ."
+    new "• Gallery & Games: View photos or play Dino / Flappy at zero time cost."
 
-    old "MẢNH #05"
-    new "NOTE #05"
+    old "• Phím đáy: Quay lại, về Trang chủ hoặc bấm Esc để cất điện thoại."
+    new "• Bottom bar: Back, Home, or press Esc to put the phone away."
 
-    old "MẢNH #06"
-    new "NOTE #06"
+    ## Compact Map Labels
+    old "Cổng ra trường"
+    new "School Gate"
 
-    old "MẢNH #07"
-    new "NOTE #07"
+    old "Có lời nguyền"
+    new "Cursed"
 
-    old "MẢNH #08"
-    new "NOTE #08"
+    old "Đã mở"
+    new "Open"
 
-    old "MẢNH #09"
-    new "NOTE #09"
+    old "Ngoài cửa"
+    new "Exterior"
 
-    old "MẢNH #10"
-    new "NOTE #10"
+    old "Luôn đóng"
+    new "Sealed"
 
-    old "MẢNH #11"
-    new "NOTE #11"
+    old " · Đã giải"
+    new " · Cleared"
 
-    old "MẢNH #12"
-    new "NOTE #12"
+    old " · Đã biết"
+    new " · Clued"
 
-    old "MẢNH #13"
-    new "NOTE #13"
+    old " [Chính]"
+    new " [Core]"
 
-    old "MẢNH #14"
-    new "NOTE #14"
+    old "Đang đứng tại đây"
+    new "You are here"
 
-    old "MẢNH #15"
-    new "NOTE #15"
+    old "Ngay trước cửa"
+    new "Right outside"
 
-    old "MẢNH #16"
-    new "NOTE #16"
+    old "Cách"
+    new "Away:"
 
-    old "MẢNH #17"
-    new "NOTE #17"
+    old "★ Dẫn đường"
+    new "★ Guide"
 
-    old "MẢNH #18"
-    new "NOTE #18"
+    old "● Bạn"
+    new "● You"
 
-    ## 18 Lore Fragments
-    old "Mẩu giấy rơi từ sổ đầu bài"
-    new "Slip from the Class Ledger"
+    old "★ Chính"
+    new "★ Core"
 
-    old "Phòng STEM (R57) · 17:00"
-    new "STEM Room (R57) · 17:00"
+    old "! Phụ"
+    new "! Side"
 
-    old "Bước vào phòng STEM bắt đầu buổi trực nhật chiều."
-    new "Step into the STEM Room to start afternoon duty."
+    old "■ Đã mở"
+    new "■ Open"
 
-    old "Nét bút chì gỗ hơi cùn, viết vội bên lề giấy nháp: 'R57. Nhớ xong trước 00:00. Nếu đèn hành lang đột ngột đổi màu, đừng tin bất kỳ tiếng gọi nào ngoài cửa.'"
-    new "Blunt wooden pencil scribbled along a scrap margin: 'R57. Finish before 00:00. If the hall lights change color, don't trust any voice calling outside the door.'"
+    old "■ Đang khóa"
+    new "■ Locked"
 
-    old "Trang vở ngày 21 tháng 12"
-    new "Notebook Page, Dec 21"
+    old "• Lộ trình"
+    new "• Path"
 
-    old "Phòng STEM (R57) · Trực nhật"
-    new "STEM Room (R57) · Duty"
+    ## 18 Short, Natural Lore Notes
+    old "#01"
+    new "#01"
 
-    old "Dọn tủ dụng cụ hoặc lau bảng trong giờ trực nhật phòng STEM."
-    new "Wipe the board or sort STEM supply boxes during duty."
+    old "#02"
+    new "#02"
 
-    old "21/12. Mình tự mua thêm hai dây đèn vàng cho cây thông phòng STEM. Hôm nay cả lớp cãi nhau chỉ vì hơn kém nhau 0.25 điểm. Ước gì tối 24 có một góc trường không ai hỏi tới học bạ nữa."
-    new "Dec 21. Bought two extra strings of warm lights for the STEM room tree. Half the class argued today over 0.25 points. I just wish there were one corner of this school on the 24th where nobody brings up grades."
+    old "#03"
+    new "#03"
 
-    old "Mặt sau mã số HS-2412-00"
-    new "Back of Code HS-2412-00"
+    old "#04"
+    new "#04"
 
-    old "Khu tập kết rác Dãy C (PC4)"
-    new "Wing C Trash Area (PC4)"
+    old "#05"
+    new "#05"
 
-    old "Kiểm tra kỹ góc thùng rác khi mang rác ra khu Dãy C."
-    new "Check closely near the trash bins at Wing C."
+    old "#06"
+    new "#06"
 
-    old "Mặt sau tấm thẻ học sinh bị gạch nát bằng bút đỏ vẫn còn hằn mã số HS-2412-00. Vết cào xước ăn sâu tới tận lớp nhựa - như thể chính chủ nhân đã tự tay xóa tên mình trước khi vứt đi."
-    new "On the back of the red-slashed student ID, the code HS-2412-00 is still indented. The scratches cut deep into the plastic - as if its owner erased their own name before throwing it away."
+    old "#07"
+    new "#07"
 
-    old "Trang kỷ yếu không có khoảng trống"
-    new "A Yearbook Without Any Gap"
+    old "#08"
+    new "#08"
 
-    old "Cuộc gọi buổi tối · Phòng STEM"
-    new "Evening Phone Call · STEM Room"
+    old "#09"
+    new "#09"
 
-    old "Bắt máy nghe bạn cùng bàn kể chuyện cũ trong lúc trang trí tối."
-    new "Pick up your classmate's call during evening decorating."
+    old "#10"
+    new "#10"
 
-    old "Mọi người kể từng có một học sinh khóa trước ở lại trực nhật đêm Giáng sinh rồi mất tích. Kỳ lạ là khi lật lại kỷ yếu năm ấy, không hề có ô ảnh trống hay dòng tên bị che - như thể người đó chưa từng nhập học."
-    new "Everyone talks about an older student who vanished during Christmas Eve duty. Strangely, that year's yearbook has no blank portrait or blacked-out name - as if they were never enrolled at all."
+    old "#11"
+    new "#11"
 
-    old "Giấy cuộn trong chân ngôi sao"
-    new "Rolled Slip Inside the Star"
+    old "#12"
+    new "#12"
 
-    old "Đỉnh cây thông · Phòng STEM"
-    new "Tree Top · STEM Room"
+    old "#13"
+    new "#13"
 
-    old "Chịu khó lau sạch lớp bụi dày trên ngôi sao vàng trước khi gắn."
-    new "Take time to wipe the thick dust off the golden star."
+    old "#14"
+    new "#14"
 
-    old "Mẩu giấy nhỏ cuộn chặt bên trong chân đế ngôi sao: 'Đừng gắn nó lên khi còn bụi. Chỉ khi lau sạch mặt gương này, cậu mới thấy phía sau lưng mình không hề trống không.'"
-    new "A tight paper roll tucked inside the star's base: 'Don't put it up while it's dusty. Only when this mirror shines clean will you see the space behind you isn't empty.'"
+    old "#15"
+    new "#15"
 
-    old "Nội quy in ngược lúc 00:00"
-    new "Mirrored Exam Rules at 00:00"
+    old "#16"
+    new "#16"
 
-    old "Phòng STEM (R57) · 00:00"
-    new "STEM Room (R57) · 00:00"
+    old "#17"
+    new "#17"
 
-    old "Trải qua khoảnh khắc đồng hồ điểm nửa đêm 00:00."
-    new "Live through the strike of midnight at 00:00."
+    old "#18"
+    new "#18"
 
-    old "Tờ nội quy phòng thi in ngược nét mực đặt ngay ngắn trên bàn STEM: 'Sau 00:00, mọi học sinh không có số báo danh hợp lệ đều thuộc quyền quản lý của Ngôi trường Hồ sơ. Cổng chỉ mở khi đủ 4 con số của ngày mai.'"
-    new "A neatly laid sheet of mirrored ink on the STEM desk: 'Past 00:00, any student without a valid seat number remains under the Ledger School's custody. The gate opens only for tomorrow's 4 digits.'"
+    old "Mẩu giấy nháp gấp tư"
+    new "Folded Scrap Paper"
 
-    old "Kẹp dưới khay trà nhài"
-    new "Tucked Under the Jasmine Teapot"
+    old "Phòng STEM · 17:00"
+    new "STEM Room · 17:00"
+
+    old "Phòng STEM lúc bắt đầu trực nhật."
+    new "STEM Room at the start of duty."
+
+    old "Chữ bút chì gỗ viết vội bên lề nháp: \"R57. Xong trước 12 giờ. Đèn hành lang tắt rồi bật lại thì khóa cửa, ai gọi cũng đừng thưa.\""
+    new "Hurried pencil along a scrap margin: \"R57. Finish before 12. If the hall lights blink off and on, lock the door and don't answer anyone.\""
+
+    old "Trang vở ngày 21/12"
+    new "Notebook Page, 21/12"
+
+    old "Phòng STEM · Máng phấn"
+    new "STEM Room · Chalk Tray"
+
+    old "Dọn dẹp phòng STEM."
+    new "Cleaning the STEM Room."
+
+    old "21/12. Mình mua thêm hai dây đèn vàng cho cây thông. Cả lớp hôm nay lại cãi nhau vì 0.25 điểm. Ước gì tối 24 có một góc trường không ai nhắc tới bảng điểm nữa."
+    new "21/12. Bought two more warm string lights for the tree. The class fought over 0.25 points again today. Wish there were one corner on the 24th where nobody mentions grades."
+
+    old "Mã số HS-2412-00"
+    new "Code HS-2412-00"
+
+    old "Khu rác Dãy C (PC4)"
+    new "Wing C Trash (PC4)"
+
+    old "Góc thùng rác Dãy C."
+    new "Wing C trash corner."
+
+    old "Mặt sau tấm thẻ bị gạch tên vẫn hằn dãy số HS-2412-00. Vết cào ăn sâu tới lớp nhựa - như người đó đã tự tay xóa tên mình trước khi vứt đi."
+    new "Behind the red-slashed ID, the code HS-2412-00 is still indented. The scratches cut deep into the plastic - as if they scraped off their own name before throwing it out."
+
+    old "Cuốn kỷ yếu kín trang"
+    new "A Yearbook With No Gaps"
+
+    old "Cuộc gọi buổi tối"
+    new "Evening Phone Call"
+
+    old "Câu chuyện cũ về đêm Giáng sinh."
+    new "Old rumor about Christmas Eve."
+
+    old "Ai cũng nghe đồn khóa trước từng có người trực nhật tối 24 rồi biến mất. Nhưng lật cuốn kỷ yếu năm đó lại chẳng thấy ô ảnh nào trống - như người ấy chưa từng tồn tại."
+    new "Everyone knows the rumor about someone vanishing on Christmas Eve duty. Yet that year's yearbook has no empty photo slot at all - as if they never existed."
+
+    old "Giấy cuộn trong ngôi sao"
+    new "Slip Inside the Star"
+
+    old "Đỉnh cây thông · R57"
+    new "Tree Top · R57"
+
+    old "Ngôi sao trên đỉnh cây thông."
+    new "The star atop the tree."
+
+    old "Mẩu giấy nhỏ giấu trong chân ngôi sao vàng: \"Đừng gắn khi còn bụi. Lau sạch mặt gương đi, rồi cậu sẽ thấy sau lưng mình không hề trống không.\""
+    new "A tiny roll tucked in the golden star's base: \"Don't put it up dusty. Wipe the mirror clean, and you'll see the space behind you isn't empty.\""
+
+    old "Tờ nội quy in ngược"
+    new "Mirrored Exam Slip"
+
+    old "Phòng STEM · 00:00"
+    new "STEM Room · 00:00"
+
+    old "Khoảnh khắc nửa đêm 00:00."
+    new "The stroke of midnight."
+
+    old "Tờ giấy in ngược hàng chữ đỏ đặt ngay ngắn trên bàn: \"Quá 00:00. Thí sinh không có số báo danh tạm giữ lại trong trường. Đủ 4 số mới được ra cổng.\""
+    new "Red mirrored print laid neatly on the desk: \"Past 00:00. Candidates without a seat number remain on campus. Four digits required to pass the gate.\""
+
+    old "Dưới khay trà nhài"
+    new "Under the Jasmine Teapot"
 
     old "Phòng Truyền thống (R40)"
     new "Heritage Room (R40)"
 
-    old "Tìm kiếm bên trong Phòng Truyền thống sau nửa đêm."
-    new "Search inside the Heritage Room after midnight."
+    old "Phòng Truyền thống sau 00:00."
+    new "Heritage Room after midnight."
 
-    old "Giấy kẹp dưới khay ấm trà nhài vẫn còn tỏa hơi ấm: 'Nếu em chạm vào ấm này mà thấy trà còn nóng, nghĩa là em cũng vừa trượt khỏi ngày 24 rồi. Đừng tìm ai trong Dãy B - sổ sách ở đó không còn giữ tên em nữa.'"
-    new "Pinned beneath the still-warm jasmine teapot: 'If this pot is still warm to your touch, you've slipped out of the 24th too. Don't look for help in Block B - their ledgers no longer hold your name.'"
+    old "Kẹp dưới đáy ấm trà còn tỏa hơi ấm: \"Nếu ấm này vẫn nóng, nghĩa là em cũng trượt khỏi ngày 24 rồi. Đừng qua Dãy B tìm ai - sổ sách ở đó không còn tên em đâu.\""
+    new "Tucked beneath the still-warm pot: \"If this pot is warm, you've slipped off the 24th too. Don't look in Block B - their ledgers no longer have your name.\""
 
-    old "Sổ điểm danh sáng 25/12"
-    new "Attendance Sheet, Dec 25"
+    old "Góc sổ điểm danh 25/12"
+    new "Attendance Corner, 25/12"
 
-    old "Khe cửa khu hành chính Dãy B"
-    new "Block B Admin Door Gap"
+    old "Khe cửa Dãy B"
+    new "Block B Door Gap"
 
-    old "Thử đẩy một cánh cửa khóa chặt ở khu hành chính Dãy B (R41-R49)."
-    new "Try pushing a locked administrative door in Block B (R41-R49)."
+    old "Cánh cửa khóa kín ở Dãy B."
+    new "Sealed doors in Block B."
 
-    old "Mảnh sổ điểm danh kẹt dưới khe cửa Phòng Giáo vụ, mực in đã ngả vàng: 'Sáng 25/12/20## - Sĩ số toàn trường: 100%. Không có học sinh vắng mặt. Không ghi nhận lịch trực nhật tối 24.'"
-    new "A yellowed attendance slip caught under the Academic Office door: 'Morning 25/12/20## - Attendance: 100%. Zero absences. No after-hours duty logged for the night of the 24th.'"
+    old "Mảnh giấy ố vàng kẹt dưới khe cửa Phòng Giáo vụ: \"Sáng 25/12/20## - Sĩ số: 100%. Không có học sinh vắng. Không ghi nhận trực nhật tối 24.\""
+    new "Yellowed paper caught under the Academic Office door: \"25/12/20## - Attendance: 100%. Zero absences. No night duty logged for the 24th.\""
 
     old "Mặt sau bài kiểm tra 5 điểm"
-    new "Back of the 5-Point Exam"
+    new "Back of the 5-Point Test"
 
     old "Thư viện Dãy trên (R59)"
     new "Upper Library (R59)"
 
-    old "Lục tìm dưới gầm tủ trong Thư viện Dãy trên."
-    new "Search beneath the cabinets in the Upper Library."
+    old "Gầm tủ Thư viện Dãy trên."
+    new "Under the Upper Library cabinet."
 
-    old "Mặt sau tờ bài làm nhàu nát chi chít vết tẩy: 'Mình đã thức ba đêm liền rồi. Nếu con số 5 này là tất cả những gì còn lại khi người ta nhắc tới mình, thì biến mất khỏi danh sách chắc cũng chẳng ai nhận ra.'"
-    new "Covered in eraser streaks on the back of the crumpled test: 'I stayed awake three nights straight. If this 5 is all that's left when people say my name, maybe nobody would even notice if I vanished from the roll.'"
+    old "Chi chít dấu tẩy phía sau tờ bài làm nhàu nát: \"Thức ba đêm rồi mà vẫn chỉ được 5. Nếu mình biến mất khỏi danh sách lớp, chắc cũng chẳng ai để ý.\""
+    new "Covered in eraser streaks on the back of the crumpled test: \"Three sleepless nights and still only a 5. If I vanished from the class roll, nobody would even notice.\""
 
-    old "Nhãn lọ thuốc gạch ngày"
-    new "Crossed-Off Pill Label"
+    old "Nhãn lọ thuốc cạn"
+    new "Empty Pill Bottle Label"
 
     old "Phòng Bộ môn (R38)"
     new "Department Room (R38)"
 
-    old "Kiểm tra ngăn tủ bên trong Phòng Bộ môn ở Dãy A."
-    new "Check the cabinet drawer inside Wing A's Department Room."
+    old "Ngăn tủ Phòng Bộ môn."
+    new "Department Room drawer."
 
-    old "Phía sau nhãn lọ thuốc an thần đã cạn là vài nét đếm ngược tới 25/12 bị gạch chéo: 'Uống nửa viên thôi... sáng mai không được ngủ gật trong giờ thầy... không được để rơi khỏi hàng nữa...'"
-    new "Behind the empty sedative bottle's label, crossed-off countdown marks lead to Dec 25: 'Just half a pill... can't fall asleep in his class tomorrow... can't slip out of line again...'"
+    old "Mặt sau nhãn thuốc gạch kín ngày đếm ngược tới 25/12: \"Nửa viên thôi... mai không được ngủ gật trong giờ thầy nữa...\""
+    new "Crossed-off countdown marks to 25/12 on the back of the label: \"Just half a pill... can't fall asleep in his class tomorrow...\""
 
-    old "Lề trang công thức thời gian"
-    new "Margin Note on Time Dilation"
+    old "Lề sách Vật Lý"
+    new "Physics Margin Note"
 
     old "Phòng Thí nghiệm Lý (R58)"
     new "Physics Lab (R58)"
 
-    old "Tìm kiếm trong Phòng Thí nghiệm Vật Lý ở Dãy trên."
-    new "Search inside the Upper Wing Physics Lab."
+    old "Phòng Thí nghiệm Lý."
+    new "Inside the Physics Lab."
 
-    old "Nét bút chì mảnh viết chen bên lề công thức giãn nở thời gian: 'Khi hoảng loạn, một phút trên đồng hồ có thể kéo dài như cả một đời. Ngôi trường này không giữ em bằng ổ khóa - nó giữ em bằng nỗi sợ mình chưa đủ chuẩn.'"
-    new "Fine pencil squeezed beside a time-dilation formula: 'In panic, a single minute on the clock stretches like a lifetime. This school doesn't hold you with locks - it holds you with the fear of falling short.'"
+    old "Viết nhỏ bằng bút chì bên cạnh công thức giãn thời gian: \"Đừng nhìn đồng hồ lúc hoảng. Ở đây, càng sợ thì một phút càng dài ra.\""
+    new "Small pencil note beside a time formula: \"Don't watch the clock when you panic. In here, the more afraid you are, the longer a minute gets.\""
 
-    old "Phiếu kiểm kê tủ hóa chất"
-    new "Lab Cabinet Inventory Slip"
+    old "Phiếu kiểm kê rách góc"
+    new "Torn Lab Inventory Slip"
 
     old "Phòng Thí nghiệm Hóa (R55)"
     new "Chemistry Lab (R55)"
 
-    old "Khám phá bàn thí nghiệm trong Phòng Hóa học."
-    new "Inspect the bench inside the Chemistry Lab."
+    old "Bàn thí nghiệm Phòng Hóa."
+    new "Chemistry Lab bench."
 
-    old "Phiếu kiểm kê rách góc: '01 lọ dung dịch không nhãn - chưa xử lý.' Bên lề có dòng bút chì viết thêm: 'Đừng chọn cách xóa bài làm bằng một vết cháy. Tờ giấy còn sửa được, người thì không.'"
-    new "Torn inventory slip: '01 unlabeled flask - unresolved.' A pencil line runs up the margin: 'Don't erase a bad paper with a burn. A sheet can be rewritten; a person can't.'"
+    old "\"01 lọ dung dịch mất nhãn - chưa xử lý.\" Bên lề có dòng bút chì rất mảnh: \"Đừng xóa bài làm bằng một vết cháy. Giấy còn viết lại được, người thì không.\""
+    new "\"01 unlabeled flask - unresolved.\" Fine pencil along the edge: \"Don't erase a bad paper with a burn. Paper can be rewritten; people can't.\""
 
     old "Trang sổ cũ lúc 06:40"
-    new "Old Notebook Page, 06:40"
+    new "Old Page, 06:40"
 
-    old "Nhà xe Dãy A (R39) / Phòng Tin (R37)"
-    new "Wing A Bike Shed (R39) / Computer Lab (R37)"
+    old "Nhà xe (R39) / Phòng Tin (R37)"
+    new "Bike Shed (R39) / Lab (R37)"
 
-    old "Lục tìm ở Nhà xe Dãy A hoặc Phòng Tin học Dãy A."
-    new "Search the Wing A Bike Shed or Computer Lab."
+    old "Nhà xe hoặc Phòng Tin Dãy A."
+    new "Wing A Bike Shed or Computer Lab."
 
-    old "Trang sổ tay cũ ố vàng kẹp sâu trong khung sắt: 'Năm đó tôi đã chạy qua cổng lúc 06:40 mà không dám ngoái lại. Đổi lại, cứ mỗi tháng Mười Hai, tôi lại tự quay về đứng trên bục giảng này.'"
-    new "A yellowed notebook page wedged in the metal frame: 'That year I ran past the gate at 06:40 without daring to look back. In return, every December brings me back to stand behind this podium.'"
+    old "Trang sổ ố vàng kẹp trong khung sắt: \"Năm đó tôi chạy qua cổng lúc 06:40 mà không dám ngoái lại. Đổi lại, cứ tháng Mười Hai là tôi lại quay về đứng trên bục giảng này.\""
+    new "Yellowed page wedged in the frame: \"That year I ran through the gate at 06:40 without looking back. In return, every December brings me back to this podium.\""
 
-    old "Tờ giấy gấp tư ở ổ khóa cổng"
-    new "Folded Note in the Gate Lock"
+    old "Mẩu giấy ở ổ khóa cổng"
+    new "Note in the Gate Lock"
 
-    old "Cổng Chính (PGATE) · Đêm khuya"
-    new "Main Gate (PGATE) · Midnight"
+    old "Cổng Chính (PGATE)"
+    new "Main Gate (PGATE)"
 
-    old "Thử kiểm tra ổ khóa Cổng Chính sau 00:00."
-    new "Inspect the Main Gate padlock after 00:00."
+    old "Ổ khóa Cổng Chính sau 00:00."
+    new "Main Gate lock after midnight."
 
-    old "Kẹp khéo trong khe ổ khóa 4 số lạnh ngắt: 'Con người ai cũng sinh ra hai lần - lần một để nhận một cái tên trên sổ điểm danh, lần hai khi tự mở cánh cổng này bước ra mà không còn để tờ giấy ấy định giá mình.'"
-    new "Tucked inside the cold 4-digit padlock: 'Everyone is born twice - once to receive a name on a roll sheet, and a second time when you open this gate without letting that paper decide what you're worth.'"
+    old "Gấp tư, nhét trong khe ổ khóa 4 số: \"Lần đầu em có tên là trên giấy. Lần thứ hai là lúc bước qua cánh cổng này - bằng chính chân mình.\""
+    new "Folded in four inside the lock slot: \"The first time you get a name is on paper. The second is when you walk out this gate on your own two feet.\""
 
-    old "Bản ghi âm lúc mất sóng"
-    new "Recording Made With No Signal"
+    old "Đoạn ghi âm 00:09"
+    new "Audio Clip 00:09"
 
-    old "Hành lang đêm · Chạm trán"
-    new "Night Corridor · Encounter"
+    old "Hành lang đêm · Mất sóng"
+    new "Night Hall · No Signal"
 
-    old "Chạm mặt bóng người ôm xấp đề cương trên hành lang sau 00:00."
-    new "Cross paths with the figure clutching study sheets after 00:00."
+    old "Chạm mặt bóng người trên hành lang."
+    new "Crossing paths in the night hall."
 
-    old "Đoạn ghi âm tự lưu khi điện thoại 0 vạch sóng, rè đặc tiếng phấn viết: giọng nói ngoài hành lang lặp lại y hệt những lời phê trên học bạ. Kẻ từng sợ kỳ thi nhất cuối cùng lại hóa thành tiếng nói của chính nó."
-    new "Auto-saved at zero bars, heavy with chalk static: the hallway voice repeats exact report-card remarks. The one who feared exams the most became their voice."
+    old "File tự lưu lúc máy 0 vạch sóng. Xen giữa tiếng phấn rít là giọng thì thầm đọc đi đọc lại mấy dòng phê học bạ... giọng run như đang khóc."
+    new "Auto-saved at zero bars. Between chalk scrapes, a voice whispers report-card remarks over and over... trembling like it's about to cry."
 
-    old "Chi tiết góc ảnh 00:00"
-    new "Corner Detail of the 00:00 Photo"
+    old "Bóng người ngoài cửa kính"
+    new "Shadow Beyond the Glass"
 
-    old "Ứng dụng Ảnh · Tệp bí mật"
-    new "Gallery App · Secret File"
+    old "Thư viện Ảnh · 00:00"
+    new "Gallery · 00:00"
 
-    old "Mở xem bức ảnh lạ chụp lúc 00:00 trong Thư viện Ảnh điện thoại."
-    new "Open the strange 00:00 snapshot in the phone Gallery."
+    old "Bức ảnh lạ trong Thư viện Ảnh."
+    new "The strange photo in the Gallery."
 
-    old "Thông số tệp ảnh: 24/12/20## - 00:00:00 - R57. Ngoài khung cửa kính hành lang mờ hơi sương, có bóng một người lớn đứng lặng nhìn vào gốc cây thông vài giây rồi quay bước về phía cầu thang."
-    new "File metadata: 24/12/20## - 00:00:00 - R57. Beyond the fogged hallway glass, an adult figure stands watching the tree in silence before turning back toward the stairs."
+    old "24/12/20## - 00:00:00 - R57. Ngoài khung kính hành lang mờ sương có bóng một người lớn đứng lặng nhìn vào gốc cây thông vài giây rồi quay đi."
+    new "24/12/20## - 00:00:00 - R57. Beyond the fogged hall glass, an adult figure watches the tree in silence for a few seconds, then walks away."
 
-    old "Dấu đóng 'Đạt' lúc bình minh"
-    new "Stamped 'Passed' at Dawn"
+    old "Dấu đỏ lúc bình minh"
+    new "Red Stamp at Dawn"
 
-    old "Sau cổng trường 06:45"
-    new "Beyond the Gate, 06:45"
+    old "Ngoài cổng · 06:45"
+    new "Past the Gate · 06:45"
 
-    old "Thoát khỏi trường thành công trước 06:45 sáng."
-    new "Escape the school grounds before 06:45 AM."
+    old "Thoát khỏi trường trước 06:45."
+    new "Leaving campus before 06:45."
 
-    old "Bình minh lên, hồ sơ của em được đóng dấu hợp lệ và trả về hàng ghế sáng 25/12. Nhưng đâu đó trên tầng cao Phòng STEM, vẫn còn một ngôi sao bám bụi và một cái tên chưa bao giờ được gọi trong buổi sáng."
-    new "At sunrise, your file is stamped valid and returned to the desks of Dec 25. Yet upstairs in the STEM room, a dusty star still waits beside a name never called in morning roll."
+    old "Trời sáng, tên bạn lại hiện ngay ngắn trong sổ điểm danh ngày 25/12. Chỉ có ô cửa Phòng STEM tầng trên vẫn kéo rèm kín mít."
+    new "At sunrise, your name sits neatly back on the Dec 25 roll. Only the upstairs STEM room windows keep their curtains drawn tight."
 
-    old "Dòng chữ mới trên cây bút chì"
-    new "A New Line on the Pencil"
+    old "Dòng bút chì mới"
+    new "A Fresh Pencil Line"
 
-    old "Phòng STEM · Vòng lặp 20##"
-    new "STEM Room · Loop 20##"
+    old "Phòng STEM · 20##"
+    new "STEM Room · 20##"
 
-    old "Chạm tới Kết cục Ẩn dưới gốc cây thông Giáng sinh."
-    new "Reach the Hidden Ending beneath the Christmas tree."
+    old "Kết cục ẩn dưới cây thông."
+    new "Hidden ending beneath the tree."
 
-    old "Người cũ đã tan thành tuyết bay qua khung cửa sáng. Chiếc ghế dưới gốc cây thông lại có chủ mới. Nhưng trong túi áo sơ mi thầy giáo năm nay, mẩu bút chì gỗ vừa kẹp thêm một dòng chữ mới: 'Lần tới, đừng để ai ở lại một mình nữa.'"
-    new "The former watch dissolved into snow toward the dawn. The chair beneath the tree has a new owner. Yet clipped beside the teacher's short wooden pencil this year is a fresh note: 'Next time, don't leave anyone behind alone.'"
+    old "Người cũ đã hóa tuyết bay ra sáng. Chiếc ghế dưới cây thông lại có chủ. Nhưng kẹp cạnh cây bút chì cũ trong túi áo thầy năm nay có thêm một dòng: \"Lần tới, đừng để ai ở lại một mình nữa.\""
+    new "The old watch dissolved into snow at dawn. The chair beneath the tree has a new owner. Yet tucked beside the teacher's short pencil this year is a new line: \"Next time, don't leave anyone behind alone.\""
 
-    ## 4 Synthesis Case Threads
-    old "MẠCH I"
-    new "THREAD I"
+    ## 4 Concise Case Files
+    old "HỒ SƠ I"
+    new "FILE I"
 
-    old "Hồ Sơ Vô Danh"
-    new "The Nameless File"
+    old "Người Không Tên"
+    new "No Name on the Roll"
 
-    old "Khi con số trên giấy thay thế con người"
-    new "When numbers on paper replace a human life"
+    old "Quá khứ dưới gốc cây thông"
+    new "Beneath the Christmas tree"
 
-    old "Linh hồn dưới gốc cây thông không phải ác quỷ sinh ra từ thù hận. Cậu ấy từng là người muốn giữ một góc Giáng sinh ấm áp ở phòng STEM. Nhưng khi con điểm 5, những đêm mất ngủ cùng thuốc an thần và vết bút đỏ xóa tên trên thẻ biến cậu thành một 'hồ sơ lỗi', thực tại lặng lẽ gạt cậu ra khỏi sổ điểm danh - để lại một bản sao chỉ biết lặp lại nỗi ám ảnh về kỳ thi."
-    new "The soul beneath the tree was never born from malice. They once simply wanted a warm corner of Christmas inside the STEM room. But when a 5-point exam, sleepless nights on sedatives, and a red-slashed ID turned them into a 'defective file', reality quietly erased them from the roll - leaving behind an echo that only repeats the terror of testing."
+    old "Không phải ma quỷ gì cả. Trước kia cậu ấy cũng từng tự tay treo đèn lên cây thông này. Chỉ là sau bài 5 điểm, lọ thuốc an thần và tấm thẻ bị cào mất tên... đến cả cuốn kỷ yếu cũng không còn chỗ cho cậu ấy nữa."
+    new "Not a monster at all. They used to hang lights on this very tree. Then came a 5-point test, an empty bottle of pills, and a scraped-out ID... until even the yearbook left no room for them."
 
-    old "MẠCH II"
-    new "THREAD II"
+    old "HỒ SƠ II"
+    new "FILE II"
 
-    old "Trà Nhài & Nét Bút Chì"
-    new "Jasmine Tea & Wooden Pencil"
+    old "Mùi Trà Nhài"
+    new "Scent of Jasmine Tea"
 
-    old "Dấu vết của Người Thứ Ba"
-    new "Traces of the Third Presence"
+    old "Ai đã để lại nét bút chì?"
+    new "Who left the pencil notes?"
 
-    old "Mùi trà nhài còn ấm trong Phòng Truyền thống giống hệt ly trà trên bàn giáo viên sáng 24/12. Cây bút chì gỗ gọt ngắn, lời dặn bất chợt về ngôi sao bám bụi, và trang sổ về kẻ từng chạy qua cổng lúc 06:40 năm xưa... Phải chăng thầy giáo năm nào cũng phạt học sinh ngủ gật lên đúng Phòng STEM không phải để trừng phạt - mà vì thầy vừa là nhân chứng sống sót của đêm 24/12, vừa là người duy nhất lén để lại manh mối cho kẻ đến sau?"
-    new "The warm jasmine tea in the Heritage Room smells identical to the cup on the teacher's desk on Dec 24. The short wooden pencil, that unprompted warning about the dusty star, and the page about running out the gate at 06:40 years ago... Could it be that sending dozing students to the STEM room each year isn't mere punishment - because the teacher is both the survivor of that night and the only one secretly leaving clues behind?"
+    old "Ấm trà còn nóng ở Phòng Truyền thống, cây bút chì cùn, trang sổ về người chạy qua cổng lúc 06:40 năm xưa... Tại sao năm nào thầy cũng chỉ định đúng Phòng STEM? Thầy đang phạt mình - hay đang gửi mình đi gặp một người cũ?"
+    new "A still-warm pot of jasmine tea in the Heritage Room, a short wooden pencil, a page about running out the gate at 06:40 years ago... Why does he assign the STEM room every single year? Is it punishment - or is he sending me to meet someone?"
 
-    old "MẠCH III"
-    new "THREAD III"
+    old "HỒ SƠ III"
+    new "FILE III"
 
-    old "Ngưỡng Lần Sinh Thứ Hai"
-    new "Threshold of the Second Birth"
+    old "Giữa Hai Lần Sinh"
+    new "Between Two Births"
 
-    old "Nơi hai linh hồn bị thực tại đẩy ra gặp nhau"
-    new "Where two souls pushed out of reality meet"
+    old "Khoảng trống sau 00:00"
+    new "The gap past 00:00"
 
-    old "Trường Quốc Học sau 00:00 không đơn thuần là cơn ác mộng. Đó là Kẽ Nứt Ngưỡng giữa ngày 24 và sáng 25/12 - nơi những học sinh kiệt sức vì sống như một tờ hồ sơ bị trượt ra ngoài dòng thời gian. Em và 'Ai đó' gặp nhau vì cả hai cùng dừng lại ngay trước Lần Sinh Thứ Hai: hoặc mãi đóng băng trong tương lai bị đánh cắp, hoặc dám lau sạch lớp bụi trên ngôi sao để tự bước qua cổng."
-    new "Quoc Hoc past 00:00 is more than a nightmare. It is a liminal crack between Dec 24 and the morning of Dec 25 - where students worn thin from living as case files slip off the timeline. You and 'Someone' met because you both paused on the threshold of a Second Birth: either stay frozen in a stolen future, or wipe the star clean and walk through the gate on your own terms."
+    old "Quá 00:00, cả trường như tách hẳn khỏi ngày 24. Mình với 'người kia' đều rơi vào cùng một khoảng trống - nơi ai cũng phải tự chọn: nằm im làm một con số trên giấy, hay tự bước qua cổng trước 06:45."
+    new "Past midnight, the school feels unhooked from December 24. Both of us fell into the same quiet gap - where you choose whether to stay a number on paper, or walk out the gate before 06:45."
 
-    old "MẠCH IV"
-    new "THREAD IV"
+    old "HỒ SƠ IV"
+    new "FILE IV"
 
-    old "Chiếc Ghế Trống & Cánh Cửa Chưa Mở"
-    new "The Empty Chair & Sealed Wing"
+    old "Chiếc Ghế Trống"
+    new "The Empty Chair"
 
-    old "Hồ sơ chưa khép - Hướng mở tương lai"
-    new "Open case file - Future hook"
+    old "Cánh cửa chưa mở"
+    new "The door still closed"
 
-    old "Sổ điểm danh Dãy B luôn ghi sĩ số 100% - miễn là phía sau cánh cửa phòng STEM vẫn còn đúng một cái tên khuyết mặt gánh thay nỗi sợ cho buổi sáng 25/12. Ngay cả khi người cũ hóa tuyết bay đi, chiếc ghế dưới cây thông lập tức có người thế chỗ. Nhưng toàn bộ khu hành chính Dãy B vẫn chưa mở, và dòng bút chì mới của thầy giáo vẫn đang chờ một lối ra thứ ba: nơi không còn ai phải ở lại làm người gác đêm nữa."
-    new "Block B's attendance sheets always read 100% - so long as one erased name remains behind the STEM room door to shoulder the dread of Dec 25. Even when the old soul dissolves into snow, the chair beneath the tree fills again at once. Yet Block B remains locked, and the teacher's fresh pencil note still waits for a third way out: a dawn where nobody has to stay behind as the night watch."
+    old "Sổ điểm danh sáng 25/12 lúc nào cũng đủ 100%, miễn là sau cánh cửa Phòng STEM vẫn còn một người ở lại. Khu Dãy B vẫn khóa kín. Còn dòng bút chì mới của thầy... vẫn bỏ ngỏ một lối ra chưa ai thử."
+    new "Morning attendance on Dec 25 always reads 100%, so long as someone stays behind the STEM room door. Block B is still sealed. And the teacher's new pencil line... leaves a third way out still untested."

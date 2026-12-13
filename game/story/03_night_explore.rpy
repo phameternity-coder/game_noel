@@ -50,7 +50,7 @@ label night_explore_loop:
         $ _locked_st = get_room_access_state(_act_arg)
         if _locked_st == "locked_forever":
             if _act_arg in ("R41", "R42", "R43", "R44", "R45", "R46", "R47", "R48", "R49") and "n08_blockb" not in lore_unlocked_notes_set():
-                mc "Cửa [_locked_name] khóa cứng từ bên trong... Khoan, dưới khe cửa có một mảnh sổ điểm danh đã ngả vàng bị kẹt lại."
+                mc "Cửa [_locked_name] khóa chặt từ bên trong... Dưới khe cửa kẹt một góc sổ điểm danh đã ngả vàng."
                 $ unlock_lore_note("n08_blockb")
             else:
                 mc "Cửa [_locked_name] đã khóa chặt từ bên trong, không thể mở được."
@@ -76,7 +76,7 @@ label night_explore_loop:
         elif not gate_unlocked:
             mc "Cổng chính đã bị khóa chặt bằng ổ khóa mật mã 4 số! Cần giải đủ 4 môn bắt buộc (Văn, Anh, Sử, Toán) để lấy đủ 4 chữ số."
             if "n14_gate" not in lore_unlocked_notes_set():
-                "Kẹt khéo trong khe ổ khóa sắt lạnh ngắt là một mẩu giấy gấp tư viết bằng bút chì."
+                "Trong khe ổ khóa lạnh ngắt kẹp một mẩu giấy gấp tư viết bằng bút chì."
                 $ unlock_lore_note("n14_gate")
         else:
             $ unlock_lore_note("n14_gate", silent=True)
@@ -160,7 +160,7 @@ label handle_room_loot(room_id):
     elif room_id == "R40":
         $ give_item("tea", 1)
         mc "Trên bàn trưng bày Phòng Truyền thống có đặt sẵn 1 ấm trà còn ấm một cách kỳ lạ!"
-        mc "Mùi trà nhài ấm... sao lại giống hệt ly trà trên bàn giáo viên sáng nay thế này? Dưới khay trà còn kẹp một mẩu giấy bút chì."
+        mc "Mùi trà nhài thoang thoảng... quen lạ lùng. Dưới khay còn kẹp một mẩu giấy bút chì."
         $ unlock_lore_note("n07_tea")
     elif room_id == "R39":
         $ give_item("water", 2)

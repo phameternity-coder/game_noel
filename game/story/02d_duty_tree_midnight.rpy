@@ -106,7 +106,7 @@ label build_christmas_tree_sequence:
             if not persistent.reduce_motion:
                 show layer master at stress_shake_heavy
             mc "HẢ?! Phản chiếu trong ngôi sao... {shk}có một người đang đứng ngay sau lưng mình!!{/shk}"
-            "Bạn hoảng hốt trượt chân ngã khỏi thang. Khi mở mắt dậy, ngôi sao đã nằm ngay ngắn trên đỉnh cây thông từ lúc nào - còn trong lòng bàn tay bạn nắm chặt một mẩu giấy nhỏ vừa rơi ra từ chân đế ngôi sao."
+            "Bạn hoảng hốt trượt chân ngã khỏi thang. Khi mở mắt ra, ngôi sao đã nằm ngay ngắn trên đỉnh cây thông - dưới chân thang rơi lại một mẩu giấy cuộn nhỏ xíu."
             $ unlock_lore_note("n05_star")
             call check_vital_jump
 
