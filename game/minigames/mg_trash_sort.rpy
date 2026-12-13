@@ -1,8 +1,8 @@
-## Minigame Phân loại rác (việc vứt rác, chỉ khi vứt ở thùng rác xa Dãy C)
-##  - 6 món rác: 3 vô cơ, 1 hữu cơ, 2 tái chế. Chọn món rồi bấm vào thùng đúng loại.
-##  - Phân loại đúng hết => minigame trả về True (story cho sự kiện "thấy gì đó trong thùng rác").
-##  - Sai bất kỳ món nào => trả về False (không có sự kiện).
-## Muốn đổi món rác, chỉ sửa danh sách TRASH_ITEMS bên dưới (giữ đúng 3 vô cơ, 1 hữu cơ, 2 tái chế).
+## Minigame Phân loại rác (khu tập kết rác Dãy C - PC4)
+##  - 6 món rác: 3 vô cơ, 1 hữu cơ, 2 tái chế. Chọn món rồi bấm vào thùng để bỏ vào.
+##  - Có thể bấm trực tiếp vào món nằm trong thùng để lấy ra lại trước khi xác nhận.
+##  - Xác nhận đúng hết 6/6 => trả về True (mở sự kiện nhặt thẻ tên trong góc thùng rác).
+##  - Sai bất kỳ món nào => trả về False (không có sự kiện thẻ tên).
 
 init python:
     import random
@@ -17,31 +17,198 @@ init python:
         ("Cục tẩy mòn", "inorganic"),
     ]
 
-    # (loại, tiêu đề, mô tả gợi ý, màu thường, màu khi rê chuột)
+    # (loại, tiêu đề, mô tả gợi ý, màu thành thùng, màu nền trong, màu sáng hover)
     TRASH_BINS = [
-        ("organic", "HỮU CƠ", "Thức ăn thừa, vỏ trái cây", "#166534", "#15803d"),
-        ("recycle", "TÁI CHẾ", "Giấy, nhựa, kim loại sạch", "#1e40af", "#2563eb"),
-        ("inorganic", "VÔ CƠ", "Rác còn lại, không tái chế được", "#3f3f46", "#52525b"),
+        ("organic", "HỮU CƠ", "Thức ăn thừa, vỏ trái cây", "#22c55e", "#14532d", "#4ade80"),
+        ("recycle", "TÁI CHẾ", "Giấy, nhựa, kim loại sạch", "#3b82f6", "#1e3a8a", "#60a5fa"),
+        ("inorganic", "VÔ CƠ", "Rác còn lại, không tái chế được", "#94a3b8", "#27272a", "#cbd5e1"),
     ]
 
+    _TRASH_PIXEL_ARTS = {
+        "Vỏ chuối": (
+            [
+                "....YY..",
+                "...YY...",
+                "..YYYY..",
+                ".YY.YYY.",
+                "YY...YYY",
+                "Y.....YY",
+            ],
+            {"Y": "#facc15"},
+        ),
+        "Chai nhựa": (
+            [
+                "...CC...",
+                "...BB...",
+                "..BBBB..",
+                "..BWWB..",
+                "..BBBB..",
+                "..BBBB..",
+                "..BBBB..",
+            ],
+            {"C": "#f8fafc", "B": "#38bdf8", "W": "#bae6fd"},
+        ),
+        "Giấy nháp cũ": (
+            [
+                ".PPPPPP.",
+                ".PBBBBP.",
+                ".PPPPPP.",
+                ".PBBBBP.",
+                ".PPPPPP.",
+                ".PBBPPP.",
+                ".PPPPPP.",
+            ],
+            {"P": "#f1f5f9", "B": "#64748b"},
+        ),
+        "Vỏ gói snack": (
+            [
+                "RRRRRRRR",
+                ".ROOOOR.",
+                ".ROYYOR.",
+                ".ROOOOR.",
+                ".RRRRRR.",
+                "RRRRRRRR",
+            ],
+            {"R": "#ef4444", "O": "#fb923c", "Y": "#fef08a"},
+        ),
+        "Khăn giấy bẩn": (
+            [
+                "..TTTT..",
+                ".TTBBTT.",
+                "TTTTBTTT",
+                ".TTTBBT.",
+                "..TTTT..",
+            ],
+            {"T": "#f5f0e1", "B": "#a16207"},
+        ),
+        "Cục tẩy mòn": (
+            [
+                "..PPPP..",
+                ".PPPPPP.",
+                ".BBBBBB.",
+                ".BBBBBB.",
+                ".BBBB...",
+            ],
+            {"P": "#f472b6", "B": "#60a5fa"},
+        ),
+    }
+
+    def _build_trash_icon(name, px=4):
+        rows, pal = _TRASH_PIXEL_ARTS.get(
+            name,
+            ([".GGGG.", "GWWWWG", "GWWWWG", ".GGGG."], {"G": "#94a3b8", "W": "#e2e8f0"}),
+        )
+        h = len(rows) * px
+        w = (len(rows[0]) if rows else 0) * px
+        children = []
+        for ry, row in enumerate(rows):
+            x = 0
+            n = len(row)
+            while x < n:
+                ch = row[x]
+                if ch in pal:
+                    start = x
+                    while x < n and row[x] == ch:
+                        x += 1
+                    children.append(
+                        Transform(
+                            Solid(pal[ch], xysize=((x - start) * px, px)),
+                            xpos=start * px,
+                            ypos=ry * px,
+                        )
+                    )
+                else:
+                    x += 1
+        return Fixed(*children, xysize=(w, h))
+
+    _TRASH_ICON_CACHE = {}
+
+    def get_trash_icon(name, px=4):
+        key = (name, px)
+        if key not in _TRASH_ICON_CACHE:
+            _TRASH_ICON_CACHE[key] = _build_trash_icon(name, px)
+        return _TRASH_ICON_CACHE[key]
+
+    class CutawayTrashBinVisual(renpy.Displayable):
+        """Vẽ mặt cắt thùng rác hình thang cân bỏ đáy lớn (miệng trên mở rộng, đáy dưới hẹp)."""
+
+        def __init__(self, wall_col, fill_col, hover_col, highlighted=False):
+            super(CutawayTrashBinVisual, self).__init__()
+            self.wall_col = wall_col
+            self.fill_col = fill_col
+            self.hover_col = hover_col
+            self.highlighted = bool(highlighted)
+            self.width = 360
+            self.height = 264
+
+        def render(self, width, height, st, at):
+            r = renpy.Render(self.width, self.height)
+            top_y, bot_y = 12, 254
+            h = bot_y - top_y
+            top_left, top_right = 14, 346
+            inset = 36
+            wall_t = 6
+            active_hl = self.highlighted
+
+            wall_c = self.hover_col if active_hl else self.wall_col
+            fill_c = self.fill_col + ("9a" if active_hl else "66")
+            rim_c = "#f2c96b" if active_hl else wall_c
+
+            # Mặt cắt hình thang cân bỏ đáy lớn: quét từng dải 2px tạo thành vát chéo + lòng thùng
+            for y in range(top_y, bot_y - 4, 2):
+                t = (y - top_y) / float(h)
+                lx = int(round(top_left + inset * t))
+                rx = int(round(top_right - inset * t))
+                inner_w = max(2, rx - lx - wall_t * 2)
+                r.blit(renpy.render(Solid(fill_c), inner_w, 2, st, at), (lx + wall_t, y))
+                r.blit(renpy.render(Solid(wall_c), wall_t, 2, st, at), (lx, y))
+                r.blit(renpy.render(Solid(wall_c), wall_t, 2, st, at), (rx - wall_t, y))
+
+            # Gờ miệng mở ở 2 mép trên (không đóng đáy lớn)
+            r.blit(renpy.render(Solid(rim_c), 18, 6, st, at), (top_left - 6, top_y - 2))
+            r.blit(renpy.render(Solid(rim_c), 18, 6, st, at), (top_right - 12, top_y - 2))
+
+            # Đáy nhỏ ở phía dưới khép kín thùng
+            bot_left = top_left + inset
+            bot_right = top_right - inset
+            bot_w = bot_right - bot_left
+            r.blit(renpy.render(Solid(wall_c), bot_w, 7, st, at), (bot_left, bot_y - 6))
+            r.blit(renpy.render(Solid("#0b111a88"), max(2, bot_w - 16), 3, st, at), (bot_left + 8, bot_y - 9))
+            return r
+
     class TrashSortState(object):
-        """Trạng thái minigame. Thuần Python, không dính Ren'Py."""
-        def __init__(self):
+        """Trạng thái minigame phân loại rác (hỗ trợ bỏ vào và lấy ra lại khỏi thùng)."""
+        def __init__(self, seed=None):
             self.items = list(TRASH_ITEMS)
-            random.shuffle(self.items)
-            self.choice = [None] * len(self.items)   # choice[i] = loại thùng người chơi đã bỏ vào
-            self.selected = None                      # món đang được chọn (chỉ số)
+            rng = random.Random(seed) if seed is not None else random
+            rng.shuffle(self.items)
+            self.choice = [None] * len(self.items)
+            self.selected = None
+            self.submitted = False
 
         def select(self, idx):
-            # Bấm lại món đang chọn thì bỏ chọn
-            if self.choice[idx] is None:
+            if self.submitted:
+                return
+            if 0 <= idx < len(self.choice) and self.choice[idx] is None:
                 self.selected = None if self.selected == idx else idx
 
         def place(self, kind):
-            if self.selected is None:
+            if self.submitted or self.selected is None:
                 return
             self.choice[self.selected] = kind
             self.selected = None
+
+        def remove_item(self, idx):
+            """Lấy lại một món rác từ trong thùng ra khay chọn (trả None để Function() không thoát screen)."""
+            if self.submitted:
+                return None
+            if 0 <= idx < len(self.choice) and self.choice[idx] is not None:
+                self.choice[idx] = None
+                self.selected = None
+            return None
+
+        def items_in_bin(self, kind):
+            return [(i, self.items[i]) for i in range(len(self.items)) if self.choice[i] == kind]
 
         def placed_count(self):
             return len([c for c in self.choice if c is not None])
@@ -52,27 +219,23 @@ init python:
         def done(self):
             return self.placed_count() == len(self.items)
 
+        def submit(self):
+            if self.done():
+                self.submitted = True
+            return None
+
         def correct_count(self):
-            n = 0
-            for i, item in enumerate(self.items):
-                if self.choice[i] == item[1]:
-                    n += 1
-            return n
+            return sum(1 for i, item in enumerate(self.items) if self.choice[i] == item[1])
 
         def perfect(self):
             return self.done() and self.correct_count() == len(self.items)
-
-    def trash_select(st, idx):
-        st.select(idx)
-
-    def trash_place(st, kind):
-        st.place(kind)
 
 
 screen trash_sort_screen():
     modal True
     zorder 95
     default st = TrashSortState()
+    default hover_bin = None
 
     add Solid("#05080fd6")
 
@@ -81,78 +244,168 @@ screen trash_sort_screen():
         background Frame(ui_panel_bg(getattr(store, "phase", "morning"), persistent.reduce_motion), Borders(28, 28, 28, 28))
         xalign 0.5
         yalign 0.5
-        xsize 1200
-        padding (44, 34)
+        xsize 1240
+        padding (36, 26)
 
         vbox:
-            spacing 20
+            spacing 14
             xalign 0.5
 
-            text _("Phân loại rác") font FONT_DISPLAY_FALLBACK size 34 color "#f2c96b" xalign 0.5
-            text _("Bấm chọn một món rác, rồi bấm vào đúng thùng để bỏ vào.") font FONT_HAND_FALLBACK size 25 color "#86efac" xalign 0.5
+            text _("PHÂN LOẠI RÁC TẠI KHU DÃY C") font FONT_DISPLAY_FALLBACK size 31 color "#f2c96b" xalign 0.5
+            text _("Chọn món rác rồi bấm vào thùng đúng loại. Bấm món trong thùng để lấy ra lại nếu nhầm!") font FONT_HAND_FALLBACK size 21 color "#cbd5e1" xalign 0.5
 
-            frame:
-                style "hud_card"
-                padding (20, 8)
+            hbox:
+                spacing 18
                 xalign 0.5
-                text "{}: {}/{}".format(__("Đã phân loại"), st.placed_count(), len(st.items)) font FONT_MONO_BOLD size 22 color "#f7f4ee" substitute False
+                frame:
+                    style "hud_card"
+                    padding (18, 7)
+                    text "{}: {}/{}".format(__("Đã xếp"), st.placed_count(), len(st.items)) font FONT_MONO_BOLD size 19 color "#f7f4ee" substitute False
+                if not st.submitted:
+                    if st.selected is not None:
+                        frame:
+                            style "hud_card_active"
+                            padding (18, 7)
+                            text "{}: {} -> {}".format(__("Đang cầm"), __(st.items[st.selected][0]), __("Bấm thùng để thả")) font FONT_MONO_BOLD size 18 color "#ffe49e" substitute False
+                    elif st.done():
+                        frame:
+                            style "hud_card_active"
+                            padding (18, 7)
+                            text _("Đã xếp đủ 6/6! Kiểm tra lại hoặc bấm Xác nhận.") font FONT_MONO_BOLD size 18 color "#86efac"
 
-            if st.done():
-                ## Kết quả: chỉ báo số món đúng, không tiết lộ món nào sai
-                vbox:
-                    spacing 18
+            if st.submitted:
+                frame:
+                    style ("hud_card_active" if st.perfect() else "hud_card_horror")
+                    padding (40, 32)
                     xalign 0.5
-                    if st.perfect():
-                        text _("Hoàn hảo! Món nào cũng vào đúng thùng.") font FONT_HAND_FALLBACK size 28 color "#86efac" xalign 0.5
-                    else:
-                        text _("Có món bị bỏ nhầm thùng...") font FONT_HAND_FALLBACK size 28 color "#fca5a5" xalign 0.5
-                    text "{}: {}/{}".format(__("Đúng"), st.correct_count(), len(st.items)) font FONT_MONO_BOLD size 24 color "#f7f4ee" xalign 0.5 substitute False
-                    textbutton _("TIẾP TỤC"):
-                        style "hud_btn_success"
-                        action Return(st.perfect())
+                    xsize 760
+                    vbox:
+                        spacing 16
                         xalign 0.5
-                        padding (60, 18)
-                        yminimum 64
-                        text_font FONT_MONO_BOLD
-                        text_size 27
-                        text_color "#ffffff"
+                        if st.perfect():
+                            text _("Hoàn hảo! Món nào cũng vào đúng thùng.") font FONT_HAND_FALLBACK size 29 color "#86efac" xalign 0.5
+                        else:
+                            text _("Có món bị bỏ nhầm thùng mất rồi...") font FONT_HAND_FALLBACK size 29 color "#fca5a5" xalign 0.5
+                        text "{}: {}/{}".format(__("Phân loại chuẩn"), st.correct_count(), len(st.items)) font FONT_MONO_BOLD size 23 color "#f7f4ee" xalign 0.5 substitute False
+                        textbutton _("TIẾP TỤC"):
+                            style "hud_btn_success"
+                            action Return(st.perfect())
+                            xalign 0.5
+                            padding (56, 15)
+                            yminimum 58
+                            text_font FONT_MONO_BOLD
+                            text_size 24
+                            text_color "#ffffff"
             else:
-                ## Hàng các món rác chưa phân loại
+                ## Hàng 6 món rác ở khay trên
                 hbox:
-                    spacing 14
+                    spacing 12
                     xalign 0.5
                     for i, item in enumerate(st.items):
+                        $ _iname = item[0]
                         if st.choice[i] is None:
+                            $ _is_sel = (st.selected == i)
                             button:
-                                xsize 170
-                                ysize 96
-                                background Solid("#f2c96b66" if st.selected == i else "#0b111a")
-                                hover_background Solid("#f2c96b44")
-                                action Function(trash_select, st, i)
-                                text __(item[0]) font FONT_MONO_BOLD size 22 color "#f7f4ee" xalign 0.5 yalign 0.5 text_align 0.5 xmaximum 150 substitute False
+                                style ("hud_btn_nav_target" if _is_sel else "hud_btn_pill")
+                                xsize 182
+                                ysize 102
+                                padding (10, 10)
+                                action Function(st.select, i)
+                                vbox:
+                                    spacing 7
+                                    xalign 0.5
+                                    yalign 0.5
+                                    add get_trash_icon(_iname, 4) xalign 0.5
+                                    text __(_iname) font FONT_HAND_FALLBACK size 20 color ("#ffe49e" if _is_sel else "#f7f4ee") xalign 0.5 text_align 0.5 xmaximum 164 substitute False
                         else:
-                            null width 170 height 96
+                            frame:
+                                background "#0a0f1866"
+                                xsize 182
+                                ysize 102
+                                padding (8, 8)
+                                text _("Đã vào thùng") font FONT_MONO_FALLBACK size 13 color "#475569" xalign 0.5 yalign 0.5
 
-                ## Ba thùng rác
+                ## 3 thùng rác mặt cắt hình thang cân bỏ đáy lớn (\_/)
                 hbox:
-                    spacing 24
+                    spacing 22
                     xalign 0.5
-                    for kind, title, desc, c1, c2 in TRASH_BINS:
-                        button:
-                            xsize 340
-                            ysize 140
-                            background Solid(c1)
-                            hover_background Solid(c2)
-                            insensitive_background Solid("#1f2937")
-                            sensitive st.selected is not None
-                            action Function(trash_place, st, kind)
-                            vbox:
-                                xalign 0.5
-                                yalign 0.5
-                                spacing 6
-                                text __(title) font FONT_MONO_BOLD size 28 color "#ffffff" xalign 0.5 substitute False
-                                text __(desc) font FONT_HAND_FALLBACK size 20 color "#e5e7eb" xalign 0.5 text_align 0.5 xmaximum 300 substitute False
-                                text "{}: {}".format(__("Đã bỏ"), st.bin_count(kind)) font FONT_MONO_BOLD size 20 color "#f2c96b" xalign 0.5 substitute False
+                    for kind, title, desc, w_col, f_col, h_col in TRASH_BINS:
+                        $ _bin_items = st.items_in_bin(kind)
+                        $ _bin_hl = (st.selected is not None and hover_bin == kind)
+                        vbox:
+                            spacing 8
+                            xsize 360
+
+                            fixed:
+                                xsize 360
+                                ysize 264
+
+                                add CutawayTrashBinVisual(w_col, f_col, h_col, _bin_hl)
+
+                                ## Vùng bấm của thùng rác (cho phép thả món đang cầm vào thùng)
+                                button:
+                                    xsize 360
+                                    ysize 264
+                                    background None
+                                    hover_background None
+                                    action Function(st.place, kind)
+                                    hovered SetScreenVariable("hover_bin", kind)
+                                    unhovered SetScreenVariable("hover_bin", None)
+                                    null
+
+                                ## Các món đã bỏ vào bên trong lòng thùng (nếu đang cầm món thì thả vào thùng; nếu không thì bấm trực tiếp để lấy ra)
+                                if _bin_items:
+                                    vpgrid:
+                                        cols 2
+                                        spacing 6
+                                        xalign 0.5
+                                        ypos 24
+                                        for b_idx, b_item in _bin_items:
+                                            button:
+                                                style "hud_btn_pill"
+                                                xsize 108
+                                                ysize 64
+                                                padding (5, 4)
+                                                hovered SetScreenVariable("hover_bin", kind)
+                                                unhovered SetScreenVariable("hover_bin", None)
+                                                action If(st.selected is not None, Function(st.place, kind), Function(st.remove_item, b_idx))
+                                                vbox:
+                                                    spacing 3
+                                                    xalign 0.5
+                                                    yalign 0.5
+                                                    add get_trash_icon(b_item[0], 3) xalign 0.5
+                                                    text __(b_item[0]) font FONT_HAND_FALLBACK size 14 color "#f8fafc" xalign 0.5 text_align 0.5 xmaximum 98 substitute False
+                                else:
+                                    text (_("+ Thả vào đây") if st.selected is not None else _("(Trống)")) font FONT_HAND_FALLBACK size 18 color ("#ffe49e" if _bin_hl else "#94a3b8aa") xalign 0.5 yalign 0.5 substitute False
+
+                            ## Biển nhãn dưới đáy thùng
+                            frame:
+                                style "hud_card"
+                                xfill True
+                                padding (12, 8)
+                                vbox:
+                                    spacing 2
+                                    xalign 0.5
+                                    hbox:
+                                        spacing 8
+                                        xalign 0.5
+                                        add Solid(w_col, xysize=(10, 10)) yalign 0.5
+                                        text __(title) font FONT_MONO_BOLD size 21 color h_col yalign 0.5 substitute False
+                                        text "({})".format(len(_bin_items)) font FONT_MONO_BOLD size 17 color "#f2c96b" yalign 0.5 substitute False
+                                    text __(desc) font FONT_HAND_FALLBACK size 17 color "#cbd5e1" xalign 0.5 text_align 0.5 substitute False
+
+                ## Nút xác nhận chỉ cho bấm khi đã xếp đủ 6/6 món
+                textbutton (_("XÁC NHẬN PHÂN LOẠI") if st.done() else _("Xếp đủ {}/{} món để xác nhận").format(st.placed_count(), len(st.items))):
+                    style ("hud_btn_success" if st.done() else "hud_btn_pill")
+                    sensitive st.done()
+                    action Function(st.submit)
+                    substitute False
+                    xalign 0.5
+                    padding (44, 13)
+                    yminimum 54
+                    text_font FONT_MONO_BOLD
+                    text_size 21
+                    text_color ("#ffffff" if st.done() else "#64748b")
 
 
 ## Trả về True nếu phân loại đúng hết, False nếu có sai. Story đọc kết quả qua _return.

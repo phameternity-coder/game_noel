@@ -160,3 +160,85 @@ translate english strings:
 
     old "Chưa phá được ổ khóa Phòng Bộ môn... (+5 phút)"
     new "Couldn't pick the Department Room lock... (+5 min)"
+
+    # --- Trash Sort (PC4) ---
+    old "Vỏ chuối"
+    new "Banana Peel"
+
+    old "Chai nhựa"
+    new "Plastic Bottle"
+
+    old "Giấy nháp cũ"
+    new "Scratch Paper"
+
+    old "Vỏ gói snack"
+    new "Snack Wrapper"
+
+    old "Khăn giấy bẩn"
+    new "Used Tissue"
+
+    old "Cục tẩy mòn"
+    new "Worn Eraser"
+
+    old "HỮU CƠ"
+    new "ORGANIC"
+
+    old "Thức ăn thừa, vỏ trái cây"
+    new "Food scraps, fruit peels"
+
+    old "TÁI CHẾ"
+    new "RECYCLABLE"
+
+    old "Giấy, nhựa, kim loại sạch"
+    new "Clean paper, plastic, metal"
+
+    old "VÔ CƠ"
+    new "INORGANIC"
+
+    old "Rác còn lại, không tái chế được"
+    new "Other non-recyclable waste"
+
+    old "PHÂN LOẠI RÁC TẠI KHU DÃY C"
+    new "WING C TRASH SORTING"
+
+    old "Chọn món rác rồi bấm vào thùng đúng loại. Bấm món trong thùng để lấy ra lại nếu nhầm!"
+    new "Pick an item and click a bin. Click an item inside a bin to take it back out!"
+
+    old "Đã xếp"
+    new "Sorted"
+
+    old "Đang cầm"
+    new "Holding"
+
+    old "Bấm thùng để thả"
+    new "Click bin to drop"
+
+    old "Đã xếp đủ 6/6! Kiểm tra lại hoặc bấm Xác nhận."
+    new "All 6/6 placed! Double-check or click Confirm."
+
+    old "Hoàn hảo! Món nào cũng vào đúng thùng."
+    new "Perfect! Every item went into the right bin."
+
+    old "Có món bị bỏ nhầm thùng mất rồi..."
+    new "Some items ended up in the wrong bin..."
+
+    old "Phân loại chuẩn"
+    new "Sorted right"
+
+    old "TIẾP TỤC"
+    new "CONTINUE"
+
+    old "Đã vào thùng"
+    new "In bin"
+
+    old "+ Thả vào đây"
+    new "+ Drop here"
+
+    old "(Trống)"
+    new "(Empty)"
+
+    old "XÁC NHẬN PHÂN LOẠI"
+    new "CONFIRM SORTING"
+
+    old "Xếp đủ {}/{} món để xác nhận"
+    new "Place {}/{} items to confirm"

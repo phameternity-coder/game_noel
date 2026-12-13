@@ -23,6 +23,7 @@ def _build_minigame_runtime():
     mg_files = [
         GAME_DIR / "minigames" / "mg_pipe_piano.rpy",
         GAME_DIR / "minigames" / "mg_lockpick.rpy",
+        GAME_DIR / "minigames" / "mg_trash_sort.rpy",
     ]
     for path in mg_files:
         for blk in _extract_init_python_blocks(path):
@@ -140,3 +141,48 @@ class TestConcentricLockpick(unittest.TestCase):
             bad.needle_deg = (bad.target_deg + 180.0) % 360.0
             self.assertFalse(bad.attempt_pick(now=t))
         self.assertTrue(bad.failed)
+
+
+class TestTrashSort(unittest.TestCase):
+    def setUp(self):
+        self.s = _build_minigame_runtime()
+
+    def test_place_remove_and_submit_flow(self):
+        ts = self.s.TrashSortState(seed=7)
+        self.assertEqual(len(ts.items), 6)
+        self.assertFalse(ts.done())
+
+        # Bo nham mon 0 vao thung khac loai, sau do lay ra va bo lai dung thung
+        wrong_kind = "recycle" if ts.items[0][1] == "organic" else "organic"
+        ts.select(0)
+        self.assertIsNone(ts.place(wrong_kind))
+        self.assertEqual(ts.choice[0], wrong_kind)
+        self.assertIsNone(ts.remove_item(0))
+        self.assertIsNone(ts.choice[0])
+
+        # Xep dung ca 6 mon
+        for idx, (_name, kind) in enumerate(ts.items):
+            ts.select(idx)
+            ts.place(kind)
+        self.assertTrue(ts.done())
+        self.assertFalse(ts.submitted)
+        self.assertIsNone(ts.submit())
+        self.assertTrue(ts.submitted)
+        self.assertTrue(ts.perfect())
+
+        # Sau khi da xac nhan thi khong lay ra duoc nua
+        ts.remove_item(0)
+        self.assertIsNotNone(ts.choice[0])
+
+    def test_wrong_sort_returns_not_perfect(self):
+        ts = self.s.TrashSortState(seed=3)
+        for idx, (_name, kind) in enumerate(ts.items):
+            ts.select(idx)
+            if idx == 0:
+                ts.place("recycle" if kind != "recycle" else "organic")
+            else:
+                ts.place(kind)
+        ts.submit()
+        self.assertTrue(ts.submitted)
+        self.assertEqual(ts.correct_count(), 5)
+        self.assertFalse(ts.perfect())

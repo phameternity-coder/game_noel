@@ -114,18 +114,22 @@ label duty_stage1_loop:
                 call auto_navigate_to_target("PC4", "Khu vực Dãy C (PC4)")
                 scene expression get_room_bg("PC4") with dissolve
                 call run_trash_sort_minigame
+                $ _trash_ok = bool(_return)
                 $ add_time(20, passive_hunger=False)
                 $ change_hunger(-5)
-                mc "Tới khu Dãy C rồi. Khoan... có vật gì lấp ló trong góc thùng rác?"
-                menu:
-                    "Cúi xuống kiểm tra (5 phút)":
-                        $ add_time(5, passive_hunger=False)
-                        mc "Một chiếc thẻ học sinh từ niên khóa rất lâu rồi... phần tên đã bị {s}gạch nát{/s} bằng bút đỏ."
-                        mc "Mặt sau có dãy số bị cào xước... Thôi cứ giữ lại xem sao."
-                        $ collect_hidden_item("key_id_card")
-                        $ unlock_lore_note("n03_idcard")
-                    "Thôi kệ, quay về phòng STEM":
-                        mc "Chắc là rác của ai đó bỏ đi thôi."
+                if _trash_ok:
+                    mc "Tới khu Dãy C rồi. Khoan... có vật gì lấp ló trong góc thùng rác?"
+                    menu:
+                        "Cúi xuống kiểm tra (5 phút)":
+                            $ add_time(5, passive_hunger=False)
+                            mc "Một chiếc thẻ học sinh từ niên khóa rất lâu rồi... phần tên đã bị {s}gạch nát{/s} bằng bút đỏ."
+                            mc "Mặt sau có dãy số bị cào xước... Thôi cứ giữ lại xem sao."
+                            $ collect_hidden_item("key_id_card")
+                            $ unlock_lore_note("n03_idcard")
+                        "Thôi kệ, quay về phòng STEM":
+                            mc "Chắc là rác của ai đó bỏ đi thôi."
+                else:
+                    mc "Phù... Mình đã bỏ hết túi rác vào các thùng ở khu Dãy C rồi, giờ quay về phòng STEM thôi."
                 $ current_room = "R57"
                 $ stem_view = "R57_1"
         $ renpy.notify(__("Hoàn thành việc vứt rác"))
