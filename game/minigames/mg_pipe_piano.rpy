@@ -85,10 +85,91 @@ init python:
             r.blit(frame_r, (0, -bounce_y))
             return r
 
+    PIPE_SONGS = [
+        {
+            "id": "jingle",
+            "title": "Jingle Bells",
+            "reward_text": "Bánh gừng Noel",
+            "seq": [
+                (3, 0.26), (3, 0.26), (3, 0.46),
+                (3, 0.26), (3, 0.26), (3, 0.46),
+                (3, 0.26), (5, 0.26), (1, 0.32), (2, 0.22), (3, 0.54),
+            ],
+        },
+        {
+            "id": "rickroll",
+            "title": "Rickroll PVC",
+            "reward_text": "Tai nghe chống ồn",
+            "seq": [
+                (1, 0.20), (2, 0.20), (4, 0.20), (2, 0.20),
+                (6, 0.34), (6, 0.34), (5, 0.48),
+                (1, 0.20), (2, 0.20), (4, 0.20), (2, 0.20),
+                (5, 0.34), (5, 0.34), (4, 0.48),
+            ],
+        },
+        {
+            "id": "coffin",
+            "title": "Coffin Dance",
+            "reward_text": "Kẹo cà phê",
+            "seq": [
+                (4, 0.22), (6, 0.22), (5, 0.22), (3, 0.22),
+                (2, 0.22), (2, 0.22), (5, 0.28),
+                (4, 0.22), (3, 0.22), (1, 0.22), (2, 0.38),
+            ],
+        },
+    ]
+
+    PIPE_NOTE_LABELS = ["ĐỒ", "RÊ", "MI", "PHA", "SOL", "LA", "SI"]
+
+    def get_pipe_song_def(song_id):
+        for item in PIPE_SONGS:
+            if item["id"] == song_id:
+                return item
+        return None
+
+    def grant_pipe_song_reward(song_id):
+        done_set = getattr(store, "pipe_songs_done", None)
+        if done_set is None:
+            done_set = set()
+            store.pipe_songs_done = done_set
+        if song_id in done_set:
+            return False, __("Bạn đã nhận quà của bài này rồi - cứ gõ thoải mái nhé!")
+
+        done_set.add(song_id)
+        if song_id == "jingle":
+            give_item("gingerbread", 1)
+            msg = __("Hoàn thành Jingle Bells! Nhận +1 Bánh gừng Noel.")
+        elif song_id == "rickroll":
+            give_item("earplugs", 1)
+            msg = __("Bạn vừa tự Rickroll mình bằng ống nước! Nhận +1 Tai nghe chống ồn.")
+        elif song_id == "coffin":
+            give_item("coffee_candy", 1)
+            msg = __("Coffin Dance vang cả phòng STEM! Nhận +1 Kẹo cà phê.")
+        else:
+            msg = __("Tuyệt vời!")
+
+        if len(done_set) >= len(PIPE_SONGS):
+            if hasattr(store, "unlock_achievement"):
+                unlock_achievement("pipe_virtuoso")
+            elif hasattr(store, "achievements") and "pipe_virtuoso" not in store.achievements:
+                store.achievements.add("pipe_virtuoso")
+
+        if hasattr(renpy, "notify"):
+            renpy.notify(msg)
+        return True, msg
+
     class PipePianoState(object):
         def __init__(self):
             self.hit_times = [-1.0] * 7
             self.hovered_idx = -1
+            self.active_song_id = "jingle"
+            self.step_idx = 0
+            self.streak = 0
+            self.demo_playing = False
+            self.demo_idx = 0
+            self.next_demo_at = 0.0
+            self.status_msg = __("Chọn bài để luyện tập hoặc bấm Tự do để gõ ngẫu hứng.")
+            self.wrong_flash_until = 0.0
             self.sound_paths = [
                 resolve_asset("audio/sfx/pipe_{}".format(i), AUDIO_EXTS)
                 for i in range(1, 8)
@@ -98,14 +179,110 @@ init python:
                 for i in range(7)
             ]
 
-        def trigger(self, note_num):
+        def current_song(self):
+            return get_pipe_song_def(self.active_song_id)
+
+        def expected_note(self):
+            song = self.current_song()
+            if not song or self.step_idx >= len(song["seq"]):
+                return None
+            return song["seq"][self.step_idx][0]
+
+        def select_song(self, song_id):
+            self.active_song_id = song_id
+            self.step_idx = 0
+            self.streak = 0
+            self.demo_playing = False
+            self.demo_idx = 0
+            self.wrong_flash_until = 0.0
+            if song_id is None:
+                self.status_msg = __("Chế độ Tự do - bấm chuột hoặc phím 1 - 7 để gõ.")
+            else:
+                song = self.current_song()
+                self.status_msg = __("Bài '{}': gõ theo mũi tên vàng ▼ hoặc bấm Nghe mẫu.").format(song["title"])
+
+        def start_demo(self, now=None):
+            song = self.current_song()
+            if not song:
+                return
+            if now is None:
+                now = time.monotonic()
+            self.demo_playing = True
+            self.demo_idx = 0
+            note, dur = song["seq"][0]
+            self._play_pipe(note, now=now)
+            self.demo_idx = 1
+            self.next_demo_at = now + dur
+            self.status_msg = __("Đang phát mẫu: {}...").format(song["title"])
+
+        def stop_demo(self):
+            self.demo_playing = False
+            self.demo_idx = 0
+            song = self.current_song()
+            if song:
+                self.status_msg = __("Đến lượt bạn! Gõ tiếp nốt có dấu ▼.")
+
+        def tick_demo(self, now=None):
+            if not self.demo_playing:
+                return
+            song = self.current_song()
+            if not song:
+                self.demo_playing = False
+                return
+            if now is None:
+                now = time.monotonic()
+            if now < self.next_demo_at:
+                return
+            if self.demo_idx >= len(song["seq"]):
+                self.demo_playing = False
+                self.demo_idx = 0
+                self.status_msg = __("Hết đoạn mẫu - đến lượt bạn trổ tài!")
+                return
+            note, dur = song["seq"][self.demo_idx]
+            self._play_pipe(note, now=now)
+            self.demo_idx += 1
+            self.next_demo_at = now + dur
+
+        def _play_pipe(self, note_num, now=None):
             idx = note_num - 1
             if 0 <= idx < 7:
                 path = self.sound_paths[idx]
                 if path:
                     renpy.sound.play(path, channel="pipe_ch_{}".format(note_num))
-                self.hit_times[idx] = time.monotonic()
+                self.hit_times[idx] = time.monotonic() if now is None else now
                 renpy.redraw(self.widgets[idx], 0)
+
+        def trigger(self, note_num, from_user=True, now=None):
+            cur_now = time.monotonic() if now is None else now
+            self._play_pipe(note_num, now=cur_now)
+            if not from_user:
+                return
+            if self.demo_playing:
+                self.demo_playing = False
+                self.demo_idx = 0
+            song = self.current_song()
+            if not song:
+                return
+            if self.step_idx >= len(song["seq"]):
+                self.step_idx = 0
+            exp = song["seq"][self.step_idx][0]
+            if note_num == exp:
+                self.step_idx += 1
+                self.streak += 1
+                if self.step_idx >= len(song["seq"]):
+                    _ok, reward_msg = grant_pipe_song_reward(song["id"])
+                    self.status_msg = reward_msg
+                else:
+                    nxt = song["seq"][self.step_idx][0]
+                    self.status_msg = __("Chuẩn rồi! ({}/{}) - Nốt kế: [{}] {}").format(
+                        self.step_idx, len(song["seq"]), nxt, PIPE_NOTE_LABELS[nxt - 1]
+                    )
+            else:
+                self.streak = 0
+                self.wrong_flash_until = cur_now + 0.35
+                self.status_msg = __("Hụt nhịp chút xíu! Cần gõ ống [{}] {} nhé.").format(
+                    exp, PIPE_NOTE_LABELS[exp - 1]
+                )
 
         def set_hover(self, note_num, active):
             idx = note_num - 1
@@ -124,12 +301,18 @@ screen pipe_piano_screen():
     key "K_ESCAPE" action Return()
 
     default piano_state = PipePianoState()
-    $ _pipe_notes = ["ĐỒ", "RÊ", "MI", "PHA", "SOL", "LA", "SI"]
+    $ _pipe_notes = PIPE_NOTE_LABELS
+    $ _cur_song = piano_state.current_song()
+    $ _exp_note = piano_state.expected_note()
+    $ _done_songs = getattr(store, "pipe_songs_done", set())
 
     for idx in range(1, 8):
         $ _key_act = Function(piano_state.trigger, idx)
         key "K_{}".format(idx) action _key_act
         key "K_KP{}".format(idx) action _key_act
+
+    if piano_state.demo_playing:
+        timer 0.03 repeat True action Function(piano_state.tick_demo)
 
     add Solid("#05080fd6")
 
@@ -138,20 +321,93 @@ screen pipe_piano_screen():
         background Frame(ui_panel_bg(getattr(store, "phase", "morning"), persistent.reduce_motion), Borders(28, 28, 28, 28))
         xalign 0.5
         yalign 0.5
-        xsize 980
-        padding (40, 32)
+        xsize 1040
+        padding (34, 24)
 
         vbox:
-            spacing 18
+            spacing 12
             xalign 0.5
 
-            text _("ĐÀN ỐNG NHỰA PHÒNG STEM") font FONT_DISPLAY_FALLBACK size 34 color "#f2c96b" xalign 0.5
-            text _("Bấm chuột vào từng ống để gõ  (hoặc nhấn phím 1 - 7)") font FONT_HAND_FALLBACK size 26 color "#a8b2bd" xalign 0.5
+            text _("ĐÀN ỐNG NHỰA PHÒNG STEM") font FONT_DISPLAY_FALLBACK size 32 color "#f2c96b" xalign 0.5
+            text _("Gõ chuẩn các bản nhạc để mở quà đặc biệt hoặc chơi tự do (phím 1 - 7)") font FONT_HAND_FALLBACK size 22 color "#a8b2bd" xalign 0.5
+
+            ## Thanh chọn bài + nút Nghe mẫu
+            hbox:
+                spacing 10
+                xalign 0.5
+                textbutton (__("Tự do") if piano_state.active_song_id is not None else __("★ Tự do")):
+                    style "hud_btn_pill"
+                    action Function(piano_state.select_song, None)
+                    padding (16, 8)
+                    text_size 20
+                for _sdef in PIPE_SONGS:
+                    $ _sid = _sdef["id"]
+                    $ _is_cur = (piano_state.active_song_id == _sid)
+                    $ _is_done = (_sid in _done_songs)
+                    $ _lbl = ("✓ " if _is_done else "") + _sdef["title"]
+                    textbutton _lbl:
+                        style "hud_btn_pill"
+                        action Function(piano_state.select_song, _sid)
+                        padding (16, 8)
+                        text_size 20
+                        text_color ("#f2c96b" if _is_cur else ("#68c28e" if _is_done else "#e6edf3"))
+                        substitute False
+                if _cur_song is not None:
+                    if piano_state.demo_playing:
+                        textbutton _("Dừng mẫu"):
+                            style "hud_btn_pill"
+                            action Function(piano_state.stop_demo)
+                            padding (16, 8)
+                            text_size 20
+                            text_color "#f87171"
+                    else:
+                        textbutton _("> Nghe mẫu"):
+                            style "hud_btn_pill"
+                            action Function(piano_state.start_demo)
+                            padding (16, 8)
+                            text_size 20
+                            text_color "#7cc5f8"
+
+            ## Dải gợi ý nốt của bài đang chọn
+            if _cur_song is not None:
+                frame:
+                    xalign 0.5
+                    xsize 960
+                    padding (14, 8)
+                    background "#0b111ce0"
+                    vbox:
+                        spacing 6
+                        hbox:
+                            xfill True
+                            text __("Quà: {}  |  Tiến độ: {}/{}").format(__(_cur_song["reward_text"]), min(piano_state.step_idx, len(_cur_song["seq"])), len(_cur_song["seq"])) font FONT_MONO_FALLBACK size 16 color "#fde68a" substitute False
+                            textbutton _("Chơi lại"):
+                                action Function(piano_state.select_song, _cur_song["id"])
+                                text_font FONT_MONO_BOLD
+                                text_size 15
+                                text_color "#7cc5f8"
+                                xalign 1.0
+                        hbox:
+                            spacing 6
+                            xalign 0.5
+                            for _ni, (_n_val, _n_dur) in enumerate(_cur_song["seq"]):
+                                $ _n_bg = "#1e462f" if _ni < piano_state.step_idx else ("#6b4f12" if _ni == piano_state.step_idx else "#141d2a")
+                                $ _n_col = "#86efac" if _ni < piano_state.step_idx else ("#f2c96b" if _ni == piano_state.step_idx else "#94a3b8")
+                                frame:
+                                    padding (7, 4)
+                                    background _n_bg
+                                    text "{}".format(_n_val) font FONT_MONO_BOLD size 16 color _n_col substitute False
 
             fixed:
                 xsize 830
-                ysize 360
+                ysize 374
                 xalign 0.5
+
+                ## Mũi tên vàng chỉ dẫn nốt kế tiếp trên đầu ống nước
+                if _exp_note is not None and not piano_state.demo_playing:
+                    $ _t_idx = _exp_note - 1
+                    $ _t_x = 25 + _t_idx * 114 + 34
+                    $ _t_y = max(0, 374 - (336 - _t_idx * 26) - 34)
+                    text "▼" xpos _t_x ypos _t_y font FONT_MONO_BOLD size 26 color "#f2c96b" substitute False
 
                 ## 7 ống nước tông màu xám, độ dài giảm dần từ cao đến thấp
                 hbox:
@@ -174,7 +430,7 @@ screen pipe_piano_screen():
                 ## Thanh gỗ ngang đi qua 7 ống nước, ghi tên nốt và số phím tắt bên dưới
                 frame:
                     xpos 0
-                    ypos 236
+                    ypos 250
                     xsize 830
                     ysize 68
                     padding (4, 4)
@@ -197,16 +453,18 @@ screen pipe_piano_screen():
                                         spacing 2
                                         xalign 0.5
                                         yalign 0.5
-                                        text note_name font FONT_MONO_BOLD size 21 color "#fef3c7" xalign 0.5 substitute False
+                                        text note_name font FONT_MONO_BOLD size 21 color ("#f2c96b" if _exp_note == idx else "#fef3c7") xalign 0.5 substitute False
                                         text "[{}]".format(idx) font FONT_MONO_FALLBACK size 15 color "#fde68a" xalign 0.5 substitute False
+
+            text piano_state.status_msg font FONT_HAND_FALLBACK size 22 color "#e6edf3" xalign 0.5 substitute False
 
             textbutton _("Quay lại"):
                 style "hud_btn_pill"
                 action Return()
                 xalign 0.5
-                padding (36, 14)
-                yminimum 56
-                text_size 27
+                padding (36, 12)
+                yminimum 52
+                text_size 25
 
 
 label play_pipe_piano_minigame:

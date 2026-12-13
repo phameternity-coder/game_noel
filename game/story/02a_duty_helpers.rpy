@@ -48,6 +48,8 @@ label afternoon_roam_loop(target_minutes):
             mc "Cửa [_lname] đang bị khóa chặt."
         elif _r_type == "loot":
             call handle_room_loot(_r_arg)
+        elif _r_type == "region_mg":
+            call run_region_minigame(_r_arg)
         elif _r_type == "gate":
             mc "Chưa thể ra về lúc này - bạn vẫn còn việc trực nhật và trang trí ở trường chưa xong!"
 

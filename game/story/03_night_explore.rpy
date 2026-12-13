@@ -70,6 +70,9 @@ label night_explore_loop:
     elif _act_type == "loot":
         call handle_room_loot(_act_arg)
 
+    elif _act_type == "region_mg":
+        call run_region_minigame(_act_arg)
+
     elif _act_type == "gate":
         if phase != "horror":
             mc "Chưa thể ra về lúc này - bạn vẫn còn việc trực nhật và trang trí ở trường chưa xong!"
@@ -124,15 +127,20 @@ label maybe_ghost_encounter:
         scene expression get_room_bg(current_room)
         show ghost crying at center, ghost_fade
         ai_do "...Cạch... cạch... Đã đến giờ kiểm tra rồi... Sao cậu vẫn còn lang thang..."
+        $ _has_earplugs = inventory.get("earplugs", 0) > 0
+        $ _s_hide = 5 if _has_earplugs else 10
+        $ _s_run = 8 if _has_earplugs else 15
+        if _has_earplugs:
+            $ renpy.notify(__("Tai nghe chống ồn giúp giảm bớt tiếng rít (-50% Stress)!"))
         menu:
             "Một bóng người mờ ảo ôm xấp đề cương đang tiến lại gần!"
-            "Nín thở nép vào góc tối chờ đi qua (+5 phút, +10%% Stress)":
+            "Nín thở nép vào góc tối chờ đi qua (+5 phút, +[_s_hide]%% Stress)":
                 $ add_time(5, passive_hunger=False)
-                $ change_stress(10)
-            "Chạy thục mạng qua hành lang (+2 phút, -5%% Hunger, +15%% Stress)":
+                $ change_stress(_s_hide)
+            "Chạy thục mạng qua hành lang (+2 phút, -5%% Hunger, +[_s_run]%% Stress)":
                 $ add_time(2, passive_hunger=False)
                 $ change_hunger(-5)
-                $ change_stress(15)
+                $ change_stress(_s_run)
         hide ghost crying with dissolve
         $ unlock_lore_note("n15_ghost")
         call check_vital_jump

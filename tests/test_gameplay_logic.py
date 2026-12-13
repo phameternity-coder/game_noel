@@ -66,9 +66,11 @@ def _build_game_runtime():
     ns["store"] = store_mod
     ns["renpy"] = renpy_stub
     ns["persistent"] = types.SimpleNamespace()
-    # Stub tối giản cho displayables trong assets.rpy
+    # Stub tối giản cho displayables và gettext trong runtime test
     for cls_name in ("Solid", "Fixed", "Frame", "VBox", "Text", "Transform"):
         ns[cls_name] = lambda *a, **kw: (cls_name, a, kw)
+    ns["_"] = lambda s: s
+    ns["__"] = lambda s: s
 
     # Khởi tạo toàn bộ `default ... = ...` từ core/state/defaults.rpy
     var_src = (GAME_DIR / "core" / "state" / "defaults.rpy").read_text(encoding="utf-8")
@@ -161,8 +163,8 @@ class TestVariablesAndItems(unittest.TestCase):
         self.assertTrue(self.s.exam_missed)
         self.assertEqual(self.s.pending_ending, "bad")
 
-    def test_all_11_items_via_use_item(self):
-        self.assertEqual(len(self.s.ITEM_DEFS), 11)
+    def test_all_14_items_via_use_item(self):
+        self.assertEqual(len(self.s.ITEM_DEFS), 14)
 
         # 1. cheat_sheet không tiêu hao khi dùng ngoài quiz
         self.s.inventory = {"cheat_sheet": 1}
@@ -180,6 +182,9 @@ class TestVariablesAndItems(unittest.TestCase):
             ("tea", 50, 80, 30, 75, 5),
             ("milk", 50, 80, 40, 90, 0),
             ("spoiled_milk", 20, 80, 35, 50, 0),
+            ("gingerbread", 50, 70, 35, 85, 0),
+            ("coffee_candy", 50, 80, 30, 90, 0),
+            ("earplugs", 50, 80, 20, 80, 0),
         ]
         for iid, st0, hu0, st1, hu1, dt in cases:
             self.s.reset_game_state()
@@ -322,14 +327,28 @@ class TestQuizAndMinigames(unittest.TestCase):
         self.assertEqual(self.s._step_timing_cursor(0.01, -1, 0.05), (0.0, 1))
 
         rough = self.s.PushTableState("rough")
-        for _ in range(10):
-            self.assertTrue(rough.press())
+        rough.cursor = rough.sweet_center
+        self.assertTrue(rough.press(now=10.0))
+        self.assertEqual(rough.count, 2)
+        rough.cursor = 0.0
+        self.assertFalse(rough.press(now=10.1))
+        self.assertEqual(rough.count, 1)
+        self.assertFalse(rough.ready(now=10.2))
+        self.assertFalse(rough.press(now=10.2))
+        rough.count = 10
+        rough.cursor = rough.sweet_center
+        self.assertTrue(rough.press(now=11.0))
         self.assertTrue(rough.done())
 
         careful = self.s.PushTableState("careful")
-        self.assertTrue(careful.press())
-        self.assertFalse(careful.ready())
-        self.assertFalse(careful.press())
+        careful.tilt = 0.1
+        self.assertTrue(careful.press(now=10.0))
+        self.assertEqual(careful.count, 1)
+        self.assertFalse(careful.ready(now=10.1))
+        self.assertFalse(careful.press(now=10.1))
+        careful.tilt = 0.9
+        self.assertFalse(careful.press(now=11.0))
+        self.assertEqual(careful.count, 0)
 
 
 class TestAssetResolutionAndStemBg(unittest.TestCase):

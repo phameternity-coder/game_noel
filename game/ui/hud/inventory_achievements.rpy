@@ -32,8 +32,14 @@ init python:
             }
         if iid in ("water", "half_water", "tea", "milk"):
             cat, ccol = "Nước uống", "#7dd3fc"
-        elif iid in ("snack", "bread", "candy"):
+        elif iid in ("snack", "bread", "candy", "gingerbread", "coffee_candy"):
             cat, ccol = "Đồ ăn", "#f2c96b"
+        elif iid == "earplugs":
+            return {
+                "cat": "Bảo hộ",
+                "cat_col": "#7dd3fc",
+                "chips": [("-30% Căng thẳng", "#86efac"), ("Giảm 50% Stress gặp ma", "#f2c96b"), ("Tức thì (0 phút)", "#93c5fd")],
+            }
         else:
             cat, ccol = "Vật phẩm lạ", "#ff8c99"
 

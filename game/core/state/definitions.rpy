@@ -96,6 +96,30 @@ init -2 python:
             "consumable": True,
             "ending": "h2so4",
         },
+        "gingerbread": {
+            "name": "Bánh quy gừng Noel",
+            "desc": "Thơm mùi quế ấm: -15% Căng thẳng, +15% Độ no (không tốn giờ).",
+            "time": 0,
+            "stress": -15,
+            "hunger": 15,
+            "consumable": True,
+        },
+        "coffee_candy": {
+            "name": "Kẹo cà phê đắng",
+            "desc": "Tỉnh táo tức thì: -20% Căng thẳng, +10% Độ no (không tốn giờ).",
+            "time": 0,
+            "stress": -20,
+            "hunger": 10,
+            "consumable": True,
+        },
+        "earplugs": {
+            "name": "Tai nghe chống ồn",
+            "desc": "Đeo ngay (-30% Căng thẳng), hoặc giữ trong balo để tự động giảm 50% hoảng loạn khi chạm mặt bóng ma.",
+            "time": 0,
+            "stress": -30,
+            "hunger": 0,
+            "consumable": True,
+        },
     }
 
     HIDDEN_ITEM_LABELS = {
@@ -149,6 +173,21 @@ init -2 python:
             "Về đích thần tốc",
             "Thoát ra giữa đêm khuya vắng lặng trước 02:00 sáng.",
             "Thoát khỏi trường trước 02:00 sáng.",
+        ),
+        "pipe_virtuoso": (
+            "Nhạc công đường ống",
+            "Chơi trọn cả 3 bản nhạc mẫu trên Đàn ống nhựa phòng STEM.",
+            "Hoàn thành 3 bản nhạc mẫu trên Đàn ống nhựa (Jingle Bells, Rickroll PVC, Coffin Dance).",
+        ),
+        "steel_nerves": (
+            "Thần kinh thép",
+            "Giữ nhịp thở vững vàng vượt qua bóng tối hành lang Dãy B.",
+            "Vượt qua thử thách Nín Thở Vượt Bóng Tối tại Cầu thang Dãy B (PB3).",
+        ),
+        "campus_tinkerer": (
+            "Cao thủ sân trường",
+            "Chinh phục đủ 4 thử thách khắp Dãy A, Dãy B, Dãy C và Sân trường.",
+            "Hoàn thành đủ 4 minigame mới tại R37, PT4, PC3 và PB3.",
         ),
     }
 

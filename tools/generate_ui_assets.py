@@ -818,6 +818,44 @@ def _make_atmosphere_fx(scale=4):
         m.resize((12, 12), Image.Resampling.LANCZOS).save(CUSTOM_DIR / mname)
 
 
+def _make_new_item_icons(scale=4):
+    """Tạo 3 icon vật phẩm 64x64 RGBA sắc nét cho phần thưởng minigame mới."""
+    items_dir = ROOT / "game" / "images" / "items"
+    items_dir.mkdir(parents=True, exist_ok=True)
+    sz = 64 * scale
+
+    # 1) gingerbread.png - Bánh quy gừng Noel hình người/ngôi sao ấm áp
+    im = Image.new("RGBA", (sz, sz), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.ellipse((14 * scale, 8 * scale, 50 * scale, 44 * scale), fill=_hex_to_rgba("#b45309"), outline=_hex_to_rgba("#fde68a"), width=2 * scale)
+    d.rounded_rectangle((12 * scale, 22 * scale, 52 * scale, 42 * scale), radius=8 * scale, fill=_hex_to_rgba("#b45309"), outline=_hex_to_rgba("#fde68a"), width=2 * scale)
+    d.rounded_rectangle((18 * scale, 34 * scale, 46 * scale, 56 * scale), radius=7 * scale, fill=_hex_to_rgba("#b45309"), outline=_hex_to_rgba("#fde68a"), width=2 * scale)
+    d.ellipse((24 * scale, 18 * scale, 28 * scale, 22 * scale), fill=_hex_to_rgba("#fffbeb"))
+    d.ellipse((36 * scale, 18 * scale, 40 * scale, 22 * scale), fill=_hex_to_rgba("#fffbeb"))
+    d.ellipse((29 * scale, 33 * scale, 35 * scale, 39 * scale), fill=_hex_to_rgba("#ef4444"))
+    d.ellipse((29 * scale, 43 * scale, 35 * scale, 49 * scale), fill=_hex_to_rgba("#22c55e"))
+    im.resize((64, 64), Image.Resampling.LANCZOS).save(items_dir / "gingerbread.png")
+
+    # 2) coffee_candy.png - Kẹo cà phê bọc giấy hổ phách
+    im = Image.new("RGBA", (sz, sz), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.polygon([(6 * scale, 20 * scale), (18 * scale, 28 * scale), (18 * scale, 36 * scale), (6 * scale, 44 * scale)], fill=_hex_to_rgba("#d97706"), outline=_hex_to_rgba("#fef3c7"), width=2 * scale)
+    d.polygon([(58 * scale, 20 * scale), (46 * scale, 28 * scale), (46 * scale, 36 * scale), (58 * scale, 44 * scale)], fill=_hex_to_rgba("#d97706"), outline=_hex_to_rgba("#fef3c7"), width=2 * scale)
+    d.ellipse((14 * scale, 16 * scale, 50 * scale, 48 * scale), fill=_hex_to_rgba("#451a03"), outline=_hex_to_rgba("#f59e0b"), width=2 * scale)
+    d.arc((22 * scale, 20 * scale, 42 * scale, 44 * scale), start=20, end=190, fill=_hex_to_rgba("#fde68a"), width=3 * scale)
+    im.resize((64, 64), Image.Resampling.LANCZOS).save(items_dir / "coffee_candy.png")
+
+    # 3) earplugs.png - Tai nghe chống ồn (khung vòm xanh bạc + đệm mút trắng)
+    im = Image.new("RGBA", (sz, sz), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.arc((12 * scale, 10 * scale, 52 * scale, 50 * scale), start=185, end=355, fill=_hex_to_rgba("#38bdf8"), width=5 * scale)
+    d.rounded_rectangle((8 * scale, 30 * scale, 20 * scale, 52 * scale), radius=5 * scale, fill=_hex_to_rgba("#0284c7"), outline=_hex_to_rgba("#e0f2fe"), width=2 * scale)
+    d.rounded_rectangle((44 * scale, 30 * scale, 56 * scale, 52 * scale), radius=5 * scale, fill=_hex_to_rgba("#0284c7"), outline=_hex_to_rgba("#e0f2fe"), width=2 * scale)
+    d.rectangle((18 * scale, 35 * scale, 22 * scale, 47 * scale), fill=_hex_to_rgba("#f8fafc"))
+    d.rectangle((42 * scale, 35 * scale, 46 * scale, 47 * scale), fill=_hex_to_rgba("#f8fafc"))
+    im.resize((64, 64), Image.Resampling.LANCZOS).save(items_dir / "earplugs.png")
+
+
 def main():
     CUSTOM_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -1019,6 +1057,7 @@ def main():
     _make_tape_and_stamps()
     _make_inventory_slots()
     _make_atmosphere_fx()
+    _make_new_item_icons()
     _generate_stock_gui_chrome()
     print("Generated all WHITE CHALK / BLACK SPACE (OMORI 0px) UI assets successfully.")
 

@@ -11,7 +11,7 @@
   - `README.md`, `pytest.ini`, `project.json`: Project readme, pytest config (`pythonpath = game`), and Ren'Py launcher metadata.
   - `tools/generate_ui_assets.py`: Pillow 4x-supersampled generator for "WHITE CHALK / BLACK SPACE" (`0px` OMORI x Dossier) assets in `game/gui/` (3-frame boil & folded boxes/panels/cursors, Polaroids & masking tape, stamps, phone battery/signal/notes icon, compass, `310x24` bars, `68x68` tool tiles, `108x108` backpack `slot_*`, `textbox_bleed_*`/`textbox_crack`, `mote_*`).
   - `tools/optimize_assets.py`: Lossless/lossy optimizer & decoder verifier for WebP/JPEG/PNG (`oxipng`) and OGG (`ffmpeg`/`ffprobe`).
-  - `tests/`: Automated suite (`test_advance_time.py`, `test_atmosphere.py`, `test_easter_eggs.py`, `test_gameplay_logic.py`, `test_lore_notes.py`, `test_project_integrity.py` incl. zero-long-dash guard).
+  - `tests/`: Automated suite (`test_advance_time.py`, `test_atmosphere.py`, `test_easter_eggs.py`, `test_gameplay_logic.py`, `test_lore_notes.py`, `test_minigames_pack.py`, `test_project_integrity.py` incl. zero-long-dash guard).
 - **`game/` Root & `core/`:**
   - `script.rpy`: Entrypoint only (`label start`, `label check_vital_jump`). Never place long scenes here.
   - `options.rpy`: Game metadata, mixers & audio hooks (`config.main_menu_music`, `config.sample_sound`), cache caps, `.rpa` archive rules, dev-file exclusions.
@@ -30,10 +30,10 @@
   - `ui/screens/` (`init -1`): `styles.rpy` (3-frame boil & folded helpers + `reduce_motion` guard), `dialogue.rpy`, `main_menu.rpy`, `game_menu.rpy`, `preferences_history.rpy`, `help_system.rpy`, `mobile.rpy`.
   - `ui/hud/` (`0`): `styles.rpy`, `survival_hud.rpy`, `phone_map.rpy`, `inventory_achievements.rpy` (12-slot sandbox grid + 3-slot relic hotbar + docked inspector), `explore_hub.rpy`, `dialogs_keypad.rpy`.
   - `curses/`: `quiz_engine.rpy`, `questions/{main_subjects,science_tech,social_applied}.rpy` (13 subjects, 123 questions; each item needs `q`, 4x `choices`, `ans` `0..3`, `hint`).
-  - `minigames/`: `mg_pipe_piano.rpy`, `mg_push_table.rpy`, `mg_star_timing.rpy`, `mg_wipe_board.rpy`, `chrome_dino/{sprites,engine,screen}.rpy`.
+  - `minigames/`: `mg_pipe_piano.rpy` (3 guided/meme songs + demo), `mg_push_table.rpy` (tilt/momentum physics), `mg_star_timing.rpy`, `mg_wipe_board.rpy`, `mg_circuit_bridge.rpy` (`R37`), `mg_simon_signal.rpy` (`PT4`), `mg_lockpick.rpy` (`PC3`), `mg_stealth_breathe.rpy` (`PB3`), `chrome_dino/{sprites,engine,screen}.rpy`.
   - `phone/`: `phone_shell.rpy`, `app_map.rpy`, `app_browser.rpy`, `app_gallery.rpy`, `app_flappy.rpy`, `app_notes.rpy` (fragments & case-board synthesis app).
   - `story/`: `01_intro_morning.rpy`, `02a_duty_helpers.rpy`, `02b_duty_afternoon.rpy`, `02c_duty_evening.rpy`, `02d_duty_tree_midnight.rpy`, `03_night_explore.rpy`, `04_endings.rpy`.
-  - `tl/english/`: `ui_strings.rpy`, `hud_phone_strings.rpy`, `story_content_strings.rpy`, `phone_app_strings.rpy`, `easter_strings.rpy`, `lore_strings.rpy` (all `<= 500` lines).
+  - `tl/english/`: `ui_strings.rpy`, `hud_phone_strings.rpy`, `story_content_strings.rpy`, `phone_app_strings.rpy`, `easter_strings.rpy`, `lore_strings.rpy`, `minigame_strings.rpy` (all `<= 500` lines).
 
 ## 3. Preserved Dev Intentions & Runtime Invariants
 - **Signature Elements (Do Not Alter Intent):**
