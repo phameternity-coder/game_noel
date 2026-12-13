@@ -29,6 +29,7 @@ label maybe_trigger_phone_call:
                 
                 $ add_time(20, passive_hunger=True)
                 $ change_stress(10)
+                $ unlock_lore_note("n04_rumor")
             "Không bắt máy, tập trung làm tiếp":
                 $ stop_sfx_safe()
                 mc "Giờ này nghe điện thoại thì chỉ mất thời gian."
@@ -110,6 +111,7 @@ label duty_stage2_loop:
         $ stem_view = "R57_1"
         scene expression get_room_bg("R57") with dissolve
         mc "Mấy con ốc vít, dây điện rối tung cả lên. Xếp xong cả 3 hộp lên kệ mà mỏi nhừ."
+        $ unlock_lore_note("n02_lights")
         call check_vital_jump
 
     elif _s2_act == "get_decor_box":

@@ -446,6 +446,26 @@ def _draw_icons():
     d.rectangle((70, 56, 80, 68), fill=dark)
     _save(im, "icon_github.png")
 
+    # Smartphone Notes / Dossier App Icon (128x128, 4x supersampled, warm amber notepad)
+    nsz = 128 * s
+    nim = Image.new("RGBA", (nsz, nsz), (0, 0, 0, 0))
+    nd = ImageDraw.Draw(nim)
+    pad = 8 * s
+    rad = 26 * s
+    # Outer dark parchment squircle card + warm golden header bar
+    nd.rounded_rectangle((pad, pad, nsz - pad, nsz - pad), radius=rad, fill=_hex_to_rgba("#f5efe0"), outline=_hex_to_rgba("#d4a442"), width=4 * s)
+    nd.rounded_rectangle((pad, pad, nsz - pad, pad + 30 * s), radius=rad, fill=_hex_to_rgba("#d99b26"))
+    nd.rectangle((pad + 2 * s, pad + 18 * s, nsz - pad - 2 * s, pad + 32 * s), fill=_hex_to_rgba("#d99b26"))
+    nd.line([(pad + 2 * s, pad + 32 * s), (nsz - pad - 2 * s, pad + 32 * s)], fill=_hex_to_rgba("#926212"), width=3 * s)
+    # Red notebook margin line & dark ink ruled lines
+    nd.line([(pad + 22 * s, pad + 35 * s), (pad + 22 * s, nsz - pad - 8 * s)], fill=_hex_to_rgba("#dc262699"), width=2 * s)
+    for row_i, y_off in enumerate((48, 62, 76, 90)):
+        x_end = nsz - pad - (24 * s if row_i == 3 else 14 * s)
+        nd.line([(pad + 28 * s, pad + y_off * s), (x_end, pad + y_off * s)], fill=_hex_to_rgba("#334155cc"), width=4 * s)
+    # Crimson pin dot on golden header
+    nd.ellipse((nsz - pad - 24 * s, pad + 10 * s, nsz - pad - 12 * s, pad + 22 * s), fill=_hex_to_rgba("#dc2626"), outline=_hex_to_rgba("#fff7ed"), width=2 * s)
+    nim.resize((128, 128), Image.Resampling.LANCZOS).save(CUSTOM_DIR / "app_icon_notes.png")
+
 
 def _generate_stock_gui_chrome():
     # Sharp 0px stock Ren'Py frames & toasts

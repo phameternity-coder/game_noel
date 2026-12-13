@@ -135,12 +135,16 @@ screen survival_hud():
             action [SetVariable("phone_open_app", "home"), Show("phone_screen")]
             hovered SetScreenVariable("hud_hover_tip", "phone")
             unhovered SetScreenVariable("hud_hover_tip", None)
-            vbox:
-                spacing 2
-                xalign 0.5
-                yalign 0.5
-                add "gui/custom/icon_phone.png" xalign 0.5
-                text _("Điện thoại") font FONT_HAND_FALLBACK size 17 color "#f7f4ee" xalign 0.5
+            fixed:
+                xysize (94, 78)
+                vbox:
+                    spacing 2
+                    xalign 0.5
+                    yalign 0.5
+                    add "gui/custom/icon_phone.png" xalign 0.5
+                    text _("Điện thoại") font FONT_HAND_FALLBACK size 17 color "#f7f4ee" xalign 0.5
+                if lore_has_unread():
+                    add Solid("#ef4444", xysize=(10, 10)) xpos 77 ypos 7
 
         button:
             style "hud_circle_btn"

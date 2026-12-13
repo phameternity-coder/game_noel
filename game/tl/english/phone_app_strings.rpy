@@ -212,11 +212,45 @@ translate english strings:
     old "Không rõ thành phần"
     new "Unknown Contents"
 
-    old "Một tấm thẻ học sinh cũ bị gạch chéo tên bằng bút mực đỏ, rơi lại gần dãy C."
-    new "An old student ID with its name crossed out in red ink, dropped near Wing C."
+    old "Một tấm thẻ học sinh cũ bị gạch chéo tên bằng bút mực đỏ, mặt sau còn hằn mã số HS-2412-00 bị cào xước."
+    new "An old student ID crossed out in red ink; on the back, the code HS-2412-00 is scratched deep into the plastic."
 
-    old "Bài kiểm tra điểm 5 nhàu nát với nét chữ run rẩy - ai đó từng rất sợ kỳ thi này."
-    new "A crumpled 5-point exam paper in shaky handwriting - someone truly feared this test."
+    old "Bài kiểm tra điểm 5 nhàu nát với nét chữ run rẩy - phía sau chi chít vết tẩy xóa của một người sợ bị bỏ lại."
+    new "A crumpled 5-point exam in shaky handwriting - its back covered in eraser marks from someone terrified of being left behind."
 
-    old "Vỏ lọ thuốc an thần đã cạn sạch từ nhiều năm trước trong phòng Y tế."
-    new "An old sedative bottle left empty for years inside the Infirmary."
+    old "Vỏ lọ thuốc an thần đã cạn sạch tìm thấy trong ngăn tủ Phòng Bộ môn, nhãn sau gạch kín ngày đếm ngược tới 25/12."
+    new "An empty sedative bottle found in the Department Room drawer, its back label filled with crossed-off days counting down to Dec 25."
+
+    ## Fullscreen Gallery Viewer & Wipe Board Minigame
+    old "ảnh"
+    new "photos"
+
+    old "✕ Đóng"
+    new "✕ Close"
+
+    old "← Ảnh trước"
+    new "← Prev"
+
+    old "Ảnh sau →"
+    new "Next →"
+
+    old "Bảng đã sạch bóng!"
+    new "The board is spotless!"
+
+    old "Giữ chuột trái và kéo khăn: lau đến đâu sạch đến đó!"
+    new "Hold left-click and drag the cloth to wipe the board clean!"
+
+    old "Khăn chỉ nhúng qua loa nên chỉ lau được vùng sáng ở giữa khăn. Giữ chuột trái và kéo!"
+    new "The damp cloth only cleans near its bright center. Hold left-click and drag!"
+
+    old "Lau bảng bằng khăn còn dính phấn"
+    new "Wiping with a chalky cloth"
+
+    old "Lau bảng bằng khăn đã giặt sạch"
+    new "Wiping with a freshly rinsed cloth"
+
+    old "cần"
+    new "goal"
+
+    old "Đã lau"
+    new "Wiped"

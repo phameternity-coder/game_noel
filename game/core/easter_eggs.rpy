@@ -118,8 +118,12 @@ init -1 python:
             return _ee_t("- Khoảng trống dưới ngăn bàn đã trống không. -")
         if room_id == "R38":
             if "key_sedative" not in hitems:
-                return _ee_t("- Giường bệnh phòng Y tế vẫn còn ấm hơi người. -")
-            return _ee_t("- Tủ thuốc bật mở, gió luồn qua khe cửa sổ. -")
+                return _ee_t("- Ngăn tủ Phòng Bộ môn vẫn còn mùi thuốc đắng và tờ lịch gạch chéo. -")
+            return _ee_t("- Ngăn tủ bật mở, gió khuya luồn qua khe cửa sổ. -")
+        if room_id == "R40":
+            return _ee_t("- Ấm trà nhài trong Phòng Truyền thống vẫn còn hơi ấm như vừa có người rời đi. -")
+        if room_id == "R47":
+            return _ee_t("- Dưới khe cửa Phòng Giáo vụ có một góc sổ điểm danh bị kẹt lại. -")
         if room_id == "PGATE":
             if gate_unlocked:
                 return _ee_t("- Khóa cổng đã mở. Bóng sương ngoài sân đang chờ. -")
@@ -128,6 +132,9 @@ init -1 python:
 
     def ee_about_peek_note(achievements):
         ach = set(achievements or ())
+        uthreads = lore_unlocked_threads_set() if "lore_unlocked_threads_set" in globals() else set()
+        if "th_empty_chair" in uthreads:
+            return _ee_t("Hồ sơ 25/12 vẫn chưa khép - cánh cửa khu hành chính Dãy B vẫn đang đợi người mở.")
         if "hidden_end" in ach:
             return _ee_t("Bạn đã đọc đến tận dòng cuối cùng của đêm trực nhật 24/12.")
         if len(ach) > 0:

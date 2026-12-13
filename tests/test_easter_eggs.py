@@ -101,7 +101,9 @@ class TestEasterEggs(unittest.TestCase):
         self.assertIn("hắc", mw("R55", "horror", False, False, set(), 50))
         self.assertIn("gầm bàn", mw("R59", "horror", False, False, set(), 50))
         self.assertIn("trống không", mw("R59", "horror", False, False, {"key_exam_5"}, 50))
-        self.assertIn("Y tế", mw("R38", "horror", False, False, set(), 50))
+        self.assertIn("Bộ môn", mw("R38", "horror", False, False, set(), 50))
+        self.assertIn("trà nhài", mw("R40", "horror", False, False, set(), 50))
+        self.assertIn("sổ điểm danh", mw("R47", "horror", False, False, set(), 50))
         self.assertIn("4 số", mw("PGATE", "horror", False, False, set(), 50))
         self.assertIn("đã mở", mw("PGATE", "horror", True, False, set(), 50))
 

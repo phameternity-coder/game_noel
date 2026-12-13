@@ -22,9 +22,13 @@ screen phone_screen(initial_app=None):
     default selected_photo_idx = None
     default inspected_id = None
     default map_top_tip = None
+    default notes_tab = "notes"
+    default notes_filter = "all"
+    default selected_note_id = None
+    default selected_thread_id = None
 
-    on "show" action [If(initial_app is not None, SetVariable("phone_open_app", initial_app)), SetScreenVariable("selected_photo_idx", None), SetScreenVariable("inspected_id", None), SetScreenVariable("map_top_tip", None)]
-    on "hide" action [SetScreenVariable("selected_photo_idx", None), SetScreenVariable("inspected_id", None), SetScreenVariable("map_top_tip", None)]
+    on "show" action [If(initial_app is not None, SetVariable("phone_open_app", initial_app)), SetScreenVariable("selected_photo_idx", None), SetScreenVariable("inspected_id", None), SetScreenVariable("map_top_tip", None), SetScreenVariable("selected_note_id", None), SetScreenVariable("selected_thread_id", None)]
+    on "hide" action [SetScreenVariable("selected_photo_idx", None), SetScreenVariable("inspected_id", None), SetScreenVariable("map_top_tip", None), SetScreenVariable("selected_note_id", None), SetScreenVariable("selected_thread_id", None)]
     $ _is_horror = (phase == "horror")
 
     key "K_ESCAPE" action If(phone_open_app == "home", Hide("phone_screen"), SetVariable("phone_open_app", "home"))
@@ -128,6 +132,8 @@ screen phone_screen(initial_app=None):
 
                             if phone_open_app == "gallery":
                                 use phone_app_gallery(selected_photo_idx)
+                            elif phone_open_app == "notes":
+                                use phone_app_notes(notes_tab, notes_filter, selected_note_id, selected_thread_id)
                             elif phone_open_app == "browser":
                                 use phone_app_browser
                             elif phone_open_app == "flappy":
@@ -147,7 +153,7 @@ screen phone_screen(initial_app=None):
                             button:
                                 style "phone_nav_btn"
                                 alt _("Quay lại")
-                                action [SetScreenVariable("selected_photo_idx", None), If(phone_open_app == "home", Hide("phone_screen"), SetVariable("phone_open_app", "home"))]
+                                action [SetScreenVariable("selected_photo_idx", None), SetScreenVariable("selected_note_id", None), SetScreenVariable("selected_thread_id", None), If(phone_open_app == "home", Hide("phone_screen"), SetVariable("phone_open_app", "home"))]
                                 xsize 144
                                 ysize 48
                                 yalign 0.5
@@ -161,7 +167,7 @@ screen phone_screen(initial_app=None):
                             button:
                                 style "phone_nav_btn"
                                 alt _("Trang chủ")
-                                action [SetScreenVariable("selected_photo_idx", None), SetVariable("phone_open_app", "home")]
+                                action [SetScreenVariable("selected_photo_idx", None), SetScreenVariable("selected_note_id", None), SetScreenVariable("selected_thread_id", None), SetVariable("phone_open_app", "home")]
                                 xsize 144
                                 ysize 48
                                 yalign 0.5
@@ -284,6 +290,33 @@ screen phone_home_grid():
                         add Transform("gui/custom/app_icon_flappy.png", xysize=(60, 60)) xalign 0.5
                         text "Flappy Point" font FONT_HAND_FALLBACK size 17 color "#f5f1e8" xalign 0.5 text_align 0.5 substitute False
 
+            ## 5. Thẻ Hồ sơ & Mảnh giấy (hiển thị tiến độ mảnh vụn + chấm báo mới)
+            null height 14
+            $ _hn, _tn, _ht, _tt = lore_progress_stats()
+            $ _h_unread = lore_has_unread()
+            button:
+                style ("hud_btn_danger" if (_is_horror and _h_unread) else "hud_btn_pill")
+                alt _("Hồ sơ & Mảnh giấy")
+                xfill True
+                padding (14, 12)
+                action SetVariable("phone_open_app", "notes")
+                hbox:
+                    spacing 14
+                    xfill True
+                    yalign 0.5
+                    add Transform("gui/custom/app_icon_notes.png", xysize=(54, 54)) yalign 0.5
+                    vbox:
+                        spacing 3
+                        yalign 0.5
+                        xfill True
+                        hbox:
+                            xfill True
+                            text _("Hồ sơ & Mảnh giấy") font FONT_HAND_FALLBACK size 21 color "#ffe49e" bold True yalign 0.5
+                            if _h_unread:
+                                text _("MỚI") font FONT_MONO_BOLD size 13 color "#ff6b78" xalign 1.0 yalign 0.5
+                        text "{}/{} {}  ·  {}/{} {}".format(_hn, _tn, __("mảnh"), _ht, _tt, __("mạch")) font FONT_MONO_FALLBACK size 14 color "#cbd5e1" substitute False
+                        text _("Lưu giữ mẩu giấy rải rác và tự ghép giả thuyết.") font FONT_HAND_FALLBACK size 16 color "#94a3b8"
+
         ## App Thông tin nằm cố định cuối màn hình (dock hướng dẫn sử dụng điện thoại)
         button:
             style "phone_icon_tile"
@@ -350,6 +383,7 @@ screen phone_app_info():
                     xfill True
                     vbox:
                         spacing 6
-                        text _("3. ẢNH & THANH THAO TÁC ĐÁY") font FONT_MONO_BOLD size 15 kerning 1 color "#fde047"
+                        text _("3. ẢNH, HỒ SƠ & THANH THAO TÁC ĐÁY") font FONT_MONO_BOLD size 15 kerning 1 color "#fde047"
                         text _("• Ảnh lưu lại khoảnh khắc đáng nhớ và các manh mối ẩn.") font FONT_HAND_FALLBACK size 19 color "#e2e8f0"
+                        text _("• Hồ sơ & Mảnh giấy tự kẹp các mẩu ghi chú nhặt được và ghép mạch giả thuyết xuyên suốt các lượt chơi.") font FONT_HAND_FALLBACK size 19 color "#e2e8f0"
                         text _("• 3 nút dưới đáy: Quay lại (về trước), Trang chủ (màn hình chính), Đóng (cất điện thoại).") font FONT_HAND_FALLBACK size 19 color "#e2e8f0"

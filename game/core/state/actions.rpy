@@ -38,6 +38,7 @@ init -1 python:
         store.gate_unlocked = False
         store.duty_done = set()
         store.ghost_encounters = 0
+        store.lore_flags = set()
         store.hunger_carry = 0.0
         store.stress_carry = 0.0
 
