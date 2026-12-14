@@ -46,28 +46,27 @@ screen pref_volume_row(label_text, mixer_name, pref_key, sample_chan=None, sampl
 
 
 screen preferences():
-
     tag menu
-
+    default wipe_btn_hov = False
     use game_menu(_("Cài đặt"), scroll="viewport"):
 
         hbox:
             spacing 24
-            xsize 1280
+            xsize 1300
 
             ## Cột trái: Hiển thị, Ngôn ngữ, Tua nhanh & Hiệu ứng
             vbox:
                 spacing 20
-                xsize 610
+                xsize 630
 
                 frame:
                     background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
-                    padding (28, 22)
-                    xfill True
+                    padding (26, 22)
+                    xsize 630
                     vbox:
                         spacing 12
                         hbox:
-                            spacing 32
+                            spacing 24
                             if renpy.variant("pc") or renpy.variant("web"):
                                 vbox:
                                     style_prefix "radio"
@@ -82,7 +81,7 @@ screen preferences():
                                 textbutton "English" action Language("english")
                         if renpy.variant("pc") and not _preferences.fullscreen:
                             $ _wm = ux_get_window_metrics()
-                            add Solid("#94a3b828") xsize 554 ysize 1
+                            add Solid("#94a3b828") xsize 578 ysize 1
                             vbox:
                                 spacing 6
                                 hbox:
@@ -104,14 +103,16 @@ screen preferences():
                                         style "pref_preset_button"
                                         action Function(ux_set_window_preset, 960, 540)
                                 if _wm["is_wide_mismatch"]:
-                                    text _("Tỷ lệ cửa sổ đang khác 16:9 - bấm 'Vừa màn hình' để vừa khung đẹp nhất.") font FONT_HAND_FALLBACK size 19 color "#ffe49e"
+                                    text _("Tỷ lệ cửa sổ đang khác 16:9 - bấm 'Vừa màn hình' để vừa khung đẹp nhất.") font FONT_HAND_FALLBACK size 19 color "#ffe49e" xmaximum 578
                         else:
-                            text _("Bấm chọn khung màn hình hoặc đổi ngôn ngữ bất cứ lúc nào.") font FONT_HAND_FALLBACK size 21 color "#94a3b8"
+                            text _("Bấm chọn khung màn hình hoặc đổi ngôn ngữ bất cứ lúc nào.") font FONT_HAND_FALLBACK size 21 color "#94a3b8" xmaximum 578
 
+                $ _left_min_h = (420 if _wm["is_wide_mismatch"] else 444) if (renpy.variant("pc") and not _preferences.fullscreen) else 498
                 frame:
                     background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
-                    padding (28, 22)
-                    xfill True
+                    padding (26, 22)
+                    xsize 630
+                    yminimum _left_min_h
                     vbox:
                         spacing 14
                         vbox:
@@ -121,15 +122,15 @@ screen preferences():
                             textbutton _("Sau lựa chọn") action Preference("after choices", "toggle")
                             textbutton _("Hiệu ứng chuyển cảnh") action InvertSelected(Preference("transitions", "toggle"))
 
-                        add Solid("#94a3b828") xsize 554 ysize 1
+                        add Solid("#94a3b828") xsize 578 ysize 1
 
                         vbox:
                             style_prefix "check"
                             label _("Hiệu ứng & Trải nghiệm")
                             textbutton _("Giảm hiệu ứng nhấp nháy") action ToggleField(persistent, "reduce_motion")
-                            text _("Bật mục này nếu bạn thấy chữ rung hoặc chớp sáng khó đọc.") font FONT_HAND_FALLBACK size 21 color "#94a3b8"
+                            text _("Bật mục này nếu bạn thấy chữ rung hoặc chớp sáng khó đọc.") font FONT_HAND_FALLBACK size 21 color "#94a3b8" xmaximum 578
 
-            ## Cột phải: Tốc độ chữ & Âm lượng
+            ## Cột phải: Tốc độ chữ, Âm lượng & Xóa dữ liệu
             vbox:
                 style_prefix "slider"
                 spacing 20
@@ -205,6 +206,26 @@ screen preferences():
                                 action Preference("all mute", "toggle")
                                 style "mute_all_button"
 
+                button at (ui_danger_hover_shake if (wipe_btn_hov and not persistent.reduce_motion) else ui_no_motion):
+                    xfill True
+                    padding (24, 16)
+                    idle_background Frame("gui/custom/card_horror.png", Borders(16, 16, 16, 16))
+                    hover_background Frame("gui/custom/btn_danger_hover.png", Borders(12, 8, 12, 8))
+                    hovered SetScreenVariable("wipe_btn_hov", True)
+                    unhovered SetScreenVariable("wipe_btn_hov", False)
+                    hover_sound "audio/sfx/hover.ogg"
+                    activate_sound "audio/sfx/click.ogg"
+                    action Show("wipe_confirm_step1")
+                    vbox:
+                        spacing 4
+                        xalign 0.5
+                        hbox:
+                            spacing 10
+                            xalign 0.5
+                            text "⚠" font "DejaVuSans.ttf" size 22 color ("#fef08a" if wipe_btn_hov else "#ff6b78") yalign 0.5 substitute False
+                            text _("XÓA DỮ LIỆU & CHƠI LẠI TỪ ĐẦU") font FONT_MONO_BOLD size 19 color ("#ffffff" if wipe_btn_hov else "#ffcbd1") yalign 0.5
+                        text _("Cảnh báo: Xóa toàn bộ file lưu, thành tựu, ghi chú và kỷ lục.") font FONT_HAND_FALLBACK size 19 color ("#ffe4e6" if wipe_btn_hov else "#94a3b8") xalign 0.5 text_align 0.5
+
 
 style pref_label is gui_label
 style pref_label_text is gui_label_text
@@ -244,7 +265,7 @@ style pref_label_text:
     yalign 1.0
 
 style pref_vbox:
-    xsize 280
+    xsize 264
 
 style radio_vbox:
     spacing 10
@@ -267,7 +288,7 @@ style radio_button_text:
 
 style check_vbox:
     spacing 10
-    xsize 560
+    xsize 578
 
 style check_button:
     properties gui.button_properties("check_button")

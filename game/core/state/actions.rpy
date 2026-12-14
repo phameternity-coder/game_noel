@@ -43,6 +43,36 @@ init -1 python:
         store.hunger_carry = 0.0
         store.stress_carry = 0.0
 
+    def wipe_all_game_data(restart=True):
+        """Xóa toàn bộ file save, tiến trình persistent và reset trạng thái về mới."""
+        if "renpy" in globals() and hasattr(renpy, "list_slots") and hasattr(renpy, "unlink_save"):
+            for slot in list(renpy.list_slots()):
+                try:
+                    renpy.unlink_save(slot)
+                except Exception:
+                    pass
+        pers = globals().get("persistent") or (getattr(store, "persistent", None) if "store" in globals() else None)
+        if pers is not None:
+            pers.achievements = set()
+            pers.dino_high_score = 0
+            pers.flappy_high_score = 0
+            pers.unlocked_notes = set()
+            pers.seen_notes = set()
+            pers.unlocked_threads = set()
+            pers.seen_threads = set()
+            for attr in ("_seen_ever", "_seen_images", "_seen_audio"):
+                val = getattr(pers, attr, None)
+                if isinstance(val, dict):
+                    val.clear()
+        if "_EE_PEEK" in globals() and isinstance(_EE_PEEK, dict):
+            _EE_PEEK.clear()
+        reset_game_state()
+        if restart and "renpy" in globals():
+            if hasattr(renpy, "save_persistent"):
+                renpy.save_persistent()
+            if hasattr(renpy, "full_restart"):
+                renpy.full_restart()
+
     def init_afternoon_supplies():
         store.inventory = {
             "water": 5,

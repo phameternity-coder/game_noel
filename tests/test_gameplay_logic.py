@@ -243,6 +243,35 @@ class TestVariablesAndItems(unittest.TestCase):
         self.s.solved_subjects.remove("toan")
         self.assertFalse(self.s.can_trigger_hidden_ending())
 
+    def test_wipe_all_game_data_clears_progress_and_saves(self):
+        unlinked = []
+        self.s.renpy.list_slots = lambda: ["1-1", "auto-1", "quick-1"]
+        self.s.renpy.unlink_save = lambda slot: unlinked.append(slot)
+        self.s.persistent.achievements = {"true_end", "hidden_end"}
+        self.s.persistent.dino_high_score = 420
+        self.s.persistent.flappy_high_score = 33
+        self.s.persistent.unlocked_notes = {"n01_chalk", "n18_watch"}
+        self.s.persistent.seen_notes = {"n01_chalk"}
+        self.s.persistent.unlocked_threads = {"th_nameless"}
+        self.s.persistent.seen_threads = {"th_nameless"}
+        self.s.persistent._seen_ever = {"label_1": True}
+        self.s.stress = 80
+        self.s.solved_subjects = {"van", "anh"}
+
+        self.s.wipe_all_game_data(restart=False)
+
+        self.assertEqual(unlinked, ["1-1", "auto-1", "quick-1"])
+        self.assertEqual(self.s.persistent.achievements, set())
+        self.assertEqual(self.s.persistent.dino_high_score, 0)
+        self.assertEqual(self.s.persistent.flappy_high_score, 0)
+        self.assertEqual(self.s.persistent.unlocked_notes, set())
+        self.assertEqual(self.s.persistent.seen_notes, set())
+        self.assertEqual(self.s.persistent.unlocked_threads, set())
+        self.assertEqual(self.s.persistent.seen_threads, set())
+        self.assertEqual(self.s.persistent._seen_ever, {})
+        self.assertEqual(self.s.stress, 0)
+        self.assertEqual(self.s.solved_subjects, set())
+
 
 class TestProgressionAndMapStates(unittest.TestCase):
     def setUp(self):

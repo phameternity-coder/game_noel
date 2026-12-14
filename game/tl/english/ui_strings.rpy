@@ -372,3 +372,37 @@ translate english strings:
 
     old "Hiệu chỉnh tay cầm"
     new "Calibrate Controller"
+
+    ## Wipe Data Danger Button & 2-Step Confirmation
+    old "XÓA DỮ LIỆU & CHƠI LẠI TỪ ĐẦU"
+    new "RESET ALL DATA & START OVER"
+
+    old "Cảnh báo: Xóa toàn bộ file lưu, thành tựu, ghi chú và kỷ lục."
+    new "Warning: Deletes all saves, achievements, notes, and high scores."
+
+    old "XÁC NHẬN XÓA DỮ LIỆU (1/2)"
+    new "CONFIRM DATA RESET (1/2)"
+
+    old "Thao tác này sẽ xóa toàn bộ file lưu (Save), Thành tựu, Ghi chú đã mở và Kỷ lục để đưa game về trạng thái ban đầu.\n\nBạn có chắc chắn muốn tiếp tục không?"
+    new "This will erase all Save files, Achievements, unlocked Notes, and high scores, resetting the game to a fresh state.\n\nAre you sure you want to continue?"
+
+    old "Hủy bỏ"
+    new "Cancel"
+
+    old "Tiếp tục xóa"
+    new "Continue"
+
+    old "CẢNH BÁO NGUY HIỂM (2/2)"
+    new "DANGER WARNING (2/2)"
+
+    old "Mọi ký ức, lời nguyền đã giải, hồ sơ ghi chú và toàn bộ file lưu sẽ bị XÓA VĨNH VIỄN và KHÔNG THỂ KHÔI PHỤC!\n\nSau khi xóa, game sẽ khởi động lại từ đầu."
+    new "Every memory, cleared curse, case note, and all save files will be PERMANENTLY DELETED and CANNOT BE RECOVERED!\n\nOnce wiped, the game will restart from scratch."
+
+    old "Quay lại (Không xóa)"
+    new "Go Back (Keep Data)"
+
+    old "CHỜ {}s ĐỂ XÁC NHẬN..."
+    new "WAIT {}s TO CONFIRM..."
+
+    old "XÓA VĨNH VIỄN NGAY!"
+    new "WIPE PERMANENTLY NOW!"

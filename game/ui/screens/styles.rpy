@@ -249,6 +249,16 @@ transform ui_word_jitter:
         linear 0.05 xoffset -1 yoffset 0
         repeat
 
+transform ui_danger_hover_shake:
+    xoffset 0
+    yoffset 0
+    block:
+        linear 0.04 xoffset -2 yoffset 1
+        linear 0.04 xoffset 2 yoffset -1
+        linear 0.04 xoffset -1 yoffset -1
+        linear 0.04 xoffset 2 yoffset 1
+        repeat
+
 
 ################################################################################
 ## Base Styles

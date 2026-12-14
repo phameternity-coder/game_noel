@@ -275,3 +275,118 @@ screen hud_tutorial_screen():
                             action Return(True)
                             padding (22, 9)
                             text_size 19
+
+
+screen wipe_confirm_step1():
+    modal True
+    zorder 160
+
+    key "K_ESCAPE" action Hide("wipe_confirm_step1")
+
+    add Solid("#05080fd8")
+
+    frame at (ui_modal_pop if not persistent.reduce_motion else ui_no_motion):
+        style "hud_panel"
+        background Frame(ui_panel_bg("morning", persistent.reduce_motion), Borders(28, 28, 28, 28))
+        xalign 0.5
+        yalign 0.5
+        xsize 680
+        padding (36, 28)
+
+        vbox:
+            spacing 16
+            xfill True
+
+            text _("XÁC NHẬN XÓA DỮ LIỆU") font FONT_DISPLAY_FALLBACK size 27 color "#f2c96b" xalign 0.5
+            text _("Thao tác này sẽ xóa toàn bộ file lưu (Save), Thành tựu, Ghi chú đã mở và Kỷ lục để đưa game về trạng thái ban đầu.\n\nBạn có chắc chắn muốn tiếp tục không?") font FONT_HAND_FALLBACK size 24 color "#f7f4ee" line_spacing 5 xalign 0.5 text_align 0.5 xmaximum 608
+
+            hbox:
+                spacing 16
+                xalign 0.5
+
+                textbutton _("Hủy bỏ"):
+                    style "hud_btn_pill"
+                    action Hide("wipe_confirm_step1")
+                    padding (28, 12)
+                    text_size 21
+
+                textbutton _("Tiếp tục xóa"):
+                    style "hud_btn_danger"
+                    action [Hide("wipe_confirm_step1"), Show("wipe_confirm_step2")]
+                    padding (28, 12)
+                    text_size 21
+
+
+screen wipe_confirm_step2():
+    modal True
+    zorder 165
+    default wait_secs = 5
+
+    key "K_ESCAPE" action Hide("wipe_confirm_step2")
+    timer 1.0 repeat True action If(wait_secs > 0, SetScreenVariable("wait_secs", wait_secs - 1), NullAction())
+
+    add Solid("#180205eb")
+
+    frame at (ui_modal_pop if not persistent.reduce_motion else ui_no_motion):
+        background Solid("#dc2626")
+        xalign 0.5
+        yalign 0.5
+        padding (3, 3)
+
+        frame:
+            style "hud_panel_horror"
+            background Frame(ui_panel_bg("horror", persistent.reduce_motion), Borders(28, 28, 28, 28))
+            xsize 700
+            padding (36, 28)
+
+            vbox:
+                spacing 16
+                xfill True
+
+                hbox:
+                    spacing 10
+                    xalign 0.5
+                    text "⚠" font "DejaVuSans.ttf" size 34 color "#ff5c6a" yalign 0.5 substitute False
+                    text _("CẢNH BÁO NGUY HIỂM") font FONT_DISPLAY_FALLBACK size 29 color "#ff5c6a" yalign 0.5
+
+                frame:
+                    background Solid("#2b070dcc")
+                    padding (20, 16)
+                    xfill True
+                    text _("Mọi ký ức, lời nguyền đã giải, hồ sơ ghi chú và toàn bộ file lưu sẽ bị XÓA VĨNH VIỄN và KHÔNG THỂ KHÔI PHỤC!\n\nSau khi xóa, game sẽ khởi động lại từ đầu.\nBẠN CÓ CHẮC CHẮN KHÔNG?") font FONT_HAND_FALLBACK size 24 color "#fecaca" line_spacing 5 xalign 0.5 text_align 0.5 xmaximum 588
+
+                hbox:
+                    spacing 16
+                    xalign 0.5
+
+                    textbutton _("Quay lại (Không xóa)"):
+                        style "hud_btn_pill"
+                        action Hide("wipe_confirm_step2")
+                        padding (26, 12)
+                        text_size 20
+
+                    if wait_secs > 0:
+                        textbutton __("CHỜ {}s ĐỂ XÁC NHẬN...").format(wait_secs):
+                            action NullAction()
+                            sensitive False
+                            substitute False
+                            padding (28, 12)
+                            idle_background Solid("#3b0d14")
+                            insensitive_background Solid("#3b0d14")
+                            text_font FONT_MONO_BOLD
+                            text_size 20
+                            text_insensitive_color "#fca5a588"
+                    else:
+                        button:
+                            action Function(wipe_all_game_data)
+                            padding (28, 12)
+                            idle_background Solid("#991b1b")
+                            hover_background Solid("#ef4444")
+                            hover_sound "audio/sfx/hover.ogg"
+                            activate_sound "audio/sfx/click.ogg"
+                            hbox:
+                                spacing 8
+                                xalign 0.5
+                                yalign 0.5
+                                text "⚠" font "DejaVuSans.ttf" size 21 color "#fef08a" yalign 0.5 substitute False
+                                text _("XÓA VĨNH VIỄN NGAY!") font FONT_MONO_BOLD size 20 color "#ffffff" yalign 0.5
