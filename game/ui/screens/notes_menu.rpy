@@ -24,10 +24,10 @@ screen notes_screen():
             xsize 1280
             ysize 920
 
-            ## Thanh 2 tab: Ghi chú / Hồ sơ
+            ## Thanh 2 tab: Ghi chú / Hồ sơ (xếp sát nhau bên trái)
             hbox:
                 spacing 14
-                xfill True
+                xalign 0.0
                 ysize 54
 
                 button:
@@ -211,7 +211,7 @@ screen notes_screen():
                                         vscrollbar_xsize 10
                                         xfill True
                                         yfill True
-                                        text __(_nd["text"]) font FONT_HAND_FALLBACK size 27 color "#f5f1e8" line_spacing 9 substitute False
+                                        text __(_nd["text"]) font FONT_HAND_FALLBACK size 27 color "#f5f1e8" line_spacing 9 xmaximum 652 substitute False
 
                             add Transform("gui/custom/tape_strip.png", xysize=(108, 22)) xalign 0.5 ypos -6
                         else:
@@ -260,7 +260,7 @@ screen notes_screen():
                                         vbox:
                                             spacing 16
                                             xfill True
-                                            text __(_td["summary"]) font FONT_HAND_FALLBACK size 26 color "#f5f1e8" line_spacing 9 substitute False
+                                            text __(_td["summary"]) font FONT_HAND_FALLBACK size 26 color "#f5f1e8" line_spacing 9 xmaximum 652 substitute False
 
                                             if "required_notes" in _td:
                                                 add Solid("#f4efe61c", xsize=660, ysize=1)

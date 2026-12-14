@@ -238,6 +238,17 @@ screen quick_menu():
             textbutton _("Tải nhanh") action QuickLoad()
             textbutton _("Cài đặt") action ShowMenu('preferences')
 
+            $ _q_notes_unread = lore_has_unread()
+            button:
+                style "quick_button"
+                action ShowMenu('notes_screen')
+                hbox:
+                    spacing 6
+                    yalign 0.5
+                    text _("Ghi chú") font FONT_MONO_BOLD size 18 color ("#ffe49e" if _q_notes_unread else "#e6e1d6") yalign 0.5
+                    if _q_notes_unread:
+                        add Solid("#ef4444", xysize=(8, 8)) yalign 0.5
+
 
 define config.overlay_screens += [ "quick_menu" ]
 

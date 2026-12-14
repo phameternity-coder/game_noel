@@ -33,6 +33,9 @@ translate english strings:
     old "Ghi chú mới"
     new "New note"
 
+    old "Đã có trong Ghi chú"
+    new "Already in Notes"
+
     old "Hồ sơ đã khớp"
     new "File linked"
 

@@ -94,16 +94,12 @@ label intro_morning:
     "17:00 - Cả ngôi trường đã vắng lặng không một bóng người. Hoàng hôn cam vàng rọi qua dãy sân bóng chuyền dẫn lên Khu Phòng Bộ Môn."
     mc "Thôi, tranh thủ đi thẳng lên Phòng STEM dọn dẹp sớm cho xong vậy."
 
-    $ _sys_tip0 = __("HƯỚNG DẪN NHANH:")
-    $ _sys_tip1 = __("• Đọc tiếp: Bấm chuột trái (hoặc Z / Enter). Nhấn C mở lịch sử thoại, Esc mở Menu.")
-    $ _sys_tip2 = __("• Giữ Căng thẳng dưới 100% và Độ no trên 0% để không gục ngã giữa đêm.")
-    $ _sys_tip3 = __("• Mở Balo ở góc phải để dùng đồ ăn thức uống, hoặc bấm Hít thở khi cần bình tĩnh lại (tốn 10 phút).")
-    $ _sys_tip4 = __("• Cố gắng hoàn thành mọi việc trực nhật trước 00:00!")
-    sys "[_sys_tip0]"
-    sys "[_sys_tip1]"
-    sys "[_sys_tip2]"
-    sys "[_sys_tip3]"
-    sys "[_sys_tip4]"
+    menu:
+        "Bạn có muốn xem hướng dẫn giao diện và cách chơi nhanh không?"
+        "Có, xem hướng dẫn (4 bước)":
+            call screen hud_tutorial_screen
+        "Bỏ qua, mình đã biết cách chơi":
+            pass
 
     ## Tự động đi lần lượt PT10 -> PT15 -> PT14 -> R57 như đang bước thật
     $ play_sfx_safe("foot_step")

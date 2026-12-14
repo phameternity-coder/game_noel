@@ -143,3 +143,135 @@ screen stage_prompt_screen(prompt_fmt, choices, target_minutes):
                     text_hover_color ("#ff8c99" if _is_horror else "#ffe49e")
                 fixed:
                     xysize (48, 70)
+
+
+screen hud_tutorial_screen():
+    modal True
+    zorder 150
+    default step_idx = 0
+
+    key "K_ESCAPE" action Return(True)
+    key "K_LEFT" action If(step_idx > 0, SetScreenVariable("step_idx", step_idx - 1), NullAction())
+    key "K_RIGHT" action If(step_idx < 3, SetScreenVariable("step_idx", step_idx + 1), Return(True))
+    key "K_SPACE" action If(step_idx < 3, SetScreenVariable("step_idx", step_idx + 1), Return(True))
+    key "K_RETURN" action If(step_idx < 3, SetScreenVariable("step_idx", step_idx + 1), Return(True))
+
+    python:
+        _tut_steps = [
+            {
+                "rect": (14, 8, 390, 88),
+                "title": __("1/4 - CHỈ SỐ SINH TỒN"),
+                "body": __("Đây là Độ căng thẳng (Stress) và Độ no (Hunger) của bạn. Hãy giữ Stress dưới 100% và Hunger trên 0% để không gục ngã giữa đêm."),
+                "arrow": "up",
+                "arrow_pos": (209, 102),
+                "card_pos": (28, 152, 0.0, 0.0),
+            },
+            {
+                "rect": (640, 8, 640, 102),
+                "title": __("2/4 - ĐỒNG HỒ & ĐỊA ĐIỂM"),
+                "body": __("Theo dõi khung giờ và vị trí hiện tại. Cố gắng hoàn thành mọi việc trực nhật trước 00:00!"),
+                "arrow": "up",
+                "arrow_pos": (960, 116),
+                "card_pos": (960, 166, 0.5, 0.0),
+            },
+            {
+                "rect": (1584, 6, 324, 96),
+                "title": __("3/4 - CÔNG CỤ HỖ TRỢ"),
+                "body": __("• Điện thoại: Mở Bản đồ, Ảnh và giải trí.\n• Balo: Xem vật phẩm hiện có và dùng thực phẩm.\n• Hít thở: Giảm 5% Căng thẳng (tốn 10 phút)."),
+                "arrow": "up",
+                "arrow_pos": (1746, 108),
+                "card_pos": (1890, 158, 1.0, 0.0),
+            },
+            {
+                "rect": (84, 1010, 980, 56),
+                "title": __("4/4 - GHI CHÚ & PHÍM TẮT"),
+                "body": __("• Ghi chú (hoặc Esc -> Ghi chú): Thông tin những mẫu giấy bạn vô tình nhặt được.\n• Phím tắt: Click / Enter đọc tiếp, C mở Lịch sử, Tab để tua thoại, Esc mở Menu."),
+                "arrow": "down",
+                "arrow_pos": (900, 956),
+                "card_pos": (110, 948, 0.0, 1.0),
+            },
+        ]
+        _cur = _tut_steps[min(max(0, step_idx), 3)]
+        _sx, _sy, _sw, _sh = _cur["rect"]
+        _ax, _ay = _cur["arrow_pos"]
+        _cx, _cy, _cax, _cay = _cur["card_pos"]
+
+    ## 4 mảnh nền tối khoét sáng đúng vùng HUD đang giải thích
+    if _sy > 0:
+        add Solid("#03060cd2") xpos 0 ypos 0 xsize 1920 ysize _sy
+    if (_sy + _sh) < 1080:
+        add Solid("#03060cd2") xpos 0 ypos (_sy + _sh) xsize 1920 ysize (1080 - _sy - _sh)
+    if _sx > 0:
+        add Solid("#03060cd2") xpos 0 ypos _sy xsize _sx ysize _sh
+    if (_sx + _sw) < 1920:
+        add Solid("#03060cd2") xpos (_sx + _sw) ypos _sy xsize (1920 - _sx - _sw) ysize _sh
+
+    ## Viền sáng vàng khoanh vùng spotlight
+    add Solid("#f2c96b") xpos _sx ypos _sy xsize _sw ysize 3
+    add Solid("#f2c96b") xpos _sx ypos (_sy + _sh - 3) xsize _sw ysize 3
+    add Solid("#f2c96b") xpos _sx ypos _sy xsize 3 ysize _sh
+    add Solid("#f2c96b") xpos (_sx + _sw - 3) ypos _sy xsize 3 ysize _sh
+
+    ## Mũi tên chỉ thẳng vào vùng đang giải thích
+    vbox:
+        xpos _ax
+        xanchor 0.5
+        ypos _ay
+        spacing -4
+        if _cur["arrow"] == "up":
+            text "▲" font "DejaVuSans.ttf" size 28 color "#f2c96b" xalign 0.5 substitute False
+            add Solid("#f2c96b", xysize=(4, 24)) xalign 0.5
+        else:
+            add Solid("#f2c96b", xysize=(4, 24)) xalign 0.5
+            text "▼" font "DejaVuSans.ttf" size 28 color "#f2c96b" xalign 0.5 substitute False
+
+    ## Thẻ giải thích & nút điều hướng bước
+    frame:
+        style "hud_panel"
+        background Frame(ui_panel_bg(getattr(store, "phase", "afternoon"), persistent.reduce_motion), Borders(28, 28, 28, 28))
+        xpos _cx
+        ypos _cy
+        xanchor _cax
+        yanchor _cay
+        xsize 680
+        padding (28, 22)
+
+        vbox:
+            spacing 12
+            xfill True
+
+            text _cur["title"] font FONT_DISPLAY_FALLBACK size 25 color "#f2c96b" substitute False
+            text _cur["body"] font FONT_HAND_FALLBACK size 24 color "#f7f4ee" line_spacing 5 xmaximum 624 substitute False
+
+            hbox:
+                spacing 12
+                xfill True
+
+                textbutton _("Bỏ qua"):
+                    style "hud_btn_pill"
+                    action Return(True)
+                    padding (18, 9)
+                    text_size 18
+                    text_color "#94a3b8"
+
+                hbox:
+                    spacing 10
+                    xalign 1.0
+                    if step_idx > 0:
+                        textbutton _("← Trước"):
+                            style "hud_btn_pill"
+                            action SetScreenVariable("step_idx", step_idx - 1)
+                            padding (20, 9)
+                            text_size 19
+                    if step_idx < 3:
+                        textbutton _("Tiếp theo →"):
+                            style "hud_btn_success"
+                            action SetScreenVariable("step_idx", step_idx + 1)
+                            padding (22, 9)
+                            text_size 19
+                    else:
+                        textbutton _("Bắt đầu trực nhật!"):
+                            style "hud_btn_success"
+                            action Return(True)
+                            padding (22, 9)
+                            text_size 19

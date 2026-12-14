@@ -76,15 +76,22 @@ init -1 python:
     def unlock_lore_note(note_id, silent=False):
         if note_id not in LORE_NOTE_BY_ID:
             return False
+        ndef = LORE_NOTE_BY_ID[note_id]
+        ntitle = _lore_t(ndef["title"])
         unotes = lore_unlocked_notes_set()
         if note_id in unotes:
-            sync_lore_threads(silent=True)
+            newly = sync_lore_threads(silent=True)
+            if not silent:
+                _lore_notify("{}: {}".format(_lore_t("Đã có trong Ghi chú"), ntitle))
             return False
         unotes.add(note_id)
+        newly = sync_lore_threads(silent=True)
         if not silent:
-            ndef = LORE_NOTE_BY_ID[note_id]
-            _lore_notify("{}: {}".format(_lore_t("Ghi chú mới"), _lore_t(ndef["title"])))
-        sync_lore_threads(silent=silent)
+            if newly:
+                tname = _lore_t(LORE_THREAD_BY_ID[newly[-1]]["title"])
+                _lore_notify("{}: {}  |  {}: {}".format(_lore_t("Ghi chú mới"), ntitle, _lore_t("Hồ sơ đã khớp"), tname))
+            else:
+                _lore_notify("{}: {}".format(_lore_t("Ghi chú mới"), ntitle))
         return True
 
     def lore_mark_note_seen(note_id):

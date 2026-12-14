@@ -361,20 +361,50 @@ translate english strings:
     old "Bạn nhận được 5 viên kẹo từ bạn cùng bàn!"
     new "Your deskmate slipped you 5 pieces of candy!"
 
-    old "HƯỚNG DẪN NHANH:"
-    new "QUICK GUIDE:"
+    old "Bạn có muốn xem hướng dẫn giao diện và cách chơi nhanh không?"
+    new "Would you like a quick 4-step UI & controls tutorial?"
 
-    old "• Đọc tiếp: Bấm chuột trái (hoặc Z / Enter). Nhấn C mở lịch sử thoại, Esc mở Menu."
-    new "• Advance text: Left-click (or Z / Enter). Press C for dialogue log, Esc for Menu."
+    old "Có, xem hướng dẫn (4 bước)"
+    new "Yes, show tutorial (4 steps)"
 
-    old "• Giữ Căng thẳng dưới 100% và Độ no trên 0% để không gục ngã giữa đêm."
-    new "• Keep Stress under 100% and Hunger above 0% so you don't collapse tonight."
+    old "Bỏ qua, mình đã biết cách chơi"
+    new "Skip, I already know how to play"
 
-    old "• Mở Balo ở góc phải để dùng đồ ăn thức uống, hoặc bấm Hít thở khi cần bình tĩnh lại (tốn 10 phút)."
-    new "• Open your Bag at the top-right to eat snacks, or click Breathe to calm down (takes 10 min)."
+    old "1/4 - CHỈ SỐ SINH TỒN"
+    new "1/4 - SURVIVAL STATS"
 
-    old "• Cố gắng hoàn thành mọi việc trực nhật trước 00:00!"
-    new "• Try to finish every duty task before midnight!"
+    old "Giữ Căng thẳng (Stress) dưới 100% và Độ no (Hunger) trên 0% để không gục ngã giữa đêm."
+    new "Keep Stress under 100% and Hunger above 0% so you don't collapse tonight."
+
+    old "2/4 - ĐỒNG HỒ & ĐỊA ĐIỂM"
+    new "2/4 - CLOCK & LOCATION"
+
+    old "Theo dõi khung giờ (17h-18h30, 18h30-22h, 22h-00h) và vị trí hiện tại. Cố gắng hoàn thành mọi việc trực nhật trước 00:00!"
+    new "Watch the time shifts (17:00-18:30, 18:30-22:00, 22:00-00:00) and your current location. Finish all duties before 00:00!"
+
+    old "3/4 - CÔNG CỤ HỖ TRỢ"
+    new "3/4 - QUICK TOOLS"
+
+    old "• Điện thoại: Mở Bản đồ, Ảnh và giải trí.\n• Balo: Dùng đồ ăn thức uống và xem kỷ vật.\n• Hít thở: Giảm 5% Căng thẳng (tốn 10 phút)."
+    new "• Phone: Open Map, Photos, and games.\n• Bag: Use food/drinks and check relics.\n• Breathe: Reduce 5% Stress (takes 10 min)."
+
+    old "4/4 - GHI CHÚ & PHÍM TẮT"
+    new "4/4 - NOTES & CONTROLS"
+
+    old "• Ghi chú (hoặc Esc -> Ghi chú): Tự lưu các mẩu giấy nhặt được và ghép Hồ sơ bí mật.\n• Phím tắt: Click / Z / Enter đọc tiếp, X hiện nhanh chữ, C mở Lịch sử, Esc mở Menu."
+    new "• Notes (or Esc -> Notes): Saves found scraps and links secret case files.\n• Keys: Click / Z / Enter advance, X skip reveal, C open Log, Esc open Menu."
+
+    old "Bỏ qua"
+    new "Skip"
+
+    old "← Trước"
+    new "← Prev"
+
+    old "Tiếp theo →"
+    new "Next →"
+
+    old "Bắt đầu trực nhật!"
+    new "Start Duty!"
 
     old "Hoàn thành việc đẩy bàn"
     new "Finished moving the desks"

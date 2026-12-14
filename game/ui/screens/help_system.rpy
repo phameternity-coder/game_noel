@@ -290,8 +290,8 @@ style skip_text is gui_text
 style skip_triangle is skip_text
 
 style skip_frame:
-    xpos 368
-    ypos 18
+    xpos 22
+    ypos 94
     background Frame("gui/skip.png", gui.skip_frame_borders, tile=gui.frame_tile)
     padding (26, 10, 20, 10)
 

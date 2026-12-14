@@ -32,10 +32,10 @@ label duty_stage3_loop:
         _s3_choices = []
         if stem_view == "R57_2":
             _s3_choices.append(("Lắp và trang trí cây thông Noel", "build_tree"))
-            _s3_choices.append(("Chuyển sang góc R57_1 (Phía tủ kệ)", "switch_view"))
+            _s3_choices.append(("Qua bên trái phòng", "switch_view"))
             _s3_prompt = "Dựng cây thông (22h00-00h00 | Hiện tại: {cur}) - Chọn hành động:"
         else:
-            _s3_choices.append(("Chuyển sang góc R57_2 (Khu vực cây thông - Còn việc)", "switch_view"))
+            _s3_choices.append(("Qua bên phải phòng (Còn việc)", "switch_view"))
             _s3_prompt = "Dựng cây thông (22h00-00h00 | Hiện tại: {cur}) - Góc này đã xong hết việc."
 
     $ _s3_act = renpy.call_screen(
