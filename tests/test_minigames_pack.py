@@ -24,6 +24,8 @@ def _build_minigame_runtime():
         GAME_DIR / "minigames" / "mg_pipe_piano.rpy",
         GAME_DIR / "minigames" / "mg_lockpick.rpy",
         GAME_DIR / "minigames" / "mg_trash_sort.rpy",
+        GAME_DIR / "minigames" / "mg_toolbox.rpy",
+        GAME_DIR / "minigames" / "mg_toolbox_shelf.rpy",
     ]
     for path in mg_files:
         for blk in _extract_init_python_blocks(path):
@@ -186,3 +188,42 @@ class TestTrashSort(unittest.TestCase):
         self.assertTrue(ts.submitted)
         self.assertEqual(ts.correct_count(), 5)
         self.assertFalse(ts.perfect())
+
+
+class TestToolbox(unittest.TestCase):
+    def setUp(self):
+        self.s = _build_minigame_runtime()
+
+    def test_pack_puzzles_all_3_solvable_without_rotation(self):
+        for box_n, layout in self.s.TOOLBOX_LAYOUTS.items():
+            puz = self.s.PackPuzzle(layout, seed=box_n)
+            # Moi manh giu nguyen huong goc va khit hoan hao theo layout goc
+            anchors = {}
+            for y, row in enumerate(layout):
+                for x, ch in enumerate(row):
+                    if ch not in anchors:
+                        anchors[ch] = (x, y)
+                    else:
+                        ax, ay = anchors[ch]
+                        anchors[ch] = (min(ax, x), min(ay, y))
+            for pid in puz.ids:
+                self.assertEqual(puz.cells[pid], puz.base[pid])
+                gx, gy = anchors[pid]
+                self.assertTrue(puz.fits(pid, gx, gy))
+                puz.place(pid, gx, gy)
+            self.assertTrue(puz.done())
+            puz.reset_all()
+            self.assertEqual(puz.filled(), 0)
+
+    def test_unified_shelf_rejects_wrong_slot_and_accepts_all_3(self):
+        sh = self.s.ShelfPuzzle(seed=10)
+        self.assertFalse(sh.done())
+        for b in (1, 2, 3):
+            right_slot = sh.labels.index(b)
+            wrong_slot = (right_slot + 1) % 3
+            self.assertFalse(sh.drop(b, wrong_slot))
+            self.assertIsNone(sh.placed[b])
+            self.assertTrue(sh.drop(b, right_slot))
+            self.assertEqual(sh.placed[b], right_slot)
+        self.assertEqual(sh.mistakes, 3)
+        self.assertTrue(sh.done())

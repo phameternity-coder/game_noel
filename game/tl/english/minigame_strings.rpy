@@ -242,3 +242,55 @@ translate english strings:
 
     old "Xếp đủ {}/{} món để xác nhận"
     new "Place {}/{} items to confirm"
+
+    # --- Toolbox Pack & Unified Shelf (STEM) ---
+    old "Bánh răng"
+    new "Gear"
+
+    old "Động cơ"
+    new "Motor"
+
+    old "Cảm biến"
+    new "Sensor"
+
+    old "Pin"
+    new "Battery"
+
+    old "Cánh tay robot"
+    new "Robot Arm"
+
+    old "Bo mạch"
+    new "Circuit Board"
+
+    old "Xếp đồ vào hộp"
+    new "Pack Toolbox"
+
+    old "Kéo-thả hoặc chạm chọn linh kiện rồi chạm vào hộp để xếp vừa khít."
+    new "Drag or tap parts to fit them snugly into the toolbox."
+
+    old "Hộp đã đầy gọn gàng!"
+    new "Toolbox packed neatly!"
+
+    old "HỘP TIẾP THEO"
+    new "NEXT BOX"
+
+    old "Xếp lại từ đầu"
+    new "Reset"
+
+    old "Xếp 3 hộp dụng cụ lên kệ tủ"
+    new "Place All 3 Toolboxes on Shelf"
+
+    old "Kéo-thả hoặc chạm chọn từng hộp (1, 2, 3) đặt vào đúng ngăn đánh số tương ứng."
+    new "Drag or tap each box (1, 2, 3) into its matching numbered compartment."
+
+    old "Tuyệt vời! Cả 3 hộp dụng cụ đã gọn gàng trên kệ!"
+    new "Awesome! All 3 toolboxes are neatly shelved!"
+
+    old "HOÀN TẤT"
+    new "DONE"
+
+    old "Không thả được! Hộp {} phải vào Ngăn {}, không phải Ngăn {}!"
+    new "Can't drop there! Box {} belongs in Slot {}, not Slot {}!"
+
+    old "Đã xếp lên kệ"
+    new "Shelved"

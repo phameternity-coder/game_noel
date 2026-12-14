@@ -112,9 +112,9 @@ label duty_stage2_loop:
             call run_toolbox_pack_minigame(_box_n)
             $ add_time(10, passive_hunger=True)
             $ change_stress(5)
-            call run_toolbox_shelf_minigame(_box_n)
-            $ add_time(5, passive_hunger=True)
             $ _box_n += 1
+        call run_toolbox_shelf_minigame
+        $ add_time(15, passive_hunger=True)
         $ duty_done.add("sort_boxes")
         mc "Mấy con ốc vít, dây điện rối tung cả lên. Xếp xong cả 3 hộp lên kệ mà mỏi nhừ."
         $ unlock_lore_note("n02_lights")
