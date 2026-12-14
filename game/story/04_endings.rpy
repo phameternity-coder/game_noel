@@ -81,21 +81,39 @@ screen ending_summary_screen(end_title, end_subtitle, end_color):
 
             null height 4
 
-            textbutton _("Quay về Menu Chính"):
-                action Return()
+            hbox:
+                spacing 18
                 xalign 0.5
-                xsize 400
-                ysize 68
-                idle_background Frame("gui/custom/btn_sharp_hover.png", Borders(14, 10, 14, 10))
-                hover_background Frame("gui/custom/btn_sharp_idle.png", Borders(14, 10, 14, 10))
-                hover_sound "audio/sfx/hover.ogg"
-                activate_sound "audio/sfx/click.ogg"
-                text_font FONT_HAND_FALLBACK
-                text_size 31
-                text_color "#ffe49e"
-                text_hover_color "#ffffff"
-                text_xalign 0.5
-                text_yalign 0.5
+                if end_title == "HIDDEN ENDING":
+                    textbutton (_("Đã gửi Giveaway") if giveaway_submitted else _("Nhận quà Giveaway")):
+                        action Show("giveaway_form_screen")
+                        xsize 360
+                        ysize 68
+                        idle_background Frame("gui/custom/btn_choice_folded_hover.png", Borders(14, 10, 14, 10))
+                        hover_background Frame("gui/custom/btn_choice_folded_idle.png", Borders(14, 10, 14, 10))
+                        hover_sound "audio/sfx/hover.ogg"
+                        activate_sound "audio/sfx/click.ogg"
+                        text_font FONT_HAND_FALLBACK
+                        text_size 29
+                        text_color ("#86efac" if giveaway_submitted else "#ffe49e")
+                        text_hover_color "#ffffff"
+                        text_xalign 0.5
+                        text_yalign 0.5
+
+                textbutton _("Quay về Menu Chính"):
+                    action Return()
+                    xsize 360
+                    ysize 68
+                    idle_background Frame("gui/custom/btn_sharp_hover.png", Borders(14, 10, 14, 10))
+                    hover_background Frame("gui/custom/btn_sharp_idle.png", Borders(14, 10, 14, 10))
+                    hover_sound "audio/sfx/hover.ogg"
+                    activate_sound "audio/sfx/click.ogg"
+                    text_font FONT_HAND_FALLBACK
+                    text_size 29
+                    text_color "#ffe49e"
+                    text_hover_color "#ffffff"
+                    text_xalign 0.5
+                    text_yalign 0.5
 
 
 label ending_true:
@@ -262,6 +280,8 @@ label ending_hidden:
     "Phía trên dãy phòng STEM khép hờ trong bóng tối, một bóng người quen thuộc khẽ nở nụ cười đáng sợ..."
     $ unlock_lore_note("n18_watch")
 
+    $ giveaway_prepare_run()
+    call screen giveaway_form_screen
     $ _end_sub = __("Vòng lặp đêm Giáng sinh - Bạn đã trở thành người gác đêm mới.")
     call screen ending_summary_screen("HIDDEN ENDING", _end_sub, "#e63946")
     $ renpy.full_restart()

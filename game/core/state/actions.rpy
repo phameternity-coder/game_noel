@@ -42,6 +42,11 @@ init -1 python:
         store.pipe_songs_done = set()
         store.hunger_carry = 0.0
         store.stress_carry = 0.0
+        store.giveaway_run_code = ""
+        store.giveaway_submitted = False
+        store.giveaway_sending = False
+        store.giveaway_status = ""
+        store.giveaway_error = ""
 
     def wipe_all_game_data(restart=True):
         """Xóa toàn bộ file save, tiến trình persistent và reset trạng thái về mới."""
