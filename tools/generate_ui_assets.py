@@ -4,7 +4,7 @@ import random
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 GUI_DIR = ROOT / "game" / "gui"
@@ -856,6 +856,142 @@ def _make_new_item_icons(scale=4):
     im.resize((64, 64), Image.Resampling.LANCZOS).save(items_dir / "earplugs.png")
 
 
+def _make_ghost_heartbeat_assets():
+    """Tạo tài nguyên trái tim cỡ lớn, hào quang toàn màn hình & vignette cho minigame bóng ma."""
+    w, h = 270, 250
+    sw, sh = w * 2, h * 2
+    t = np.linspace(0.0, 2.0 * math.pi, 420, endpoint=False)
+    hx = 16.0 * (np.sin(t) ** 3)
+    hy = -(13.0 * np.cos(t) - 5.0 * np.cos(2.0 * t) - 2.0 * np.cos(3.0 * t) - np.cos(4.0 * t))
+    hx_n = (hx / 16.0) * (sw * 0.36) + (sw * 0.5)
+    hy_n = ((hy + 2.0) / 17.0) * (sh * 0.37) + (sh * 0.46)
+    poly = [(float(px), float(py)) for px, py in zip(hx_n, hy_n)]
+
+    mask_im = Image.new("L", (sw, sh), 0)
+    ImageDraw.Draw(mask_im).polygon(poly, fill=255)
+    inner_mask = mask_im.filter(ImageFilter.GaussianBlur(radius=1.6))
+    eroded = mask_im.filter(ImageFilter.MinFilter(31))
+    eroded_blur = eroded.filter(ImageFilter.GaussianBlur(radius=14.0))
+    halo_near = mask_im.filter(ImageFilter.GaussianBlur(radius=8.0))
+    halo_far = mask_im.filter(ImageFilter.GaussianBlur(radius=24.0))
+
+    m_arr = np.asarray(inner_mask, dtype=np.float32) / 255.0
+    core_arr = np.asarray(eroded_blur, dtype=np.float32) / 255.0
+    near_arr = np.asarray(halo_near, dtype=np.float32) / 255.0
+    far_arr = np.asarray(halo_far, dtype=np.float32) / 255.0
+    glow_arr = np.clip(near_arr * 0.65 + far_arr * 0.55, 0.0, 1.0)
+
+    # Ánh sáng nhẹ phía trên-trái tạo chiều sâu mịn cho trái tim
+    hy_grid, hx_grid = np.mgrid[0:sh, 0:sw].astype(np.float32)
+    sheen_d = np.sqrt(((hx_grid - sw * 0.36) / (sw * 0.28)) ** 2 + ((hy_grid - sh * 0.32) / (sh * 0.24)) ** 2)
+    sheen = np.clip(1.0 - sheen_d, 0.0, 1.0) ** 2.0
+
+    # 1) hb_heart_center.png (270x250): viền kem ngà rực, lõi tối ấm mịn
+    rim_rgb = np.array([255.0, 248.0, 224.0], dtype=np.float32)[None, None, :]
+    core_rgb = np.array([42.0, 30.0, 22.0], dtype=np.float32)[None, None, :]
+    glow_rgb = np.array([248.0, 228.0, 176.0], dtype=np.float32)[None, None, :]
+
+    fill_rgb = rim_rgb * (1.0 - core_arr[:, :, None] * 0.84) + core_rgb * (core_arr[:, :, None] * 0.84)
+    fill_rgb = fill_rgb + sheen[:, :, None] * 26.0 * m_arr[:, :, None]
+    out_rgb = fill_rgb * m_arr[:, :, None] + glow_rgb * ((1.0 - m_arr[:, :, None]) * glow_arr[:, :, None] * 0.95)
+    out_a = np.clip(m_arr * 255.0 + (1.0 - m_arr) * glow_arr * 165.0, 0.0, 255.0)
+    center_rgba = np.dstack([np.clip(out_rgb, 0, 255), out_a]).astype(np.uint8)
+    center_im = Image.fromarray(center_rgba, mode="RGBA").resize((w, h), Image.Resampling.LANCZOS)
+    center_im.save(CUSTOM_DIR / "hb_heart_center.png")
+
+    # 2) hb_heart_center_err.png (270x250): đỏ thẫm nứt vỡ khi bấm trượt
+    err_rim = np.array([254.0, 205.0, 205.0], dtype=np.float32)[None, None, :]
+    err_core = np.array([127.0, 22.0, 22.0], dtype=np.float32)[None, None, :]
+    err_glow = np.array([239.0, 68.0, 68.0], dtype=np.float32)[None, None, :]
+    efill = err_rim * (1.0 - core_arr[:, :, None] * 0.80) + err_core * (core_arr[:, :, None] * 0.80)
+    eout = efill * m_arr[:, :, None] + err_glow * ((1.0 - m_arr[:, :, None]) * glow_arr[:, :, None] * 0.98)
+    ealpha = np.clip(m_arr * 255.0 + (1.0 - m_arr) * glow_arr * 175.0, 0.0, 255.0)
+    err_im = Image.fromarray(np.dstack([np.clip(eout, 0, 255), ealpha]).astype(np.uint8), mode="RGBA")
+    ed = ImageDraw.Draw(err_im)
+    ed.line([(sw * 0.53, sh * 0.22), (sw * 0.44, sh * 0.45), (sw * 0.57, sh * 0.62), (sw * 0.47, sh * 0.82)], fill=(255, 244, 244, 245), width=7)
+    ed.line([(sw * 0.44, sh * 0.45), (sw * 0.32, sh * 0.55)], fill=(255, 215, 215, 215), width=5)
+    ed.line([(sw * 0.57, sh * 0.62), (sw * 0.68, sh * 0.56)], fill=(255, 215, 215, 195), width=4)
+    err_im.resize((w, h), Image.Resampling.LANCZOS).save(CUSTOM_DIR / "hb_heart_center_err.png")
+
+    # 3) hb_heart_ring.png (380x350): vòng sóng xung kích bung ra khi khớp nhịp
+    rw, rh = 380, 350
+    rsw, rsh = rw * 2, rh * 2
+    rhx = (hx / 16.0) * (rsw * 0.38) + (rsw * 0.5)
+    rhy = ((hy + 2.0) / 17.0) * (rsh * 0.39) + (rsh * 0.46)
+    rpoly = [(float(px), float(py)) for px, py in zip(rhx, rhy)]
+    ring_im = Image.new("RGBA", (rsw, rsh), (0, 0, 0, 0))
+    rd = ImageDraw.Draw(ring_im)
+    rd.polygon(rpoly, outline=(255, 246, 214, 235), width=14)
+    ring_im = ring_im.filter(ImageFilter.GaussianBlur(radius=9.0))
+    ring_im.resize((rw, rh), Image.Resampling.LANCZOS).save(CUSTOM_DIR / "hb_heart_ring.png")
+
+    # 4) hb_heart_left.png & hb_heart_right.png (140x250): khớp khít tâm 270x250
+    c_arr = np.asarray(center_im, dtype=np.float32)
+    left_arr = np.zeros((h, 140, 4), dtype=np.float32)
+    left_arr[:, :135, :] = c_arr[:, :135, :]
+    fade_l = np.clip((135.0 - np.arange(135, dtype=np.float32)) / 34.0, 0.0, 1.0)
+    left_arr[:, :135, 3] *= (fade_l[None, :] ** 1.15)
+    Image.fromarray(np.clip(left_arr, 0, 255).astype(np.uint8), mode="RGBA").save(CUSTOM_DIR / "hb_heart_left.png")
+
+    right_arr = np.zeros((h, 140, 4), dtype=np.float32)
+    right_arr[:, 5:140, :] = c_arr[:, 135:270, :]
+    fade_r = np.clip(np.arange(135, dtype=np.float32) / 34.0, 0.0, 1.0)
+    right_arr[:, 5:140, 3] *= (fade_r[None, :] ** 1.15)
+    Image.fromarray(np.clip(right_arr, 0, 255).astype(np.uint8), mode="RGBA").save(CUSTOM_DIR / "hb_heart_right.png")
+
+    # 5) hb_spark.png (28x28): hạt sáng bung tỏa khi bấm chuẩn
+    sp_sz = 28
+    sy, sx = np.mgrid[0:sp_sz, 0:sp_sz].astype(np.float32)
+    sd = np.sqrt(((sx - 13.5) / 13.5) ** 2 + ((sy - 13.5) / 13.5) ** 2)
+    sp_a = np.clip(1.0 - sd, 0.0, 1.0) ** 1.85
+    sp_arr = np.zeros((sp_sz, sp_sz, 4), dtype=np.uint8)
+    sp_arr[:, :, 0] = 255
+    sp_arr[:, :, 1] = 247
+    sp_arr[:, :, 2] = 214
+    sp_arr[:, :, 3] = np.clip(sp_a * 255.0, 0, 255).astype(np.uint8)
+    Image.fromarray(sp_arr, mode="RGBA").save(CUSTOM_DIR / "hb_spark.png")
+
+    # 6) Hiệu ứng quét sáng 2 bên toàn màn hình (640x360 -> scale phủ 1920x1080)
+    vw, vh = 640, 360
+    yy, xx = np.mgrid[0:vh, 0:vw].astype(np.float32)
+    y_norm = (yy - vh * 0.5) / (vh * 0.5)
+    vert_bell = 0.58 + 0.42 * np.exp(-(y_norm ** 2) * 1.4)
+
+    for is_err, suffix, rgb_outer, rgb_rim in (
+        (False, "", (248, 224, 158), (255, 250, 232)),
+        (True, "_err", (220, 38, 38), (254, 180, 180)),
+    ):
+        u_left = xx / float(vw)
+        sweep_l = np.clip(1.0 - (u_left / 0.45), 0.0, 1.0) ** 1.75
+        rim_l = np.exp(-u_left / 0.025)
+        alpha_l = np.clip((sweep_l * 0.72 + rim_l * 0.45) * vert_bell, 0.0, 1.0)
+        mix_l = np.clip(rim_l, 0.0, 1.0)[:, :, None]
+        col_l = np.array(rgb_outer, dtype=np.float32)[None, None, :] * (1.0 - mix_l) + np.array(rgb_rim, dtype=np.float32)[None, None, :] * mix_l
+        img_l = np.dstack([np.clip(col_l, 0, 255), np.clip(alpha_l * 245.0, 0, 255)]).astype(np.uint8)
+        im_l = Image.fromarray(img_l, mode="RGBA")
+        im_l.save(CUSTOM_DIR / f"hb_side_glow{suffix}_left.png")
+        im_l.transpose(Image.Transpose.FLIP_LEFT_RIGHT).save(CUSTOM_DIR / f"hb_side_glow{suffix}_right.png")
+
+    # 7) hb_vignette_0/1/2.png (640x360): viền tối siết dần theo số lần trượt
+    nx = (xx - vw * 0.5) / (vw * 0.5)
+    ny = (yy - vh * 0.45) / (vh * 0.55)
+    dist = np.sqrt(nx * nx + ny * ny)
+    configs = (
+        (0, 0.52, 1.25, 185.0, (6, 3, 6)),
+        (1, 0.36, 1.05, 224.0, (24, 4, 8)),
+        (2, 0.22, 0.86, 246.0, (42, 4, 10)),
+    )
+    for lvl, r_in, r_out, max_a, col in configs:
+        t_v = np.clip((dist - r_in) / (r_out - r_in), 0.0, 1.0)
+        alpha = (t_v ** 1.55) * max_a
+        v_arr = np.zeros((vh, vw, 4), dtype=np.uint8)
+        v_arr[:, :, 0] = col[0]
+        v_arr[:, :, 1] = col[1]
+        v_arr[:, :, 2] = col[2]
+        v_arr[:, :, 3] = np.clip(alpha, 0, 255).astype(np.uint8)
+        Image.fromarray(v_arr, mode="RGBA").save(CUSTOM_DIR / f"hb_vignette_{lvl}.png")
+
+
 def main():
     CUSTOM_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -1058,6 +1194,7 @@ def main():
     _make_inventory_slots()
     _make_atmosphere_fx()
     _make_new_item_icons()
+    _make_ghost_heartbeat_assets()
     _generate_stock_gui_chrome()
     print("Generated all WHITE CHALK / BLACK SPACE (OMORI 0px) UI assets successfully.")
 

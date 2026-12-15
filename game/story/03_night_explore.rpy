@@ -128,16 +128,36 @@ label maybe_ghost_encounter:
         scene expression get_room_bg(current_room)
         show ghost crying at center, ghost_fade
         ai_do "...Cạch... cạch... Đã đến giờ kiểm tra rồi... Sao cậu vẫn còn lang thang..."
-        menu:
-            "Một bóng người mờ ảo ôm xấp đề cương đang tiến lại gần!"
-            "Nín thở nép vào góc tối chờ đi qua (+5 phút, +10%% Stress)":
-                $ add_time(5, passive_hunger=False)
-                $ change_stress(10)
-            "Chạy thục mạng qua hành lang (+2 phút, -5%% Hunger, +15%% Stress)":
-                $ add_time(2, passive_hunger=False)
-                $ change_hunger(-5)
-                $ change_stress(15)
-        hide ghost crying with dissolve
+        $ _has_earplugs = inventory.get("earplugs", 0) > 0
+        if _has_earplugs:
+            $ renpy.notify(__("Tai nghe chống ồn giúp giảm bớt tiếng rít (-50% Stress)!"))
+        call run_ghost_heartbeat_minigame(ghost_encounters, stress)
+        $ _hb_res = _return
+        if _hb_res and _hb_res.get("won") and _hb_res.get("misses", 0) == 0:
+            $ add_time(3, passive_hunger=False)
+            $ unlock_achievement("steady_heart")
+            show ghost crying at center
+            mc "Mình giữ được nhịp thở đều đặn... Bóng người ấy lướt qua mà không hề phát hiện ra (+3 phút, +0%% Stress)!"
+            hide ghost crying with dissolve
+        elif _hb_res and _hb_res.get("won"):
+            $ add_time(3, passive_hunger=False)
+            $ _hb_stress = calc_ghost_stress_penalty(_hb_res.get("misses", 1) * 6, _has_earplugs)
+            $ change_stress(_hb_stress)
+            show ghost crying at center
+            mc "Tim đập loạn lên vài nhịp... May quá, bóng người ấy cuối cùng cũng bỏ đi (+3 phút, +[_hb_stress]%% Stress)."
+            hide ghost crying with dissolve
+        else:
+            $ play_sfx_safe("scream_noise_high")
+            show ghost jumpscare at center with vpunch
+            if not persistent.reduce_motion:
+                show layer master at stress_shake_heavy
+            ai_do "{shk}THẤY RỒI!! SAO TIM CẬU ĐẬP TO THẾ?!{/shk}"
+            $ add_time(5, passive_hunger=False)
+            $ change_hunger(-5)
+            $ _hb_stress = calc_ghost_stress_penalty(35, _has_earplugs)
+            $ change_stress(_hb_stress)
+            "Bạn hoảng loạn vùng chạy khỏi hành lang tối đen (+5 phút, -5%% Độ no, +[_hb_stress]%% Stress)!"
+            hide ghost jumpscare with dissolve
         $ unlock_lore_note("n15_ghost")
         call check_vital_jump
     return

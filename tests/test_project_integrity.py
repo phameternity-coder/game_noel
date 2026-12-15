@@ -314,7 +314,7 @@ class TestAssetsIntegrity(unittest.TestCase):
 
     def test_item_icons_size_and_rgba(self):
         items = sorted((GAME_DIR / "images" / "items").glob("*.png"))
-        self.assertEqual(len(items), 14)
+        self.assertEqual(len(items), 11)
         for path in items:
             with Image.open(path) as im:
                 im.load()

@@ -28,6 +28,7 @@ def _build_minigame_runtime():
         GAME_DIR / "minigames" / "mg_toolbox_shelf.rpy",
         GAME_DIR / "minigames" / "mg_decor_window.rpy",
         GAME_DIR / "minigames" / "mg_pin_poster.rpy",
+        GAME_DIR / "minigames" / "mg_ghost_heartbeat.rpy",
     ]
     for path in mg_files:
         for blk in _extract_init_python_blocks(path):
@@ -302,3 +303,111 @@ class TestPinPoster(unittest.TestCase):
             # Gỡ gần nhất
             self.assertEqual(pp.undo_last(), "p3")
             self.assertFalse(pp.done())
+
+
+class TestGhostHeartbeat(unittest.TestCase):
+    def setUp(self):
+        self.s = _build_minigame_runtime()
+
+    def _advance_to(self, st, target_elapsed, now_ref):
+        while st.elapsed < target_elapsed:
+            step = min(0.04, target_elapsed - st.elapsed)
+            if step <= 1e-6:
+                break
+            now_ref[0] += step
+            st.step_tick(now=now_ref[0])
+        return now_ref[0]
+
+    def test_scaling_and_single_side_beats(self):
+        st1 = self.s.GhostHeartbeatState(encounter_num=1, stress_level=10, seed=42)
+        st5 = self.s.GhostHeartbeatState(encounter_num=5, stress_level=10, seed=42)
+        st5_high = self.s.GhostHeartbeatState(encounter_num=5, stress_level=80, seed=42)
+
+        self.assertEqual(len(st1.beats), 8)
+        self.assertEqual(len(st5.beats), 14)
+        self.assertGreater(st1.travel_sec, st5.travel_sec)
+        self.assertGreater(st1.base_interval, st5.base_interval)
+        self.assertGreater(st1.hit_window, st5.hit_window)
+        self.assertGreater(st5.travel_sec, st5_high.travel_sec)
+        self.assertGreater(st5.base_interval, st5_high.base_interval)
+
+        prev_t = 0.0
+        streak = 0
+        prev_side = None
+        for b in st5_high.beats:
+            self.assertIn(b["side"], ("left", "right"))
+            self.assertGreater(b["arrive_at"], prev_t)
+            prev_t = b["arrive_at"]
+            streak = (streak + 1) if b["side"] == prev_side else 1
+            prev_side = b["side"]
+            self.assertLessEqual(streak, 3)
+
+    def test_intro_grace_and_perfect_clear(self):
+        st = self.s.GhostHeartbeatState(encounter_num=1, stress_level=0, seed=9)
+        t_ref = [100.0]
+        st.reset_runtime(now=t_ref[0])
+
+        # Nhan nham trong luc intro hien huong dan -> bo qua, khong tinh loi
+        self.assertIsNone(st.press_side("left", now=t_ref[0]))
+        self.assertEqual(st.misses, 0)
+
+        for beat in st.beats:
+            cur_now = self._advance_to(st, beat["arrive_at"], t_ref)
+            cur_now += 0.20
+            t_ref[0] = cur_now
+            self.assertTrue(st.press_side(beat["side"], now=cur_now))
+
+        # ui_press luon tra ve None de khong thoat screen som
+        st_ui = self.s.GhostHeartbeatState(encounter_num=1, stress_level=0, seed=9)
+        self.assertIsNone(st_ui.ui_press("right"))
+
+        self.assertTrue(st.won)
+        self.assertFalse(st.failed)
+        self.assertEqual(st.misses, 0)
+        self.assertTrue(st.summary()["perfect"])
+        self.assertFalse(st.ready_to_close())
+
+        self._advance_to(st, st.finish_at + self.s.HB_CLOSE_DELAY + 0.02, t_ref)
+        self.assertTrue(st.ready_to_close())
+
+    def test_wrong_early_late_and_three_misses_fail(self):
+        st = self.s.GhostHeartbeatState(encounter_num=2, stress_level=0, seed=15)
+        t_ref = [200.0]
+        st.reset_runtime(now=t_ref[0])
+
+        # 1) Nham ben -> chi tinh 1 loi, khong tinh them khi troi qua tam
+        b0 = st.beats[0]
+        wrong_side = "right" if b0["side"] == "left" else "left"
+        cur_now = self._advance_to(st, b0["arrive_at"], t_ref)
+        cur_now += 0.20
+        t_ref[0] = cur_now
+        self.assertFalse(st.press_side(wrong_side, now=cur_now))
+        self.assertEqual(st.misses, 1)
+        self.assertEqual(b0["state"], "missed")
+
+        # Cho troi qua han b0 -> khong bi phat kep
+        self._advance_to(st, b0["arrive_at"] + st.hit_window + 0.05, t_ref)
+        self.assertEqual(st.misses, 1)
+
+        # 2) Bam qua som trong HB_EARLY_ZONE
+        b1 = st.beats[1]
+        cur_now = self._advance_to(st, b1["arrive_at"] - st.hit_window - 0.08, t_ref)
+        cur_now += 0.20
+        t_ref[0] = cur_now
+        self.assertFalse(st.press_side(b1["side"], now=cur_now))
+        self.assertEqual(st.misses, 2)
+        self.assertEqual(b1["state"], "missed")
+
+        # 3) Bo quen nhip thu 3 -> loi thu 3 va that bai
+        b2 = st.beats[2]
+        self._advance_to(st, b2["arrive_at"] + st.hit_window + 0.05, t_ref)
+        self.assertEqual(st.misses, 3)
+        self.assertTrue(st.failed)
+        self.assertFalse(st.won)
+        self.assertTrue(st.finished)
+
+    def test_earplug_stress_halving(self):
+        self.assertEqual(self.s.calc_ghost_stress_penalty(0, True), 0)
+        self.assertEqual(self.s.calc_ghost_stress_penalty(6, True), 3)
+        self.assertEqual(self.s.calc_ghost_stress_penalty(35, True), 18)
+        self.assertEqual(self.s.calc_ghost_stress_penalty(35, False), 35)

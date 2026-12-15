@@ -365,3 +365,73 @@ translate english strings:
 
     old "Vị trí vướng huy hiệu hoặc poster khác!"
     new "Blocked by badge or another poster!"
+
+    # --- Ghost Heartbeat Minigame & Achievement ---
+    old "Trái tim thép"
+    new "Iron Heartbeat"
+
+    old "Vượt qua một lần chạm mặt \"Ai đó\" bằng minigame giữ nhịp tim mà không trượt nhịp nào."
+    new "Survive an encounter with \"Someone\" in the heartbeat minigame with zero misses."
+
+    old "Hoàn hảo (0 lỗi) trong minigame giữ nhịp tim khi chạm mặt \"Ai đó\"."
+    new "Cleared the ghost heartbeat minigame with zero misses."
+
+    old "CHẬM NHỊP!"
+    new "TOO LATE!"
+
+    old "CHUẨN!"
+    new "STEADY!"
+
+    old "NHẦM BÊN!"
+    new "WRONG SIDE!"
+
+    old "QUÁ SỚM!"
+    new "TOO EARLY!"
+
+    old "LỆCH NHỊP!"
+    new "OFF BEAT!"
+
+    old "GIỮ NHỊP TIM"
+    new "STEADY HEARTBEAT"
+
+    old "Lỗi:"
+    new "Misses:"
+
+    old "Tai nghe: -50%% Stress"
+    new "Earplugs: -50%% Stress"
+
+    old "CHẠM TRÁI"
+    new "TAP LEFT"
+
+    old "CHẠM PHẢI"
+    new "TAP RIGHT"
+
+    old "Chạm nửa trái hoặc phải màn hình khi nửa tim khớp vào giữa"
+    new "Tap the left or right half of the screen when a half-heart aligns at center"
+
+    old "hoặc A / D"
+    new "or A / D"
+
+    old "Bấm mũi tên Trái / Phải khi nửa tim khớp vào giữa (hỗ trợ chạm nửa màn hình)"
+    new "Press Left / Right Arrow when a half-heart aligns at center (split-screen tap also works)"
+
+    old "Mình giữ được nhịp thở đều đặn... Bóng người ấy lướt qua mà không hề phát hiện ra (+3 phút, +0%% Stress)!"
+    new "I kept my breathing steady... The figure drifted past without noticing me (+3 min, +0%% Stress)!"
+
+    old "Tim đập loạn lên vài nhịp... May quá, bóng người ấy cuối cùng cũng bỏ đi (+3 phút, +[_hb_stress]%% Stress)."
+    new "My heart skipped a few beats... Thankfully, the figure moved on (+3 min, +[_hb_stress]%% Stress)."
+
+    old "{shk}THẤY RỒI!! SAO TIM CẬU ĐẬP TO THẾ?!{/shk}"
+    new "{shk}FOUND YOU!! WHY IS YOUR HEART POUNDING SO LOUD?!{/shk}"
+
+    old "Bạn hoảng loạn vùng chạy khỏi hành lang tối đen (+5 phút, -5%% Độ no, +[_hb_stress]%% Stress)!"
+    new "You panic and sprint blindly down the dark corridor (+5 min, -5%% Hunger, +[_hb_stress]%% Stress)!"
+
+    old "Test Minigame"
+    new "Test Minigame"
+
+    old "Hoàn thành test! Lỗi: {}/3"
+    new "Test cleared! Misses: {}/3"
+
+    old "Bị phát hiện! (3/3 lỗi)"
+    new "Caught! (3/3 misses)"

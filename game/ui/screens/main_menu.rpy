@@ -144,6 +144,7 @@ screen main_menu():
     default menu_hover_gh = False
     default menu_hover_info = False
     default menu_hover_help = False
+    default menu_hover_test = False
 
     $ _mm_prof = ee_main_menu_profile(persistent.achievements)
     $ _dossier_tag = _mm_prof["tag"]
@@ -210,6 +211,19 @@ screen main_menu():
                 spacing 9
                 add "gui/custom/icon_help.png" zoom 0.82 yalign 0.5
                 text _("Hướng dẫn") font FONT_HAND_FALLBACK size 23 color (_title_accent if menu_hover_help else "#ede7dc") outlines [(1, "#05070ae6", 0, 0)] yalign 0.5
+
+        button:
+            style "main_menu_sfx_button"
+            alt _("Test Minigame")
+            action Start("test_ghost_heartbeat_from_menu")
+            hovered SetScreenVariable("menu_hover_test", True)
+            unhovered SetScreenVariable("menu_hover_test", False)
+            padding (4, 6)
+            at (ui_no_motion if _rm else (ui_mm_sub_hover if menu_hover_test else ui_mm_sub_idle))
+            hbox:
+                spacing 9
+                add Transform("gui/custom/hb_heart_center.png", xysize=(26, 24)) yalign 0.5
+                text _("Test Minigame") font FONT_HAND_FALLBACK size 23 color (_title_accent if menu_hover_test else "#ede7dc") outlines [(1, "#05070ae6", 0, 0)] yalign 0.5
 
     ## Công tắc ngôn ngữ VN | EN dạng hộp dossier 0px góc trên phải
     frame:

@@ -168,6 +168,11 @@ init -2 python:
             "Chơi trọn cả 3 bản nhạc mẫu trên Đàn ống nhựa phòng STEM.",
             "Hoàn thành 3 bản nhạc mẫu trên Đàn ống nhựa (Jingle Bells, Rickroll PVC, Coffin Dance).",
         ),
+        "steady_heart": (
+            "Trái tim thép",
+            "Vượt qua một lần chạm mặt \"Ai đó\" bằng minigame giữ nhịp tim mà không trượt nhịp nào.",
+            "Hoàn hảo (0 lỗi) trong minigame giữ nhịp tim khi chạm mặt \"Ai đó\".",
+        ),
     }
 
     CHEAT_SHEET_DIALOG_LINES = [
