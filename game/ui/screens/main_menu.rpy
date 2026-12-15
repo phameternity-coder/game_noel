@@ -8,9 +8,10 @@ screen navigation(from_main_menu=False):
 
     if from_main_menu:
         $ _unlocked_hidden = "hidden_end" in persistent.achievements
-        $ _accent_col = "#ff6b78" if _unlocked_hidden else "#f2c96b"
-        $ _hand_disp = ui_hand_cursor(_unlocked_hidden, persistent.reduce_motion)
-        $ _rule_disp = ui_chalk_rule(_unlocked_hidden, persistent.reduce_motion)
+        $ _accent_col = "#ff5c6a" if _unlocked_hidden else "#f2c96b"
+        $ _rm = persistent.reduce_motion
+        $ _hand_disp = ui_hand_cursor(_unlocked_hidden, _rm)
+        $ _rule_disp = ui_chalk_rule(_unlocked_hidden, _rm)
 
         $ _mm_items = [("01", _("Bắt đầu chơi"), Start(), True), ("02", _("Tải game"), ShowMenu("load"), False), ("03", _("Thành tựu"), ShowMenu("achievements_screen"), False), ("04", _("Ghi chú"), ShowMenu("notes_screen"), False), ("05", _("Cài đặt"), ShowMenu("preferences"), False)]
         if renpy.variant("pc"):
@@ -18,36 +19,39 @@ screen navigation(from_main_menu=False):
 
         vbox:
             xalign 0.0
-            spacing 10
+            spacing 6
 
             for _code, _label, _act, _is_primary in _mm_items:
                 $ _is_hov = (nav_hover == _code)
+                $ _rule_w = max(120, min(340, int(len(_label) * (20 if _is_primary else 17)) + 16))
                 button:
                     style "main_menu_typographic_btn"
                     action _act
                     hovered SetScreenVariable("nav_hover", _code)
+                    unhovered SetScreenVariable("nav_hover", "")
                     xsize 500
-                    ysize (74 if _is_primary else 62)
-                    padding (0, 5)
+                    ysize (64 if _is_primary else 56)
+                    padding (0, 3)
 
                     vbox:
-                        spacing 4
+                        spacing 3
                         yalign 0.5
+                        at ((ui_mm_item_hover_static if _is_hov else ui_mm_item_idle_static) if _rm else (ui_mm_item_hover if _is_hov else ui_mm_item_idle))
                         hbox:
-                            spacing 14
+                            spacing 12
                             fixed:
-                                xysize (46, 36)
+                                xysize (42, 34)
                                 yalign 0.5
                                 if _is_hov:
-                                    add _hand_disp xalign 0.0 yalign 0.5 at (ui_no_motion if persistent.reduce_motion else ui_hand_bob)
-                            text _code font FONT_MONO_BOLD size 19 color (_accent_col if (_is_hov or _is_primary) else "#64748b") outlines [(1, "#05070ae0", 0, 0)] yalign 0.5 substitute False
-                            text _label font FONT_HAND_FALLBACK size (44 if _is_primary else 36) bold _is_primary color (_accent_col if _is_hov else ("#fff8e6" if _is_primary else "#e6e1d6")) outlines [(2, "#05070ae6", 0, 0)] yalign 0.5
+                                    add _hand_disp xalign 0.0 yalign 0.5 at (ui_no_motion if _rm else ui_mm_hand_in)
+                            text _code font FONT_MONO_BOLD size 18 color (_accent_col if _is_hov else "#b6afa2") outlines [(1, "#05070ae0", 0, 0)] yalign 0.5 substitute False
+                            text _label font FONT_HAND_FALLBACK size (40 if _is_primary else 35) bold _is_primary color (_accent_col if _is_hov else "#ede7dc") outlines [(2, "#05070ae6", 0, 0)] yalign 0.5
                             if _code == "04" and _notes_unread:
-                                add Solid("#ef4444", xysize=(11, 11)) yalign 0.5
+                                add Solid("#ef4444", xysize=(10, 10)) yalign 0.5
                         if _is_hov:
-                            add _rule_disp xsize 320 ysize 8 xpos 60
+                            add _rule_disp xsize _rule_w ysize 7 xpos 54 at (ui_no_motion if _rm else ui_mm_rule_draw)
                         else:
-                            null height 8
+                            null height 7
 
     elif not main_menu:
 
@@ -130,44 +134,42 @@ screen main_menu():
     $ _mm_prof = ee_main_menu_profile(persistent.achievements)
     $ _dossier_tag = _mm_prof["tag"]
     $ _dossier_col = _mm_prof["color"]
+    $ _rm = persistent.reduce_motion
     $ _title_accent = "#ff5c6a" if _mm_prof["red_accent"] else "#f2c96b"
-    $ _title_rule = ui_chalk_rule(_mm_prof["red_accent"], persistent.reduce_motion)
+    $ _title_rule = ui_chalk_rule(_mm_prof["red_accent"], _rm)
 
     add gui.main_menu_background
 
-    ## Scrim trái bảo toàn bức ảnh mưa CLB ở bên phải
+    ## Scrim trái (tăng nhẹ độ tương phản vùng chữ, bảo toàn ảnh mưa CLB bên phải)
     add "gui/custom/scrim_main_menu.png"
+    add "gui/custom/scrim_main_menu.png" alpha 0.45
 
     ## Cụm Tiêu đề + Mục lục chữ trần căn trái
     vbox:
         xpos 88
-        yalign 0.43
+        yalign 0.42
         xsize 620
-        spacing 28
+        spacing 26
 
         if gui.show_name:
             vbox:
                 xalign 0.0
-                spacing 2
+                spacing 0
 
-                text _dossier_tag font FONT_MONO_BOLD size 18 kerning 2 color _dossier_col outlines [(1, "#05070ae0", 0, 0)] substitute False
+                text _dossier_tag font FONT_MONO_BOLD size 17 kerning 2 color _dossier_col outlines [(1, "#05070ae0", 0, 0)] substitute False
                 null height 10
-                text "Cây thông, kỳ thi" font FONT_HAND_FALLBACK size 60 color "#f7f4ee" bold True outlines [(2, "#05070ae6", 0, 0)] substitute False
-                text "và" font "fonts/Lora-Italic.ttf" size 28 color "#cbd5e1" outlines [(1, "#05070ae0", 0, 0)] substitute False
-                text "GIÁNG SINH" font FONT_DISPLAY_FALLBACK size 78 kerning 2 color _title_accent outlines [(3, "#05070af0", 0, 0)] substitute False
-                null height 12
-                add _title_rule xsize 440 ysize 10
-                if _mm_prof["marginalia"]:
-                    null height 4
-                    text _mm_prof["marginalia"] font FONT_HAND_FALLBACK size 21 color ("#ff9aa6" if _mm_prof["red_accent"] else "#cbd5e1") outlines [(1, "#05070ae0", 0, 0)] substitute False
+                text "Cây thông, kỳ thi &" font FONT_HAND_FALLBACK size 48 color "#ede7dc" bold True outlines [(2, "#05070ae6", 0, 0)] substitute False
+                text "GIÁNG SINH" font FONT_DISPLAY_FALLBACK size 82 kerning 2 color _title_accent yoffset -8 outlines [(3, "#05070af0", 0, 0)] substitute False
+                null height 4
+                add _title_rule xsize 430 ysize 9
 
         use navigation(from_main_menu=True)
 
-    ## Góc dưới trái: Thông tin & Hướng dẫn không viền hộp
+    ## Góc dưới trái: Thông tin & Hướng dẫn đồng bộ chữ trần căn cùng trục xpos 88
     hbox:
         xpos 88
-        ypos 950
-        spacing 34
+        ypos 958
+        spacing 28
 
         button:
             style "main_menu_sfx_button"
@@ -175,11 +177,12 @@ screen main_menu():
             action ShowMenu("about")
             hovered SetScreenVariable("menu_hover_info", True)
             unhovered SetScreenVariable("menu_hover_info", False)
-            padding (8, 6)
+            padding (4, 6)
+            at (ui_no_motion if _rm else (ui_mm_sub_hover if menu_hover_info else ui_mm_sub_idle))
             hbox:
-                spacing 12
-                add "gui/custom/icon_info.png" yalign 0.5
-                text _("Thông tin") font FONT_HAND_FALLBACK size 29 color ("#ffe49e" if menu_hover_info else "#e6e1d6") outlines [(2, "#05070ae6", 0, 0)] yalign 0.5
+                spacing 9
+                add "gui/custom/icon_info.png" zoom 0.82 yalign 0.5
+                text _("Thông tin") font FONT_HAND_FALLBACK size 23 color (_title_accent if menu_hover_info else "#ede7dc") outlines [(1, "#05070ae6", 0, 0)] yalign 0.5
 
         button:
             style "main_menu_sfx_button"
@@ -187,65 +190,67 @@ screen main_menu():
             action ShowMenu("help")
             hovered SetScreenVariable("menu_hover_help", True)
             unhovered SetScreenVariable("menu_hover_help", False)
-            padding (8, 6)
+            padding (4, 6)
+            at (ui_no_motion if _rm else (ui_mm_sub_hover if menu_hover_help else ui_mm_sub_idle))
             hbox:
-                spacing 12
-                add "gui/custom/icon_help.png" yalign 0.5
-                text _("Hướng dẫn") font FONT_HAND_FALLBACK size 29 color ("#ffe49e" if menu_hover_help else "#e6e1d6") outlines [(2, "#05070ae6", 0, 0)] yalign 0.5
+                spacing 9
+                add "gui/custom/icon_help.png" zoom 0.82 yalign 0.5
+                text _("Hướng dẫn") font FONT_HAND_FALLBACK size 23 color (_title_accent if menu_hover_help else "#ede7dc") outlines [(1, "#05070ae6", 0, 0)] yalign 0.5
 
-    ## Công tắc ngôn ngữ VN | EN dạng tem dossier 0px góc trên phải
+    ## Công tắc ngôn ngữ VN | EN dạng hộp dossier 0px góc trên phải
     frame:
         background Frame("gui/custom/btn_sharp_idle.png", Borders(12, 8, 12, 8))
         xalign 0.98
         ypos 26
-        padding (16, 10)
+        ysize 48
+        padding (14, 6)
         hbox:
-            spacing 10
-            add "gui/custom/icon_globe.png" yalign 0.5
+            spacing 8
+            yalign 0.5
+            add "gui/custom/icon_globe.png" zoom 0.86 yalign 0.5
             textbutton "VN":
                 style "main_menu_sfx_button"
                 action Language(None)
-                padding (10, 4)
+                padding (8, 2)
                 hover_background Solid("#f2c96b22")
                 selected_background Solid("#f2c96b33")
                 text_font FONT_MONO_BOLD
-                text_size 19
-                text_color "#cbd5e1"
-                text_hover_color "#ffe49e"
-                text_selected_color "#f2c96b"
-            text "|" font FONT_MONO_FALLBACK size 18 color "#64748b" yalign 0.5 substitute False
+                text_size 18
+                text_color "#ede7dc"
+                text_hover_color _title_accent
+                text_selected_color _title_accent
+            text "|" font FONT_MONO_FALLBACK size 17 color "#b6afa2" yalign 0.5 substitute False
             textbutton "EN":
                 style "main_menu_sfx_button"
                 action Language("english")
-                padding (10, 4)
+                padding (8, 2)
                 hover_background Solid("#f2c96b22")
                 selected_background Solid("#f2c96b33")
                 text_font FONT_MONO_BOLD
-                text_size 19
-                text_color "#cbd5e1"
-                text_hover_color "#ffe49e"
-                text_selected_color "#f2c96b"
+                text_size 18
+                text_color "#ede7dc"
+                text_hover_color _title_accent
+                text_selected_color _title_accent
 
-    ## Huy hiệu CLB & GitHub góc dưới phải (0px)
-    hbox:
+    ## Huy hiệu CLB & GitHub gộp thành 1 nút hộp dossier 0px góc dưới phải
+    button:
+        style "main_menu_sfx_button"
+        alt "GitHub"
         xalign 0.98
         yalign 0.96
-        spacing 14
-        frame:
-            background Frame("gui/custom/btn_sharp_idle.png", Borders(12, 8, 12, 8))
+        ysize 48
+        background Frame("gui/custom/btn_sharp_idle.png", Borders(12, 8, 12, 8))
+        hover_background Frame("gui/custom/btn_sharp_hover.png", Borders(12, 8, 12, 8))
+        padding (14, 6)
+        action OpenURL("https://github.com/phameternity-coder/game_noel")
+        hovered SetScreenVariable("menu_hover_gh", True)
+        unhovered SetScreenVariable("menu_hover_gh", False)
+        at (ui_no_motion if _rm else (ui_mm_sub_hover if menu_hover_gh else ui_mm_sub_idle))
+        hbox:
+            spacing 10
             yalign 0.5
-            padding (16, 10)
-            text ("GitHub" if menu_hover_gh else "[AIoT × EPIC]") font FONT_MONO_BOLD size 18 color ("#ffe49e" if menu_hover_gh else "#d5dde5") substitute False
-        button:
-            style "main_menu_sfx_button"
-            alt "GitHub"
-            xysize (52, 52)
-            background None
-            hover_background None
-            action OpenURL("https://github.com/phameternity-coder/game_noel")
-            hovered SetScreenVariable("menu_hover_gh", True)
-            unhovered SetScreenVariable("menu_hover_gh", False)
-            add "gui/custom/icon_github.png" xalign 0.5 yalign 0.5
+            text ("GitHub" if menu_hover_gh else "[AIoT × EPIC]") font FONT_MONO_BOLD size 18 color (_title_accent if menu_hover_gh else "#ede7dc") yalign 0.5 substitute False
+            add "gui/custom/icon_github.png" zoom 0.76 yalign 0.5
 
 
 style main_menu_sfx_button is button:

@@ -259,6 +259,47 @@ transform ui_danger_hover_shake:
         linear 0.04 xoffset 2 yoffset 1
         repeat
 
+transform ui_mm_item_hover:
+    easeout_cubic 0.15 xoffset 12 alpha 1.0
+
+transform ui_mm_item_idle:
+    easeout_cubic 0.14 xoffset 0 alpha 0.68
+
+transform ui_mm_item_hover_static:
+    xoffset 0
+    alpha 1.0
+
+transform ui_mm_item_idle_static:
+    xoffset 0
+    alpha 0.72
+
+transform ui_mm_hand_in:
+    alpha 0.0
+    xoffset -6
+    parallel:
+        linear 0.12 alpha 1.0
+    parallel:
+        easeout_cubic 0.14 xoffset 0
+    block:
+        linear 0.28 xoffset 4
+        linear 0.28 xoffset 0
+        repeat
+
+transform ui_mm_rule_draw:
+    xanchor 0.0
+    xzoom 0.0
+    alpha 0.0
+    parallel:
+        easeout_cubic 0.18 xzoom 1.0
+    parallel:
+        linear 0.14 alpha 1.0
+
+transform ui_mm_sub_hover:
+    easeout_cubic 0.12 yoffset -2 alpha 1.0
+
+transform ui_mm_sub_idle:
+    easeout_cubic 0.12 yoffset 0 alpha 0.78
+
 
 ################################################################################
 ## Base Styles
