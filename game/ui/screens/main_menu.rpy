@@ -9,6 +9,8 @@ screen navigation(from_main_menu=False):
     if from_main_menu:
         $ _unlocked_hidden = "hidden_end" in persistent.achievements
         $ _accent_col = "#ff5c6a" if _unlocked_hidden else "#f2c96b"
+        $ _sweep_col = "#3f1119" if _unlocked_hidden else "#1b2a3f"
+        $ _sweep_primary_col = "#4a0f18" if _unlocked_hidden else "#142338"
         $ _rm = persistent.reduce_motion
         $ _hand_disp = ui_hand_cursor(_unlocked_hidden, _rm)
         $ _rule_disp = ui_chalk_rule(_unlocked_hidden, _rm)
@@ -23,35 +25,47 @@ screen navigation(from_main_menu=False):
 
             for _code, _label, _act, _is_primary in _mm_items:
                 $ _is_hov = (nav_hover == _code)
+                $ _btn_h = 68 if _is_primary else 58
                 $ _rule_w = max(120, min(340, int(len(_label) * (20 if _is_primary else 17)) + 16))
                 button:
                     style "main_menu_typographic_btn"
                     action _act
                     hovered SetScreenVariable("nav_hover", _code)
                     unhovered SetScreenVariable("nav_hover", "")
-                    xsize 500
-                    ysize (64 if _is_primary else 56)
-                    padding (0, 3)
+                    xsize 460
+                    ysize _btn_h
+                    padding (0, 0)
 
-                    vbox:
-                        spacing 3
-                        yalign 0.5
-                        at ((ui_mm_item_hover_static if _is_hov else ui_mm_item_idle_static) if _rm else (ui_mm_item_hover if _is_hov else ui_mm_item_idle))
-                        hbox:
-                            spacing 12
-                            fixed:
-                                xysize (42, 34)
-                                yalign 0.5
-                                if _is_hov:
-                                    add _hand_disp xalign 0.0 yalign 0.5 at (ui_no_motion if _rm else ui_mm_hand_in)
-                            text _code font FONT_MONO_BOLD size 18 color (_accent_col if _is_hov else "#b6afa2") outlines [(1, "#05070ae0", 0, 0)] yalign 0.5 substitute False
-                            text _label font FONT_HAND_FALLBACK size (40 if _is_primary else 35) bold _is_primary color (_accent_col if _is_hov else "#ede7dc") outlines [(2, "#05070ae6", 0, 0)] yalign 0.5
-                            if _code == "04" and _notes_unread:
-                                add Solid("#ef4444", xysize=(10, 10)) yalign 0.5
+                    fixed:
+                        xysize (460, _btn_h)
                         if _is_hov:
-                            add _rule_disp xsize _rule_w ysize 7 xpos 54 at (ui_no_motion if _rm else ui_mm_rule_draw)
-                        else:
-                            null height 7
+                            add Solid(_sweep_primary_col if _is_primary else _sweep_col, xysize=(460, _btn_h)) xalign 0.0 yalign 0.5 at (ui_no_motion if _rm else (ui_mm_sweep_bg_primary if _is_primary else ui_mm_sweep_bg))
+                            if _is_primary:
+                                add Solid(_accent_col, xysize=(6, _btn_h)) xalign 0.0 yalign 0.5 at (ui_no_motion if _rm else ui_mm_left_bar_in)
+
+                        vbox:
+                            spacing 3
+                            xpos 10
+                            yalign 0.5
+                            at ((ui_mm_item_hover_static if _is_hov else ui_mm_item_idle_static) if _rm else (ui_mm_item_hover if _is_hov else ui_mm_item_idle))
+                            hbox:
+                                spacing 12
+                                fixed:
+                                    xysize (42, 34)
+                                    yalign 0.5
+                                    if _is_hov:
+                                        add _hand_disp xalign 0.0 yalign 0.5 at (ui_no_motion if _rm else ui_mm_hand_in)
+                                text _code font FONT_MONO_BOLD size 18 color (_accent_col if _is_hov else "#b6afa2") outlines [(1, "#05070ae0", 0, 0)] yalign 0.5 substitute False
+                                if _is_primary and _is_hov and not _rm:
+                                    text _label font FONT_HAND_FALLBACK size 40 bold True color "#fff8e6" outlines [(2, "#05070ae6", 0, 0)] yalign 0.5 at ui_mm_primary_glitch
+                                else:
+                                    text _label font FONT_HAND_FALLBACK size (40 if _is_primary else 35) bold _is_primary color ("#fff8e6" if _is_hov else "#ede7dc") outlines [(2, "#05070ae6", 0, 0)] yalign 0.5
+                                if _code == "04" and _notes_unread:
+                                    add Solid("#ef4444", xysize=(10, 10)) yalign 0.5
+                            if _is_hov:
+                                add _rule_disp xsize _rule_w ysize 7 xpos 54 at (ui_no_motion if _rm else ui_mm_rule_draw)
+                            else:
+                                null height 7
 
     elif not main_menu:
 

@@ -300,6 +300,43 @@ transform ui_mm_sub_hover:
 transform ui_mm_sub_idle:
     easeout_cubic 0.12 yoffset 0 alpha 0.78
 
+transform ui_mm_sweep_bg:
+    xanchor 0.0
+    xzoom 0.0
+    alpha 0.92
+    easeout_quint 0.24 xzoom 1.0 alpha 0.96
+
+transform ui_mm_sweep_bg_primary:
+    xanchor 0.0
+    xzoom 0.0
+    alpha 0.94
+    easeout_quint 0.16 xzoom 1.0 alpha 0.98
+
+transform ui_mm_left_bar_in:
+    yanchor 0.5
+    yalign 0.5
+    yzoom 0.0
+    alpha 0.0
+    parallel:
+        easeout_quint 0.16 yzoom 1.0
+    parallel:
+        linear 0.10 alpha 1.0
+
+transform ui_mm_primary_glitch:
+    xoffset 0
+    yoffset 0
+    block:
+        pause 0.75
+        linear 0.03 xoffset -2 yoffset 1
+        linear 0.03 xoffset 2 yoffset -1
+        linear 0.03 xoffset -1 yoffset 0
+        linear 0.04 xoffset 0 yoffset 0
+        pause 0.45
+        linear 0.03 xoffset 2 yoffset 1
+        linear 0.03 xoffset -2 yoffset -1
+        linear 0.03 xoffset 0 yoffset 0
+        repeat
+
 
 ################################################################################
 ## Base Styles
