@@ -27,6 +27,7 @@ def _build_minigame_runtime():
         GAME_DIR / "minigames" / "mg_toolbox.rpy",
         GAME_DIR / "minigames" / "mg_toolbox_shelf.rpy",
         GAME_DIR / "minigames" / "mg_decor_window.rpy",
+        GAME_DIR / "minigames" / "mg_pin_poster.rpy",
     ]
     for path in mg_files:
         for blk in _extract_init_python_blocks(path):
@@ -269,3 +270,35 @@ class TestDecorWindow(unittest.TestCase):
             self.assertTrue(dw.place_from_box((x0 + x1) // 2, (y0 + y1) // 2))
         self.assertTrue(dw.is_full())
         self.assertFalse(dw.place_from_box((x0 + x1) // 2, (y0 + y1) // 2))
+
+
+class TestPinPoster(unittest.TestCase):
+    def setUp(self):
+        self.s = _build_minigame_runtime()
+
+    def test_board_bounds_badge_no_overlap_and_two_modes(self):
+        for mode in ("careful", "tape"):
+            pp = self.s.PinPosterState(mode=mode)
+            self.assertEqual(pp.mode, mode)
+            self.assertFalse(pp.done())
+
+            # Ngoài viền bảng gỗ -> từ chối
+            self.assertFalse(pp.place("p1", 10, 50))
+            # Đè lên huy hiệu trường (198..266, 78..146) -> từ chối
+            self.assertFalse(pp.place("p1", 150, 60))
+
+            # Đặt 3 poster ở góc trên-trái, trên-phải và phía dưới huy hiệu -> hợp lệ
+            self.assertTrue(pp.place("p1", 68, 52))
+            # Chồng lên p1 -> từ chối
+            self.assertFalse(pp.place("p2", 90, 80))
+            self.assertTrue(pp.place("p2", 270, 52))
+            self.assertTrue(pp.place("p3", 170, 260))
+            self.assertTrue(pp.done())
+
+            # Dời p3 sang vị trí hợp lệ khác vẫn OK
+            self.assertTrue(pp.place("p3", 140, 320))
+            self.assertTrue(pp.done())
+
+            # Gỡ gần nhất
+            self.assertEqual(pp.undo_last(), "p3")
+            self.assertFalse(pp.done())

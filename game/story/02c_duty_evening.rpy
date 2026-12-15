@@ -155,9 +155,11 @@ label duty_stage2_loop:
         $ stem_view = "R57_2"
         menu:
             "Dán poster Giáng sinh cẩn thận bằng keo 2 mặt (5 phút, -5%% Stress)":
+                call run_pin_poster_minigame("careful")
                 $ add_time(5, passive_hunger=True)
                 $ change_stress(-5)
             "Dán nhanh bằng băng dính thường (3 phút)":
+                call run_pin_poster_minigame("tape")
                 $ add_time(3, passive_hunger=True)
         $ duty_done.add("pin_poster")
         scene expression get_room_bg("R57") with dissolve

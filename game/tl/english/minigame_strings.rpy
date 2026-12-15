@@ -310,3 +310,58 @@ translate english strings:
 
     old "Mẹo: Kéo sticker từ thùng dán lên 4 ô kính; kéo lại sticker trên kính để chỉnh vị trí, chuột phải hoặc kéo về thùng để gỡ."
     new "Tip: Drag stickers from the box onto the 4 glass panes; drag placed stickers to adjust, or right-click / drag back to remove."
+
+    # --- Pin Poster Minigame ---
+    old "DÁN POSTER LÊN BẢNG GỖ PHÒNG STEM"
+    new "PIN POSTERS ON THE STEM PEGBOARD"
+
+    old "CÁCH DÁN ĐANG CHỌN"
+    new "SELECTED METHOD"
+
+    old "Dán cẩn thận (Keo 2 mặt)"
+    new "Careful (Double-Sided Tape)"
+
+    old "Dùng băng dính thường"
+    new "Quick Scotch Tape"
+
+    old "Giấu keo phía sau, mặt poster sạch đẹp không lộ dấu băng dính."
+    new "Hidden backing tape keeps the poster surface clean with no tape marks."
+
+    old "Nhanh gọn nhưng trên mép poster sẽ hiện rõ các dải băng dính mờ."
+    new "Fast & easy, though visible translucent tape strips appear across the edges."
+
+    old "TIẾN ĐỘ TRÊN BẢNG"
+    new "BOARD PROGRESS"
+
+    old "Sớ A Di Đà Phật"
+    new "Amitabha Prayer Sheet"
+
+    old "VEX IQ Nhận Diện Màu"
+    new "VEX IQ Color Detection"
+
+    old "Nội Quy Chung CLB"
+    new "Club General Rules"
+
+    old "Kéo từng poster bên phải đặt lên bảng gỗ ở giữa.\nTránh đè lên huy hiệu trường và không xếp chồng lên nhau."
+    new "Drag each poster from the right tray onto the center wooden board.\nAvoid the school badge and don't overlap posters."
+
+    old "3 TẤM POSTER"
+    new "3 POSTERS"
+
+    old "Đã dán\nlên bảng"
+    new "Placed\non board"
+
+    old "Đang giữ..."
+    new "Holding..."
+
+    old "Chạm trên bảng để chỉnh"
+    new "Drag on board to adjust"
+
+    old "Kéo hoặc chạm để chọn"
+    new "Drag or tap to select"
+
+    old "Không dán đè lên huy hiệu hoặc poster khác!"
+    new "Don't cover the badge or another poster!"
+
+    old "Vị trí vướng huy hiệu hoặc poster khác!"
+    new "Blocked by badge or another poster!"
