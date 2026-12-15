@@ -69,15 +69,7 @@ label build_christmas_tree_sequence:
     $ change_stress(10)
     mc "Gỡ rối dây đèn LED mất cả buổi mới quấn xong lên cây (+10 phút, +10%% Stress)."
 
-    menu:
-        "Gắn quả châu, chuông và thư điều ước lên cây:"
-        "Gắn nhanh 5 món tối thiểu (10 phút)":
-            $ add_time(10, passive_hunger=False)
-        "Gắn vừa đủ đẹp 8 món (13 phút)":
-            $ add_time(13, passive_hunger=False)
-        "Trang trí kỹ hơn 10 món (15 phút, -5%% Stress)":
-            $ add_time(15, passive_hunger=False)
-            $ change_stress(-5)
+    call run_tree_ornaments_minigame
 
     if game_minutes >= 420:
         jump midnight_late_penalty

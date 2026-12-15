@@ -29,6 +29,7 @@ def _build_minigame_runtime():
         GAME_DIR / "minigames" / "mg_decor_window.rpy",
         GAME_DIR / "minigames" / "mg_pin_poster.rpy",
         GAME_DIR / "minigames" / "mg_ghost_heartbeat.rpy",
+        GAME_DIR / "minigames" / "mg_tree_ornaments.rpy",
     ]
     for path in mg_files:
         for blk in _extract_init_python_blocks(path):
@@ -411,3 +412,40 @@ class TestGhostHeartbeat(unittest.TestCase):
         self.assertEqual(self.s.calc_ghost_stress_penalty(6, True), 3)
         self.assertEqual(self.s.calc_ghost_stress_penalty(35, True), 18)
         self.assertEqual(self.s.calc_ghost_stress_penalty(35, False), 35)
+
+
+class TestTreeOrnaments(unittest.TestCase):
+    def setUp(self):
+        self.s = _build_minigame_runtime()
+
+    def test_canopy_bounds_8_items_tiers_and_cap(self):
+        self.assertEqual(len(self.s.TREE_ORN_IDS), 8)
+        self.assertEqual(self.s.calc_tree_ornaments_outcome(5)[:2], (10, 0))
+        self.assertEqual(self.s.calc_tree_ornaments_outcome(6)[:2], (13, -2))
+        self.assertEqual(self.s.calc_tree_ornaments_outcome(10)[:2], (13, -2))
+        self.assertEqual(self.s.calc_tree_ornaments_outcome(11)[:2], (15, -5))
+
+        tr = self.s.TreeOrnamentsState(seed=11)
+        self.assertFalse(tr.can_finish())
+        # Ngoai tan la (goc tren-trai va duoi than cay) -> bi tu choi
+        self.assertFalse(tr.place_from_box(100, 100))
+        self.assertFalse(tr.place_from_box(450, 560))
+
+        # Gan 5 qua chau + chuong hop le tren cac tang tan la -> du dieu kien
+        coords = [(450, 140), (420, 250), (480, 260), (410, 360), (490, 460)]
+        for x, y in coords:
+            self.assertTrue(tr.place_from_box(x, y))
+        self.assertEqual(len(tr.placed), 5)
+        self.assertTrue(tr.can_finish())
+
+        # Doi vi tri, hoan tac va chan toi da 24 vat trang tri
+        self.assertTrue(tr.move_placed(0, 450, 320))
+        self.assertFalse(tr.move_placed(0, 100, 100))
+        tr.undo_last()
+        self.assertEqual(len(tr.placed), 4)
+        self.assertFalse(tr.can_finish())
+
+        while len(tr.placed) < self.s.TREE_ORN_MAX:
+            self.assertTrue(tr.place_from_box(450, 320))
+        self.assertTrue(tr.is_full())
+        self.assertFalse(tr.place_from_box(450, 320))

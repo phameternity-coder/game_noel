@@ -3,71 +3,9 @@ init offset = -1
 
 screen navigation(from_main_menu=False):
 
-    default nav_hover = "01"
     $ _notes_unread = lore_has_unread()
 
-    if from_main_menu:
-        $ _unlocked_hidden = "hidden_end" in persistent.achievements
-        $ _accent_col = "#ff5c6a" if _unlocked_hidden else "#f2c96b"
-        $ _sweep_col = "#3f1119" if _unlocked_hidden else "#1b2a3f"
-        $ _sweep_primary_col = "#4a0f18" if _unlocked_hidden else "#142338"
-        $ _rm = persistent.reduce_motion
-        $ _hand_disp = ui_hand_cursor(_unlocked_hidden, _rm)
-        $ _rule_disp = ui_chalk_rule(_unlocked_hidden, _rm)
-
-        $ _mm_items = [("01", _("Bắt đầu chơi"), Start(), True), ("02", _("Tải game"), ShowMenu("load"), False), ("03", _("Thành tựu"), ShowMenu("achievements_screen"), False), ("04", _("Ghi chú"), ShowMenu("notes_screen"), False), ("05", _("Cài đặt"), ShowMenu("preferences"), False)]
-        if renpy.variant("pc"):
-            $ _mm_items.append(("06", _("Thoát"), Quit(confirm=False), False))
-
-        vbox:
-            xalign 0.0
-            spacing 6
-
-            for _code, _label, _act, _is_primary in _mm_items:
-                $ _is_hov = (nav_hover == _code)
-                $ _btn_h = 68 if _is_primary else 58
-                $ _rule_w = max(120, min(340, int(len(_label) * (20 if _is_primary else 17)) + 16))
-                button:
-                    style "main_menu_typographic_btn"
-                    action _act
-                    hovered SetScreenVariable("nav_hover", _code)
-                    unhovered SetScreenVariable("nav_hover", "")
-                    xsize 460
-                    ysize _btn_h
-                    padding (0, 0)
-
-                    fixed:
-                        xysize (460, _btn_h)
-                        if _is_hov:
-                            add Solid(_sweep_primary_col if _is_primary else _sweep_col, xysize=(460, _btn_h)) xalign 0.0 yalign 0.5 at (ui_no_motion if _rm else (ui_mm_sweep_bg_primary if _is_primary else ui_mm_sweep_bg))
-                            if _is_primary:
-                                add Solid(_accent_col, xysize=(6, _btn_h)) xalign 0.0 yalign 0.5 at (ui_no_motion if _rm else ui_mm_left_bar_in)
-
-                        vbox:
-                            spacing 3
-                            xpos 10
-                            yalign 0.5
-                            at ((ui_mm_item_hover_static if _is_hov else ui_mm_item_idle_static) if _rm else (ui_mm_item_hover if _is_hov else ui_mm_item_idle))
-                            hbox:
-                                spacing 12
-                                fixed:
-                                    xysize (42, 34)
-                                    yalign 0.5
-                                    if _is_hov:
-                                        add _hand_disp xalign 0.0 yalign 0.5 at (ui_no_motion if _rm else ui_mm_hand_in)
-                                text _code font FONT_MONO_BOLD size 18 color (_accent_col if _is_hov else "#b6afa2") outlines [(1, "#05070ae0", 0, 0)] yalign 0.5 substitute False
-                                if _is_primary and _is_hov and not _rm:
-                                    text _label font FONT_HAND_FALLBACK size 40 bold True color "#fff8e6" outlines [(2, "#05070ae6", 0, 0)] yalign 0.5 at ui_mm_primary_glitch
-                                else:
-                                    text _label font FONT_HAND_FALLBACK size (40 if _is_primary else 35) bold _is_primary color ("#fff8e6" if _is_hov else "#ede7dc") outlines [(2, "#05070ae6", 0, 0)] yalign 0.5
-                                if _code == "04" and _notes_unread:
-                                    add Solid("#ef4444", xysize=(10, 10)) yalign 0.5
-                            if _is_hov:
-                                add _rule_disp xsize _rule_w ysize 7 xpos 54 at (ui_no_motion if _rm else ui_mm_rule_draw)
-                            else:
-                                null height 7
-
-    elif not main_menu:
+    if not main_menu and not from_main_menu:
 
         vbox:
             style_prefix "navigation"
@@ -141,6 +79,7 @@ style navigation_button_text:
 screen main_menu():
 
     tag menu
+    default mm_hover = ""
     default menu_hover_gh = False
     default menu_hover_info = False
     default menu_hover_help = False
@@ -150,8 +89,18 @@ screen main_menu():
     $ _dossier_tag = _mm_prof["tag"]
     $ _dossier_col = _mm_prof["color"]
     $ _rm = persistent.reduce_motion
-    $ _title_accent = "#ff5c6a" if _mm_prof["red_accent"] else "#f2c96b"
-    $ _title_rule = ui_chalk_rule(_mm_prof["red_accent"], _rm)
+    $ _unlocked_hidden = _mm_prof["red_accent"]
+    $ _title_accent = "#ff5c6a" if _unlocked_hidden else "#f2c96b"
+    $ _title_rule = ui_chalk_rule(_unlocked_hidden, _rm)
+    $ _sweep_col = "#ff5c6a" if _unlocked_hidden else "#f2c96b"
+    $ _sweep_primary_col = "#ff4757" if _unlocked_hidden else "#f5c451"
+    $ _hov_ink = "#0b111c"
+    $ _echo_col = "#fff8e6" if _unlocked_hidden else "#b91c1c"
+    $ _hand_disp = ui_hand_cursor(_unlocked_hidden, _rm)
+    $ _notes_unread = lore_has_unread()
+    $ _mm_items = [("01", _("Bắt đầu chơi"), Start(), True), ("02", _("Tải game"), ShowMenu("load"), False), ("03", _("Thành tựu"), ShowMenu("achievements_screen"), False), ("04", _("Ghi chú"), ShowMenu("notes_screen"), False), ("05", _("Cài đặt"), ShowMenu("preferences"), False)]
+    if renpy.variant("pc"):
+        $ _mm_items.append(("06", _("Thoát"), Quit(confirm=False), False))
 
     add gui.main_menu_background
 
@@ -178,7 +127,62 @@ screen main_menu():
                 null height 4
                 add _title_rule xsize 430 ysize 9
 
-        use navigation(from_main_menu=True)
+        vbox:
+            xalign 0.0
+            spacing 6
+
+            for _code, _label, _act, _is_primary in _mm_items:
+                $ _is_hov = (mm_hover == _code)
+                $ _btn_h = 68 if _is_primary else 58
+                $ _rule_w = max(120, min(340, int(len(_label) * (20 if _is_primary else 17)) + 16))
+                button:
+                    style "main_menu_typographic_btn"
+                    action _act
+                    hovered SetScreenVariable("mm_hover", _code)
+                    unhovered SetScreenVariable("mm_hover", "")
+                    xsize 460
+                    ysize _btn_h
+                    padding (0, 0)
+
+                    fixed:
+                        xysize (460, _btn_h)
+                        if _is_hov:
+                            add Solid(_sweep_primary_col if _is_primary else _sweep_col, xysize=(460, _btn_h)) at (ui_no_motion if _rm else (ui_mm_sweep_bg_primary if _is_primary else ui_mm_sweep_bg))
+                            if _is_primary:
+                                if not _rm:
+                                    add Solid("#ffffffaa", xysize=(76, _btn_h)) yalign 0.5 at ui_mm_primary_shine
+                                add Solid("#0b111c", xysize=(7, _btn_h)) xalign 0.0 yalign 0.5 at (ui_no_motion if _rm else ui_mm_left_bar_in)
+                                add Solid("#fff8e6dd", xysize=(460, 2)) at (ui_no_motion if _rm else ui_mm_sweep_bg_primary)
+                                add Solid("#fff8e6dd", xysize=(460, 2)) yoffset (_btn_h - 2) at (ui_no_motion if _rm else ui_mm_sweep_bg_primary)
+
+                        vbox:
+                            spacing 3
+                            xpos 10
+                            yalign 0.5
+                            at ((ui_mm_item_hover_static if _is_hov else ui_mm_item_idle_static) if _rm else (ui_mm_item_hover if _is_hov else ui_mm_item_idle))
+                            hbox:
+                                spacing 12
+                                fixed:
+                                    xysize (42, 34)
+                                    yalign 0.5
+                                    if _is_hov:
+                                        add _hand_disp xalign 0.0 yalign 0.5 at (ui_no_motion if _rm else ui_mm_hand_in)
+                                text _code font FONT_MONO_BOLD size 18 color (_hov_ink if _is_hov else "#b6afa2") outlines ([] if _is_hov else [(1, "#05070ae0", 0, 0)]) yalign 0.5 substitute False
+                                if _is_primary and _is_hov and not _rm:
+                                    fixed:
+                                        xsize 325
+                                        ysize 48
+                                        yalign 0.5
+                                        text _label font FONT_HAND_FALLBACK size 40 bold True color _echo_col yalign 0.5 at ui_mm_primary_echo
+                                        text _label font FONT_HAND_FALLBACK size 40 bold True color _hov_ink yalign 0.5 at ui_mm_primary_glitch
+                                else:
+                                    text _label font FONT_HAND_FALLBACK size (40 if _is_primary else 35) bold _is_primary color (_hov_ink if _is_hov else "#ede7dc") outlines ([] if _is_hov else [(2, "#05070ae6", 0, 0)]) yalign 0.5
+                                if _code == "04" and _notes_unread:
+                                    add Solid("#ef4444", xysize=(10, 10)) yalign 0.5
+                            if _is_hov:
+                                add Solid("#0b111ccc", xsize=_rule_w, ysize=4) xpos 54 at (ui_no_motion if _rm else ui_mm_rule_draw)
+                            else:
+                                null height 4
 
     ## Góc dưới trái: Thông tin & Hướng dẫn đồng bộ chữ trần căn cùng trục xpos 88
     hbox:

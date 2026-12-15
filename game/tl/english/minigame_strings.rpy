@@ -366,6 +366,70 @@ translate english strings:
     old "Vị trí vướng huy hiệu hoặc poster khác!"
     new "Blocked by badge or another poster!"
 
+    # --- Tree Ornaments Minigame ---
+    old "GẮN QUẢ CHÂU VÀ CHUÔNG CÂY THÔNG"
+    new "HANG CHRISTMAS BAUBLES & BELLS"
+
+    old "Đã gắn:"
+    new "Hung:"
+
+    old "cần tối thiểu 5 món"
+    new "at least 5 ornaments needed"
+
+    old "THÙNG TRANG TRÍ"
+    new "ORNAMENT BOX"
+
+    old "Kéo hoặc chạm để treo lên tán cây thông"
+    new "Drag or tap to hang onto the pine branches"
+
+    old "Quả châu Đỏ"
+    new "Red Bauble"
+
+    old "Quả châu Vàng"
+    new "Yellow Bauble"
+
+    old "Quả châu Lục"
+    new "Green Bauble"
+
+    old "Quả châu Xanh trời"
+    new "Sky Blue Bauble"
+
+    old "Quả châu Lam"
+    new "Blue Bauble"
+
+    old "Quả châu Chàm"
+    new "Indigo Bauble"
+
+    old "Quả châu Tím"
+    new "Purple Bauble"
+
+    old "Chuông Vàng Noel"
+    new "Golden Noel Bell"
+
+    old "ĐÃ ĐẠT TỐI ĐA\n24 MÓN"
+    new "MAX 24\nORNAMENTS"
+
+    old "Đã đạt tối đa 24 món!"
+    new "Maximum 24 ornaments reached!"
+
+    old "Hãy treo lên phần tán lá cây thông!"
+    new "Hang it on the pine tree branches!"
+
+    old "Hãy thả đúng vào tán lá cây thông!"
+    new "Drop it onto the pine tree branches!"
+
+    old "Gọn gàng vừa đủ"
+    new "Neat & Minimal"
+
+    old "Cân đối rực rỡ"
+    new "Balanced & Festive"
+
+    old "Lung linh sắc màu"
+    new "Dazzling Rainbow Tree"
+
+    old "Mẹo: Kéo quả châu/chuông từ thùng treo lên tán cây; kéo lại để chỉnh vị trí, chuột phải hoặc kéo về thùng để gỡ."
+    new "Tip: Drag baubles/bells from the box onto the tree; drag placed ones to adjust, or right-click / drag back to remove."
+
     # --- Ghost Heartbeat Minigame & Achievement ---
     old "Trái tim thép"
     new "Iron Heartbeat"
@@ -378,31 +442,22 @@ translate english strings:
 
     old "CHẬM NHỊP!"
     new "TOO LATE!"
-
     old "CHUẨN!"
     new "STEADY!"
-
     old "NHẦM BÊN!"
     new "WRONG SIDE!"
-
     old "QUÁ SỚM!"
     new "TOO EARLY!"
-
     old "LỆCH NHỊP!"
     new "OFF BEAT!"
-
     old "GIỮ NHỊP TIM"
     new "STEADY HEARTBEAT"
-
     old "Lỗi:"
     new "Misses:"
-
     old "Tai nghe: -50%% Stress"
     new "Earplugs: -50%% Stress"
-
     old "CHẠM TRÁI"
     new "TAP LEFT"
-
     old "CHẠM PHẢI"
     new "TAP RIGHT"
 
