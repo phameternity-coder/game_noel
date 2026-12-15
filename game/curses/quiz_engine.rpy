@@ -68,7 +68,17 @@ init python:
             selected.append(q_copy)
         return selected
 
-screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score, eliminated, hint_shown):
+    def collect_newly_unlocked_subjects(subject_id):
+        """Mở khóa các môn tiếp theo từ subject_id và chỉ trả về danh sách môn mới mở thực sự."""
+        meta = SUBJECT_META.get(subject_id, {})
+        newly_unlocked = []
+        for nxt_s in meta.get("unlocks_subjects", []):
+            if nxt_s not in store.known_subjects and nxt_s not in store.solved_subjects:
+                store.known_subjects.add(nxt_s)
+                newly_unlocked.append(nxt_s)
+        return newly_unlocked
+
+screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score, eliminated, hint_shown, wrong_eliminated=()):
     modal True
     zorder 90
     default remaining = time_left
@@ -181,7 +191,9 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
                     spacing 10
                     xfill True
                     for idx, choice_txt in enumerate(q_data["choices"]):
-                        if idx in eliminated:
+                        if subject_id == "stem_tutorial" and idx in wrong_eliminated:
+                            null
+                        elif idx in eliminated:
                             frame:
                                 background "#cbd5e1"
                                 padding (1, 1)
@@ -232,18 +244,19 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
                     elif not hint_shown:
                         text _("Không có Phao cứu sinh.") font FONT_MONO_FALLBACK size 18 color "#64748b" yalign 0.5
 
-                    textbutton _("Rút lui (+10% Căng thẳng)"):
-                        action Return(("retreat", None, remaining))
-                        xalign 1.0
-                        padding (24, 13)
-                        idle_background "#e2e8f0"
-                        hover_background "#fecaca"
-                        hover_sound "audio/sfx/hover.ogg"
-                        activate_sound "audio/sfx/click.ogg"
-                        text_font FONT_MONO_BOLD
-                        text_size 19
-                        text_color "#334155"
-                        text_hover_color "#991b1b"
+                    if subject_id != "stem_tutorial":
+                        textbutton _("Rút lui (+10% Căng thẳng)"):
+                            action Return(("retreat", None, remaining))
+                            xalign 1.0
+                            padding (24, 13)
+                            idle_background "#e2e8f0"
+                            hover_background "#fecaca"
+                            hover_sound "audio/sfx/hover.ogg"
+                            activate_sound "audio/sfx/click.ogg"
+                            text_font FONT_MONO_BOLD
+                            text_size 19
+                            text_color "#334155"
+                            text_hover_color "#991b1b"
 
                 text _("- Hết -  Thí sinh không được dùng tài liệu (trừ Phao cứu sinh).") font "fonts/Lora-Italic.ttf" size 16 color "#64748b" xalign 0.5
 
@@ -272,6 +285,7 @@ label run_curse_quiz(subject_id):
         python:
             _cur_q = _questions[_q_idx]
             _elim = set()
+            _wrong_elim = set()
             _hint_shown = False
             _question_done = False
 
@@ -286,6 +300,7 @@ label run_curse_quiz(subject_id):
                 score=_score,
                 eliminated=_elim,
                 hint_shown=_hint_shown,
+                wrong_eliminated=_wrong_elim,
             )
             $ _act, _val, _q_time = _res
 
@@ -306,10 +321,15 @@ label run_curse_quiz(subject_id):
                 if _val == _cur_q["ans"]:
                     $ _score += 1
                     $ renpy.notify(__("Chính xác!"))
+                    $ _question_done = True
+                    $ _q_idx += 1
+                elif subject_id == "stem_tutorial":
+                    $ _wrong_elim.add(_val)
+                    $ renpy.notify(__("Chưa đúng, hãy chọn lại đáp án khác!"))
                 else:
                     $ change_stress(5)
-                $ _question_done = True
-                $ _q_idx += 1
+                    $ _question_done = True
+                    $ _q_idx += 1
 
     if _aborted:
         $ change_stress(10)
@@ -335,8 +355,7 @@ label run_curse_quiz(subject_id):
             _meta = SUBJECT_META[subject_id]
             for rm in _meta.get("unlocks_rooms", []):
                 unlocked_rooms.add(rm)
-            for nxt_s in _meta.get("unlocks_subjects", []):
-                known_subjects.add(nxt_s)
+            _newly_unlocked = collect_newly_unlocked_subjects(subject_id)
             if _meta.get("digit_idx") is not None:
                 gate_digits[_meta["digit_idx"]] = _meta["digit_char"]
             if all(s in solved_subjects for s in MANDATORY_SUBJECTS):
@@ -348,7 +367,7 @@ label run_curse_quiz(subject_id):
                 change_hunger(_hunger_cost)
             add_time(_time_spent, passive_hunger=False)
             _cost_note = "+{} phút{}".format(_time_spent, ", {}% Hunger".format(_hunger_cost) if _hunger_cost != 0 else "")
-            _unlocked_names = ", ".join(SUBJECT_META[s]["name"] for s in _meta.get("unlocks_subjects", []))
+            _unlocked_names = ", ".join(__(SUBJECT_META[s]["name"]) for s in _newly_unlocked)
             _digit_char = _meta.get("digit_char")
             _code_str = "[{}][{}][{}][{}]".format(gate_digits[0], gate_digits[1], gate_digits[2], gate_digits[3])
 

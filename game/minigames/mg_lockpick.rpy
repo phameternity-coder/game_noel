@@ -216,8 +216,9 @@ screen lockpick_screen(st):
     default _lp_phase = getattr(store, "phase", "morning")
     $ _panel_bg = ui_panel_bg(_lp_phase, persistent.reduce_motion)
 
-    key "K_ESCAPE" action Return(False)
-    key "K_r" action Function(st.reset_game)
+    key "K_ESCAPE" action Return(st.won)
+    if not st.won:
+        key "K_r" action Function(st.reset_game)
     if st.won:
         key "K_RETURN" action Return(True)
     else:
@@ -275,37 +276,38 @@ screen lockpick_screen(st):
                 spacing 16
                 xalign 0.5
                 if st.won:
-                    textbutton _("Mở cửa Phòng Bộ môn"):
+                    textbutton _("Đóng"):
                         style "hud_btn_pill"
                         action Return(True)
-                        padding (28, 12)
+                        padding (36, 12)
                         text_size 23
                         text_color "#68c28e"
-                elif st.failed:
-                    textbutton _("Thử que khóa mới (R)"):
-                        style "hud_btn_pill"
-                        action Function(st.reset_game)
-                        padding (26, 12)
-                        text_size 22
-                        text_color "#f2c96b"
                 else:
-                    textbutton _("MỞ CHỐT! (Space)"):
+                    if st.failed:
+                        textbutton _("Thử que khóa mới (R)"):
+                            style "hud_btn_pill"
+                            action Function(st.reset_game)
+                            padding (26, 12)
+                            text_size 22
+                            text_color "#f2c96b"
+                    else:
+                        textbutton _("MỞ CHỐT! (Space)"):
+                            style "hud_btn_pill"
+                            action Function(st.ui_attempt_pick)
+                            padding (30, 12)
+                            text_size 23
+                            text_color "#f2c96b"
+                    textbutton _("Quay lại"):
                         style "hud_btn_pill"
-                        action Function(st.ui_attempt_pick)
-                        padding (30, 12)
-                        text_size 23
-                        text_color "#f2c96b"
-                textbutton _("Quay lại"):
-                    style "hud_btn_pill"
-                    action Return(False)
-                    padding (24, 12)
-                    text_size 21
+                        action Return(False)
+                        padding (24, 12)
+                        text_size 21
 
 
 label run_lockpick_minigame:
     $ _lp_st = LockpickState()
     call screen lockpick_screen(_lp_st)
-    $ _lp_ok = bool(_return)
+    $ _lp_ok = bool(_return) or _lp_st.won
     if _lp_ok:
         $ add_time(5, passive_hunger=False)
         $ unlocked_rooms.add("R38")

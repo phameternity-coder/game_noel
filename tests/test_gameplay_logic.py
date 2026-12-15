@@ -302,6 +302,25 @@ class TestProgressionAndMapStates(unittest.TestCase):
         self.assertEqual(self.s.gate_digits, ["2", "5", "1", "2"])
         self.assertTrue(self.s.gate_unlocked)
         self.assertNotIn("R38", self.s.unlocked_rooms)
+        self.assertEqual(self.s.SUBJECT_META["cn_cn"]["name"], "Công nghệ - Lý")
+        self.assertEqual(self.s.SUBJECT_META["cn_nn"]["name"], "Công nghệ - Hóa")
+
+    def test_collect_newly_unlocked_subjects_skips_already_known_or_solved(self):
+        self.s.known_subjects.update({"stem_tutorial", "ly", "tin"})
+        self.s.solved_subjects.add("ly")
+        # anh unlocks ["su", "tin"]: tin is already known, so only "su" is newly unlocked
+        newly_anh = self.s.collect_newly_unlocked_subjects("anh")
+        self.assertEqual(newly_anh, ["su"])
+        self.assertIn("su", self.s.known_subjects)
+
+        # stem_tutorial unlocks ["van", "ly"]: "ly" is already solved, so only "van" is newly unlocked
+        newly_stem = self.s.collect_newly_unlocked_subjects("stem_tutorial")
+        self.assertEqual(newly_stem, ["van"])
+
+        # toan unlocks ["dia", "hoa"]: dia not yet known, hoa not yet known -> both returned
+        self.s.solved_subjects.add("hoa")
+        newly_toan = self.s.collect_newly_unlocked_subjects("toan")
+        self.assertEqual(newly_toan, ["dia"])
 
     def test_room_access_states_across_phases(self):
         self.s.phase = "afternoon"
@@ -353,6 +372,27 @@ class TestQuizAndMinigames(unittest.TestCase):
                 self.assertTrue(0 <= q["ans"] <= 3)
                 self.assertFalse(q["q"].startswith("Ngữ Văn:"))
                 self.assertFalse(q["q"].startswith("Bài nháp STEM"))
+            if sid != "stem_tutorial":
+                picked_levels = {}
+                for q in qs:
+                    lvl = q.get("level")
+                    picked_levels[lvl] = picked_levels.get(lvl, 0) + 1
+                self.assertEqual(
+                    picked_levels,
+                    {"easy": 2, "medium": 2, "hard": 1},
+                    f"Sai tỉ lệ độ khó khi random cho {sid}: {picked_levels}",
+                )
+
+        for sid in ("van", "ly", "hoa"):
+            pool_levels = {}
+            for q in self.s.QUIZ_BANK[sid]:
+                lvl = q.get("level")
+                pool_levels[lvl] = pool_levels.get(lvl, 0) + 1
+            self.assertEqual(
+                pool_levels,
+                {"easy": 4, "medium": 4, "hard": 2},
+                f"Sai phân bố độ khó trong ngân hàng câu hỏi {sid}: {pool_levels}",
+            )
 
     def test_timing_and_push_table_minigames(self):
         self.assertEqual(self.s._eval_timing_hit(0.5, 0.08, 0.2), "green")

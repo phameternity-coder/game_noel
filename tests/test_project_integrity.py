@@ -67,7 +67,7 @@ class TestMapIntegrity(unittest.TestCase):
         self.assertEqual(len(self.places), 49)
         self.assertEqual(len(self.rooms), 56)
         self.assertEqual(len(self.subjects), 13)
-        self.assertEqual(len(self.lootable), 21)
+        self.assertEqual(len(self.lootable), 27)
 
     def test_bidirectional_connections(self):
         for pid, pdata in self.places.items():

@@ -188,8 +188,8 @@ translate english strings:
     old "Tin Học"
     new "Informatics"
 
-    old "Công nghệ - Công nghiệp"
-    new "Industrial Tech"
+    old "Công nghệ - Lý"
+    new "Technology - Physics"
 
     old "Địa Lý"
     new "Geography"
@@ -197,8 +197,8 @@ translate english strings:
     old "Kinh tế & Pháp luật"
     new "Civics & Economics"
 
-    old "Công nghệ - Nông nghiệp"
-    new "Agricultural Tech"
+    old "Công nghệ - Hóa"
+    new "Technology - Chemistry"
 
     ## Exam Sheet & Minigames
     old "TRƯỜNG THPT QUỐC HỌC"
@@ -405,6 +405,9 @@ translate english strings:
 
     old "Bắt đầu trực nhật!"
     new "Start Duty!"
+
+    old "Chưa đúng, hãy chọn lại đáp án khác!"
+    new "Not quite, pick another answer!"
 
     old "Hoàn thành việc đẩy bàn"
     new "Finished moving the desks"

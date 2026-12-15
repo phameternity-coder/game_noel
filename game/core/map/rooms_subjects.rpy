@@ -118,7 +118,7 @@ init -1 python:
             "mandatory": True,
             "digit_idx": 0,
             "digit_char": "2",
-            "unlocks_subjects": ["tin", "anh"],
+            "unlocks_subjects": ["anh"],
             "unlocks_rooms": ["R59"],
         },
         "anh": {
@@ -127,7 +127,7 @@ init -1 python:
             "mandatory": True,
             "digit_idx": 1,
             "digit_char": "5",
-            "unlocks_subjects": ["su"],
+            "unlocks_subjects": ["su", "tin"],
             "unlocks_rooms": ["R07", "R08", "R09", "R10", "R11", "R12"],
         },
         "su": {
@@ -145,7 +145,7 @@ init -1 python:
             "mandatory": True,
             "digit_idx": 3,
             "digit_char": "2",
-            "unlocks_subjects": ["dia", "cn_nn"],
+            "unlocks_subjects": ["dia", "hoa"],
             "unlocks_rooms": ["R53"],
         },
         "ly": {
@@ -154,7 +154,7 @@ init -1 python:
             "mandatory": False,
             "digit_idx": None,
             "digit_char": None,
-            "unlocks_subjects": ["hoa"],
+            "unlocks_subjects": ["hoa", "tin"],
             "unlocks_rooms": ["R58"],
         },
         "hoa": {
@@ -163,7 +163,7 @@ init -1 python:
             "mandatory": False,
             "digit_idx": None,
             "digit_char": None,
-            "unlocks_subjects": ["sinh"],
+            "unlocks_subjects": ["sinh", "cn_nn"],
             "unlocks_rooms": ["R55"],
         },
         "sinh": {
@@ -172,7 +172,7 @@ init -1 python:
             "mandatory": False,
             "digit_idx": None,
             "digit_char": None,
-            "unlocks_subjects": [],
+            "unlocks_subjects": ["cn_cn", "ktpl"],
             "unlocks_rooms": ["R56"],
         },
         "tin": {
@@ -181,11 +181,11 @@ init -1 python:
             "mandatory": False,
             "digit_idx": None,
             "digit_char": None,
-            "unlocks_subjects": ["cn_cn"],
+            "unlocks_subjects": ["dia", "cn_cn"],
             "unlocks_rooms": ["R01", "R02", "R03", "R04", "R05", "R06", "R37"],
         },
         "cn_cn": {
-            "name": "Công nghệ - Công nghiệp",
+            "name": "Công nghệ - Lý",
             "room": "R39",
             "mandatory": False,
             "digit_idx": None,
@@ -199,7 +199,7 @@ init -1 python:
             "mandatory": False,
             "digit_idx": None,
             "digit_char": None,
-            "unlocks_subjects": ["ktpl"],
+            "unlocks_subjects": ["ktpl", "hoa"],
             "unlocks_rooms": ["R21", "R22", "R23", "R24", "R25", "R26"],
         },
         "ktpl": {
@@ -208,11 +208,11 @@ init -1 python:
             "mandatory": False,
             "digit_idx": None,
             "digit_char": None,
-            "unlocks_subjects": [],
+            "unlocks_subjects": ["cn_nn", "dia"],
             "unlocks_rooms": [],
         },
         "cn_nn": {
-            "name": "Công nghệ - Nông nghiệp",
+            "name": "Công nghệ - Hóa",
             "room": "R13",
             "mandatory": False,
             "digit_idx": None,
@@ -225,7 +225,7 @@ init -1 python:
     ROOM_TO_SUBJECT = {meta["room"]: sid for sid, meta in SUBJECT_META.items()}
 
     LOOTABLE_ROOMS = {
-        "R03", "R08", "R12", "R15", "R16", "R22", "R24", "R25",
-        "R36", "R37", "R38", "R39", "R40", "R51", "R52", "R54",
-        "R55", "R56", "R58", "R59", "R60",
+        "R02", "R03", "R08", "R10", "R12", "R13", "R15", "R16", "R19",
+        "R22", "R23", "R24", "R25", "R36", "R37", "R38", "R39", "R40",
+        "R51", "R52", "R53", "R54", "R55", "R56", "R58", "R59", "R60",
     }

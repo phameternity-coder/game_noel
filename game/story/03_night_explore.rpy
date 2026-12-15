@@ -73,9 +73,6 @@ label night_explore_loop:
     elif _act_type == "lockpick_r38":
         if "R38" not in unlocked_rooms:
             call run_lockpick_minigame
-            if "R38" in unlocked_rooms:
-                $ last_place = current_room
-                $ current_room = "R38"
 
     elif _act_type == "gate":
         if phase != "horror":
@@ -194,15 +191,20 @@ label handle_room_loot(room_id):
         $ unlock_lore_note("n11_physics")
     elif room_id == "R12":
         $ give_item("cheat_sheet", 1)
-        mc "Dưới hộc bàn Phòng 12 có kẹp sẵn 1 tờ đề cương tiếng Anh sót lại."
+        $ give_item("milk", 1)
+        mc "Dưới hộc bàn Phòng 12 có kẹp sẵn 1 tờ đề cương tiếng Anh sót lại và 1 hộp sữa tươi còn hạn!"
     elif room_id == "R37":
         $ give_item("cheat_sheet", 1)
         $ unlock_lore_note("n13_bike")
         mc "Khe bàn máy tính Phòng Tin Dãy A có nhét 1 tờ phao cứu sinh!"
     elif room_id == "R24":
         $ give_item("cheat_sheet", 1)
-        mc "Trên bục giảng Phòng 24 có kẹp 1 tờ phao cứu sinh!"
-    elif room_id in ("R03", "R15", "R22"):
+        $ give_item("spoiled_milk", 1)
+        mc "Trên bục giảng Phòng 24 có kẹp 1 tờ phao cứu sinh, dưới ngăn bàn còn sót 1 hộp sữa đã ôi thiu..."
+    elif room_id == "R53":
+        $ give_item("snack", 1)
+        mc "Trên hàng ghế đầu Đại Thính Đường có ai đó bỏ quên 1 bì snack còn nguyên vẹn!"
+    elif room_id in ("R03", "R13", "R15", "R22"):
         $ give_item("milk", 1)
         mc "Tìm thấy 1 hộp sữa tươi còn hạn trong hộc bàn!"
     elif room_id == "R08":
@@ -214,6 +216,12 @@ label handle_room_loot(room_id):
     elif room_id in ("R16", "R25"):
         $ give_item("candy", 2)
         mc "Tìm được ít kẹo ngọt trong hộc bàn học sinh giúp tỉnh táo!"
+    elif room_id in ("R02", "R10", "R19", "R23"):
+        python:
+            import random
+            _candy_amt = random.randint(1, 3)
+            give_item("candy", _candy_amt)
+        mc "Tìm được [_candy_amt] viên kẹo ngọt trong ngăn bàn học sinh!"
     else:
         mc "Phòng này trống trơn, chẳng tìm thấy vật dụng gì hữu ích."
 
