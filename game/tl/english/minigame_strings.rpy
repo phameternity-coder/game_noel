@@ -255,3 +255,58 @@ translate english strings:
 
     old "Đã xếp lên kệ"
     new "Shelved"
+
+    # --- Decor Window Minigame ---
+    old "TRANG TRÍ CỬA SỔ PHÒNG STEM"
+    new "DECORATE STEM LAB WINDOW"
+
+    old "Góc trái (1/2)"
+    new "Left Corner (1/2)"
+
+    old "Góc phải (2/2)"
+    new "Right Corner (2/2)"
+
+    old "Đã dán:"
+    new "Placed:"
+
+    old "cần tối thiểu 5 sticker"
+    new "at least 5 stickers needed"
+
+    old "Đủ điều kiện hoàn thành"
+    new "Ready to finish"
+
+    old "Gỡ gần nhất"
+    new "Undo Last"
+
+    old "Hoàn thành"
+    new "Finish"
+
+    old "THÙNG STICKER"
+    new "STICKER BOX"
+
+    old "Kéo thả hoặc chạm để dán lên 4 ô kính"
+    new "Drag & drop or tap onto the 4 glass panes"
+
+    old "Bốc mẫu khác"
+    new "Reroll Sticker"
+
+    old "Hãy dán đúng lên 4 ô kính cửa sổ!"
+    new "Place it on one of the 4 glass panes!"
+
+    old "Hãy thả đúng lên 4 ô kính!"
+    new "Drop it onto one of the 4 glass panes!"
+
+    old "Đã đạt tối đa 30 sticker!"
+    new "Maximum 30 stickers reached!"
+
+    old "Vừa đủ tiêu chuẩn"
+    new "Standard Tier"
+
+    old "Chỉn chu sinh động"
+    new "Neat & Festive"
+
+    old "Rực rỡ lung linh"
+    new "Dazzling Display"
+
+    old "Mẹo: Kéo sticker từ thùng dán lên 4 ô kính; kéo lại sticker trên kính để chỉnh vị trí, chuột phải hoặc kéo về thùng để gỡ."
+    new "Tip: Drag stickers from the box onto the 4 glass panes; drag placed stickers to adjust, or right-click / drag back to remove."

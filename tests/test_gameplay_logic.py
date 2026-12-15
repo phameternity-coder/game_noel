@@ -249,11 +249,14 @@ class TestVariablesAndItems(unittest.TestCase):
             {"id": "milk", "qty": 1},
             {"id": "milk", "qty": 1},
         ])
-        # Vứt kẹo -> trừ từng viên; vứt phao/sữa -> bay cả ô
+        # Vứt kẹo và phao -> trừ từng cái một; vứt sữa -> bay cả ô
         self.s.discard_inv_slot(0)
         self.assertEqual(self.s.inv_slots[0], {"id": "candy", "qty": 4})
         self.s.discard_inv_slot(2)
-        self.assertEqual(self.s.inventory.get("cheat_sheet", 0), 1)
+        self.assertEqual(self.s.inv_slots[2], {"id": "cheat_sheet", "qty": 4})
+        self.assertEqual(self.s.inventory.get("cheat_sheet", 0), 5)
+        self.s.discard_inv_slot(4)
+        self.assertEqual(self.s.inventory.get("milk", 0), 1)
 
         # Giới hạn 12 ô
         self.s.reset_game_state()

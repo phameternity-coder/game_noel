@@ -334,15 +334,15 @@ init -1 python:
         return used
 
     def discard_inv_slot(slot_idx):
-        """Vứt bỏ ô hành trang đang chọn (riêng kẹo vứt từng viên một)."""
+        """Vứt bỏ ô hành trang đang chọn (riêng kẹo và phao thi vứt từng cái một)."""
         slots = _ensure_inv_slots()
         if not isinstance(slot_idx, int) or slot_idx < 0 or slot_idx >= len(slots):
             return
         slot = slots[slot_idx]
         iid = slot["id"]
-        if iid == "candy" and slot["qty"] > 1:
+        if iid in ("candy", "cheat_sheet") and slot["qty"] > 1:
             slot["qty"] -= 1
-            renpy.notify("{}: {} x1".format(_t("Đã vứt"), _t(ITEM_DEFS["candy"]["name"])))
+            renpy.notify("{}: {} x1".format(_t("Đã vứt"), _t(ITEM_DEFS[iid]["name"])))
         else:
             removed = slots.pop(slot_idx)
             disp_id = "half_water" if (iid == "water" and removed["qty"] == 1) else iid

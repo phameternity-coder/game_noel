@@ -137,11 +137,10 @@ label duty_stage2_loop:
         call check_vital_jump
 
     elif _s2_act in ("decor_window_1", "decor_window_2"):
-        $ add_time(15, passive_hunger=True)
-        $ change_hunger(-5)
-        $ duty_done.add(_s2_act)
-        mc "Dán bông tuyết và hình trang trí lên cửa sổ phía góc này xong xuôi rồi (+15 phút, -5%% Hunger)."
-        call check_vital_jump
+        $ _dw_side = 1 if _s2_act == "decor_window_1" else 2
+        $ stem_view = "R57_1" if _dw_side == 1 else "R57_2"
+        scene expression get_room_bg("R57") with dissolve
+        call run_decor_window_minigame(_dw_side)
 
     elif _s2_act in ("hangup_rope_1", "hangup_rope_2"):
         $ add_time(20, passive_hunger=True)

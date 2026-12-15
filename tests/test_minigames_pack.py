@@ -26,6 +26,7 @@ def _build_minigame_runtime():
         GAME_DIR / "minigames" / "mg_trash_sort.rpy",
         GAME_DIR / "minigames" / "mg_toolbox.rpy",
         GAME_DIR / "minigames" / "mg_toolbox_shelf.rpy",
+        GAME_DIR / "minigames" / "mg_decor_window.rpy",
     ]
     for path in mg_files:
         for blk in _extract_init_python_blocks(path):
@@ -227,3 +228,44 @@ class TestToolbox(unittest.TestCase):
             self.assertEqual(sh.placed[b], right_slot)
         self.assertEqual(sh.mistakes, 3)
         self.assertTrue(sh.done())
+
+
+class TestDecorWindow(unittest.TestCase):
+    def setUp(self):
+        self.s = _build_minigame_runtime()
+
+    def test_outcome_tiers_and_pane_bounds(self):
+        self.assertEqual(self.s.calc_decor_window_outcome(5)[:3], (10, 0, 0))
+        self.assertEqual(self.s.calc_decor_window_outcome(9)[:3], (10, 0, 0))
+        self.assertEqual(self.s.calc_decor_window_outcome(10)[:3], (15, -5, -5))
+        self.assertEqual(self.s.calc_decor_window_outcome(19)[:3], (15, -5, -5))
+        self.assertEqual(self.s.calc_decor_window_outcome(20)[:3], (20, -10, -10))
+        self.assertEqual(self.s.calc_decor_window_outcome(30)[:3], (20, -10, -10))
+
+        dw = self.s.DecorWindowState(seed=7)
+        self.assertEqual(len(self.s.DECOR_WINDOW_PANES), 4)
+        self.assertFalse(dw.can_finish())
+        # Ngoài vùng 4 ô kính (cột giữa hoặc mép tường) -> từ chối
+        self.assertFalse(dw.place_from_box(40, 300))
+        self.assertFalse(dw.place_from_box(450, 300))
+        self.assertEqual(len(dw.placed), 0)
+
+        # Dán lần lượt vào cả 4 ô kính đến 5 sticker -> đủ điều kiện hoàn thành
+        for i, (x0, y0, x1, y1) in enumerate(self.s.DECOR_WINDOW_PANES):
+            self.assertTrue(dw.place_from_box((x0 + x1) // 2, (y0 + y1) // 2))
+        x0, y0, x1, y1 = self.s.DECOR_WINDOW_PANES[0]
+        self.assertTrue(dw.place_from_box((x0 + x1) // 2, (y0 + y1) // 2 + 40))
+        self.assertEqual(len(dw.placed), 5)
+        self.assertTrue(dw.can_finish())
+
+        # Dời vị trí, hoàn tác, và chặn ở mức tối đa 30 sticker
+        self.assertTrue(dw.move_placed(0, (x0 + x1) // 2, (y0 + y1) // 2 - 40))
+        self.assertFalse(dw.move_placed(0, 10, 10))
+        dw.undo_last()
+        self.assertEqual(len(dw.placed), 4)
+        self.assertFalse(dw.can_finish())
+
+        while len(dw.placed) < self.s.DECOR_MAX_STICKERS:
+            self.assertTrue(dw.place_from_box((x0 + x1) // 2, (y0 + y1) // 2))
+        self.assertTrue(dw.is_full())
+        self.assertFalse(dw.place_from_box((x0 + x1) // 2, (y0 + y1) // 2))

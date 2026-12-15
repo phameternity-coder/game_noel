@@ -101,7 +101,7 @@ init python:
         if iid == "candy":
             return __("Đang có: {}/5 viên · Bấm Vứt đi sẽ bỏ từng viên").format(qty)
         if iid == "cheat_sheet":
-            return __("Đang có: {}/5 phao · Bấm Vứt đi sẽ bỏ cả ô").format(qty)
+            return __("Đang có: {}/5 phao · Bấm Vứt đi sẽ bỏ từng tờ").format(qty)
         return __("Đang có: x1 · Vật phẩm đơn (1 món / 1 ô)")
 
 
@@ -341,25 +341,26 @@ screen inventory_screen():
                                 text _sel_desc font FONT_HAND_FALLBACK size 25 color "#e2e8f0" line_spacing 5 substitute False
 
                             if _is_item:
+                                $ _discard_lbl = _("Vứt 1 viên") if _sel_iid == "candy" else (_("Vứt 1 tờ") if _sel_iid == "cheat_sheet" else _("Vứt đi"))
                                 hbox:
                                     spacing 12
-                                    xfill True
+                                    xsize 544
                                     yalign 1.0
                                     textbutton _("Sử dụng"):
                                         style "hud_btn_success"
                                         action Function(use_item, _sel_slot)
-                                        xfill True
+                                        xsize 372
                                         ysize 56
                                         padding (16, 10)
                                         text_size 26
                                         text_xalign 0.5
-                                    textbutton (_("Vứt 1 viên") if _sel_iid == "candy" else _("Vứt đi")):
+                                    textbutton _discard_lbl:
                                         style "hud_btn_danger"
                                         action Function(discard_inv_slot, _sel_slot)
-                                        xsize 190
+                                        xsize 160
                                         ysize 56
-                                        padding (16, 10)
-                                        text_size 24
+                                        padding (12, 10)
+                                        text_size 23
                                         text_xalign 0.5
                             else:
                                 frame:

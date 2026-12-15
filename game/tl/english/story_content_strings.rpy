@@ -61,7 +61,7 @@ translate english strings:
     new "Handwritten Crib Sheet"
 
     old "Mảnh đề cương viết tay nhỏ xíu (xếp tối đa 5 phao/ô). Dùng lúc giải lời nguyền để bỏ 2 đáp án sai và xem gợi ý."
-    new "Tiny handwritten study notes (up to 5/slot). Use during a cursed exam to cross out 2 wrong choices and show a hint."
+    new "Tiny handwritten study notes (up to 5/slot). Use during a cursed exam to cross out 2 wrong choices and show a hint. Discard drops 1 sheet at a time."
 
     old "Lọ hóa chất mất nhãn"
     new "Unlabeled Chemical Bottle"
