@@ -16,7 +16,7 @@ init python:
         ),
     }
 
-    def inv_item_meta(iid):
+    def inv_item_meta(iid, qty=None):
         idef = ITEM_DEFS.get(iid)
         if not idef:
             return {
@@ -25,21 +25,16 @@ init python:
                 "chips": [("Kỷ vật quan trọng", "#86efac"), ("Mảnh ghép sự thật", "#f2c96b")],
             }
         if iid == "cheat_sheet":
+            q_lbl = "{}/5 {}".format(qty, __("phao")) if qty is not None else __("Tối đa 5 phao/ô")
             return {
                 "cat": "Hỗ trợ thi",
                 "cat_col": "#93c5fd",
-                "chips": [("Bỏ 2 đáp án sai", "#f2c96b"), ("Dùng trong đề thi", "#93c5fd")],
+                "chips": [("Bỏ 2 đáp án sai", "#f2c96b"), ("Dùng trong đề thi", "#93c5fd"), (q_lbl, "#cbd5e1")],
             }
         if iid in ("water", "half_water", "tea", "milk"):
             cat, ccol = "Nước uống", "#7dd3fc"
-        elif iid in ("snack", "bread", "candy", "gingerbread", "coffee_candy"):
+        elif iid in ("snack", "bread", "candy"):
             cat, ccol = "Đồ ăn", "#f2c96b"
-        elif iid == "earplugs":
-            return {
-                "cat": "Bảo hộ",
-                "cat_col": "#7dd3fc",
-                "chips": [("-30% Căng thẳng", "#86efac"), ("Giảm 50% Stress gặp ma", "#f2c96b"), ("Tức thì (0 phút)", "#93c5fd")],
-            }
         else:
             cat, ccol = "Vật phẩm lạ", "#ff8c99"
 
@@ -47,10 +42,12 @@ init python:
         if idef.get("random_effect"):
             chips.append(("Hiệu ứng ngẫu nhiên", "#f2c96b"))
             chips.append(("Tức thì (0 phút)", "#93c5fd"))
+            chips.append(("1 món / 1 ô", "#cbd5e1"))
             return {"cat": cat, "cat_col": ccol, "chips": chips}
         if idef.get("ending"):
             chips.append(("Không rõ thành phần", "#a8b2bd"))
             chips.append(("Tức thì (0 phút)", "#93c5fd"))
+            chips.append(("1 món / 1 ô", "#cbd5e1"))
             return {"cat": cat, "cat_col": ccol, "chips": chips}
 
         st = idef.get("stress", 0)
@@ -68,7 +65,44 @@ init python:
             chips.append(("{} {}".format(tm, __("phút")), "#f2c96b"))
         else:
             chips.append(("Tức thì (0 phút)", "#93c5fd"))
+
+        if iid == "water":
+            if qty == 1:
+                chips.append(("Còn 1/2 ngụm", "#7dd3fc"))
+            else:
+                chips.append(("Chai đầy (2/2 ngụm)", "#7dd3fc"))
+        elif iid == "bread" and qty is not None:
+            chips.append(("Còn {}/4 phần".format(qty), "#fde68a"))
+        elif iid == "snack" and qty is not None:
+            chips.append(("Còn {}/2 phần".format(qty), "#fde68a"))
+        elif iid == "candy" and qty is not None:
+            chips.append(("Xếp {}/5 viên".format(qty), "#fde68a"))
+        else:
+            chips.append(("1 món / 1 ô", "#cbd5e1"))
+
         return {"cat": cat, "cat_col": ccol, "chips": chips}
+
+    def inv_slot_badge(iid, qty):
+        if iid in ("water", "snack"):
+            return "{}/2".format(qty)
+        if iid == "bread":
+            return "{}/4".format(qty)
+        return "x{}".format(qty)
+
+    def inv_slot_detail_line(iid, qty):
+        if iid == "water":
+            if qty == 1:
+                return __("Còn nửa chai (1/2 ngụm) · Có thể gộp thêm nửa chai thành 1 chai đầy")
+            return __("Chai đầy (2/2 ngụm) · Mỗi chai chiếm 1 ô")
+        if iid == "bread":
+            return __("Còn {}/4 phần · Mỗi ổ bánh mì chiếm 1 ô").format(qty)
+        if iid == "snack":
+            return __("Còn {}/2 phần · Mỗi bì snack chiếm 1 ô").format(qty)
+        if iid == "candy":
+            return __("Đang có: {}/5 viên · Bấm Vứt đi sẽ bỏ từng viên").format(qty)
+        if iid == "cheat_sheet":
+            return __("Đang có: {}/5 phao · Bấm Vứt đi sẽ bỏ cả ô").format(qty)
+        return __("Đang có: x1 · Vật phẩm đơn (1 món / 1 ô)")
 
 
 screen inventory_screen():
@@ -78,10 +112,17 @@ screen inventory_screen():
     $ _is_horror = (phase == "horror")
     $ _inv_bg = ui_panel_bg(phase, persistent.reduce_motion)
 
-    $ _inv_owned = [iid for iid, qty in inventory.items() if ITEM_DEFS.get(iid) and (ITEM_DEFS[iid].get("consumable") or ITEM_DEFS[iid].get("show_in_inventory")) and qty > 0]
+    $ _slots = _ensure_inv_slots()
     $ _valid_relics = [k for k in HIDDEN_ITEM_LABELS if k in found_hidden_items]
-    $ _all_valid = _inv_owned + _valid_relics
-    $ _sel_id = selected_slot if (selected_slot in _all_valid) else (_inv_owned[0] if _inv_owned else (_valid_relics[0] if _valid_relics else None))
+    $ _sel_slot = None
+    if isinstance(selected_slot, int) and 0 <= selected_slot < len(_slots):
+        $ _sel_slot = selected_slot
+    elif isinstance(selected_slot, str) and selected_slot in _valid_relics:
+        $ _sel_slot = selected_slot
+    elif _slots:
+        $ _sel_slot = 0
+    elif _valid_relics:
+        $ _sel_slot = _valid_relics[0]
 
     key "K_ESCAPE" action Hide("inventory_screen")
 
@@ -140,27 +181,29 @@ screen inventory_screen():
                         hbox:
                             xfill True
                             text _("LƯỚI HÀNH TRANG") font FONT_MONO_BOLD size 15 kerning 1 color "#f2c96b" yalign 0.5
-                            text "{}/12 {}".format(len(_inv_owned), __("ô đang dùng")) font FONT_MONO_FALLBACK size 15 color "#94a3b8" xalign 1.0 yalign 0.5 substitute False
+                            text "{}/{} {}".format(len(_slots), INV_MAX_SLOTS, __("ô đang dùng")) font FONT_MONO_FALLBACK size 15 color ("#ff8c99" if len(_slots) >= INV_MAX_SLOTS else "#94a3b8") xalign 1.0 yalign 0.5 substitute False
 
                         grid 4 3:
                             spacing 14
                             xalign 0.5
                             for slot_i in range(12):
-                                if slot_i < len(_inv_owned):
-                                    $ _iid = _inv_owned[slot_i]
-                                    $ _qty = inventory.get(_iid, 0)
-                                    $ _item_img = "images/items/{}.png".format(_iid)
-                                    $ _is_sel = (_sel_id == _iid)
+                                if slot_i < len(_slots):
+                                    $ _slot = _slots[slot_i]
+                                    $ _iid = _slot["id"]
+                                    $ _qty = _slot["qty"]
+                                    $ _disp_iid = "half_water" if (_iid == "water" and _qty == 1) else _iid
+                                    $ _item_img = "images/items/{}.png".format(_disp_iid)
+                                    $ _is_sel = (_sel_slot == slot_i)
                                     $ _idle_slot = "gui/custom/slot_selected.png" if _is_sel else ("gui/custom/slot_horror_idle.png" if _is_horror else "gui/custom/slot_idle.png")
                                     button:
                                         xysize (112, 112)
                                         padding (0, 0)
-                                        alt __(ITEM_DEFS[_iid]["name"])
+                                        alt __(ITEM_DEFS[_disp_iid]["name"])
                                         idle_background Frame(_idle_slot, Borders(8, 8, 8, 8))
                                         hover_background Frame("gui/custom/slot_selected.png" if _is_sel else "gui/custom/slot_hover.png", Borders(8, 8, 8, 8))
                                         hover_sound "audio/sfx/hover.ogg"
                                         activate_sound "audio/sfx/click.ogg"
-                                        action SetScreenVariable("selected_slot", _iid)
+                                        action SetScreenVariable("selected_slot", slot_i)
 
                                         fixed:
                                             xysize (112, 112)
@@ -168,7 +211,7 @@ screen inventory_screen():
                                                 add Transform(_item_img, xysize=(64, 64)) xalign 0.5 yalign 0.46
                                             else:
                                                 text "?" size 30 color "#8ecae6" bold True xalign 0.5 yalign 0.46 substitute False
-                                            text "x{}".format(_qty) font FONT_MONO_BOLD size 19 color ("#ffe49e" if _qty > 1 else "#cbd5e1") outlines [(2, "#05070af5", 0, 0)] xpos 100 xanchor 1.0 ypos 102 yanchor 1.0 substitute False
+                                            text inv_slot_badge(_iid, _qty) font FONT_MONO_BOLD size 18 color ("#ffe49e" if _qty > 1 else "#cbd5e1") outlines [(2, "#05070af5", 0, 0)] xpos 100 xanchor 1.0 ypos 102 yanchor 1.0 substitute False
                                 else:
                                     frame:
                                         xysize (112, 112)
@@ -188,7 +231,7 @@ screen inventory_screen():
                             xalign 0.5
                             for kid, klabel in HIDDEN_ITEM_LABELS.items():
                                 $ _got = (kid in found_hidden_items)
-                                $ _is_rsel = (_sel_id == kid)
+                                $ _is_rsel = (_sel_slot == kid)
                                 if _got:
                                     $ _rbadge, _rdesc = INV_RELIC_INFO.get(kid, ("[?]", ""))
                                     button:
@@ -221,7 +264,7 @@ screen inventory_screen():
                     yfill True
                     padding (26, 22)
 
-                    if _sel_id is None:
+                    if _sel_slot is None:
                         vbox:
                             spacing 14
                             xalign 0.5
@@ -230,12 +273,25 @@ screen inventory_screen():
                             text _("TÚI ĐỒ ĐANG TRỐNG") font FONT_DISPLAY_FALLBACK size 28 color "#e2e8f0" xalign 0.5
                             text _("Hãy lục tìm ở các phòng mở cửa để kiếm nước uống, đồ ăn hoặc kỷ vật.") font FONT_HAND_FALLBACK size 23 color "#94a3b8" xalign 0.5 text_align 0.5
                     else:
-                        $ _meta = inv_item_meta(_sel_id)
-                        $ _is_item = (_sel_id in ITEM_DEFS)
-                        $ _sel_name = __(ITEM_DEFS[_sel_id]["name"]) if _is_item else __(HIDDEN_ITEM_LABELS[_sel_id])
-                        $ _sel_desc = __(ITEM_DEFS[_sel_id]["desc"]) if _is_item else __(INV_RELIC_INFO[_sel_id][1])
-                        $ _sel_qty = inventory.get(_sel_id, 0) if _is_item else 1
-                        $ _sel_img = "images/items/{}.png".format(_sel_id)
+                        $ _is_item = isinstance(_sel_slot, int)
+                        if _is_item:
+                            $ _sel_obj = _slots[_sel_slot]
+                            $ _sel_iid = _sel_obj["id"]
+                            $ _sel_qty = _sel_obj["qty"]
+                            $ _sel_disp_id = "half_water" if (_sel_iid == "water" and _sel_qty == 1) else _sel_iid
+                            $ _meta = inv_item_meta(_sel_iid, _sel_qty)
+                            $ _sel_name = __(ITEM_DEFS[_sel_disp_id]["name"])
+                            $ _sel_desc = __(ITEM_DEFS[_sel_disp_id]["desc"])
+                            $ _sel_img = "images/items/{}.png".format(_sel_disp_id)
+                            $ _sel_detail = inv_slot_detail_line(_sel_iid, _sel_qty)
+                        else:
+                            $ _sel_iid = _sel_slot
+                            $ _sel_qty = 1
+                            $ _meta = inv_item_meta(_sel_slot)
+                            $ _sel_name = __(HIDDEN_ITEM_LABELS[_sel_slot])
+                            $ _sel_desc = __(INV_RELIC_INFO[_sel_slot][1])
+                            $ _sel_img = ""
+                            $ _sel_detail = _("Kỷ vật đã thu thập")
 
                         vbox:
                             spacing 14
@@ -253,7 +309,7 @@ screen inventory_screen():
                                     if _is_item and renpy.loadable(_sel_img):
                                         add Transform(_sel_img, xysize=(72, 72)) xalign 0.5 yalign 0.5
                                     elif not _is_item:
-                                        text INV_RELIC_INFO[_sel_id][0] font FONT_MONO_BOLD size 28 color "#86efac" xalign 0.5 yalign 0.5 substitute False
+                                        text INV_RELIC_INFO[_sel_slot][0] font FONT_MONO_BOLD size 28 color "#86efac" xalign 0.5 yalign 0.5 substitute False
                                     else:
                                         text "?" font FONT_MONO_BOLD size 30 color "#8ecae6" xalign 0.5 yalign 0.5 substitute False
 
@@ -265,20 +321,17 @@ screen inventory_screen():
                                         padding (10, 3)
                                         text __(_meta["cat"]) font FONT_MONO_BOLD size 14 color _meta["cat_col"] substitute False
                                     text _sel_name font FONT_DISPLAY_FALLBACK size 29 color "#f7f4ee" substitute False
-                                    if _is_item:
-                                        text "{}: x{}".format(__("Đang có"), _sel_qty) font FONT_MONO_BOLD size 17 color "#f2c96b" substitute False
-                                    else:
-                                        text _("Kỷ vật đã thu thập") font FONT_MONO_BOLD size 16 color "#86efac"
+                                    text _sel_detail font FONT_MONO_FALLBACK size 15 color ("#f2c96b" if _is_item else "#86efac") substitute False
 
                             add Solid("#f4efe624", xsize=548, ysize=1)
 
                             hbox:
-                                spacing 10
+                                spacing 8
                                 for c_txt, c_col in _meta["chips"]:
                                     frame:
                                         background "#0d131c"
-                                        padding (12, 6)
-                                        text __(c_txt) font FONT_MONO_BOLD size 15 color c_col substitute False
+                                        padding (10, 6)
+                                        text __(c_txt) font FONT_MONO_BOLD size 14 color c_col substitute False
 
                             frame:
                                 background "#080b10cc"
@@ -288,15 +341,26 @@ screen inventory_screen():
                                 text _sel_desc font FONT_HAND_FALLBACK size 25 color "#e2e8f0" line_spacing 5 substitute False
 
                             if _is_item:
-                                textbutton _("Sử dụng"):
-                                    style "hud_btn_success"
-                                    action Function(use_item, _sel_id)
+                                hbox:
+                                    spacing 12
                                     xfill True
-                                    ysize 56
                                     yalign 1.0
-                                    padding (20, 10)
-                                    text_size 27
-                                    text_xalign 0.5
+                                    textbutton _("Sử dụng"):
+                                        style "hud_btn_success"
+                                        action Function(use_item, _sel_slot)
+                                        xfill True
+                                        ysize 56
+                                        padding (16, 10)
+                                        text_size 26
+                                        text_xalign 0.5
+                                    textbutton (_("Vứt 1 viên") if _sel_iid == "candy" else _("Vứt đi")):
+                                        style "hud_btn_danger"
+                                        action Function(discard_inv_slot, _sel_slot)
+                                        xsize 190
+                                        ysize 56
+                                        padding (16, 10)
+                                        text_size 24
+                                        text_xalign 0.5
                             else:
                                 frame:
                                     background "#0c1b15"

@@ -1,43 +1,7 @@
 ## English translations for minigames, new items, and new achievements
 
 translate english strings:
-    # --- New Items & Achievements ---
-    old "Bánh gừng Noel"
-    new "Christmas Gingerbread"
-
-    old "Bánh quy gừng Noel"
-    new "Christmas Gingerbread Cookie"
-
-    old "Thơm mùi quế ấm: -15% Căng thẳng, +15% Độ no (không tốn giờ)."
-    new "Warm cinnamon aroma: -15% Stress, +15% Hunger (takes 0 min)."
-
-    old "Kẹo cà phê"
-    new "Coffee Candy"
-
-    old "Kẹo cà phê đắng"
-    new "Dark Coffee Candy"
-
-    old "Tỉnh táo tức thì: -20% Căng thẳng, +10% Độ no (không tốn giờ)."
-    new "Instant alertness boost: -20% Stress, +10% Hunger (takes 0 min)."
-
-    old "Tai nghe chống ồn"
-    new "Noise-Canceling Earplugs"
-
-    old "Đeo ngay (-30% Căng thẳng), hoặc giữ trong balo để tự động giảm 50% hoảng loạn khi chạm mặt bóng ma."
-    new "Use now (-30% Stress), or keep in bag to passively halve ghost-encounter panic."
-
-    old "Bảo hộ"
-    new "Gear"
-
-    old "-30% Căng thẳng"
-    new "-30% Stress"
-
-    old "Giảm 50% Stress gặp ma"
-    new "-50% Ghost Stress"
-
-    old "Tai nghe chống ồn giúp giảm bớt tiếng rít (-50% Stress)!"
-    new "Your earplugs muffle the screech (-50% Stress)!"
-
+    # --- Pipe Piano Achievement ---
     old "Nhạc công đường ống"
     new "PVC Pipe Maestro"
 
@@ -52,20 +16,17 @@ translate english strings:
     new "Lockpick"
 
     # --- Pipe Piano v2 ---
-    old "Gõ chuẩn các bản nhạc để mở quà đặc biệt hoặc chơi tự do (phím 1 - 7)"
-    new "Play the guided melodies for bonus gifts or jam freely (keys 1 - 7)"
+    old "Gõ chuẩn các bản nhạc để luyện tai nghe hoặc chơi tự do (phím 1 - 7)"
+    new "Play the guided melodies for practice or jam freely (keys 1 - 7)"
 
-    old "Bạn đã nhận quà của bài này rồi - cứ gõ thoải mái nhé!"
-    new "You already claimed this song's reward - feel free to keep jamming!"
+    old "Bạn đã hoàn thành bài {} rồi - cứ gõ thoải mái nhé!"
+    new "You already cleared {} - feel free to keep jamming!"
 
-    old "Hoàn thành Jingle Bells! Nhận +1 Bánh gừng Noel."
-    new "Jingle Bells cleared! Received +1 Christmas Gingerbread."
+    old "Hoàn thành bản nhạc {}!"
+    new "Cleared {}!"
 
-    old "Bạn vừa tự Rickroll mình bằng ống nước! Nhận +1 Tai nghe chống ồn."
-    new "You just Rickrolled yourself on PVC pipes! Received +1 Noise-Canceling Earplugs."
-
-    old "Coffin Dance vang cả phòng STEM! Nhận +1 Kẹo cà phê."
-    new "Coffin Dance echoes across the STEM Lab! Received +1 Coffee Candy."
+    old "Tiến độ: {}/{}"
+    new "Progress: {}/{}"
 
     old "Tuyệt vời!"
     new "Awesome!"

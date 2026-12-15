@@ -144,6 +144,8 @@ screen survival_hud():
                     add "gui/custom/icon_phone.png" xalign 0.5
                     text _("Điện thoại") font FONT_HAND_FALLBACK size 17 color "#f7f4ee" xalign 0.5
 
+        $ _bag_cnt = get_inv_slot_count()
+        $ _bag_col = "#ef4444" if _bag_cnt >= INV_MAX_SLOTS else ("#f2c96b" if _bag_cnt >= 10 else "#86efac")
         button:
             style "hud_circle_btn"
             alt _("Balo (Túi đồ)")
@@ -152,12 +154,21 @@ screen survival_hud():
             action Show("inventory_screen")
             hovered SetScreenVariable("hud_hover_tip", "bag")
             unhovered SetScreenVariable("hud_hover_tip", None)
-            vbox:
-                spacing 2
-                xalign 0.5
-                yalign 0.5
-                add "gui/custom/icon_backpack.png" xalign 0.5
-                text _("Balo") font FONT_HAND_FALLBACK size 17 color "#f7f4ee" xalign 0.5
+            fixed:
+                xysize (94, 78)
+                vbox:
+                    spacing 2
+                    xalign 0.5
+                    yalign 0.5
+                    add "gui/custom/icon_backpack.png" xalign 0.5
+                    text _("Balo") font FONT_HAND_FALLBACK size 17 color "#f7f4ee" xalign 0.5
+                frame:
+                    background "#05080fd9"
+                    padding (5, 1)
+                    xpos 90
+                    xanchor 1.0
+                    ypos 3
+                    text "{}/{}".format(_bag_cnt, INV_MAX_SLOTS) font FONT_MONO_BOLD size 12 color _bag_col substitute False
 
         button:
             style "hud_circle_btn"
@@ -176,7 +187,7 @@ screen survival_hud():
                 text _("Hít thở") font FONT_HAND_FALLBACK size 17 color ("#f7f4ee" if stress > 0 else "#64748b") xalign 0.5
 
     if hud_hover_tip:
-        $ _tip_map = {"phone": __("Mở Điện thoại (Xem Bản đồ / Mẹo)"), "bag": __("Mở Balo (Dùng đồ ăn / Xem manh mối)"), "breathe": (__("Hít thở sâu (-5% Căng thẳng, +10 phút)") if stress > 0 else __("Bạn đang bình tĩnh (0% Căng thẳng)"))}
+        $ _tip_map = {"phone": __("Mở Điện thoại (Xem Bản đồ / Mẹo)"), "bag": __("Mở Balo ({}/{} ô · Dùng/Vứt đồ)").format(get_inv_slot_count(), INV_MAX_SLOTS), "breathe": (__("Hít thở sâu (-5% Căng thẳng, +10 phút)") if stress > 0 else __("Bạn đang bình tĩnh (0% Căng thẳng)"))}
         frame:
             background Frame(_hud_bg, Borders(20, 14, 20, 14))
             xpos 1898

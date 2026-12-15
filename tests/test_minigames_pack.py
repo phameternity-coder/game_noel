@@ -55,22 +55,22 @@ class TestPipePianoV2(unittest.TestCase):
             st.trigger(n, now=t)
             t += 0.1
         self.assertIn("jingle", self.s.pipe_songs_done)
-        self.assertEqual(self.s.inventory.get("gingerbread", 0), 1)
+        self.assertEqual(self.s.inventory, {})
         self.assertNotIn("pipe_virtuoso", self.s.persistent.achievements)
 
         st.select_song("jingle")
         for n in seq:
             st.trigger(n, now=t)
             t += 0.1
-        self.assertEqual(self.s.inventory.get("gingerbread", 0), 1)
+        self.assertEqual(self.s.inventory, {})
 
-        for sid, expected_item in (("rickroll", "earplugs"), ("coffin", "coffee_candy")):
+        for sid in ("rickroll", "coffin"):
             st.select_song(sid)
             for n, _ in st.current_song()["seq"]:
                 st.trigger(n, now=t)
                 t += 0.1
             self.assertIn(sid, self.s.pipe_songs_done)
-            self.assertEqual(self.s.inventory.get(expected_item, 0), 1)
+            self.assertEqual(self.s.inventory, {})
 
         self.assertIn("pipe_virtuoso", self.s.persistent.achievements)
 

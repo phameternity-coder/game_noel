@@ -6,62 +6,62 @@ translate english strings:
     old "Chai nước lọc"
     new "Bottled Water"
 
-    old "Uống một ngụm: -15% Căng thẳng (không tốn giờ)"
-    new "Take a sip: -15% Stress (instant)"
+    old "Chai nước 2 ngụm (1 ô/chai). Uống mỗi ngụm: -15% Căng thẳng (0 phút). Nhặt thêm nửa chai sẽ tự gộp vào chai đang uống dở."
+    new "2-sip water bottle (1 slot/bottle). Each sip: -15% Stress (instant). Picking up a half bottle refills an opened one."
 
     old "Bì snack"
     new "Bag of Chips"
 
-    old "Ăn một phần: +10% Độ no (tốn 5 phút)"
-    new "Quick snack: +10% Hunger (5 min)"
+    old "Bì snack chia làm 2 phần (1 ô/bì). Mỗi lần ăn 1 phần: +10% Độ no (tốn 5 phút)."
+    new "2-serving bag of chips (1 slot/bag). Eat 1 serving: +10% Hunger (5 min)."
 
     old "Ổ bánh mì"
     new "Loaf of Bread"
 
-    old "Ăn một miếng: +20% Độ no (tốn 10 phút)"
-    new "Eat bread: +20% Hunger (10 min)"
+    old "Ổ bánh mì chia làm 4 phần (1 ô/ổ). Mỗi lần ăn 1 phần: +20% Độ no (tốn 10 phút)."
+    new "4-slice loaf of bread (1 slot/loaf). Eat 1 slice: +20% Hunger (10 min)."
 
     old "Viên kẹo"
     new "Candy"
 
-    old "Ăn một viên: -5% Căng thẳng, +5% Độ no (không tốn giờ)"
-    new "Eat a piece: -5% Stress, +5% Hunger (instant)"
+    old "Xếp tối đa 5 viên/ô. Ăn 1 viên: -5% Căng thẳng, +5% Độ no (0 phút). Bấm Vứt đi sẽ bỏ từng viên."
+    new "Stacks up to 5/slot. Eat 1: -5% Stress, +5% Hunger (instant). Discard drops 1 piece at a time."
 
-    old "Nước uống dở"
-    new "Half-Drunk Water"
+    old "Nửa chai nước"
+    new "Half Bottle of Water"
 
-    old "Uống tạm: -10% Căng thẳng (không tốn giờ)"
-    new "Drink the rest: -10% Stress (instant)"
+    old "Chai nước uống dở còn 1 ngụm: -15% Căng thẳng (0 phút). Tự động gộp với nửa chai đang có thành 1 chai đầy."
+    new "1-sip opened bottle: -15% Stress (instant). Automatically merges with another half bottle into a full one."
 
     old "Bình trà ấm"
     new "Warm Thermos Tea"
 
-    old "Nhâm nhi một chén: -20% Căng thẳng, -5% Độ no (tốn 5 phút)"
-    new "Sip warm tea: -20% Stress, -5% Hunger (5 min)"
+    old "Nhâm nhi một chén (1 ô/món): -20% Căng thẳng, -5% Độ no (tốn 5 phút)."
+    new "Sip warm tea (1 slot): -20% Stress, -5% Hunger (5 min)."
 
     old "Hộp sữa tươi"
     new "Fresh Milk Carton"
 
-    old "Uống nhanh: -10% Căng thẳng, +10% Độ no (không tốn giờ)"
-    new "Quick drink: -10% Stress, +10% Hunger (instant)"
+    old "Uống nhanh (1 ô/hộp): -10% Căng thẳng, +10% Độ no (0 phút)."
+    new "Quick drink (1 slot): -10% Stress, +10% Hunger (instant)."
 
     old "Hộp sữa ôi thiu"
     new "Spoiled Milk Carton"
 
-    old "Sữa đã quá hạn, uống vào dễ đau bụng: -30% Độ no, +15% Căng thẳng"
-    new "Expired milk that upsets your stomach: -30% Hunger, +15% Stress"
+    old "Sữa đã quá hạn (1 ô/hộp), uống vào dễ đau bụng: -30% Độ no, +15% Căng thẳng."
+    new "Expired milk (1 slot) that upsets your stomach: -30% Hunger, +15% Stress."
 
     old "Nấm lạ phát sáng"
     new "Glowing Odd Mushroom"
 
-    old "Hên xui khó lường: -50% đến +50% Căng thẳng, -10% đến +10% Độ no"
-    new "Wild gamble: -50% to +50% Stress, -10% to +10% Hunger"
+    old "Hên xui khó lường (1 ô/cây): -50% đến +50% Căng thẳng, -10% đến +10% Độ no."
+    new "Wild gamble (1 slot): -50% to +50% Stress, -10% to +10% Hunger."
 
     old "Phao cứu sinh"
     new "Handwritten Crib Sheet"
 
-    old "Mảnh đề cương viết tay nhỏ xíu. Dùng lúc giải lời nguyền để bỏ 2 đáp án sai và xem gợi ý."
-    new "Tiny handwritten study notes. Use during a cursed exam to cross out 2 wrong choices and show a hint."
+    old "Mảnh đề cương viết tay nhỏ xíu (xếp tối đa 5 phao/ô). Dùng lúc giải lời nguyền để bỏ 2 đáp án sai và xem gợi ý."
+    new "Tiny handwritten study notes (up to 5/slot). Use during a cursed exam to cross out 2 wrong choices and show a hint."
 
     old "Lọ hóa chất mất nhãn"
     new "Unlabeled Chemical Bottle"

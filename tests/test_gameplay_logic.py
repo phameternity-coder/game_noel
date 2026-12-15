@@ -116,14 +116,16 @@ class TestVariablesAndItems(unittest.TestCase):
     def test_reset_and_afternoon_supplies(self):
         self.s.morning_choice = 1
         self.s.init_afternoon_supplies()
+        self.assertEqual(self.s.get_inv_slot_count(), 6)
         self.assertEqual(self.s.inventory["candy"], 5)
-        self.assertEqual(self.s.inventory["water"], 5)
+        self.assertEqual(self.s.inventory["water"], 4)
         self.assertEqual(self.s.inventory["bread"], 4)
         self.assertEqual(self.s.inventory["snack"], 2)
         self.assertEqual(self.s.inventory["cheat_sheet"], 1)
 
         self.s.morning_choice = 3
         self.s.init_afternoon_supplies()
+        self.assertEqual(self.s.get_inv_slot_count(), 5)
         self.assertNotIn("candy", self.s.inventory)
 
     def test_vital_bounds_and_endings(self):
@@ -163,8 +165,10 @@ class TestVariablesAndItems(unittest.TestCase):
         self.assertTrue(self.s.exam_missed)
         self.assertEqual(self.s.pending_ending, "bad")
 
-    def test_all_14_items_via_use_item(self):
-        self.assertEqual(len(self.s.ITEM_DEFS), 14)
+    def test_all_11_items_via_use_item(self):
+        self.assertEqual(len(self.s.ITEM_DEFS), 11)
+        for removed_id in ("gingerbread", "coffee_candy", "earplugs"):
+            self.assertNotIn(removed_id, self.s.ITEM_DEFS)
 
         # 1. cheat_sheet không tiêu hao khi dùng ngoài quiz
         self.s.inventory = {"cheat_sheet": 1}
@@ -178,13 +182,10 @@ class TestVariablesAndItems(unittest.TestCase):
             ("snack", 50, 80, 50, 90, 5),
             ("bread", 50, 70, 50, 90, 10),
             ("candy", 50, 80, 45, 85, 0),
-            ("half_water", 50, 80, 40, 80, 0),
+            ("half_water", 50, 80, 35, 80, 0),
             ("tea", 50, 80, 30, 75, 5),
             ("milk", 50, 80, 40, 90, 0),
             ("spoiled_milk", 20, 80, 35, 50, 0),
-            ("gingerbread", 50, 70, 35, 85, 0),
-            ("coffee_candy", 50, 80, 30, 90, 0),
-            ("earplugs", 50, 80, 20, 80, 0),
         ]
         for iid, st0, hu0, st1, hu1, dt in cases:
             self.s.reset_game_state()
@@ -192,7 +193,13 @@ class TestVariablesAndItems(unittest.TestCase):
             self.s.hunger = hu0
             self.s.inventory = {iid: 1}
             self.s.use_item(iid)
-            self.assertNotIn(iid, self.s.inventory, f"{iid} phải hết sau khi dùng")
+            if iid in ("water", "bread", "snack"):
+                # 1 chai/ổ/bì mở slot gồm 2/4/2 phần; dùng 1 lần còn lại (n-1) phần
+                expected_left = {"water": 1, "bread": 3, "snack": 1}[iid]
+                key_name = "water" if iid == "water" else iid
+                self.assertEqual(self.s.inventory.get(key_name, 0), expected_left)
+            else:
+                self.assertNotIn(iid, self.s.inventory, f"{iid} phải hết sau khi dùng")
             self.assertEqual(self.s.stress, st1, f"Sai stress sau {iid}")
             self.assertEqual(self.s.hunger, hu1, f"Sai hunger sau {iid}")
             self.assertEqual(self.s.game_minutes, dt, f"Sai thời gian sau {iid}")
@@ -215,6 +222,47 @@ class TestVariablesAndItems(unittest.TestCase):
         self.assertEqual(self.s.hunger, 0)
         self.assertEqual(self.s.pending_ending, "h2so4")
         self.assertIn("inventory_screen", self.s._test_hidden_screens)
+
+    def test_inventory_slots_merge_water_discard_and_full_limit(self):
+        self.s.reset_game_state()
+        # Chai nước 2 lần uống, nhặt thêm nửa chai gộp lại thành chai đầy
+        self.s.give_item("water", 1)
+        self.assertEqual(self.s.inv_slots, [{"id": "water", "qty": 2}])
+        self.s.use_item(0)
+        self.assertEqual(self.s.inv_slots, [{"id": "water", "qty": 1}])
+        self.s.give_item("half_water", 1)
+        self.assertEqual(self.s.inv_slots, [{"id": "water", "qty": 2}])
+        # Nhặt nửa chai khi không có nửa chai nào -> tạo 1 slot nửa chai mới
+        self.s.give_item("half_water", 1)
+        self.assertEqual(self.s.inv_slots, [{"id": "water", "qty": 2}, {"id": "water", "qty": 1}])
+
+        # Kẹo max 5/ô, phao max 5/ô, sữa max 1/ô
+        self.s.reset_game_state()
+        self.s.give_item("candy", 7)
+        self.s.give_item("cheat_sheet", 6)
+        self.s.give_item("milk", 2)
+        self.assertEqual(self.s.inv_slots, [
+            {"id": "candy", "qty": 5},
+            {"id": "candy", "qty": 2},
+            {"id": "cheat_sheet", "qty": 5},
+            {"id": "cheat_sheet", "qty": 1},
+            {"id": "milk", "qty": 1},
+            {"id": "milk", "qty": 1},
+        ])
+        # Vứt kẹo -> trừ từng viên; vứt phao/sữa -> bay cả ô
+        self.s.discard_inv_slot(0)
+        self.assertEqual(self.s.inv_slots[0], {"id": "candy", "qty": 4})
+        self.s.discard_inv_slot(2)
+        self.assertEqual(self.s.inventory.get("cheat_sheet", 0), 1)
+
+        # Giới hạn 12 ô
+        self.s.reset_game_state()
+        for _ in range(12):
+            self.s.give_item("milk", 1)
+        self.assertTrue(self.s.is_inventory_full())
+        added = self.s.give_item("tea", 1)
+        self.assertEqual(added, 0)
+        self.assertEqual(self.s.get_inv_slot_count(), 12)
 
     def test_can_trigger_hidden_ending(self):
         self.s.solved_subjects = set(self.s.MANDATORY_SUBJECTS + self.s.ELECTIVE_SUBJECTS)

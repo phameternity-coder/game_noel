@@ -89,7 +89,6 @@ init python:
         {
             "id": "jingle",
             "title": "Jingle Bells",
-            "reward_text": "Bánh gừng Noel",
             "seq": [
                 (3, 0.26), (3, 0.26), (3, 0.46),
                 (3, 0.26), (3, 0.26), (3, 0.46),
@@ -99,7 +98,6 @@ init python:
         {
             "id": "rickroll",
             "title": "Rickroll PVC",
-            "reward_text": "Tai nghe chống ồn",
             "seq": [
                 (1, 0.20), (2, 0.20), (4, 0.20), (2, 0.20),
                 (6, 0.34), (6, 0.34), (5, 0.48),
@@ -110,7 +108,6 @@ init python:
         {
             "id": "coffin",
             "title": "Coffin Dance",
-            "reward_text": "Kẹo cà phê",
             "seq": [
                 (4, 0.22), (6, 0.22), (5, 0.22), (3, 0.22),
                 (2, 0.22), (2, 0.22), (5, 0.28),
@@ -132,21 +129,13 @@ init python:
         if done_set is None:
             done_set = set()
             store.pipe_songs_done = done_set
+        song_def = get_pipe_song_def(song_id)
+        song_title = song_def["title"] if song_def else song_id
         if song_id in done_set:
-            return False, __("Bạn đã nhận quà của bài này rồi - cứ gõ thoải mái nhé!")
+            return False, __("Bạn đã hoàn thành bài {} rồi - cứ gõ thoải mái nhé!").format(song_title)
 
         done_set.add(song_id)
-        if song_id == "jingle":
-            give_item("gingerbread", 1)
-            msg = __("Hoàn thành Jingle Bells! Nhận +1 Bánh gừng Noel.")
-        elif song_id == "rickroll":
-            give_item("earplugs", 1)
-            msg = __("Bạn vừa tự Rickroll mình bằng ống nước! Nhận +1 Tai nghe chống ồn.")
-        elif song_id == "coffin":
-            give_item("coffee_candy", 1)
-            msg = __("Coffin Dance vang cả phòng STEM! Nhận +1 Kẹo cà phê.")
-        else:
-            msg = __("Tuyệt vời!")
+        msg = __("Hoàn thành bản nhạc {}!").format(song_title)
 
         if len(done_set) >= len(PIPE_SONGS):
             if hasattr(store, "unlock_achievement"):
@@ -329,7 +318,7 @@ screen pipe_piano_screen():
             xalign 0.5
 
             text _("ĐÀN ỐNG NHỰA PHÒNG STEM") font FONT_DISPLAY_FALLBACK size 32 color "#f2c96b" xalign 0.5
-            text _("Gõ chuẩn các bản nhạc để mở quà đặc biệt hoặc chơi tự do (phím 1 - 7)") font FONT_HAND_FALLBACK size 22 color "#a8b2bd" xalign 0.5
+            text _("Gõ chuẩn các bản nhạc để luyện tai nghe hoặc chơi tự do (phím 1 - 7)") font FONT_HAND_FALLBACK size 22 color "#a8b2bd" xalign 0.5
 
             ## Thanh chọn bài + nút Nghe mẫu
             hbox:
@@ -379,7 +368,7 @@ screen pipe_piano_screen():
                         spacing 6
                         hbox:
                             xfill True
-                            text __("Quà: {}  |  Tiến độ: {}/{}").format(__(_cur_song["reward_text"]), min(piano_state.step_idx, len(_cur_song["seq"])), len(_cur_song["seq"])) font FONT_MONO_FALLBACK size 16 color "#fde68a" substitute False
+                            text __("Tiến độ: {}/{}").format(min(piano_state.step_idx, len(_cur_song["seq"])), len(_cur_song["seq"])) font FONT_MONO_FALLBACK size 16 color "#fde68a" substitute False
                             textbutton _("Chơi lại"):
                                 action Function(piano_state.select_song, _cur_song["id"])
                                 text_font FONT_MONO_BOLD

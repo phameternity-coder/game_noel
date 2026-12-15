@@ -128,20 +128,15 @@ label maybe_ghost_encounter:
         scene expression get_room_bg(current_room)
         show ghost crying at center, ghost_fade
         ai_do "...Cạch... cạch... Đã đến giờ kiểm tra rồi... Sao cậu vẫn còn lang thang..."
-        $ _has_earplugs = inventory.get("earplugs", 0) > 0
-        $ _s_hide = 5 if _has_earplugs else 10
-        $ _s_run = 8 if _has_earplugs else 15
-        if _has_earplugs:
-            $ renpy.notify(__("Tai nghe chống ồn giúp giảm bớt tiếng rít (-50% Stress)!"))
         menu:
             "Một bóng người mờ ảo ôm xấp đề cương đang tiến lại gần!"
-            "Nín thở nép vào góc tối chờ đi qua (+5 phút, +[_s_hide]%% Stress)":
+            "Nín thở nép vào góc tối chờ đi qua (+5 phút, +10%% Stress)":
                 $ add_time(5, passive_hunger=False)
-                $ change_stress(_s_hide)
-            "Chạy thục mạng qua hành lang (+2 phút, -5%% Hunger, +[_s_run]%% Stress)":
+                $ change_stress(10)
+            "Chạy thục mạng qua hành lang (+2 phút, -5%% Hunger, +15%% Stress)":
                 $ add_time(2, passive_hunger=False)
                 $ change_hunger(-5)
-                $ change_stress(_s_run)
+                $ change_stress(15)
         hide ghost crying with dissolve
         $ unlock_lore_note("n15_ghost")
         call check_vital_jump
@@ -151,6 +146,11 @@ label maybe_ghost_encounter:
 label handle_room_loot(room_id):
     if room_id == "R54":
         mc "Cổng phụ đã bị khóa xích sắt nặng nề từ bên ngoài. Không có đường nào thoát qua đây cả!"
+        return
+
+    if is_inventory_full():
+        $ renpy.notify(__("Túi đồ đang đầy (12/12 ô)! Hãy dùng bớt hoặc vứt bớt đồ trước."))
+        mc "Túi đồ của mình đang đầy 12/12 ô rồi, không thể nhét thêm gì nữa! Phải mở Balo dùng bớt hoặc vứt bớt đồ trước đã."
         return
 
     $ add_time(5, passive_hunger=False)

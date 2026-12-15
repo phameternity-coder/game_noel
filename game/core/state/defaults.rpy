@@ -25,6 +25,7 @@ default exam_missed = False
 default hunger_carry = 0.0
 default stress_carry = 0.0
 
+default inv_slots = []
 default inventory = {}
 default found_hidden_items = set()
 default looted_spots = set()

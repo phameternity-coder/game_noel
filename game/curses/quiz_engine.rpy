@@ -307,9 +307,7 @@ label run_curse_quiz(subject_id):
             if _act == "cheat":
                 python:
                     if inventory.get("cheat_sheet", 0) > 0:
-                        inventory["cheat_sheet"] -= 1
-                        if inventory["cheat_sheet"] <= 0:
-                            del inventory["cheat_sheet"]
+                        consume_item("cheat_sheet", 1)
                         wrong_pool = [i for i in range(len(_cur_q["choices"])) if i != _cur_q["ans"]]
                         _elim = set(random.sample(wrong_pool, min(2, len(wrong_pool))))
                         _hint_shown = True

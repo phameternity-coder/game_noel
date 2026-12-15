@@ -28,6 +28,7 @@ init -1 python:
         store.blamed_friend = False
         store.used_far_trash_bin = False
         store.exam_missed = False
+        store.inv_slots = []
         store.inventory = {}
         store.found_hidden_items = set()
         store.looted_spots = set()
@@ -78,15 +79,75 @@ init -1 python:
             if hasattr(renpy, "full_restart"):
                 renpy.full_restart()
 
+    def _sync_inventory_dict():
+        """Đồng bộ tổng số lượng từng vật phẩm từ inv_slots sang store.inventory."""
+        slots = getattr(store, "inv_slots", None)
+        if not isinstance(slots, list):
+            slots = []
+            store.inv_slots = slots
+        summary = {}
+        for slot in slots:
+            iid = slot.get("id")
+            q = int(slot.get("qty", 0))
+            if iid and q > 0:
+                summary[iid] = summary.get(iid, 0) + q
+        store.inventory = summary
+        return summary
+
+    def _ensure_inv_slots():
+        """Đảm bảo inv_slots luôn đồng bộ nếu có code/save cũ gán thẳng store.inventory."""
+        slots = getattr(store, "inv_slots", None)
+        inv = getattr(store, "inventory", None)
+        if not isinstance(slots, list):
+            slots = []
+            store.inv_slots = slots
+        if not slots and isinstance(inv, dict) and inv:
+            for iid, qty in list(inv.items()):
+                q = int(qty)
+                if q <= 0:
+                    continue
+                if iid == "half_water":
+                    for _ in range(q):
+                        if len(slots) < INV_MAX_SLOTS:
+                            slots.append({"id": "water", "qty": 1})
+                elif iid == "water":
+                    for _ in range(q):
+                        if len(slots) < INV_MAX_SLOTS:
+                            slots.append({"id": "water", "qty": 2})
+                elif iid == "bread":
+                    for _ in range(q):
+                        if len(slots) < INV_MAX_SLOTS:
+                            slots.append({"id": "bread", "qty": 4})
+                elif iid == "snack":
+                    for _ in range(q):
+                        if len(slots) < INV_MAX_SLOTS:
+                            slots.append({"id": "snack", "qty": 2})
+                else:
+                    smax = ITEM_DEFS.get(iid, {}).get("stack_max", 1)
+                    while q > 0 and len(slots) < INV_MAX_SLOTS:
+                        take = min(smax, q)
+                        slots.append({"id": iid, "qty": take})
+                        q -= take
+            _sync_inventory_dict()
+        return store.inv_slots
+
+    def get_inv_slot_count():
+        return len(_ensure_inv_slots())
+
+    def is_inventory_full():
+        return get_inv_slot_count() >= INV_MAX_SLOTS
+
     def init_afternoon_supplies():
-        store.inventory = {
-            "water": 5,
-            "snack": 2,
-            "bread": 4,
-            "cheat_sheet": 1,
-        }
+        store.inv_slots = [
+            {"id": "water", "qty": 2},
+            {"id": "water", "qty": 2},
+            {"id": "snack", "qty": 2},
+            {"id": "bread", "qty": 4},
+            {"id": "cheat_sheet", "qty": 1},
+        ]
         if store.morning_choice != 3:
-            store.inventory["candy"] = 5
+            store.inv_slots.append({"id": "candy", "qty": 5})
+        _sync_inventory_dict()
 
     def format_game_time():
         total = (17 * 60 + int(store.game_minutes)) % (24 * 60)
@@ -186,9 +247,109 @@ init -1 python:
             store.phase = next_phase
 
     def give_item(item_id, qty=1):
-        store.inventory[item_id] = store.inventory.get(item_id, 0) + qty
+        slots = _ensure_inv_slots()
+        qty = int(qty)
+        if qty <= 0:
+            return 0
+
+        added_units = 0
+        merged_water = 0
+        overflow = 0
+
+        if item_id == "half_water":
+            for _ in range(qty):
+                half_slot = next((s for s in slots if s["id"] == "water" and s["qty"] == 1), None)
+                if half_slot is not None:
+                    half_slot["qty"] = 2
+                    added_units += 1
+                    merged_water += 1
+                elif len(slots) < INV_MAX_SLOTS:
+                    slots.append({"id": "water", "qty": 1})
+                    added_units += 1
+                else:
+                    overflow += 1
+        elif item_id in ("water", "bread", "snack"):
+            per_slot = ITEM_DEFS[item_id].get("max_uses", 1)
+            for _ in range(qty):
+                if len(slots) < INV_MAX_SLOTS:
+                    slots.append({"id": item_id, "qty": per_slot})
+                    added_units += 1
+                else:
+                    overflow += 1
+        else:
+            smax = ITEM_DEFS.get(item_id, {}).get("stack_max", 1)
+            remain = qty
+            if smax > 1:
+                for s in slots:
+                    if s["id"] == item_id and s["qty"] < smax and remain > 0:
+                        take = min(smax - s["qty"], remain)
+                        s["qty"] += take
+                        remain -= take
+                        added_units += take
+            while remain > 0:
+                if len(slots) < INV_MAX_SLOTS:
+                    take = min(smax, remain)
+                    slots.append({"id": item_id, "qty": take})
+                    remain -= take
+                    added_units += take
+                else:
+                    overflow = remain
+                    break
+
+        _sync_inventory_dict()
         name = _t(ITEM_DEFS.get(item_id, {}).get("name", item_id))
-        renpy.notify("{}: {} x{}".format(_t("Nhận được"), name, qty))
+        if item_id == "half_water" and merged_water > 0 and added_units == merged_water and overflow == 0:
+            renpy.notify(_t("Đã gộp nửa chai nước thành 1 chai đầy!"))
+        elif added_units > 0:
+            renpy.notify("{}: {} x{}".format(_t("Nhận được"), name, added_units))
+        if overflow > 0:
+            renpy.notify(_t("Túi đồ đã đầy (12/12 ô), không thể nhận thêm!"))
+        return added_units
+
+    def consume_item(item_id, qty=1):
+        """Tiêu hao trực tiếp qty đơn vị của item_id (ví dụ dùng Phao khi thi)."""
+        slots = _ensure_inv_slots()
+        remain = int(qty)
+        if remain <= 0:
+            return 0
+        # Ưu tiên trừ từ slot có số lượng nhỏ nhất để giải phóng ô sớm
+        matching = sorted(
+            [(idx, s["qty"]) for idx, s in enumerate(slots) if s["id"] == item_id and s["qty"] > 0],
+            key=lambda x: x[1],
+        )
+        used = 0
+        to_remove = []
+        for idx, sqty in matching:
+            if remain <= 0:
+                break
+            take = min(sqty, remain)
+            slots[idx]["qty"] -= take
+            remain -= take
+            used += take
+            if slots[idx]["qty"] <= 0:
+                to_remove.append(idx)
+        for idx in sorted(to_remove, reverse=True):
+            slots.pop(idx)
+        _sync_inventory_dict()
+        return used
+
+    def discard_inv_slot(slot_idx):
+        """Vứt bỏ ô hành trang đang chọn (riêng kẹo vứt từng viên một)."""
+        slots = _ensure_inv_slots()
+        if not isinstance(slot_idx, int) or slot_idx < 0 or slot_idx >= len(slots):
+            return
+        slot = slots[slot_idx]
+        iid = slot["id"]
+        if iid == "candy" and slot["qty"] > 1:
+            slot["qty"] -= 1
+            renpy.notify("{}: {} x1".format(_t("Đã vứt"), _t(ITEM_DEFS["candy"]["name"])))
+        else:
+            removed = slots.pop(slot_idx)
+            disp_id = "half_water" if (iid == "water" and removed["qty"] == 1) else iid
+            disp_name = _t(ITEM_DEFS.get(disp_id, {}).get("name", iid))
+            renpy.notify("{}: {}".format(_t("Đã vứt bỏ"), disp_name))
+        _sync_inventory_dict()
+        renpy.restart_interaction()
 
     def collect_hidden_item(key_id):
         if key_id not in store.found_hidden_items:
@@ -196,10 +357,31 @@ init -1 python:
             label = _t(HIDDEN_ITEM_LABELS.get(key_id, key_id))
             renpy.notify("{}: {} ({}/3)".format(_t("Nhặt được kỷ vật"), label, len(store.found_hidden_items)))
 
-    def use_item(item_id):
-        count = store.inventory.get(item_id, 0)
+    def use_item(slot_or_id):
+        slots = _ensure_inv_slots()
+        slot_idx = None
+        if isinstance(slot_or_id, int):
+            if 0 <= slot_or_id < len(slots):
+                slot_idx = slot_or_id
+        elif isinstance(slot_or_id, str):
+            target_id = "water" if slot_or_id == "half_water" else slot_or_id
+            if slot_or_id == "half_water":
+                for i, s in enumerate(slots):
+                    if s["id"] == "water" and s["qty"] == 1:
+                        slot_idx = i
+                        break
+            if slot_idx is None:
+                for i, s in enumerate(slots):
+                    if s["id"] == target_id and s["qty"] > 0:
+                        slot_idx = i
+                        break
+        if slot_idx is None:
+            return
+
+        slot = slots[slot_idx]
+        item_id = slot["id"]
         item = ITEM_DEFS.get(item_id)
-        if not item or count <= 0:
+        if not item or slot["qty"] <= 0:
             return
         if item_id == "cheat_sheet":
             renpy.show_screen("breathe_dialog_screen", line_text=random.choice(CHEAT_SHEET_DIALOG_LINES))
@@ -207,9 +389,12 @@ init -1 python:
             return
         if not item.get("consumable"):
             return
-        store.inventory[item_id] = count - 1
-        if store.inventory[item_id] <= 0:
-            del store.inventory[item_id]
+
+        disp_id = "half_water" if (item_id == "water" and slot["qty"] == 1) else item_id
+        slot["qty"] -= 1
+        if slot["qty"] <= 0:
+            slots.pop(slot_idx)
+        _sync_inventory_dict()
 
         if item.get("ending") == "h2so4":
             store.stress = 100
@@ -230,7 +415,8 @@ init -1 python:
                 change_stress(item["stress"], silent=True)
             if item["hunger"] != 0:
                 change_hunger(item["hunger"], silent=True)
-            renpy.notify("{} {}: {} {}%, {} {}%".format(_t("Đã dùng"), _t(item["name"]), _t("Căng thẳng"), store.stress, _t("Độ no"), store.hunger))
+            disp_name = _t(ITEM_DEFS.get(disp_id, item).get("name", item["name"]))
+            renpy.notify("{} {}: {} {}%, {} {}%".format(_t("Đã dùng"), disp_name, _t("Căng thẳng"), store.stress, _t("Độ no"), store.hunger))
 
         if item["time"] > 0:
             add_time(item["time"], passive_hunger=False)
