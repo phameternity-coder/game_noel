@@ -309,3 +309,9 @@ translate english strings:
 
     old "Bỏ qua (Esc)"
     new "Skip (Esc)"
+
+    old "Xem lại Credit"
+    new "Replay Credits"
+
+    old "Credits"
+    new "Credits"

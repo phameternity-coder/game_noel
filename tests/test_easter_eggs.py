@@ -67,6 +67,14 @@ class TestEasterEggs(unittest.TestCase):
         self.assertIn("HỒ SƠ KHÉP LẠI", all9["tag"])
         self.assertTrue(all9["red_accent"])
 
+    def test_credits_replay_mode_unlock_order(self):
+        fn = self.ee["ee_credits_replay_mode"]
+        self.assertIsNone(fn(set()))
+        self.assertIsNone(fn({"survival_end"}))
+        self.assertEqual(fn({"true_end"}), "true")
+        self.assertEqual(fn({"hidden_end"}), "hidden")
+        self.assertEqual(fn({"true_end", "hidden_end"}), "hidden")
+
     def test_ending_hints_cover_all_7_endings(self):
         fn = self.ee["ee_ending_hint"]
         self.assertIn("02:00", fn("HIDDEN ENDING", {"hidden_end"}, True, 3, 4, 8))

@@ -165,6 +165,15 @@ init -1 python:
         ach = set(achievements or ())
         return bool({"true_end", "survival_end", "hidden_end"} & ach)
 
+    def ee_credits_replay_mode(achievements):
+        """Trả về chế độ xem lại Credit trên Main Menu ('hidden' thay thế 'true', hoặc None nếu chưa mở)."""
+        ach = set(achievements or ())
+        if "hidden_end" in ach:
+            return "hidden"
+        if "true_end" in ach:
+            return "true"
+        return None
+
     _EE_PEEK = {}
 
     def ee_toggle_peek(key):

@@ -84,8 +84,10 @@ screen main_menu():
     default menu_hover_gh = False
     default menu_hover_info = False
     default menu_hover_help = False
+    default menu_hover_credits = False
 
     $ _mm_prof = ee_main_menu_profile(persistent.achievements)
+    $ _credit_replay_mode = ee_credits_replay_mode(persistent.achievements)
     $ _dossier_tag = _mm_prof["tag"]
     $ _dossier_col = _mm_prof["color"]
     $ _rm = persistent.reduce_motion
@@ -202,6 +204,30 @@ screen main_menu():
                 spacing 9
                 add "gui/custom/icon_info.png" zoom 0.82 yalign 0.5
                 text _("Thông tin") font FONT_HAND_FALLBACK size 23 color (_title_accent if menu_hover_info else "#ede7dc") outlines [(1, "#05070ae6", 0, 0)] yalign 0.5
+
+        if _credit_replay_mode is not None:
+            button:
+                style "main_menu_sfx_button"
+                alt _("Xem lại Credit")
+                action ShowMenu("credits_replay_screen", mode=_credit_replay_mode)
+                hovered SetScreenVariable("menu_hover_credits", True)
+                unhovered SetScreenVariable("menu_hover_credits", False)
+                padding (4, 6)
+                at (ui_no_motion if _rm else (ui_mm_sub_hover if menu_hover_credits else ui_mm_sub_idle))
+                hbox:
+                    spacing 9
+                    fixed:
+                        xysize (28, 28)
+                        yalign 0.5
+                        $ _cr_ico_col = "#ff5c6a" if _credit_replay_mode == "hidden" else "#f2c96b"
+                        add Solid("#ede7dc", xysize=(24, 2)) xpos 2 ypos 4
+                        add Solid("#ede7dc", xysize=(24, 2)) xpos 2 ypos 22
+                        add Solid("#ede7dc", xysize=(2, 20)) xpos 2 ypos 4
+                        add Solid("#ede7dc", xysize=(2, 20)) xpos 24 ypos 4
+                        add Solid(_cr_ico_col, xysize=(14, 2)) xpos 7 ypos 10
+                        add Solid("#ede7dc", xysize=(10, 2)) xpos 9 ypos 14
+                        add Solid("#ede7dc", xysize=(14, 2)) xpos 7 ypos 18
+                    text _("Credits") font FONT_HAND_FALLBACK size 23 color (_title_accent if menu_hover_credits else "#ede7dc") outlines [(1, "#05070ae6", 0, 0)] yalign 0.5
 
         button:
             style "main_menu_sfx_button"

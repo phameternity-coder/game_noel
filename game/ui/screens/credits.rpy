@@ -252,16 +252,14 @@ transform credits_fade_out:
     linear 0.85 alpha 0.0
 
 
-screen credits_screen(ctrl):
-    modal True
-    zorder 125
+screen credits_content(ctrl, exit_action, skip_action, skip_label):
 
     $ _is_hidden = (ctrl.mode == "hidden")
     $ _accent_col = "#ff6b78" if _is_hidden else "#f2c96b"
     $ _final_bg = CREDITS_FINAL_BG[ctrl.mode]
     $ _scrim_col = "#05070dd8" if _is_hidden else "#090f1cc0"
 
-    key "K_ESCAPE" action Return("skip")
+    key "K_ESCAPE" action skip_action
 
     if ctrl.stage == "roll":
         add CreditsBackdropDisplayable(ctrl)
@@ -308,17 +306,33 @@ screen credits_screen(ctrl):
                 text _("(Click chuột để tiếp tục)") font FONT_MONO_FALLBACK size 18 color "#cbd5e1" xalign 0.5
 
         if ctrl.stage == "fadeout":
-            timer (0.15 if persistent.reduce_motion else 0.9) action Return("done")
+            timer (0.15 if persistent.reduce_motion else 0.9) action exit_action
 
-    ## Nút Skip gọn ở góc dưới phải (ở Hidden Ending sẽ qua thẳng bảng Giveaway)
+    ## Nút thoát / skip gọn ở góc dưới phải
     if ctrl.stage != "fadeout":
-        textbutton (_("Bỏ qua → Giveaway (Esc)") if _is_hidden else _("Bỏ qua (Esc)")):
+        textbutton skip_label:
             style "hud_btn_pill"
-            action Return("skip")
+            action skip_action
             xalign 0.97
             yalign 0.96
             padding (20, 10)
             text_size 20
+
+
+screen credits_screen(ctrl):
+    modal True
+    zorder 125
+    $ _skip_lbl = _("Bỏ qua → Giveaway (Esc)") if ctrl.mode == "hidden" else _("Bỏ qua (Esc)")
+    use credits_content(ctrl, Return("done"), Return("skip"), _skip_lbl)
+
+
+screen credits_replay_screen(mode="true"):
+    tag menu
+    modal True
+    default ctrl = CreditsController(mode=mode)
+    on "show" action [SetScreenVariable("ctrl", CreditsController(mode=mode)), Function(play_bgm_safe, "credit_theme_after" if mode == "hidden" else "credit_theme_before", fadein=1.2)]
+    key "game_menu" action ShowMenu("main_menu")
+    use credits_content(ctrl, ShowMenu("main_menu"), ShowMenu("main_menu"), _("Quay lại (Esc)"))
 
 
 label play_credits(mode="true"):
