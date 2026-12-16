@@ -5,11 +5,11 @@ translate english strings:
     old "Nhạc công đường ống"
     new "PVC Pipe Maestro"
 
-    old "Chơi trọn cả 3 bản nhạc mẫu trên Đàn ống nhựa phòng STEM."
-    new "Perform all 3 guided tunes on the STEM PVC Pipe Piano."
+    old "Những ống nhựa cũ trong phòng STEM dường như vẫn còn nhớ vài giai điệu Giáng sinh..."
+    new "Those old PVC pipes in the STEM room still seem to remember a few holiday tunes..."
 
-    old "Hoàn thành 3 bản nhạc mẫu trên Đàn ống nhựa (Jingle Bells, Rickroll PVC, Coffin Dance)."
-    new "Clear all 3 Pipe Piano melodies (Jingle Bells, Rickroll PVC, Coffin Dance)."
+    old "Chơi hoàn chỉnh cả 3 bản nhạc mẫu trên Đàn ống nhựa (Jingle Bells, Rickroll PVC, Coffin Dance)."
+    new "Clear all 3 guided songs on the Pipe Piano (Jingle Bells, Rickroll PVC, Coffin Dance)."
 
     # --- Explore Hub Lockpick Trigger ---
     old "Phá khóa"
@@ -434,11 +434,11 @@ translate english strings:
     old "Trái tim thép"
     new "Iron Heartbeat"
 
-    old "Vượt qua một lần chạm mặt \"Ai đó\" bằng minigame giữ nhịp tim mà không trượt nhịp nào."
-    new "Survive an encounter with \"Someone\" in the heartbeat minigame with zero misses."
+    old "Giữa hành lang tối đen, chỉ một nhịp thở đều đặn mới giúp bạn lướt qua cái bóng ấy."
+    new "In a pitch-black corridor, only steady breathing lets that silhouette drift right past you."
 
-    old "Hoàn hảo (0 lỗi) trong minigame giữ nhịp tim khi chạm mặt \"Ai đó\"."
-    new "Cleared the ghost heartbeat minigame with zero misses."
+    old "Vượt qua một lần chạm mặt \"Ai đó\" ở minigame giữ nhịp tim với 0 lỗi."
+    new "Survive a \"Someone\" encounter in the heartbeat minigame with 0 misses."
 
     old "CHẬM NHỊP!"
     new "TOO LATE!"

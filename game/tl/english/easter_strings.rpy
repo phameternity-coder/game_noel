@@ -157,3 +157,31 @@ translate english strings:
 
     old "Bạn không nhớ mình đã bấm máy lúc nửa đêm. Ánh đèn trên cây trông khác hẳn - và ngoài cửa kính hành lang dường như có bóng người đứng nhìn vào."
     new "You don't remember taking this at midnight. The tree lights look wrong - and beyond the hall window, a silhouette seems to be looking in."
+
+    ## Mystery Bear Easter Egg & Achievement
+    old "Gấu bông bí ẩn"
+    new "Mysterious Plush Bear"
+
+    old "Chú gấu bông cũ kỹ nhặt sau dãy Phòng Thí nghiệm, trên đỉnh đầu có gắn một chiếc nút nhỏ. Có vẻ vô hại... hoặc không (1 ô/món)."
+    new "An old plush bear found behind the Science Labs with a tiny button on its head. Seems harmless... or maybe not (1 slot)."
+
+    old "Vật phẩm bí ẩn"
+    new "Mystery Item"
+
+    old "Phát âm thanh lạ"
+    new "Plays eerie sound"
+
+    old "(Click chuột để dừng phát)"
+    new "(Click anywhere to stop)"
+
+    old "Bạn đồng hành lúc nửa đêm"
+    new "Midnight Companion"
+
+    old "Sau dãy phòng thí nghiệm lạnh lẽo có ai đó bỏ quên một món đồ chơi cũ... Liệu nó có chịu rời trường cùng bạn?"
+    new "Behind the cold labs lies an old forgotten toy... Will it make it past the gate with you?"
+
+    old "Thoát khỏi trường (True hoặc Survival Ending) khi vẫn giữ Gấu bông bí ẩn trong túi đồ."
+    new "Escape the school (True or Survival Ending) while still holding the Mysterious Plush Bear."
+
+    old "Bị \"Ai đó\" bắt lại giữa đêm - kiệt quệ và không thể thoát ra."
+    new "Caught by \"Someone\" in the dead of night - collapsed before ever escaping."

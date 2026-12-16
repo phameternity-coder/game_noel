@@ -82,83 +82,83 @@ translate english strings:
     old "Học sinh xuất sắc"
     new "Honor Student"
 
-    old "Thoát khỏi trường trước giờ thi khi đã giải cả 4 môn bắt buộc lẫn phần lớn môn phụ."
-    new "Escape before exam bell after breaking all 4 core curses and most electives."
+    old "Ánh bình minh chỉ thực sự mỉm cười với kẻ không bỏ dở kiến thức của chính mình."
+    new "Dawn only truly smiles upon those who do not leave their knowledge half-finished."
 
-    old "Đạt Kết cục Xuất sắc (4 môn chính + ít nhất 4 môn phụ, thoát trước 06:45)."
-    new "Reach the True Ending (4 core + at least 4 electives, escape before 06:45)."
+    old "Thoát trước 06:45 sau khi giải 4 môn chính và ít nhất 4 môn phụ (True Ending)."
+    new "Escape before 06:45 after clearing all 4 core and at least 4 elective subjects (True Ending)."
 
     old "Học sinh khá"
     new "Safe Pass"
 
-    old "Mở được cổng trước bình minh nhờ 4 mật mã chính, dù vẫn còn vài cánh cửa chưa kịp giải."
-    new "Unlock the gate before dawn using the 4 core digits, leaving several doors untouched."
+    old "Đôi khi biết đủ để mở cánh cổng sắt trước lúc trời sáng đã là may mắn rồi."
+    new "Sometimes knowing just enough to unlock the iron gate before daybreak is blessing enough."
 
-    old "Đạt Kết cục Sống sót (4 môn chính, thoát trước 06:45)."
-    new "Reach the Survival Ending (4 core subjects, escape before 06:45)."
+    old "Thoát trước 06:45 với đủ 4 môn chính (Survival Ending)."
+    new "Escape before 06:45 with all 4 core subjects cleared (Survival Ending)."
 
     old "Học sinh lưu ban"
     new "Left Behind"
 
-    old "Nán lại quá mốc 06:45 sáng khi cổng trường đã khép chặt..."
-    new "Stay past 06:45 AM when the school gate locks shut..."
+    old "Có những tiếng chuông điểm lên khi cánh cổng trường đã khép lại từ phía bên kia..."
+    new "Some school bells toll only after the iron gate has already swung shut..."
 
-    old "Đạt Kết cục Mắc kẹt (không thoát kịp trước 06:45)."
-    new "Reach the Bad Ending (failed to escape before 06:45)."
+    old "Mắc kẹt quá 06:45 sáng hoặc bị \"Ai đó\" bắt lại (Bad Ending)."
+    new "Fail to escape before 06:45 AM or get caught by \"Someone\" (Bad Ending)."
 
     old "Quá tải tinh thần"
     new "Broken Nerves"
 
-    old "Để nỗi sợ và áp lực chất chồng đến giới hạn cuối cùng."
-    new "Let fear and pressure pile up to the breaking point."
+    old "Khi tiếng bước chân trong đầu vang to hơn cả nhịp tim của chính bạn..."
+    new "When the footsteps inside your head grow louder than your own heartbeat..."
 
-    old "Đạt Kết cục Suy sụp (Căng thẳng chạm 100%)."
-    new "Reach the Stress Ending (Stress reached 100%)."
+    old "Để Căng thẳng chạm ngưỡng 100% (Stress Ending)."
+    new "Let Stress reach 100% (Stress Ending)."
 
     old "Kiệt sức giữa đêm"
     new "Out of Strength"
 
-    old "Bôn ba suốt đêm mà quên lót dạ cho cái bụng đang cồn cào."
-    new "Wander all night without feeding your empty stomach."
+    old "Đêm trường rất dài, và đôi chân rỗng tuếch chẳng thể bước mãi trong cái lạnh."
+    new "The school night stretches long, and hollow steps cannot wander forever in the cold."
 
-    old "Đạt Kết cục Đói lả (Độ no tụt về 0%)."
-    new "Reach the Hunger Ending (Hunger dropped to 0%)."
+    old "Để Độ no tụt xuống 0% (Hunger Ending)."
+    new "Let Hunger drop to 0% (Hunger Ending)."
 
     old "Vòng lặp đêm Giáng sinh"
     new "Christmas Night Loop"
 
-    old "Mặt sao sạch bụi trên đỉnh cây thông, 3 kỷ vật bỏ quên và tâm trí bất ổn có thể mở ra một ngã rẽ khác..."
-    new "A clean mirror-bright star, 3 lost keepsakes, and a frayed mind may open another path..."
+    old "Một ánh sao sạch bụi, vài mảnh ký ức bị gạch tên và tiếng nấc khe khẽ bên lối thoát..."
+    new "A dust-free star, a few scratched-out memories, and a quiet sob near the exit..."
 
-    old "Đạt Kết cục Ẩn - quay lưng với lối thoát để trở thành người gác đêm mới."
-    new "Reach the Hidden Ending - turn away from the gate and take the night watch."
+    old "Lau ngôi sao, giữ 3 kỷ vật, Stress > 65%, giải hết 12 môn rồi quay về STEM sau khi mở cổng (Hidden Ending)."
+    new "Clean the star, collect all 3 keepsakes, reach > 65% Stress, clear all 12 subjects, and return to STEM after unlocking the gate."
 
     old "Đừng dại với hóa chất lạ"
     new "Never Taste Unknown Chemicals"
 
-    old "Trong phòng Hóa có một lọ dung dịch sánh như dầu không dán nhãn... Tuyệt đối đừng thử xem nó có vị gì."
-    new "An oily, unlabeled bottle sits in the Chemistry lab... Whatever you do, don't taste it."
+    old "Không phải thứ chất lỏng trong suốt nào trên bàn thí nghiệm cũng dùng để giải khát."
+    new "Not every clear liquid left on a lab bench is meant to quench your thirst."
 
-    old "Đạt Kết cục H2SO4 (uống nhầm axit không nhãn trong Phòng thí nghiệm Hóa)."
-    new "Reach the H2SO4 Ending (drank unlabeled sulfuric acid in the Chemistry lab)."
+    old "Uống nhầm lọ hóa chất không nhãn trong Phòng thí nghiệm Hóa (H2SO4 Ending)."
+    new "Drink the unlabeled chemical bottle from the Chemistry Lab (H2SO4 Ending)."
 
     old "Bác học tương lai"
     new "Master of All Trades"
 
-    old "Không bỏ sót bất kỳ lời nguyền môn học nào trong toàn bộ ngôi trường."
-    new "Leave not a single subject curse unbroken anywhere in school."
+    old "Mỗi cánh cửa bị niêm phong đều giấu một bài kiểm tra đang chờ lời giải trọn vẹn."
+    new "Behind every sealed classroom door waits an exam longing for its complete solution."
 
     old "Giải thành công toàn bộ 12/12 lời nguyền môn học."
-    new "Break all 12/12 subject curses across the campus."
+    new "Break all 12/12 subject curses across the school."
 
     old "Về đích thần tốc"
     new "Midnight Dash"
 
-    old "Thoát ra giữa đêm khuya vắng lặng trước 02:00 sáng."
-    new "Slip out through the gate before 02:00 AM."
+    old "Cơn gió lạnh nhất chưa kịp thổi qua sân trường thì bóng ai đó đã khuất sau cổng chính."
+    new "Before the coldest midnight wind even sweeps the courtyard, someone is already beyond the gate."
 
-    old "Thoát khỏi trường trước 02:00 sáng."
-    new "Escape the school before 02:00 AM."
+    old "Mở Cổng Chính và thoát khỏi trường trước 02:00 sáng."
+    new "Unlock the Main Gate and escape before 02:00 AM."
 
     ## Subjects (SUBJECT_META)
     old "Bài kiểm tra nháp"
@@ -454,8 +454,8 @@ translate english strings:
     old "Sống sót trở về kịp giờ thi, nhưng vẫn còn vài môn phụ bỏ ngỏ."
     new "Made it out before dawn, though a few elective doors stayed shut."
 
-    old "Không thoát kịp trước 06:45 - mắc kẹt mãi mãi trong ngôi trường."
-    new "Trapped past 06:45 - never stepped outside the school gate again."
+    old "Không thoát kịp trước 06:45 - bị bắt lại ngay trước Cổng Chính."
+    new "Failed to escape before 06:45 - caught right in front of the Main Gate."
 
     old "Mẹo: Hãy uống nước, bình trà, ăn kẹo hoặc bấm Hít thở ở góc phải để hạ Căng thẳng kịp lúc!"
     new "Tip: Drink water or warm tea, eat candy, or click Breathe at top-right to lower Stress!"

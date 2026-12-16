@@ -109,7 +109,22 @@ init -2 python:
             "ending": "h2so4",
             "stack_max": 1,
         },
+        "mystery_bear": {
+            "name": "Gấu bông bí ẩn",
+            "desc": "Chú gấu bông cũ kỹ nhặt sau dãy Phòng Thí nghiệm, trên đỉnh đầu có gắn một chiếc nút nhỏ. Có vẻ vô hại... hoặc không (1 ô/món).",
+            "time": 0,
+            "stress": 0,
+            "hunger": 0,
+            "consumable": False,
+            "show_in_inventory": True,
+            "stack_max": 1,
+            "image": "images/items/mistery.webp",
+        },
     }
+
+    def get_item_image_path(item_id):
+        idef = ITEM_DEFS.get(item_id, {})
+        return idef.get("image") or "images/items/{}.png".format(item_id)
 
     HIDDEN_ITEM_LABELS = {
         "key_id_card": "Thẻ học sinh bị gạch tên",
@@ -120,58 +135,63 @@ init -2 python:
     ACHIEVEMENTS = {
         "true_end": (
             "Học sinh xuất sắc",
-            "Thoát khỏi trường trước giờ thi khi đã giải cả 4 môn bắt buộc lẫn phần lớn môn phụ.",
-            "Đạt Kết cục Xuất sắc (4 môn chính + ít nhất 4 môn phụ, thoát trước 06:45).",
+            "Ánh bình minh chỉ thực sự mỉm cười với kẻ không bỏ dở kiến thức của chính mình.",
+            "Thoát trước 06:45 sau khi giải 4 môn chính và ít nhất 4 môn phụ (True Ending).",
         ),
         "survival_end": (
             "Học sinh khá",
-            "Mở được cổng trước bình minh nhờ 4 mật mã chính, dù vẫn còn vài cánh cửa chưa kịp giải.",
-            "Đạt Kết cục Sống sót (4 môn chính, thoát trước 06:45).",
+            "Đôi khi biết đủ để mở cánh cổng sắt trước lúc trời sáng đã là may mắn rồi.",
+            "Thoát trước 06:45 với đủ 4 môn chính (Survival Ending).",
         ),
         "bad_end": (
             "Học sinh lưu ban",
-            "Nán lại quá mốc 06:45 sáng khi cổng trường đã khép chặt...",
-            "Đạt Kết cục Mắc kẹt (không thoát kịp trước 06:45).",
+            "Có những tiếng chuông điểm lên khi cánh cổng trường đã khép lại từ phía bên kia...",
+            "Mắc kẹt quá 06:45 sáng hoặc bị \"Ai đó\" bắt lại (Bad Ending).",
         ),
         "stress_end": (
             "Quá tải tinh thần",
-            "Để nỗi sợ và áp lực chất chồng đến giới hạn cuối cùng.",
-            "Đạt Kết cục Suy sụp (Căng thẳng chạm 100%).",
+            "Khi tiếng bước chân trong đầu vang to hơn cả nhịp tim của chính bạn...",
+            "Để Căng thẳng chạm ngưỡng 100% (Stress Ending).",
         ),
         "hunger_end": (
             "Kiệt sức giữa đêm",
-            "Bôn ba suốt đêm mà quên lót dạ cho cái bụng đang cồn cào.",
-            "Đạt Kết cục Đói lả (Độ no tụt về 0%).",
+            "Đêm trường rất dài, và đôi chân rỗng tuếch chẳng thể bước mãi trong cái lạnh.",
+            "Để Độ no tụt xuống 0% (Hunger Ending).",
         ),
         "hidden_end": (
             "Vòng lặp đêm Giáng sinh",
-            "Mặt sao sạch bụi trên đỉnh cây thông, 3 kỷ vật bỏ quên và tâm trí bất ổn có thể mở ra một ngã rẽ khác...",
-            "Đạt Kết cục Ẩn - quay lưng với lối thoát để trở thành người gác đêm mới.",
+            "Một ánh sao sạch bụi, vài mảnh ký ức bị gạch tên và tiếng nấc khe khẽ bên lối thoát...",
+            "Lau ngôi sao, giữ 3 kỷ vật, Stress > 65%, giải hết 12 môn rồi quay về STEM sau khi mở cổng (Hidden Ending).",
         ),
         "h2so4_end": (
             "Đừng dại với hóa chất lạ",
-            "Trong phòng Hóa có một lọ dung dịch sánh như dầu không dán nhãn... Tuyệt đối đừng thử xem nó có vị gì.",
-            "Đạt Kết cục H2SO4 (uống nhầm axit không nhãn trong Phòng thí nghiệm Hóa).",
+            "Không phải thứ chất lỏng trong suốt nào trên bàn thí nghiệm cũng dùng để giải khát.",
+            "Uống nhầm lọ hóa chất không nhãn trong Phòng thí nghiệm Hóa (H2SO4 Ending).",
         ),
         "scholar": (
             "Bác học tương lai",
-            "Không bỏ sót bất kỳ lời nguyền môn học nào trong toàn bộ ngôi trường.",
+            "Mỗi cánh cửa bị niêm phong đều giấu một bài kiểm tra đang chờ lời giải trọn vẹn.",
             "Giải thành công toàn bộ 12/12 lời nguyền môn học.",
         ),
         "speedrunner": (
             "Về đích thần tốc",
-            "Thoát ra giữa đêm khuya vắng lặng trước 02:00 sáng.",
-            "Thoát khỏi trường trước 02:00 sáng.",
+            "Cơn gió lạnh nhất chưa kịp thổi qua sân trường thì bóng ai đó đã khuất sau cổng chính.",
+            "Mở Cổng Chính và thoát khỏi trường trước 02:00 sáng.",
         ),
         "pipe_virtuoso": (
             "Nhạc công đường ống",
-            "Chơi trọn cả 3 bản nhạc mẫu trên Đàn ống nhựa phòng STEM.",
-            "Hoàn thành 3 bản nhạc mẫu trên Đàn ống nhựa (Jingle Bells, Rickroll PVC, Coffin Dance).",
+            "Những ống nhựa cũ trong phòng STEM dường như vẫn còn nhớ vài giai điệu Giáng sinh...",
+            "Chơi hoàn chỉnh cả 3 bản nhạc mẫu trên Đàn ống nhựa (Jingle Bells, Rickroll PVC, Coffin Dance).",
         ),
         "steady_heart": (
             "Trái tim thép",
-            "Vượt qua một lần chạm mặt \"Ai đó\" bằng minigame giữ nhịp tim mà không trượt nhịp nào.",
-            "Hoàn hảo (0 lỗi) trong minigame giữ nhịp tim khi chạm mặt \"Ai đó\".",
+            "Giữa hành lang tối đen, chỉ một nhịp thở đều đặn mới giúp bạn lướt qua cái bóng ấy.",
+            "Vượt qua một lần chạm mặt \"Ai đó\" ở minigame giữ nhịp tim với 0 lỗi.",
+        ),
+        "mystery_companion": (
+            "Bạn đồng hành lúc nửa đêm",
+            "Sau dãy phòng thí nghiệm lạnh lẽo có ai đó bỏ quên một món đồ chơi cũ... Liệu nó có chịu rời trường cùng bạn?",
+            "Thoát khỏi trường (True hoặc Survival Ending) khi vẫn giữ Gấu bông bí ẩn trong túi đồ.",
         ),
     }
 

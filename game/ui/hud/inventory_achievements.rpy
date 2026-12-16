@@ -31,6 +31,12 @@ init python:
                 "cat_col": "#93c5fd",
                 "chips": [("Bỏ 2 đáp án sai", "#f2c96b"), ("Dùng trong đề thi", "#93c5fd"), (q_lbl, "#cbd5e1")],
             }
+        if iid == "mystery_bear":
+            return {
+                "cat": "Vật phẩm bí ẩn",
+                "cat_col": "#c084fc",
+                "chips": [("Tức thì (0 phút)", "#93c5fd"), ("Phát âm thanh lạ", "#c084fc"), ("1 món / 1 ô", "#cbd5e1")],
+            }
         if iid in ("water", "half_water", "tea", "milk"):
             cat, ccol = "Nước uống", "#7dd3fc"
         elif iid in ("snack", "bread", "candy"):
@@ -192,7 +198,7 @@ screen inventory_screen():
                                     $ _iid = _slot["id"]
                                     $ _qty = _slot["qty"]
                                     $ _disp_iid = "half_water" if (_iid == "water" and _qty == 1) else _iid
-                                    $ _item_img = "images/items/{}.png".format(_disp_iid)
+                                    $ _item_img = get_item_image_path(_disp_iid)
                                     $ _is_sel = (_sel_slot == slot_i)
                                     $ _idle_slot = "gui/custom/slot_selected.png" if _is_sel else ("gui/custom/slot_horror_idle.png" if _is_horror else "gui/custom/slot_idle.png")
                                     button:
@@ -282,7 +288,7 @@ screen inventory_screen():
                             $ _meta = inv_item_meta(_sel_iid, _sel_qty)
                             $ _sel_name = __(ITEM_DEFS[_sel_disp_id]["name"])
                             $ _sel_desc = __(ITEM_DEFS[_sel_disp_id]["desc"])
-                            $ _sel_img = "images/items/{}.png".format(_sel_disp_id)
+                            $ _sel_img = get_item_image_path(_sel_disp_id)
                             $ _sel_detail = inv_slot_detail_line(_sel_iid, _sel_qty)
                         else:
                             $ _sel_iid = _sel_slot

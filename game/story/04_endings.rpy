@@ -121,6 +121,7 @@ label ending_true:
     hide screen survival_hud
     $ play_bgm_safe("birdchirping_noise")
     $ unlock_achievement("true_end")
+    $ check_mystery_companion_achievement()
     if game_minutes < 540:
         $ unlock_achievement("speedrunner")
 
@@ -144,6 +145,7 @@ label ending_survival:
     hide screen survival_hud
     $ play_bgm_safe("birdchirping_noise")
     $ unlock_achievement("survival_end")
+    $ check_mystery_companion_achievement()
     if game_minutes < 540:
         $ unlock_achievement("speedrunner")
 
@@ -166,14 +168,30 @@ label ending_bad:
     $ play_sfx_safe("bell_midnight")
     $ unlock_achievement("bad_end")
 
-    scene cg ending_bad with vpunch
-    "06:45 - Tiếng chuông trường réo lên. Không gian quanh bạn chìm trong màu đỏ sẫm nặng nề và màn sương dày đặc."
-    "Bạn hoảng loạn chạy ra phía cổng trường nhưng cổng đã khóa chặt. Bất thình lình, một bàn tay lạnh ngắt, nhơm nhớp nước đặt lên vai bạn từ phía sau..."
-    ai_do "Cậu giải bài chậm quá... Kẻ thất bại sẽ phải ở lại đây học phụ đạo... {shk}CÙNG TÔI... MÃI MÃI.{/shk}"
-    "Sau đêm Giáng sinh năm ấy, ngôi trường Quốc Học lại có thêm một lời đồn về học sinh mất tích."
+    if bad_end_cause in ("ghost_stress", "ghost_hunger", "ghost_bear"):
+        scene black with vpunch
+        if bad_end_cause == "ghost_hunger":
+            mc "\"Đói lả rồi... Hai chân không nhấc nổi thêm bước nào nữa...\""
+            "Cơn kiệt sức khiến bạn khuỵu xuống ngay giữa hành lang lạnh buốt. Chưa kịp gượng dậy, một bàn tay lạnh ngắt đã đặt lên vai bạn từ phía sau..."
+            ai_do "Không chạy nổi nữa à? Kẻ gục ngã sẽ phải ở lại đây... {shk}CÙNG TÔI... MÃI MÃI.{/shk}"
+        else:
+            mc "\"Đầu mình... nổ tung mất... Không thể thở nổi nữa rồi...\""
+            "Nhịp tim dồn dập đến nghẹt thở khiến bạn gục xuống ngay trước mặt bóng người ấy. Bóng tối lập tức nuốt chửng mọi thứ..."
+            ai_do "Nghe rõ nhịp tim của cậu rồi... Kẻ bị bắt sẽ phải ở lại đây... {shk}CÙNG TÔI... MÃI MÃI.{/shk}"
+        "Sau đêm Giáng sinh năm ấy, ngôi trường Quốc Học lại có thêm một lời đồn về học sinh mất tích."
+        $ _end_sub = __("Bị \"Ai đó\" bắt lại giữa đêm - kiệt quệ và không thể thoát ra.")
+    else:
+        $ current_room = "PGATE"
+        scene expression get_room_bg("PGATE") with vpunch
+        "06:45 - Tiếng chuông trường réo lên. Bạn hốt hoảng chạy thục mạng ra phía Cổng Chính, nhưng cánh cổng sắt đã khóa chặt từ lúc nào..."
+        show ghost jumpscare at center with vpunch
+        "Bất thình lình, một bàn tay lạnh ngắt, nhơm nhớp nước đặt lên vai bạn từ phía sau..."
+        ai_do "Cậu giải bài chậm quá... Kẻ thất bại sẽ phải ở lại đây học phụ đạo... {shk}CÙNG TÔI... MÃI MÃI.{/shk}"
+        "Sau đêm Giáng sinh năm ấy, ngôi trường Quốc Học lại có thêm một lời đồn về học sinh mất tích."
+        hide ghost jumpscare with dissolve
+        $ _end_sub = __("Không thoát kịp trước 06:45 - bị bắt lại ngay trước Cổng Chính.")
 
     $ play_sfx_safe("scream_noise_high")
-    $ _end_sub = __("Không thoát kịp trước 06:45 - mắc kẹt mãi mãi trong ngôi trường.")
     call screen ending_summary_screen("BAD ENDING", _end_sub, "#ef4444")
     $ renpy.full_restart()
 

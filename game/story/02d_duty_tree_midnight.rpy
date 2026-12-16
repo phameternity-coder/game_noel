@@ -127,6 +127,7 @@ label midnight_late_penalty:
     $ change_hunger(-25)
     "00:00 đã điểm mà cây thông vẫn chưa hoàn thiện! Tiếng thét chói tai vang sát bên tai bạn khiến tim muốn ngừng đập!"
     hide ghost with dissolve
+    $ resolve_ghost_vital_ending()
     call check_vital_jump
     jump midnight_transformation
 

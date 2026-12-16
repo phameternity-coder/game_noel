@@ -166,9 +166,19 @@ class TestVariablesAndItems(unittest.TestCase):
         self.assertEqual(self.s.pending_ending, "bad")
 
     def test_all_11_items_via_use_item(self):
-        self.assertEqual(len(self.s.ITEM_DEFS), 11)
+        self.assertEqual(len(self.s.ITEM_DEFS), 12)
         for removed_id in ("gingerbread", "coffee_candy", "earplugs"):
             self.assertNotIn(removed_id, self.s.ITEM_DEFS)
+
+        # 0. mystery_bear: giữ nguyên trong túi, đóng inv, mở mystery_bear_use_screen & kiểm tra asset thật
+        self.s.give_item("mystery_bear", 1)
+        self.s.use_item("mystery_bear")
+        self.assertEqual(self.s.inventory["mystery_bear"], 1)
+        self.assertIn("inventory_screen", self.s._test_hidden_screens)
+        self.assertTrue(any(sc == "mystery_bear_use_screen" for sc, _ in self.s._test_shown_screens))
+        self.assertTrue(self.s.renpy.loadable(self.s.get_item_image_path("mystery_bear")))
+        self.assertIsNotNone(self.s.resolve_asset("audio/sfx/mystery", self.s.AUDIO_EXTS))
+        self.s.reset_game_state()
 
         # 1. cheat_sheet không tiêu hao khi dùng ngoài quiz
         self.s.inventory = {"cheat_sheet": 1}
@@ -496,3 +506,39 @@ class TestAssetResolutionAndStemBg(unittest.TestCase):
         miss = self.s.resolve_asset("images/bg/afternoon/NO_SUCH_ROOM", self.s.IMAGE_EXTS)
         self.assertIsNone(miss)
         self.assertIn(("images/bg/afternoon/NO_SUCH_ROOM", self.s.IMAGE_EXTS), self.s._ASSET_CACHE)
+
+    def test_mystery_bear_mishap_and_achievement(self):
+        self.s.reset_game_state()
+        self.s.persistent.achievements = set()
+        # Chưa có gấu -> không nổ sự kiện 25%, không mở thành tựu
+        self.assertFalse(self.s.should_trigger_mystery_bear_mishap(0.05))
+        self.s.check_mystery_companion_achievement()
+        self.assertNotIn("mystery_companion", self.s.persistent.achievements)
+
+        # Có gấu -> xác suất < 0.25 mới nổ, >= 0.25 không nổ
+        self.s.give_item("mystery_bear", 1)
+        self.assertTrue(self.s.should_trigger_mystery_bear_mishap(0.24))
+        self.assertFalse(self.s.should_trigger_mystery_bear_mishap(0.25))
+
+        # Thoát nạn khi giữ gấu -> mở thành tựu mystery_companion
+        self.s.check_mystery_companion_achievement()
+        self.assertIn("mystery_companion", self.s.persistent.achievements)
+
+        # Vứt gấu đi -> không còn giữ -> không nổ sự kiện nữa
+        self.s.discard_inv_slot(0)
+        self.assertEqual(self.s.inventory.get("mystery_bear", 0), 0)
+        self.assertFalse(self.s.should_trigger_mystery_bear_mishap(0.01))
+
+        # Stress 100% hoặc Hunger 0% do 'Ai đó' -> chuyển sang Bad Ending
+        self.s.reset_game_state()
+        self.assertEqual(self.s.bad_end_cause, "late")
+        self.s.change_stress(100, silent=True)
+        self.assertTrue(self.s.resolve_ghost_vital_ending())
+        self.assertEqual(self.s.pending_ending, "bad")
+        self.assertEqual(self.s.bad_end_cause, "ghost_stress")
+
+        self.s.reset_game_state()
+        self.s.change_hunger(-100, silent=True)
+        self.assertTrue(self.s.resolve_ghost_vital_ending())
+        self.assertEqual(self.s.pending_ending, "bad")
+        self.assertEqual(self.s.bad_end_cause, "ghost_hunger")

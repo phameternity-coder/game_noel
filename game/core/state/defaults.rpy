@@ -18,6 +18,7 @@ default slept_before_midnight = False
 default unfinished_duty_penalty = False
 default warned_630 = False
 default pending_ending = None
+default bad_end_cause = "late"
 default tree_decorated = False
 default blamed_friend = False
 default used_far_trash_bin = False

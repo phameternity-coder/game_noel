@@ -3,7 +3,7 @@
 screen room_explore_hub(loc_id, roam_target=None):
     zorder 20
     on "show" action If(nav_target == loc_id, SetVariable("nav_target", None))
-    if (game_minutes >= 825 or pending_ending is not None or (roam_target is not None and game_minutes >= roam_target)) and not renpy.get_screen("breathe_dialog_screen") and not renpy.get_screen("inventory_screen") and not renpy.get_screen("phone_screen"):
+    if (game_minutes >= 825 or pending_ending is not None or (roam_target is not None and game_minutes >= roam_target)) and not renpy.get_screen("breathe_dialog_screen") and not renpy.get_screen("inventory_screen") and not renpy.get_screen("mystery_bear_use_screen") and not renpy.get_screen("phone_screen"):
         timer 0.01 action Return(("check_state", None))
 
     $ is_place = loc_id in PLACES

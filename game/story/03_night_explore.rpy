@@ -1,5 +1,10 @@
 ## Phần 3: Khám phá ngôi trường kinh dị, giải 12 lời nguyền & đối đầu "Ai đó" (00h00 - 06h45)
 
+image mystery_bear_item = Fixed(
+    Transform("images/items/mistery.webp", xysize=(460, 345)),
+    xysize=(460, 345),
+)
+
 label night_explore_start:
     $ current_room = "R57"
     $ last_place = "PT14"
@@ -34,6 +39,8 @@ label night_explore_loop:
         $ ghost_cooldown = max(0, ghost_cooldown - 1)
         call check_vital_jump
         call maybe_ghost_encounter
+        if current_room == "PT19" and phase == "horror" and "pt19_mystery_bear" not in looted_spots:
+            call maybe_pt19_mystery_bear
 
     elif _act_type == "enter_room":
         $ last_place = current_room
@@ -115,7 +122,6 @@ label maybe_ghost_encounter:
         _should_appear = (
             phase == "horror"
             and current_room in PLACES
-            and ghost_encounters < 5
             and ghost_cooldown <= 0
             and _rate > 0.0
             and random.random() < _rate
@@ -133,19 +139,39 @@ label maybe_ghost_encounter:
             $ renpy.notify(__("Tai nghe chống ồn giúp giảm bớt tiếng rít (-50% Stress)!"))
         call run_ghost_heartbeat_minigame(ghost_encounters, stress)
         $ _hb_res = _return
-        if _hb_res and _hb_res.get("won") and _hb_res.get("misses", 0) == 0:
-            $ add_time(3, passive_hunger=False)
-            $ unlock_achievement("steady_heart")
-            show ghost crying at center
-            mc "Mình giữ được nhịp thở đều đặn... Bóng người ấy lướt qua mà không hề phát hiện ra (+3 phút, +0%% Stress)!"
-            hide ghost crying with dissolve
-        elif _hb_res and _hb_res.get("won"):
-            $ add_time(3, passive_hunger=False)
-            $ _hb_stress = calc_ghost_stress_penalty(_hb_res.get("misses", 1) * 6, _has_earplugs)
-            $ change_stress(_hb_stress)
-            show ghost crying at center
-            mc "Tim đập loạn lên vài nhịp... May quá, bóng người ấy cuối cùng cũng bỏ đi (+3 phút, +[_hb_stress]%% Stress)."
-            hide ghost crying with dissolve
+        if _hb_res and _hb_res.get("won"):
+            if _hb_res.get("misses", 0) == 0:
+                $ add_time(3, passive_hunger=False)
+                $ unlock_achievement("steady_heart")
+                show ghost crying at center
+                mc "Mình giữ được nhịp thở đều đặn... Bóng người ấy lướt qua mà không hề phát hiện ra (+3 phút, +0%% Stress)!"
+                hide ghost crying with dissolve
+            else:
+                $ add_time(3, passive_hunger=False)
+                $ _hb_stress = calc_ghost_stress_penalty(_hb_res.get("misses", 1) * 6, _has_earplugs)
+                $ change_stress(_hb_stress)
+                show ghost crying at center
+                mc "Tim đập loạn lên vài nhịp... May quá, bóng người ấy cuối cùng cũng bỏ đi (+3 phút, +[_hb_stress]%% Stress)."
+                hide ghost crying with dissolve
+
+            if should_trigger_mystery_bear_mishap():
+                show mystery_bear_item at Position(xpos=0.5, xanchor=0.5, ypos=0.42, yanchor=0.5) with dissolve
+                $ play_sfx_safe("mystery")
+                mc "Khoan... vừa thở phào nhẹ nhõm xong thì thứ gì trong cặp lại... TỰ BẤM VÀO CON GẤU BÔNG VẬY?!"
+                $ stop_sfx_safe(0.05)
+                hide mystery_bear_item with dissolve
+                $ play_sfx_safe("scream_noise_high")
+                show ghost jumpscare at center with vpunch
+                if not persistent.reduce_motion:
+                    show layer master at stress_shake_heavy
+                ai_do "{shk}TIẾNG GÌ VỪA PHÁT RA ĐÓ?! BẮT ĐƯỢC CẬU RỒI!!{/shk}"
+                $ change_stress(99)
+                hide ghost jumpscare with dissolve
+                if stress >= 100 or pending_ending == "stress":
+                    $ bad_end_cause = "ghost_bear"
+                    $ pending_ending = "bad"
+                    jump ending_bad
+                mc "Tim muốn văng ra khỏi lồng ngực... Chỉ thiếu một chút nữa thôi là mình gục tại chỗ rồi!"
         else:
             $ play_sfx_safe("scream_noise_high")
             show ghost jumpscare at center with vpunch
@@ -159,7 +185,42 @@ label maybe_ghost_encounter:
             "Bạn hoảng loạn vùng chạy khỏi hành lang tối đen (+5 phút, -5%% Độ no, +[_hb_stress]%% Stress)!"
             hide ghost jumpscare with dissolve
         $ unlock_lore_note("n15_ghost")
+        $ resolve_ghost_vital_ending()
         call check_vital_jump
+    return
+
+
+label maybe_pt19_mystery_bear:
+    scene expression get_room_bg("PT19")
+    mc "Ủa... sao tự nhiên mình lại mò ra tới phía sau dãy Phòng Thí nghiệm tối om này thế nhỉ?"
+    menu:
+        "Bạn thấy góc tối phía sau dãy phòng hơi lạ..."
+        "Lục xem có gì quanh đây không (10 phút)":
+            if is_inventory_full():
+                $ renpy.notify(__("Túi đồ đang đầy (12/12 ô)! Hãy dùng bớt hoặc vứt bớt đồ trước."))
+                mc "Túi đồ của mình đang đầy 12/12 ô rồi, không thể nhét thêm gì nữa! Phải bỏ bớt đồ trước đã."
+                return
+            $ looted_spots.add("pt19_mystery_bear")
+            $ add_time(10, passive_hunger=False)
+            show mystery_bear_item at Position(xpos=0.5, xanchor=0.5, ypos=0.42, yanchor=0.5) with dissolve
+            mc "Ủa... cái gì nằm lăn lóc trong góc tối thế này? Một con gấu bông cũ kỹ à?"
+            mc "Khoan đã, trên đỉnh đầu nó có gắn một chiếc nút bấm nhỏ xíu nữa kìa!"
+            menu:
+                "Bạn có muốn bấm thử chiếc nút trên đầu con gấu bông không?"
+                "Bấm thử nút xem sao":
+                    $ play_sfx_safe("mystery")
+                    mc "Ớ?! Tự nhiên nó phát ra âm thanh gì lạ thế này?! Giật hết cả mình!"
+                    $ stop_sfx_safe(0.1)
+                    mc "Thôi... dù hơi kỳ lạ nhưng cứ cất tạm vào túi đồ xem sao."
+                    $ give_item("mystery_bear", 1)
+                "Thôi khỏi bấm":
+                    mc "Chắc để từ từ tính, giữa đêm khuya bấm bừa nhỡ thu hút thứ gì thì chết..."
+                    mc "Thôi cứ cất tạm vào túi đồ vậy."
+                    $ give_item("mystery_bear", 1)
+            hide mystery_bear_item with dissolve
+            call check_vital_jump
+        "Thôi khỏi":
+            mc "Chỗ này tối om lạnh lẽo quá, chẳng có việc gì ở đây cả."
     return
 
 

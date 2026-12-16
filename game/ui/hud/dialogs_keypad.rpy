@@ -104,13 +104,37 @@ screen breathe_dialog_screen(line_text):
             text _("(Click hoặc bấm Space / Z để tiếp tục)") font FONT_MONO_FALLBACK size 20 color "#a8b2bd" xpos 1684 xanchor 1.0 ypos 192
 
 
+screen mystery_bear_use_screen():
+    modal True
+    zorder 130
+    default elapsed = 0.0
+
+    key "dismiss" action [Function(stop_sfx_safe, 0.05), Hide("mystery_bear_use_screen")]
+    key "K_ESCAPE" action [Function(stop_sfx_safe, 0.05), Hide("mystery_bear_use_screen")]
+    timer 0.1 repeat True action [SetScreenVariable("elapsed", elapsed + 0.1), If(elapsed >= 0.35 and not renpy.music.is_playing(channel="sound"), Hide("mystery_bear_use_screen"))]
+
+    button:
+        xysize (1920, 1080)
+        padding (0, 0)
+        background Solid("#05080fd0")
+        action [Function(stop_sfx_safe, 0.05), Hide("mystery_bear_use_screen")]
+
+        vbox:
+            spacing 16
+            xalign 0.5
+            yalign 0.5
+            add Transform(get_item_image_path("mystery_bear"), xysize=(440, 440), fit="contain") xalign 0.5
+            text _("Gấu bông bí ẩn") font FONT_DISPLAY_FALLBACK size 34 color "#f2c96b" xalign 0.5
+            text _("(Click chuột để dừng phát)") font FONT_MONO_FALLBACK size 20 color "#a8b2bd" xalign 0.5
+
+
 screen stage_prompt_screen(prompt_fmt, choices, target_minutes):
     zorder 20
     default hovered_stage = 0
     $ _is_horror = (phase == "horror")
     $ _hand_disp = ui_hand_cursor(_is_horror, persistent.reduce_motion, phase)
 
-    if (game_minutes >= target_minutes or game_minutes >= 420 or pending_ending is not None) and not renpy.get_screen("breathe_dialog_screen") and not renpy.get_screen("inventory_screen") and not renpy.get_screen("phone_map_screen") and not renpy.get_screen("phone_screen"):
+    if (game_minutes >= target_minutes or game_minutes >= 420 or pending_ending is not None) and not renpy.get_screen("breathe_dialog_screen") and not renpy.get_screen("inventory_screen") and not renpy.get_screen("mystery_bear_use_screen") and not renpy.get_screen("phone_map_screen") and not renpy.get_screen("phone_screen"):
         timer 0.01 action Return("time_up")
 
     $ _prompt_txt = prompt_fmt.format(cur=format_game_time())

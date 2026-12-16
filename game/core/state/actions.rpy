@@ -24,6 +24,7 @@ init -1 python:
         store.unfinished_duty_penalty = False
         store.warned_630 = False
         store.pending_ending = None
+        store.bad_end_cause = "late"
         store.tree_decorated = False
         store.blamed_friend = False
         store.used_far_trash_bin = False
@@ -387,6 +388,12 @@ init -1 python:
             renpy.show_screen("breathe_dialog_screen", line_text=random.choice(CHEAT_SHEET_DIALOG_LINES))
             renpy.restart_interaction()
             return
+        if item_id == "mystery_bear":
+            renpy.hide_screen("inventory_screen")
+            play_sfx_safe("mystery")
+            renpy.show_screen("mystery_bear_use_screen")
+            renpy.restart_interaction()
+            return
         if not item.get("consumable"):
             return
 
@@ -442,3 +449,31 @@ init -1 python:
             and store.stress > 65
             and store.cleaned_star
         )
+
+    def should_trigger_mystery_bear_mishap(rng_roll=None):
+        """Trả về True (xác suất 25%) nếu có Gấu bông bí ẩn khi vừa thoát khỏi 'Ai đó'."""
+        if store.inventory.get("mystery_bear", 0) <= 0:
+            return False
+        val = random.random() if rng_roll is None else float(rng_roll)
+        return val < 0.25
+
+    def check_mystery_companion_achievement():
+        """Mở thành tựu nếu hoàn tất lượt chơi sống sót khi vẫn mang Gấu bông bí ẩn."""
+        if store.inventory.get("mystery_bear", 0) > 0:
+            unlock_achievement("mystery_companion")
+
+    def resolve_ghost_vital_ending():
+        """Nếu Stress chạm 100% hoặc Độ no tụt 0% do chạm trán 'Ai đó' -> chuyển sang Bad Ending."""
+        if store.pending_ending == "stress" or store.stress >= 100:
+            store.pending_ending = "bad"
+            store.bad_end_cause = "ghost_stress"
+            return True
+        if store.pending_ending == "hunger" or store.hunger <= 0:
+            store.pending_ending = "bad"
+            store.bad_end_cause = "ghost_hunger"
+            return True
+        if store.pending_ending == "bad" or store.game_minutes >= 825:
+            store.pending_ending = "bad"
+            store.bad_end_cause = "late"
+            return True
+        return False
