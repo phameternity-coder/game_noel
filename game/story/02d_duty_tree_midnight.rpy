@@ -4,7 +4,7 @@ label duty_stage3_intro:
     $ current_room = "R57"
     $ stem_view = "R57_2"
     scene expression get_room_bg("R57") with dissolve
-    $ play_bgm_safe("wind_noise_gradually")
+    $ sync_location_bgm()
     $ change_stress(10)
     mc "Cũng khuya rồi, mí mắt bắt đầu sụp xuống (+10%% Stress buồn ngủ). Chỉ còn bước dựng cây thông Noel và gắn ngôi sao thôi!"
 
@@ -139,7 +139,7 @@ label midnight_transformation:
     $ stem_view = "R57_1"
     $ last_place = "PT14"
     $ play_sfx_safe("bell_midnight")
-    $ play_bgm_safe("winterwind_noise_cold")
+    $ sync_location_bgm()
 
     scene expression get_room_bg("R57") with vpunch
 

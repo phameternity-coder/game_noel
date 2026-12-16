@@ -7,6 +7,7 @@ default gallery_view_idx = None
 init python:
     PHONE_GALLERY_PHOTOS = [
         {"id": "img_2791", "image": "images/phone_photos/IMG_2791.webp"},
+        {"id": "fb_9582", "image": "images/phone_photos/958281313_1568775991675966_9203798453160665781_n.webp"},
         {"id": "img_8418", "image": "images/phone_photos/IMG_8418.webp"},
         {"id": "img_8422", "image": "images/phone_photos/IMG_8422.webp"},
         {"id": "img_8427", "image": "images/phone_photos/IMG_8427.webp"},
@@ -27,7 +28,6 @@ init python:
         {"id": "img_8588", "image": "images/phone_photos/IMG_8588.webp"},
         {"id": "fb_9441", "image": "images/phone_photos/944103353_1973425673648821_5092261052983128345_n.webp"},
         {"id": "fb_9506", "image": "images/phone_photos/950698098_1810411610209204_6544378196266598631_n.webp"},
-        {"id": "fb_9582", "image": "images/phone_photos/958281313_1568775991675966_9203798453160665781_n.webp"},
         {"id": "tim_do_bi_mat", "image": "images/phone_photos/tim do bi mat.webp"},
     ]
 

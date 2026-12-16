@@ -95,7 +95,7 @@ init -1 python:
         if stress >= 85:
             return (_ee_t("ĐỪNG QUAY LẠI"), True)
         if cleaned_star and "hidden_end" not in set(achievements or ()):
-            return (_ee_t("R57 // ĐANG GỌI..."), True)
+            return (_ee_t("STEM // ĐANG GỌI..."), True)
         return (_ee_t("Không có tín hiệu"), False)
 
     def ee_map_room_whisper(room_id, phase, gate_unlocked, cleaned_star, hidden_items, stress):

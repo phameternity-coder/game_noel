@@ -113,6 +113,7 @@ label intro_morning:
     $ renpy.pause(0.85, hard=False)
     $ current_room = "R57"
     $ last_place = "PT14"
+    $ sync_location_bgm()
     scene expression get_room_bg("R57") with dissolve
     "Bạn đẩy cửa bước vào Phòng STEM - nơi ngổn ngang bàn ghế và đồ đạc."
     "Vừa mở cặp ra, một mẩu giấy nháp gấp tư rơi xuống sàn - trên giấy có vài dòng viết vội bằng bút chì gỗ đã cùn."

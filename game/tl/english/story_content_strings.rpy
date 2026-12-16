@@ -264,8 +264,8 @@ translate english strings:
     old "Trên bản đồ đã xuất hiện dấu (!) mới: {}"
     new "New (!) curse markers appeared on your map: {}"
 
-    old "Đã có đủ 4 chữ số! Cổng Chính (PGATE) sẵn sàng mở khóa!"
-    new "All 4 digits collected! Head to the Main Gate (PGATE) to unlock it!"
+    old "Đã có đủ 4 chữ số! Cổng Chính sẵn sàng mở khóa!"
+    new "All 4 digits collected! Head to the Main Gate to unlock it!"
 
     old "ĐÀN ỐNG NHỰA PHÒNG STEM"
     new "STEM ROOM PVC PIPE PIANO"

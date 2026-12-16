@@ -6,22 +6,22 @@ init -2 python:
 
     QUIZ_BANK["stem_tutorial"] = [
         {
-            "q": "Bài nháp STEM 1/3: Trong đêm Giáng sinh 24/12, giá trị tuyệt đối của (-25) bằng bao nhiêu?",
+            "q": "Giá trị tuyệt đối của (-25) bằng bao nhiêu?",
             "choices": ["A. -25", "B. 25", "C. 0", "D. 12"],
             "ans": 1,
             "hint": "Giá trị tuyệt đối của một số âm luôn là số dương tương ứng.",
         },
         {
-            "q": "Bài nháp STEM 2/3: Quy tắc an toàn khi trực nhật trong game: thanh nào đạt 100% sẽ dẫn đến kết cục xấu?",
-            "choices": ["A. Hunger Bar", "B. Stress Meter", "C. Đồng hồ", "D. Mã cổng"],
-            "ans": 1,
-            "hint": "Thanh đo áp lực tâm lý tăng lên khi hoảng loạn hoặc quá giờ.",
+            "q": "\"Hello\" tiếng Việt nghĩa là gì",
+            "choices": ["A. Tạm biệt", "B. Cảm ơn", "C. Con chó", "D. Xin chào"],
+            "ans": 3,
+            "hint": "Từ này thường được dùng khi mới gặp nhau ở đâu đó.",
         },
         {
-            "q": "Bài nháp STEM 3/3: Ngày Giáng sinh chính thức là ngày nào trong năm?",
-            "choices": ["A. 24/12", "B. 25/12", "C. 31/12", "D. 01/01"],
-            "ans": 1,
-            "hint": "Đêm 24 là đêm vọng, ngày chính thức là 25 tháng 12 (2-5-1-2).",
+            "q": "Có bao nhiêu tháng trong một năm",
+            "choices": ["A. 12", "B. 31", "C. 60", "D. 24"],
+            "ans": 0,
+            "hint": "Thời gian Trái Đất hoàn thành chu kì quay quanh Mặt Trời là 365,25 ngày.",
         },
     ]
 

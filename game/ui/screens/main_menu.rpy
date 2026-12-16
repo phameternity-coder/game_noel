@@ -86,6 +86,8 @@ screen main_menu():
     default menu_hover_test = False
 
     $ _mm_prof = ee_main_menu_profile(persistent.achievements)
+    $ _mm_bgm = sync_main_menu_music()
+    $ play_bgm_safe(_mm_bgm, fadein=0.8)
     $ _dossier_tag = _mm_prof["tag"]
     $ _dossier_col = _mm_prof["color"]
     $ _rm = persistent.reduce_motion

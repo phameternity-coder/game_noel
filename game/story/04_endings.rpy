@@ -165,10 +165,10 @@ label ending_survival:
 label ending_bad:
     $ hud_visible = False
     hide screen survival_hud
-    $ play_sfx_safe("bell_midnight")
     $ unlock_achievement("bad_end")
 
     if bad_end_cause in ("ghost_stress", "ghost_hunger", "ghost_bear"):
+        $ play_sfx_safe("bell_midnight")
         scene black with vpunch
         if bad_end_cause == "ghost_hunger":
             mc "\"Đói lả rồi... Hai chân không nhấc nổi thêm bước nào nữa...\""
@@ -181,6 +181,7 @@ label ending_bad:
         "Sau đêm Giáng sinh năm ấy, ngôi trường Quốc Học lại có thêm một lời đồn về học sinh mất tích."
         $ _end_sub = __("Bị \"Ai đó\" bắt lại giữa đêm - kiệt quệ và không thể thoát ra.")
     else:
+        $ play_sfx_safe("school_bell")
         $ current_room = "PGATE"
         scene expression get_room_bg("PGATE") with vpunch
         "06:45 - Tiếng chuông trường réo lên. Bạn hốt hoảng chạy thục mạng ra phía Cổng Chính, nhưng cánh cổng sắt đã khóa chặt từ lúc nào..."
@@ -308,7 +309,7 @@ label ending_hidden:
 label ending_h2so4:
     $ hud_visible = False
     hide screen survival_hud
-    $ play_sfx_safe("scream_noise_high")
+    $ play_sfx_safe("scream")
     $ unlock_achievement("h2so4_end")
 
     scene cg ending_h2so4 with vpunch

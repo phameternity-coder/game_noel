@@ -240,7 +240,7 @@ screen lockpick_screen(st):
             spacing 10
             xalign 0.5
 
-            text _("PHÁ KHÓA PHÒNG BỘ MÔN (R38)") font FONT_DISPLAY_FALLBACK size 29 color "#f2c96b" xalign 0.5
+            text _("PHÁ KHÓA PHÒNG BỘ MÔN") font FONT_DISPLAY_FALLBACK size 29 color "#f2c96b" xalign 0.5
             text _("Vượt 4 vòng đồng tâm thu nhỏ dần  |  Trượt sẽ rớt lại 1 vòng") font FONT_HAND_FALLBACK size 20 color "#fca5a5" xalign 0.5
 
             ## Thanh 4 vòng khóa
@@ -311,7 +311,7 @@ label run_lockpick_minigame:
     if _lp_ok:
         $ add_time(5, passive_hunger=False)
         $ unlocked_rooms.add("R38")
-        mc "Cạch! Cả 4 chốt ổ khóa Phòng Bộ môn (R38) đã bật mở! (+5 phút)"
+        mc "Cạch! Cả 4 chốt ổ khóa Phòng Bộ môn đã bật mở! (+5 phút)"
     elif _lp_st.attempts > 0:
         $ add_time(5, passive_hunger=False)
         mc "Chưa phá được ổ khóa Phòng Bộ môn... (+5 phút)"

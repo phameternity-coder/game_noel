@@ -10,6 +10,7 @@ label night_explore_start:
     $ last_place = "PT14"
     $ stem_view = "R57_1"
     $ known_subjects.add("stem_tutorial")
+    $ sync_location_bgm()
     scene expression get_room_bg("R57") with dissolve
 
     mc "Điện thoại của mình... nó tự chuyển thành bản đồ trường Quốc Học! Các phòng học đều bị bôi đen hết rồi."
@@ -28,6 +29,7 @@ label night_explore_loop:
     if current_room == "R57" and gate_code_entered and can_trigger_hidden_ending():
         jump ending_hidden
 
+    $ sync_location_bgm()
     scene expression get_room_bg(current_room)
     $ _action = renpy.call_screen("room_explore_hub", loc_id=current_room)
     $ _act_type, _act_arg = _action
@@ -35,7 +37,9 @@ label night_explore_loop:
     if _act_type == "move_place":
         $ add_time(1, passive_hunger=False)
         $ change_hunger(-1, silent=True)
+        $ check_hungry_step_sfx()
         $ current_room = _act_arg
+        $ sync_location_bgm()
         $ ghost_cooldown = max(0, ghost_cooldown - 1)
         call check_vital_jump
         call maybe_ghost_encounter
@@ -43,16 +47,19 @@ label night_explore_loop:
             call maybe_pt19_mystery_bear
 
     elif _act_type == "enter_room":
+        $ play_door_open(_act_arg)
         $ last_place = current_room
         $ current_room = _act_arg
 
     elif _act_type == "exit_room":
+        $ play_door_close(current_room)
         $ current_room = _act_arg
 
     elif _act_type == "toggle_stem":
         $ stem_view = "R57_2" if stem_view == "R57_1" else "R57_1"
 
     elif _act_type == "locked_msg":
+        $ play_door_locked()
         $ _locked_name = get_loc_name(_act_arg)
         $ _locked_st = get_room_access_state(_act_arg)
         if _locked_st == "locked_forever":
@@ -65,12 +72,14 @@ label night_explore_loop:
             mc "Cửa [_locked_name] đang bị phong ấn. Mình cần tìm manh mối môn học liên quan trước!"
 
     elif _act_type == "no_interior_msg":
+        $ play_door_locked()
         mc "Phong ấn bên ngoài Hội trường đã tan biến, nhưng cánh cửa lớn vẫn đóng kín."
 
     elif _act_type == "curse":
         $ _c_subj, _c_room = _act_arg
         call run_curse_quiz(_c_subj)
         if _c_subj in solved_subjects and ROOMS[_c_room]["access"] != "no_interior_curse":
+            $ play_door_open(_c_room)
             $ last_place = current_room
             $ current_room = _c_room
 
@@ -85,6 +94,7 @@ label night_explore_loop:
         if phase != "horror":
             mc "Chưa thể ra về lúc này - bạn vẫn còn việc trực nhật và trang trí ở trường chưa xong!"
         elif not gate_unlocked:
+            $ play_door_locked()
             mc "Cổng chính đã bị khóa chặt bằng ổ khóa mật mã 4 số! Cần giải đủ 4 môn bắt buộc (Văn, Anh, Sử, Toán) để lấy đủ 4 chữ số."
             if "n14_gate" not in lore_unlocked_notes_set():
                 "Trong khe ổ khóa lạnh ngắt kẹp một mẩu giấy gấp tư viết bằng bút chì."
@@ -131,12 +141,14 @@ label maybe_ghost_encounter:
         $ ghost_encounters += 1
         $ ghost_cooldown = 4
         $ play_sfx_safe("foot_step")
+        $ play_sfx_loop_safe("ghost_idle", channel="sfx_loop")
         scene expression get_room_bg(current_room)
         show ghost crying at center, ghost_fade
         ai_do "...Cạch... cạch... Đã đến giờ kiểm tra rồi... Sao cậu vẫn còn lang thang..."
         $ _has_earplugs = inventory.get("earplugs", 0) > 0
         if _has_earplugs:
             $ renpy.notify(__("Tai nghe chống ồn giúp giảm bớt tiếng rít (-50% Stress)!"))
+        $ stop_sfx_safe(0.15, channel="sfx_loop")
         call run_ghost_heartbeat_minigame(ghost_encounters, stress)
         $ _hb_res = _return
         if _hb_res and _hb_res.get("won"):
@@ -226,6 +238,7 @@ label maybe_pt19_mystery_bear:
 
 label handle_room_loot(room_id):
     if room_id == "R54":
+        $ play_door_locked()
         mc "Cổng phụ đã bị khóa xích sắt nặng nề từ bên ngoài. Không có đường nào thoát qua đây cả!"
         return
 

@@ -1,10 +1,16 @@
-Thư mục chứa hiệu ứng âm thanh (.ogg hoặc .mp3/.wav).
-Tên file chuẩn:
-- bell_midnight.ogg (Chuông 00h)
-- scream_noise_high.ogg (Tiếng hét oán khí)
-- foot_step.ogg (Tiếng bước chân)
-- crying.ogg (Tiếng khóc thút thít vọng lại sau khi nhập mã cổng)
-
-Mấy cái này từ từ 
-
-- pipe_1.ogg .. pipe_7.ogg (Âm thanh đàn ống nhựa: ĐỒ, RÊ, MI, PHA, SOL, LA, SI)
+NOTE CHO NHỮNG ÂM THANH MỚI THÊM
+- clock: Tiếng đồng hồ tích tắc khi đang giải lời nguyền
+- door_close: Tiếng đóng cửa khi rời khỏi phòng có cửa
+- door_open: Tiếng mở cửa khi vào phòng có cửa
+- door_locked: Tiếng mở cửa nhưng bị khoá
+- drinking: Tiếng khi uống chất lỏng
+- eating: Tiếng khi ăn gì đó
+- ghost_idle: Tiếng rên của "Ai đó" khi bình thường
+- hud_hungry: Tiếng đói bụng khi hunger <= 25%
+- hud_stress: Tiếng tim đập khi stress >= 75%
+- push_big: Tiếng đẩy bàn mạnh bạo
+- push_small: Tiếng đẩy bàn cẩn thận
+- scream: Tiếng la hét khi uống H2SO4
+- school_bell: Tiếng chuông trường khi đến 6h45
+- solve_correct: Tiếng chính xác khi chọn đúng câu trả lời khi giải lời nguyền
+- solve_wrong: Tiếng sai khi chọn sai câu trả lời khi giải lời nguyền

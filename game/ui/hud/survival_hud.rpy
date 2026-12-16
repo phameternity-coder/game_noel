@@ -7,6 +7,8 @@ screen survival_hud():
     default pin_hover_rid = None
     $ _is_horror = (phase == "horror")
     $ _hud_bg = ui_panel_bg(phase, persistent.reduce_motion)
+    $ sync_hud_stress_sfx(stress >= 80)
+    on "hide" action Function(sync_hud_stress_sfx, False)
 
     if _is_horror and game_minutes >= 810 and not persistent.reduce_motion:
         timer 1.0 repeat True action SetScreenVariable("_clock_tick", (_clock_tick + 1) % 36)
@@ -115,7 +117,7 @@ screen survival_hud():
                 spacing 8
                 xalign 0.5
                 text "■" font "DejaVuSans.ttf" size 12 color _dot_col yalign 0.5 substitute False
-                text "{}  ·  {} ({})".format(__(get_phase_label()), cur_rname, current_room) font FONT_HAND_FALLBACK size 25 color "#e6e1d6" yalign 0.5 substitute False
+                text "{}  ·  {}".format(__(get_phase_label()), cur_rname) font FONT_HAND_FALLBACK size 25 color "#e6e1d6" yalign 0.5 substitute False
 
     ## Phải: 3 nút vuông có nhãn chữ rõ ràng (Điện thoại / Balo / Hít thở)
     $ _c_idle = "gui/custom/btn_tool_horror_idle.png" if _is_horror else "gui/custom/btn_tool_idle.png"

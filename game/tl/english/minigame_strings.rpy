@@ -89,8 +89,8 @@ translate english strings:
     old "Trượt chốt! Rớt lại vòng {} ({}/{} lỗi)."
     new "Slipped! Dropped back to ring {} ({}/{} breaks)."
 
-    old "PHÁ KHÓA PHÒNG BỘ MÔN (R38)"
-    new "DEPARTMENT ROOM LOCKPICK (R38)"
+    old "PHÁ KHÓA PHÒNG BỘ MÔN"
+    new "DEPARTMENT ROOM LOCKPICK"
 
     old "Vượt 4 vòng đồng tâm thu nhỏ dần  |  Trượt sẽ rớt lại 1 vòng"
     new "Pick 4 shrinking concentric rings  |  Missing drops back 1 ring"
@@ -116,8 +116,8 @@ translate english strings:
     old "MỞ CHỐT! (Space)"
     new "PICK RING! (Space)"
 
-    old "Cạch! Cả 4 chốt ổ khóa Phòng Bộ môn (R38) đã bật mở! (+5 phút)"
-    new "Click! All 4 pins in the Department Room (R38) lock snapped open! (+5 min)"
+    old "Cạch! Cả 4 chốt ổ khóa Phòng Bộ môn đã bật mở! (+5 phút)"
+    new "Click! All 4 pins in the Department Room lock snapped open! (+5 min)"
 
     old "Chưa phá được ổ khóa Phòng Bộ môn... (+5 phút)"
     new "Couldn't pick the Department Room lock... (+5 min)"

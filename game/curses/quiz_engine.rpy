@@ -258,7 +258,7 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
                             text_color "#334155"
                             text_hover_color "#991b1b"
 
-                text _("- Hết -  Thí sinh không được dùng tài liệu (trừ Phao cứu sinh).") font "fonts/Lora-Italic.ttf" size 16 color "#64748b" xalign 0.5
+                text _("- Hết -  Thí sinh không được dùng tài liệu.") font "fonts/Lora-Italic.ttf" size 16 color "#64748b" xalign 0.5
 
 
 label run_curse_quiz(subject_id):
@@ -277,9 +277,10 @@ label run_curse_quiz(subject_id):
 
     if subject_id != "stem_tutorial":
         $ _sys_q1 = __("Bạn chạm vào tờ đề cương bị nguyền rủa của môn {}.").format(__(_subj_name))
-        $ _sys_q2 = __("Thời gian làm bài: {} phút (tốc độ tùy theo Căng thẳng hiện tại: {}%).").format(_time_mins, stress)
+        $ _sys_q2 = __("Thời gian làm bài: {} phút.").format(_time_mins, stress)
         sys "[_sys_q1]"
         sys "[_sys_q2]"
+        $ play_sfx_loop_safe("clock", channel="sfx_loop")
 
     while _q_idx < _total_q and not _aborted and not _timed_out:
         python:
@@ -314,20 +315,26 @@ label run_curse_quiz(subject_id):
             elif _act == "retreat":
                 $ _aborted = True
             elif _act == "timeout":
+                $ play_sfx_safe("solve_wrong")
                 $ _timed_out = True
             elif _act == "answer":
                 if _val == _cur_q["ans"]:
+                    $ play_sfx_safe("solve_correct")
                     $ _score += 1
                     $ renpy.notify(__("Chính xác!"))
                     $ _question_done = True
                     $ _q_idx += 1
                 elif subject_id == "stem_tutorial":
+                    $ play_sfx_safe("solve_wrong")
                     $ _wrong_elim.add(_val)
                     $ renpy.notify(__("Chưa đúng, hãy chọn lại đáp án khác!"))
                 else:
+                    $ play_sfx_safe("solve_wrong")
                     $ change_stress(5)
                     $ _question_done = True
                     $ _q_idx += 1
+
+    $ stop_sfx_safe(0.15, channel="sfx_loop")
 
     if _aborted:
         $ change_stress(10)
@@ -377,7 +384,7 @@ label run_curse_quiz(subject_id):
             $ _sys_u = __("Trên bản đồ đã xuất hiện dấu (!) mới: {}").format(_unlocked_names)
             sys "[_sys_u]"
         if gate_unlocked and subject_id == "toan":
-            $ _sys_g = __("Đã có đủ 4 chữ số! Cổng Chính (PGATE) sẵn sàng mở khóa!")
+            $ _sys_g = __("Đã có đủ 4 chữ số! Cổng Chính sẵn sàng mở khóa!")
             sys "[_sys_g]"
         call check_vital_jump
     else:

@@ -83,8 +83,8 @@ translate english strings:
     old "ĐỪNG QUAY LẠI"
     new "DON'T LOOK BACK"
 
-    old "R57 // ĐANG GỌI..."
-    new "R57 // CALLING..."
+    old "STEM // ĐANG GỌI..."
+    new "STEM // CALLING..."
 
     old "- Cây thông trong phòng STEM trông hơi nghiêng dưới ánh đèn. -"
     new "- The STEM room tree tilts slightly under the lights. -"

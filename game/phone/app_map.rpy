@@ -206,7 +206,7 @@ screen phone_app_map(inspected_id=None, map_top_tip=None):
                             xfill True
                             vbox:
                                 spacing 4
-                                text "{} ({})".format(get_loc_name(current_room), current_room) font FONT_DISPLAY_FALLBACK size 19 color "#ffe49e" substitute False
+                                text "{}".format(get_loc_name(current_room)) font FONT_DISPLAY_FALLBACK size 19 color "#ffe49e" substitute False
                                 if _is_horror:
                                     text "[{}][{}][{}][{}]  ·  {}/4  ·  {}/8".format(gate_digits[0], gate_digits[1], gate_digits[2], gate_digits[3], count_mandatory_solved(), count_electives_solved()) font FONT_MONO_BOLD size 14 color "#e6e1d6" substitute False
 
@@ -242,7 +242,7 @@ screen phone_app_map(inspected_id=None, map_top_tip=None):
                                 vbox:
                                     spacing 5
                                     xfill True
-                                    text "{} · {}".format(_insp, _ir.get("name", _insp)) font "fonts/Lora-Bold.ttf" size 18 color "#f3c969" substitute False
+                                    text "{}".format(_ir.get("name", _insp)) font "fonts/Lora-Bold.ttf" size 18 color "#f3c969" substitute False
                                     text "{}  ·  {}".format(_ir.get("zone", ""), _ist_txt) font FONT_HAND_FALLBACK size 17 color _accent_strip substitute False
                                     if _isubj and _is_horror:
                                         $ _solved_tag = __(" · Đã giải") if _isubj in solved_subjects else (__(" · Đã biết") if _isubj in known_subjects else "")
@@ -417,4 +417,4 @@ screen pinned_map_phone_widget(pin_hover_rid=None):
             xpos 22
             ypos 396
             padding (12, 5)
-            text "{}: {}".format(pin_hover_rid, get_loc_name(pin_hover_rid)) font gui.interface_text_font size 15 color "#7dd3fc" bold True substitute False
+            text "{}".format(get_loc_name(pin_hover_rid)) font gui.interface_text_font size 15 color "#7dd3fc" bold True substitute False

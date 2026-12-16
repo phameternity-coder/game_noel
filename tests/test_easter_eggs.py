@@ -89,7 +89,7 @@ class TestEasterEggs(unittest.TestCase):
         self.assertEqual(fn("horror", 40, 600, False, set()), ("Không có tín hiệu", False))
         self.assertEqual(fn("horror", 40, 810, False, set()), ("06:45 // SẮP HẾT GIỜ", True))
         self.assertEqual(fn("horror", 90, 700, False, set()), ("ĐỪNG QUAY LẠI", True))
-        self.assertEqual(fn("horror", 40, 700, True, set()), ("R57 // ĐANG GỌI...", True))
+        self.assertEqual(fn("horror", 40, 700, True, set()), ("STEM // ĐANG GỌI...", True))
         self.assertEqual(fn("horror", 40, 700, True, {"hidden_end"}), ("Không có tín hiệu", False))
 
     def test_map_whispers_and_notes(self):

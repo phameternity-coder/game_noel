@@ -29,7 +29,7 @@ screen room_explore_hub(loc_id, roam_target=None):
             xfill True
             yfill True
 
-            text "{} ({})".format(ldata["name"], loc_id) font FONT_DISPLAY_FALLBACK size 23 color ("#ff6b78" if _is_horror else "#f2c96b") substitute False
+            text "{}".format(ldata["name"]) font FONT_DISPLAY_FALLBACK size 23 color ("#ff6b78" if _is_horror else "#f2c96b") substitute False
 
             if _is_horror:
                 frame:
@@ -71,7 +71,7 @@ screen room_explore_hub(loc_id, roam_target=None):
                             $ _is_nav_next = bool(_nav and _nav["next_place"] == nid)
                             $ _tag = " [!]" if _has_curse_here else ""
                             $ _nav_prefix = "★ " if _is_nav_next else "→ "
-                            textbutton "{}{}: {}{}".format(_nav_prefix, nid, ndata["name"], _tag):
+                            textbutton "{}{}{}".format(_nav_prefix, ndata["name"], _tag):
                                 style ("hud_btn_nav_target" if _is_nav_next else ("hud_btn_danger" if _has_curse_here else "hud_btn_pill"))
                                 substitute False
                                 action Return(("move_place", nid))
@@ -96,7 +96,7 @@ screen room_explore_hub(loc_id, roam_target=None):
                             $ edata = PLACES[eid]
                             $ _is_nav_exit = bool(_nav and _nav["next_exit"] == eid)
                             $ _exit_prefix = __("★ ← Ra: ") if _is_nav_exit else __("← Ra: ")
-                            textbutton "{}{} ({})".format(_exit_prefix, edata["name"], eid):
+                            textbutton "{}{}".format(_exit_prefix, edata["name"]):
                                 style ("hud_btn_nav_target" if _is_nav_exit else "hud_btn_pill")
                                 substitute False
                                 action Return(("exit_room", eid))
@@ -164,7 +164,7 @@ screen room_explore_hub(loc_id, roam_target=None):
                                     $ _r_prefix = "★ " if _is_nav_room else ""
                                     if rst == "curse":
                                         $ _is_mand_c = rsubj in MANDATORY_SUBJECTS
-                                        $ _c_lbl = "★ {} ({}): {}".format(__("Môn chính"), rid, __(SUBJECT_META[rsubj]["name"])) if _is_mand_c else "{} ({}): {}".format(__("Giải Lời Nguyền"), rid, __(SUBJECT_META[rsubj]["name"]))
+                                        $ _c_lbl = "★ {}: {}".format(__("Môn chính"), __(SUBJECT_META[rsubj]["name"])) if _is_mand_c else "{}: {}".format(__("Giải Lời Nguyền"), __(SUBJECT_META[rsubj]["name"]))
                                         textbutton _c_lbl:
                                             style ("hud_btn_nav_target" if _is_nav_room else "hud_btn_danger")
                                             substitute False
@@ -177,7 +177,7 @@ screen room_explore_hub(loc_id, roam_target=None):
                                                 text_color "#ffe49e"
                                     elif rst in ("unlocked", "door_only"):
                                         $ _door_tag = __(" [Xem cửa]") if rst == "door_only" else ""
-                                        textbutton "{}{} {}: {}{}".format(_r_prefix, __("Vào"), rid, rmeta["name"], _door_tag):
+                                        textbutton "{}{} {}{}".format(_r_prefix, __("Vào"), rmeta["name"], _door_tag):
                                             style ("hud_btn_nav_target" if _is_nav_room else "hud_btn_pill")
                                             substitute False
                                             action Return(("enter_room", rid))
@@ -187,7 +187,7 @@ screen room_explore_hub(loc_id, roam_target=None):
                                             text_size 23
                                             text_color ("#7dd3fc" if _is_nav_room else "#dcfce7")
                                     elif rst == "locked_no_interior":
-                                        textbutton "{}{}: {} [{}]".format(_r_prefix, rid, rmeta["name"], __("Cửa đóng")):
+                                        textbutton "{}{} [{}]".format(_r_prefix, rmeta["name"], __("Cửa đóng")):
                                             style ("hud_btn_nav_target" if _is_nav_room else "hud_btn_pill")
                                             substitute False
                                             action Return(("no_interior_msg", rid))
@@ -199,7 +199,7 @@ screen room_explore_hub(loc_id, roam_target=None):
                                             text_hover_color "#cbd5e1"
                                     else:
                                         if rid == "R38" and phase == "horror":
-                                            textbutton "{}{}: {} [{}]".format(_r_prefix, rid, rmeta["name"], __("Phá khóa")):
+                                            textbutton "{}{} [{}]".format(_r_prefix, rmeta["name"], __("Phá khóa")):
                                                 style ("hud_btn_nav_target" if _is_nav_room else "hud_btn_danger")
                                                 substitute False
                                                 action Return(("lockpick_r38", rid))
@@ -208,7 +208,7 @@ screen room_explore_hub(loc_id, roam_target=None):
                                                 xfill True
                                                 text_size 23
                                         else:
-                                            textbutton "{}{}: {} [{}]".format(_r_prefix, rid, rmeta["name"], __("Khóa")):
+                                            textbutton "{}{} [{}]".format(_r_prefix, rmeta["name"], __("Khóa")):
                                                 style ("hud_btn_nav_target" if _is_nav_room else "hud_btn_pill")
                                                 substitute False
                                                 action Return(("locked_msg", rid))

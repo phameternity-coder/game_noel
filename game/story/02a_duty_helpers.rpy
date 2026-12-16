@@ -2,9 +2,11 @@
 
 label auto_navigate_to_target(target_place, target_desc):
     $ current_room = "PT14"
+    $ sync_location_bgm()
     scene black with dissolve
     "Bạn bước ra khỏi Phòng STEM, men theo hành lang đi tới [target_desc]."
     $ current_room = target_place
+    $ sync_location_bgm()
     return
 
 
@@ -14,12 +16,15 @@ label afternoon_roam_loop(target_minutes):
         if game_minutes >= 420:
             $ current_room = "R57"
             $ last_place = "PT14"
+            $ sync_location_bgm()
             jump midnight_late_penalty
         if game_minutes >= target_minutes:
             $ current_room = "R57"
             $ last_place = "PT14"
+            $ sync_location_bgm()
             return
 
+        $ sync_location_bgm()
         scene expression get_room_bg(current_room)
         $ _r_action = renpy.call_screen("room_explore_hub", loc_id=current_room, roam_target=target_minutes)
         $ _r_type, _r_arg = _r_action
@@ -27,19 +32,24 @@ label afternoon_roam_loop(target_minutes):
         if _r_type == "end_roam":
             $ current_room = "R57"
             $ last_place = "PT14"
+            $ sync_location_bgm()
             return
         elif _r_type == "move_place":
             $ add_time(1, passive_hunger=False)
             $ change_hunger(-1, silent=True)
+            $ check_hungry_step_sfx()
             $ current_room = _r_arg
         elif _r_type == "enter_room":
+            $ play_door_open(_r_arg)
             $ last_place = current_room
             $ current_room = _r_arg
         elif _r_type == "exit_room":
+            $ play_door_close(current_room)
             $ current_room = _r_arg
         elif _r_type == "toggle_stem":
             $ stem_view = "R57_2" if stem_view == "R57_1" else "R57_1"
         elif _r_type == "locked_msg":
+            $ play_door_locked()
             $ _lname = get_loc_name(_r_arg)
             mc "Cửa [_lname] đang bị khóa chặt."
         elif _r_type == "loot":

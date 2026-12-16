@@ -5,7 +5,15 @@
 init -2 python:
     IMAGE_EXTS = (".webp", ".png", ".jpg", ".jpeg")
     AUDIO_EXTS = (".ogg", ".mp3", ".wav", ".opus")
+    DOORLESS_ROOMS = {"R39", "R54"}
     _ASSET_CACHE = {}
+    _HUD_STRESS_LOOPING = False
+    _CURRENT_BGM_NAME = None
+
+    if hasattr(renpy.music, "register_channel"):
+        renpy.music.register_channel("sfx_loop", mixer="sfx", loop=True)
+        renpy.music.register_channel("hud_stress", mixer="sfx", loop=True)
+        renpy.music.register_channel("hud_warn", mixer="sfx", loop=False)
 
     def resolve_asset(rel_no_ext, exts):
         cache_key = (rel_no_ext, tuple(exts))
@@ -155,25 +163,99 @@ init -2 python:
         )
 
     def play_bgm_safe(track_name, fadein=1.0):
+        global _CURRENT_BGM_NAME
         real_path = resolve_asset("audio/bgm/{}".format(track_name), AUDIO_EXTS)
-        if real_path:
-            renpy.music.play(real_path, channel="music", fadein=fadein, loop=True)
+        if not real_path:
+            return
+        cur_playing = renpy.music.get_playing(channel="music") if hasattr(renpy.music, "get_playing") else None
+        if cur_playing == real_path or (_CURRENT_BGM_NAME == track_name and cur_playing == real_path):
+            _CURRENT_BGM_NAME = track_name
+            return
+        _CURRENT_BGM_NAME = track_name
+        renpy.music.play(real_path, channel="music", fadein=fadein, loop=True)
 
     def stop_bgm_safe(fadeout=1.0):
+        global _CURRENT_BGM_NAME
+        _CURRENT_BGM_NAME = None
         renpy.music.stop(channel="music", fadeout=fadeout)
 
-    def play_sfx_safe(sfx_name):
+    def get_location_bgm(loc_id=None, cur_phase=None):
+        """Trả về tên track BGM phù hợp theo phòng/hành lang và pha thời gian."""
+        rid = getattr(store, "current_room", "R57") if loc_id is None else loc_id
+        ph = getattr(store, "phase", "afternoon") if cur_phase is None else cur_phase
+        if rid in ("R57", "R57_1", "R57_2"):
+            return "lamp_noise"
+        rooms = getattr(store, "ROOMS", {})
+        if rid in rooms:
+            if ph == "afternoon":
+                return "aternoon"
+            if ph == "night":
+                return "night"
+            return None
+        if ph == "afternoon":
+            return "aternoon"
+        if ph == "night":
+            return "night"
+        if ph == "horror":
+            return "winterwind_noise_cold"
+        return None
+
+    def sync_location_bgm(loc_id=None, cur_phase=None, fadein=0.6, fadeout=0.6):
+        track = get_location_bgm(loc_id=loc_id, cur_phase=cur_phase)
+        if track:
+            play_bgm_safe(track, fadein=fadein)
+        else:
+            stop_bgm_safe(fadeout=fadeout)
+
+    def get_main_menu_bgm_track():
+        pers = globals().get("persistent") or (getattr(store, "persistent", None) if "store" in globals() else None)
+        ach = set(getattr(pers, "achievements", None) or ()) if pers is not None else set()
+        return "main_menu_theme_after" if "hidden_end" in ach else "main_menu_theme_before"
+
+    def sync_main_menu_music():
+        track = get_main_menu_bgm_track()
+        cfg = globals().get("config")
+        if cfg is not None:
+            cfg.main_menu_music = "audio/bgm/{}.ogg".format(track)
+        return track
+
+    def play_sfx_safe(sfx_name, channel="sound"):
         real_path = resolve_asset("audio/sfx/{}".format(sfx_name), AUDIO_EXTS)
         if real_path:
-            renpy.sound.play(real_path, channel="sound")
+            renpy.sound.play(real_path, channel=channel)
 
-    def play_sfx_loop_safe(sfx_name):
+    def play_sfx_loop_safe(sfx_name, channel="sound"):
         real_path = resolve_asset("audio/sfx/{}".format(sfx_name), AUDIO_EXTS)
         if real_path:
-            renpy.music.play(real_path, channel="sound", loop=True)
+            renpy.music.play(real_path, channel=channel, loop=True)
 
-    def stop_sfx_safe(fadeout=0.2):
-        renpy.music.stop(channel="sound", fadeout=fadeout)
+    def stop_sfx_safe(fadeout=0.2, channel="sound"):
+        renpy.music.stop(channel=channel, fadeout=fadeout)
+
+    def play_door_open(room_id):
+        if room_id not in DOORLESS_ROOMS:
+            play_sfx_safe("door_open")
+
+    def play_door_close(room_id):
+        if room_id not in DOORLESS_ROOMS:
+            play_sfx_safe("door_close")
+
+    def play_door_locked():
+        play_sfx_safe("door_locked")
+
+    def check_hungry_step_sfx():
+        if getattr(store, "hunger", 100) <= 20:
+            play_sfx_safe("hud_hungry", channel="hud_warn")
+
+    def sync_hud_stress_sfx(should_loop):
+        global _HUD_STRESS_LOOPING
+        active = bool(should_loop)
+        if active and not _HUD_STRESS_LOOPING:
+            _HUD_STRESS_LOOPING = True
+            play_sfx_loop_safe("hud_stress", channel="hud_stress")
+        elif not active and _HUD_STRESS_LOOPING:
+            _HUD_STRESS_LOOPING = False
+            stop_sfx_safe(0.25, channel="hud_stress")
 
     def _dyn_cg(st, at, cg_id, title, desc, cur_phase):
         return get_cg_displayable(cg_id, title, desc, cur_phase), None
@@ -219,3 +301,6 @@ transform ghost_fade:
         linear 1.6 alpha 0.65
         linear 1.6 alpha 0.88
         repeat
+
+init 999 python:
+    sync_main_menu_music()

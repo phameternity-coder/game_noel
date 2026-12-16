@@ -4,6 +4,7 @@ label afternoon_duty_start:
     $ current_room = "R57"
     $ last_place = "PT14"
     $ stem_view = "R57_2"
+    $ sync_location_bgm()
     scene expression get_room_bg("R57") with dissolve
     mc "Rồi, bắt đầu dọn dẹp thôi. Xong sớm nghỉ sớm!"
 
@@ -75,6 +76,7 @@ label duty_stage1_loop:
     elif _s1_act == "clean_board":
         call auto_navigate_to_target("PT6", get_loc_name("R60"))
         $ current_room = "R60"
+        $ sync_location_bgm()
         scene expression get_room_bg("R60") with dissolve
         mc "Xuống Khu vệ sinh Dãy A giặt khăn lau bảng thôi."
         menu:
@@ -84,6 +86,7 @@ label duty_stage1_loop:
                 $ duty_done.add("clean_board")
                 $ current_room = "R57"
                 $ stem_view = "R57_2"
+                $ sync_location_bgm()
                 scene expression get_room_bg("R57") with dissolve
                 mc "Giặt sạch khăn rồi, giờ lên bảng lau kỹ từng góc thôi."
                 call run_wipe_board_minigame("careful")
@@ -95,6 +98,7 @@ label duty_stage1_loop:
                 $ duty_done.add("clean_board")
                 $ current_room = "R57"
                 $ stem_view = "R57_2"
+                $ sync_location_bgm()
                 scene expression get_room_bg("R57") with dissolve
                 mc "Vắt tạm cái khăn ẩm rồi cầm lên lau nhanh cho xong bảng nào."
                 call run_wipe_board_minigame("rough")
@@ -114,7 +118,7 @@ label duty_stage1_loop:
                 $ add_time(10, passive_hunger=False)
                 $ change_stress(15)
                 mc "Mùi rác ngoài hành lang làm mình thấy khó chịu..."
-            "Chịu khó mang ra Dãy C (PC4, 20 phút)":
+            "Chịu khó mang ra Dãy C (20 phút)":
                 call auto_navigate_to_target("PC4", "khu tập kết rác Dãy C")
                 scene expression get_room_bg("PC4") with dissolve
                 mc "Ra tới Dãy C rồi... Nhiều túi rác lẫn lộn quá, phải phân loại đúng từng thùng thôi."
@@ -137,6 +141,7 @@ label duty_stage1_loop:
                     mc "Phù... Mình đã bỏ hết túi rác vào các thùng ở khu Dãy C rồi, giờ quay về phòng STEM thôi."
                 $ current_room = "R57"
                 $ stem_view = "R57_1"
+                $ sync_location_bgm()
         $ renpy.notify(__("Hoàn thành việc vứt rác"))
         $ duty_done.add("throw_trash")
         call check_vital_jump

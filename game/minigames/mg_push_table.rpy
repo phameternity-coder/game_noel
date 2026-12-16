@@ -38,7 +38,9 @@ init python:
             return True
 
     def push_table_press(st):
-        st.press()
+        if st.press():
+            if "play_sfx_safe" in globals():
+                play_sfx_safe("push_small" if st.mode == "careful" else "push_big")
         if st.done():
             return True     # trả giá trị -> kết thúc call_screen
         return None         # trả None -> Ren'Py chỉ vẽ lại màn hình

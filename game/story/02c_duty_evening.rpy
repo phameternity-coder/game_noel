@@ -43,7 +43,7 @@ label duty_stage2_intro:
     $ current_room = "R57"
     $ stem_view = "R57_1"
     scene expression get_room_bg("R57") with dissolve
-    $ play_bgm_safe("lamp_noise")
+    $ sync_location_bgm()
     mc "Trời đã tối hẳn rồi. Bụng bắt đầu cồn cào."
 
 label duty_stage2_loop:

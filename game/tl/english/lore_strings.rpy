@@ -191,8 +191,8 @@ translate english strings:
     old "Phòng STEM lúc bắt đầu trực nhật."
     new "STEM Room at the start of duty."
 
-    old "Chữ bút chì gỗ viết vội bên lề nháp: \"R57. Xong trước 12 giờ. Đèn hành lang tắt rồi bật lại thì khóa cửa, ai gọi cũng đừng thưa.\""
-    new "Hurried pencil along a scrap margin: \"R57. Finish before 12. If the hall lights blink off and on, lock the door and don't answer anyone.\""
+    old "Chữ bút chì gỗ viết vội bên lề nháp: \"Phòng STEM. Xong trước 12 giờ. Đèn hành lang tắt rồi bật lại thì khóa cửa, ai gọi cũng đừng thưa.\""
+    new "Hurried pencil along a scrap margin: \"STEM Room. Finish before 12. If the hall lights blink off and on, lock the door and don't answer anyone.\""
 
     old "Trang vở ngày 21/12"
     new "Notebook Page, 21/12"
@@ -209,8 +209,8 @@ translate english strings:
     old "Mã số HS-2412-00"
     new "Code HS-2412-00"
 
-    old "Khu rác Dãy C (PC4)"
-    new "Wing C Trash (PC4)"
+    old "Khu rác Dãy C"
+    new "Wing C Trash"
 
     old "Góc thùng rác Dãy C."
     new "Wing C trash corner."
@@ -233,8 +233,8 @@ translate english strings:
     old "Giấy cuộn trong ngôi sao"
     new "Slip Inside the Star"
 
-    old "Đỉnh cây thông · R57"
-    new "Tree Top · R57"
+    old "Đỉnh cây thông · Phòng STEM"
+    new "Tree Top · STEM Room"
 
     old "Ngôi sao trên đỉnh cây thông."
     new "The star atop the tree."
@@ -257,8 +257,8 @@ translate english strings:
     old "Dưới khay trà nhài"
     new "Under the Jasmine Teapot"
 
-    old "Phòng Truyền thống (R40)"
-    new "Heritage Room (R40)"
+    old "Phòng Truyền thống"
+    new "Heritage Room"
 
     old "Phòng Truyền thống sau 00:00."
     new "Heritage Room after midnight."
@@ -281,8 +281,8 @@ translate english strings:
     old "Mặt sau bài kiểm tra 5 điểm"
     new "Back of the 5-Point Test"
 
-    old "Thư viện Dãy trên (R59)"
-    new "Upper Library (R59)"
+    old "Thư viện Dãy trên"
+    new "Upper Library"
 
     old "Gầm tủ Thư viện Dãy trên."
     new "Under the Upper Library cabinet."
@@ -293,8 +293,8 @@ translate english strings:
     old "Nhãn lọ thuốc cạn"
     new "Empty Pill Bottle Label"
 
-    old "Phòng Bộ môn (R38)"
-    new "Department Room (R38)"
+    old "Phòng Bộ môn"
+    new "Department Room"
 
     old "Ngăn tủ Phòng Bộ môn."
     new "Department Room drawer."
@@ -305,8 +305,8 @@ translate english strings:
     old "Lề sách Vật Lý"
     new "Physics Margin Note"
 
-    old "Phòng Thí nghiệm Lý (R58)"
-    new "Physics Lab (R58)"
+    old "Phòng Thí nghiệm Lý"
+    new "Physics Lab"
 
     old "Phòng Thí nghiệm Lý."
     new "Inside the Physics Lab."
@@ -317,8 +317,8 @@ translate english strings:
     old "Phiếu kiểm kê rách góc"
     new "Torn Lab Inventory Slip"
 
-    old "Phòng Thí nghiệm Hóa (R55)"
-    new "Chemistry Lab (R55)"
+    old "Phòng Thí nghiệm Hóa"
+    new "Chemistry Lab"
 
     old "Bàn thí nghiệm Phòng Hóa."
     new "Chemistry Lab bench."
@@ -329,8 +329,8 @@ translate english strings:
     old "Trang sổ cũ lúc 06:40"
     new "Old Page, 06:40"
 
-    old "Nhà xe (R39) / Phòng Tin (R37)"
-    new "Bike Shed (R39) / Lab (R37)"
+    old "Nhà xe / Phòng Tin Dãy A"
+    new "Bike Shed / Computer Lab"
 
     old "Nhà xe hoặc Phòng Tin Dãy A."
     new "Wing A Bike Shed or Computer Lab."
@@ -341,8 +341,8 @@ translate english strings:
     old "Mẩu giấy ở ổ khóa cổng"
     new "Note in the Gate Lock"
 
-    old "Cổng Chính (PGATE)"
-    new "Main Gate (PGATE)"
+    old "Cổng Chính"
+    new "Main Gate"
 
     old "Ổ khóa Cổng Chính sau 00:00."
     new "Main Gate lock after midnight."
@@ -371,8 +371,8 @@ translate english strings:
     old "Bức ảnh lạ trong Thư viện Ảnh."
     new "The strange photo in the Gallery."
 
-    old "24/12/20## - 00:00:00 - R57. Ngoài khung kính hành lang mờ sương có bóng một người lớn đứng lặng nhìn vào gốc cây thông vài giây rồi quay đi."
-    new "24/12/20## - 00:00:00 - R57. Beyond the fogged hall glass, an adult figure watches the tree in silence for a few seconds, then walks away."
+    old "24/12/20## - 00:00:00 - Phòng STEM. Ngoài khung kính hành lang mờ sương có bóng một người lớn đứng lặng nhìn vào gốc cây thông vài giây rồi quay đi."
+    new "24/12/20## - 00:00:00 - STEM Room. Beyond the fogged hall glass, an adult figure watches the tree in silence for a few seconds, then walks away."
 
     old "Dấu đỏ lúc bình minh"
     new "Red Stamp at Dawn"

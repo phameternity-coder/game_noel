@@ -542,3 +542,132 @@ class TestAssetResolutionAndStemBg(unittest.TestCase):
         self.assertTrue(self.s.resolve_ghost_vital_ending())
         self.assertEqual(self.s.pending_ending, "bad")
         self.assertEqual(self.s.bad_end_cause, "ghost_hunger")
+
+    def test_new_sfx_assets_and_triggers(self):
+        expected_sfx = (
+            "clock", "door_close", "door_open", "door_locked", "drinking",
+            "eating", "ghost_idle", "hud_hungry", "hud_stress", "push_big",
+            "push_small", "scream", "school_bell", "solve_correct", "solve_wrong",
+        )
+        for name in expected_sfx:
+            self.assertIsNotNone(
+                self.s.resolve_asset(f"audio/sfx/{name}", self.s.AUDIO_EXTS),
+                f"Thiếu file SFX mới: {name}",
+            )
+
+        played = []
+        looped = []
+        stopped = []
+        self.s.renpy.sound.play = lambda p, channel="sound": played.append((p, channel))
+        self.s.renpy.music.play = lambda p, channel="sound", **kw: looped.append((p, channel, kw.get("loop")))
+        self.s.renpy.music.stop = lambda channel="sound", **kw: stopped.append(channel)
+
+        # Cửa phòng có cửa vs ngoài trời (R39, R54)
+        self.s.play_door_open("R57")
+        self.s.play_door_open("R39")
+        self.s.play_door_close("R54")
+        self.s.play_door_close("R01")
+        self.s.play_door_locked()
+        self.assertEqual([p[0] for p in played], [
+            "audio/sfx/door_open.ogg",
+            "audio/sfx/door_close.ogg",
+            "audio/sfx/door_locked.ogg",
+        ])
+
+        # Hunger <= 20 khi đi 1 bước & Stress >= 80 loop liên tục
+        played.clear()
+        self.s.hunger = 21
+        self.s.check_hungry_step_sfx()
+        self.assertEqual(played, [])
+        self.s.hunger = 20
+        self.s.check_hungry_step_sfx()
+        self.assertEqual(played, [("audio/sfx/hud_hungry.ogg", "hud_warn")])
+
+        self.s.sync_hud_stress_sfx(False)
+        looped.clear()
+        stopped.clear()
+        self.s.sync_hud_stress_sfx(True)
+        self.s.sync_hud_stress_sfx(True)  # không phát chồng lặp lại nếu đang bật
+        self.assertEqual(looped, [("audio/sfx/hud_stress.ogg", "hud_stress", True)])
+        self.s.sync_hud_stress_sfx(False)
+        self.assertEqual(stopped, ["hud_stress"])
+
+        # Ăn & uống trong Balo
+        played.clear()
+        self.s.reset_game_state()
+        self.s.give_item("water", 1)
+        self.s.give_item("bread", 1)
+        self.s.use_item(0)
+        self.s.use_item(1)
+        self.assertEqual([p[0] for p in played], [
+            "audio/sfx/drinking.ogg",
+            "audio/sfx/eating.ogg",
+        ])
+
+    def test_location_bgm_by_room_and_phase(self):
+        self.assertIsNotNone(self.s.resolve_asset("audio/bgm/night", self.s.AUDIO_EXTS))
+        self.assertIsNotNone(self.s.resolve_asset("audio/bgm/lamp_noise", self.s.AUDIO_EXTS))
+        self.assertIsNotNone(self.s.resolve_asset("audio/bgm/aternoon", self.s.AUDIO_EXTS))
+        self.assertIsNotNone(self.s.resolve_asset("audio/bgm/winterwind_noise_cold", self.s.AUDIO_EXTS))
+
+        # Phòng STEM luôn dùng lamp_noise ở mọi pha
+        for ph in ("afternoon", "night", "horror"):
+            self.assertEqual(self.s.get_location_bgm("R57", ph), "lamp_noise")
+            self.assertEqual(self.s.get_location_bgm("R57_2", ph), "lamp_noise")
+
+        # Các phòng khác: chiều -> aternoon, tối -> night, sau 00h (horror) -> im lặng (None)
+        self.assertEqual(self.s.get_location_bgm("R01", "afternoon"), "aternoon")
+        self.assertEqual(self.s.get_location_bgm("R01", "night"), "night")
+        self.assertIsNone(self.s.get_location_bgm("R01", "horror"))
+
+        # Ngoài hành lang / sân: chiều -> aternoon, tối -> night, sau 00h -> gió lạnh
+        self.assertEqual(self.s.get_location_bgm("PA1", "afternoon"), "aternoon")
+        self.assertEqual(self.s.get_location_bgm("PA1", "night"), "night")
+        self.assertEqual(self.s.get_location_bgm("PA1", "horror"), "winterwind_noise_cold")
+
+        # Không phát lại nếu cùng bài BGM đang chạy trên channel music
+        bgm_plays = []
+        bgm_stops = []
+        cur_playing = [None]
+        self.s.renpy.music.get_playing = lambda channel="music": cur_playing[0]
+        def _fake_play(path, channel="music", **kw):
+            bgm_plays.append(path)
+            if channel == "music":
+                cur_playing[0] = path
+        def _fake_stop(channel="music", **kw):
+            bgm_stops.append(channel)
+            if channel == "music":
+                cur_playing[0] = None
+        self.s.renpy.music.play = _fake_play
+        self.s.renpy.music.stop = _fake_stop
+
+        self.s.reset_game_state()
+        bgm_plays.clear()
+        bgm_stops.clear()
+        self.s.sync_location_bgm("PT14", "horror")
+        self.s.sync_location_bgm("PA3", "horror")
+        self.assertEqual(bgm_plays, ["audio/bgm/winterwind_noise_cold.ogg"])
+        self.s.sync_location_bgm("R01", "horror")
+        self.assertEqual(bgm_stops, ["music"])
+        self.s.sync_location_bgm("R57", "horror")
+        self.assertEqual(bgm_plays[-1], "audio/bgm/lamp_noise.ogg")
+
+    def test_main_menu_music_switches_on_hidden_end(self):
+        import types
+        self.assertIsNotNone(self.s.resolve_asset("audio/bgm/main_menu_theme_before", self.s.AUDIO_EXTS))
+        self.assertIsNotNone(self.s.resolve_asset("audio/bgm/main_menu_theme_after", self.s.AUDIO_EXTS))
+        self.s.config = types.SimpleNamespace(main_menu_music="audio/bgm/main_menu_theme_before.ogg")
+
+        self.s.persistent.achievements = set()
+        self.assertEqual(self.s.sync_main_menu_music(), "main_menu_theme_before")
+        self.assertEqual(self.s.config.main_menu_music, "audio/bgm/main_menu_theme_before.ogg")
+
+        self.s.persistent.achievements = {"true_end"}
+        self.assertEqual(self.s.sync_main_menu_music(), "main_menu_theme_before")
+
+        self.s.persistent.achievements = {"hidden_end"}
+        self.assertEqual(self.s.sync_main_menu_music(), "main_menu_theme_after")
+        self.assertEqual(self.s.config.main_menu_music, "audio/bgm/main_menu_theme_after.ogg")
+
+        self.s.wipe_all_game_data(restart=False)
+        self.assertEqual(self.s.config.main_menu_music, "audio/bgm/main_menu_theme_before.ogg")

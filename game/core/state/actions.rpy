@@ -49,6 +49,12 @@ init -1 python:
         store.giveaway_sending = False
         store.giveaway_status = ""
         store.giveaway_error = ""
+        if "sync_hud_stress_sfx" in globals():
+            sync_hud_stress_sfx(False)
+        if "stop_sfx_safe" in globals():
+            stop_sfx_safe(0.05, channel="sfx_loop")
+        if "_CURRENT_BGM_NAME" in globals():
+            globals()["_CURRENT_BGM_NAME"] = None
 
     def wipe_all_game_data(restart=True):
         """Xóa toàn bộ file save, tiến trình persistent và reset trạng thái về mới."""
@@ -74,6 +80,8 @@ init -1 python:
         if "_EE_PEEK" in globals() and isinstance(_EE_PEEK, dict):
             _EE_PEEK.clear()
         reset_game_state()
+        if "sync_main_menu_music" in globals():
+            sync_main_menu_music()
         if restart and "renpy" in globals():
             if hasattr(renpy, "save_persistent"):
                 renpy.save_persistent()
@@ -179,6 +187,8 @@ init -1 python:
             return
         if ach_id not in persistent.achievements:
             persistent.achievements.add(ach_id)
+            if ach_id == "hidden_end" and "sync_main_menu_music" in globals():
+                sync_main_menu_music()
             title = _t(ACHIEVEMENTS[ach_id][0])
             renpy.notify("{}: {}".format(_t("Thành tựu mới"), title))
 
@@ -402,6 +412,11 @@ init -1 python:
         if slot["qty"] <= 0:
             slots.pop(slot_idx)
         _sync_inventory_dict()
+
+        if item_id in ("water", "half_water", "tea", "milk", "spoiled_milk"):
+            play_sfx_safe("drinking")
+        elif item_id in ("snack", "bread", "candy", "mushroom"):
+            play_sfx_safe("eating")
 
         if item.get("ending") == "h2so4":
             store.stress = 100
