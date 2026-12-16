@@ -185,3 +185,127 @@ translate english strings:
 
     old "Bị \"Ai đó\" bắt lại giữa đêm - kiệt quệ và không thể thoát ra."
     new "Caught by \"Someone\" in the dead of night - collapsed before ever escaping."
+
+    ## End Credits (True & Hidden)
+    old "Bảng ghi danh những người có góp công"
+    new "Credits"
+
+    old "Quản lý & Định hướng"
+    new "Direction & Management"
+
+    old "Kịch bản & Nội dung"
+    new "Story & Writing"
+
+    old "Hình ảnh & Nhiếp ảnh"
+    new "Visuals & Photography"
+
+    old "Diễn viên"
+    new "Cast"
+
+    old "Thầy giáo"
+    new "Teacher"
+
+    old "Bạn cùng bàn"
+    new "Deskmate"
+
+    old "\"Ai đó\""
+    new "\"Someone\""
+
+    old "Học sinh"
+    new "Student"
+
+    old "Lập trình & Kỹ thuật"
+    new "Programming & Tech"
+
+    old "Âm thanh"
+    new "Audio"
+
+    old "Nguồn âm thanh & Nhạc nền"
+    new "Music & Audio Credits"
+
+    old "Tài nguyên & Công cụ"
+    new "Tools & Resources"
+
+    old "Gemini: Hỗ trợ biên tập, thiết kế & chỉnh sửa hình ảnh"
+    new "Gemini: Editorial, visual design & photo editing support"
+
+    old "Antigravity: Hỗ trợ lập trình & dịch thuật EN"
+    new "Antigravity: Programming & English localization support"
+
+    old "CLB AIoT & CLB EPIC"
+    new "AIoT Club & EPIC Club"
+
+    old "Trường THPT Quốc Học Quy Nhơn"
+    new "Quoc Hoc Quy Nhon High School"
+
+    old "Special Thanks"
+    new "Special Thanks"
+
+    old "Buổi sáng 24/12 trong lớp học Quốc Học"
+    new "Morning of Dec 24 inside Quoc Hoc classroom"
+
+    old "Tan trường buổi trưa đầy nắng"
+    new "Sunlit dismissal at noon"
+
+    old "Hoàng hôn 17:00 trước lối lên phòng STEM"
+    new "17:00 sunset along the path up to the STEM Wing"
+
+    old "Cây thông Giáng sinh rực sáng giữa đêm"
+    new "The Christmas tree glowing brightly in the night"
+
+    old "Cánh cổng trường mở ra lúc bình minh"
+    new "The school gate swinging open at dawn"
+
+    old "Kỳ thi cuối kỳ I trọn vẹn"
+    new "A semester final exam well earned"
+
+    old "Phòng STEM lúc 17:00 khi chưa ai dọn"
+    new "STEM Room at 17:00 before cleanup"
+
+    old "Ngôi sao sáng trên đỉnh cây thông"
+    new "The bright star atop the tree"
+
+    old "Hành lang vắng khi đồng hồ điểm 00:00"
+    new "Empty corridor as the clock strikes 00:00"
+
+    old "Quay lưng lại với lối thoát..."
+    new "Turning away from the exit..."
+
+    old "Chiếc ghế trống dưới gốc cây thông"
+    new "The empty chair beneath the Christmas tree"
+
+    old "Và vòng lặp lại bắt đầu một lần nữa..."
+    new "And the loop begins all over again..."
+
+    old "Ký ức đêm 24/12"
+    new "Memories of Dec 24"
+
+    old "Giữ chuột hoặc phím Space để tua nhanh 3x"
+    new "Hold mouse or Space to fast-forward 3x"
+
+    old "Và cuối cùng..."
+    new "And finally..."
+
+    old "Cảm ơn BẠN vì đã chơi!!!"
+    new "Thank YOU for playing!!!"
+
+    old "Cảm ơn BẠN - người đang cầm chuột (hoặc chạm màn hình) vì đã trải nghiệm con game này! Chúc bạn một mùa thi suôn sẻ, điểm cao chót vót và một đêm Noel nồng choáy!!!"
+    new "Thank YOU - behind the mouse (or screen) - for experiencing our game! Wishing you smooth finals, sky-high scores, and an unforgettable Christmas night!!!"
+
+    old "(Click chuột hoặc bấm Space để tiếp tục)"
+    new "(Click or press Space to continue)"
+
+    old "(Click chuột để tiếp tục)"
+    new "(Click to continue)"
+
+    old "Đêm Giáng sinh năm ấy vẫn còn có người đang thức..."
+    new "That Christmas night, someone is still wide awake..."
+
+    old "Chúc bạn một mùa Giáng sinh an lành và kỳ thi thật rực rỡ."
+    new "Wishing you a peaceful Christmas and shining exam results."
+
+    old "Bỏ qua → Giveaway (Esc)"
+    new "Skip -> Giveaway (Esc)"
+
+    old "Bỏ qua (Esc)"
+    new "Skip (Esc)"

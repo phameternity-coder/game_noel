@@ -176,7 +176,7 @@ screen survival_hud():
                 text _("Hít thở") font FONT_HAND_FALLBACK size 17 color ("#f7f4ee" if stress > 0 else "#64748b") xalign 0.5
 
     if hud_hover_tip:
-        $ _tip_map = {"phone": __("Mở Điện thoại (Xem Bản đồ / Mẹo)"), "bag": __("Mở Balo ({}/{} ô · Dùng/Vứt đồ)").format(get_inv_slot_count(), INV_MAX_SLOTS), "breathe": (__("Hít thở sâu (-5% Căng thẳng, +10 phút)") if stress > 0 else __("Bạn đang bình tĩnh (0% Căng thẳng)"))}
+        $ _tip_map = {"phone": __("Mở Điện thoại (Xem Bản đồ / Giải trí)"), "bag": __("Mở Balo ({}/{} ô)").format(get_inv_slot_count(), INV_MAX_SLOTS), "breathe": (__("Hít thở sâu (-5% Căng thẳng, +10 phút)") if stress > 0 else __("Bạn đang bình tĩnh"))}
         frame:
             background Frame(_hud_bg, Borders(20, 14, 20, 14))
             xpos 1898

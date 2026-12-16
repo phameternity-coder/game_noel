@@ -19,6 +19,10 @@ def _build_minigame_runtime():
     ns.setdefault("Composite", lambda *a, **kw: ("Composite", a, kw))
     ns.setdefault("AlphaMask", lambda *a, **kw: ("AlphaMask", a, kw))
     ns.setdefault("Image", lambda *a, **kw: ("Image", a, kw))
+    ns.setdefault("HBox", lambda *a, **kw: ("HBox", a, kw))
+    ns.setdefault("FONT_DISPLAY_FALLBACK", "Lora-Bold.ttf")
+    ns.setdefault("FONT_HAND_FALLBACK", "PatrickHand-Regular.ttf")
+    ns.setdefault("FONT_MONO_BOLD", "JetBrainsMono-Bold.ttf")
 
     mg_files = [
         GAME_DIR / "minigames" / "mg_pipe_piano.rpy",
@@ -30,6 +34,7 @@ def _build_minigame_runtime():
         GAME_DIR / "minigames" / "mg_pin_poster.rpy",
         GAME_DIR / "minigames" / "mg_ghost_heartbeat.rpy",
         GAME_DIR / "minigames" / "mg_tree_ornaments.rpy",
+        GAME_DIR / "ui" / "screens" / "credits.rpy",
     ]
     for path in mg_files:
         for blk in _extract_init_python_blocks(path):
@@ -455,3 +460,40 @@ class TestTreeOrnaments(unittest.TestCase):
             self.assertTrue(tr.place_from_box(450, 320))
         self.assertTrue(tr.is_full())
         self.assertFalse(tr.place_from_box(450, 320))
+
+
+class TestCredits(unittest.TestCase):
+    def setUp(self):
+        self.s = _build_minigame_runtime()
+
+    def test_assets_vbox_and_progression(self):
+        self.assertIsNotNone(self.s.resolve_asset("audio/bgm/credit_theme_before", self.s.AUDIO_EXTS))
+        self.assertIsNotNone(self.s.resolve_asset("audio/bgm/credit_theme_after", self.s.AUDIO_EXTS))
+        for mode in ("true", "hidden"):
+            self.assertIn(mode, self.s.CREDITS_THANK_YOU)
+            self.assertIn(mode, self.s.CREDITS_FINAL_BG)
+            self.assertTrue(self.s.renpy.loadable(self.s.CREDITS_FINAL_BG[mode]))
+            for rel_img in self.s.CREDITS_BG_SLIDES[mode]:
+                self.assertTrue(self.s.renpy.loadable(rel_img), f"Thieu anh slide credit: {rel_img}")
+            vbox_disp = self.s._build_credits_vbox(mode)
+            self.assertIsNotNone(vbox_disp)
+
+        ctrl = self.s.CreditsController(mode="hidden", roll_speed=100.0, fast_mult=3.0)
+        ctrl.total_h = 200.0
+        ctrl.view_h = 100.0
+        self.assertEqual(ctrl.stage, "roll")
+
+        curr_img, next_img, blend = ctrl.slide_pair()
+        self.assertTrue(curr_img)
+        self.assertTrue(next_img)
+        self.assertGreaterEqual(blend, 0.0)
+
+        # Tua nhanh 3x -> qua 270px (16 * 0.06 * 300 = 288px)
+        for _ in range(16):
+            ctrl.step(0.06, fast=True)
+        self.assertEqual(ctrl.stage, "thankyou")
+
+        # Giai doan fade in loi cam on -> cho click -> trigger_fadeout() -> Return("done")
+        self.assertTrue(ctrl.trigger_fadeout())
+        self.assertEqual(ctrl.stage, "fadeout")
+        self.assertFalse(ctrl.trigger_fadeout())

@@ -134,6 +134,7 @@ label ending_true:
     "Một thời gian sau, bảng điểm được công bố với kết quả rực rỡ. Bạn mỉm cười mãn nguyện, tự nhủ từ nay sẽ không bao giờ lười biếng trước kỳ thi nữa."
     "Chỉ là mỗi lần ngước lên ô cửa Phòng STEM tầng trên, bạn vẫn có cảm giác trên ấy còn ai đó chưa kịp tan học."
     $ unlock_lore_note("n17_dawn")
+    call play_credits("true")
 
     $ _end_sub = __("Học sinh xuất sắc - Vượt qua cả lời nguyền lẫn kỳ thi!")
     call screen ending_summary_screen("TRUE ENDING", _end_sub, "#4ade80")
@@ -298,6 +299,7 @@ label ending_hidden:
     hs_moi "Thôi, bắt đầu dọn dẹp nhanh cho xong. Xong sớm nghỉ sớm!"
     "Phía trên dãy phòng STEM khép hờ trong bóng tối, một bóng người quen thuộc khẽ nở nụ cười đáng sợ..."
     $ unlock_lore_note("n18_watch")
+    call play_credits("hidden")
 
     $ giveaway_prepare_run()
     call screen giveaway_form_screen

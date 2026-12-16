@@ -41,7 +41,7 @@ screen room_explore_hub(loc_id, roam_target=None):
             if is_place:
                 hbox:
                     xfill True
-                    text _("DI CHUYỂN (+1p, -1% Độ no)") font FONT_MONO_BOLD size 15 color "#a8b2bd" yalign 0.5
+                    text _("DI CHUYỂN") font FONT_MONO_BOLD size 15 color "#a8b2bd" yalign 0.5
                     if len(ldata["connections"]) > 4:
                         text _("↓ Cuộn thêm") font FONT_MONO_BOLD size 14 color "#f2c96b" xalign 1.0 yalign 0.5
             else:
