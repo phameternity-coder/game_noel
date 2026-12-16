@@ -219,6 +219,18 @@ init -2 python:
             cfg.main_menu_music = "audio/bgm/{}.ogg".format(track)
         return track
 
+    def play_main_menu_bgm_if_active():
+        if not getattr(store, "main_menu", False):
+            return
+        track = sync_main_menu_music()
+        play_bgm_safe(track, fadein=0.8)
+
+    def _fix_main_menu_bgm_after_load():
+        if getattr(store, "phase", "morning") in ("afternoon", "night", "horror"):
+            cur = renpy.music.get_playing(channel="music") if hasattr(renpy.music, "get_playing") else None
+            if cur and "main_menu_theme" in cur:
+                sync_location_bgm()
+
     def play_sfx_safe(sfx_name, channel="sound"):
         real_path = resolve_asset("audio/sfx/{}".format(sfx_name), AUDIO_EXTS)
         if real_path:
@@ -304,3 +316,6 @@ transform ghost_fade:
 
 init 999 python:
     sync_main_menu_music()
+    if "config" in globals() and hasattr(config, "after_load_callbacks"):
+        if _fix_main_menu_bgm_after_load not in config.after_load_callbacks:
+            config.after_load_callbacks.append(_fix_main_menu_bgm_after_load)

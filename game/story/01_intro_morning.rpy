@@ -3,9 +3,9 @@
 label intro_morning:
     $ phase = "morning"
     $ hud_visible = False
+    $ stop_bgm_safe(0.4)
 
     scene cg classroom_morning with dissolve
-    $ stop_bgm_safe()
     $ player_name = renpy.input("Tên của bạn là gì?", length=20)
     $ player_name = player_name.strip()
     if player_name == "":
@@ -51,9 +51,7 @@ label intro_morning:
             show teacher cross at center with dissolve
             mc "Dạ tại bạn bên cạnh nói nhiều quá nên em bị nhức đầu, gục xuống một lát thôi ạ..."
             gv "Giỏi quá? Vậy chiều nay hai bạn ở lại phòng STEM trực nhật đi."
-
-    "Thầy đặt ly trà lên bàn, dừng lại một nhịp."
-    gv "À, làm cho xong trước 12 giờ. Ngôi sao trên cây thông đừng để bám bụi."
+            
     hide teacher with dissolve
 
     ## Cảnh ra về lúc trưa tại cổng/sân trường

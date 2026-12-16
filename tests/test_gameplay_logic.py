@@ -671,3 +671,14 @@ class TestAssetResolutionAndStemBg(unittest.TestCase):
 
         self.s.wipe_all_game_data(restart=False)
         self.assertEqual(self.s.config.main_menu_music, "audio/bgm/main_menu_theme_before.ogg")
+
+        # Đảm bảo trong lúc đang chơi (main_menu=False) không bao giờ phát nhạc main menu
+        mm_plays = []
+        self.s.renpy.music.play = lambda path, channel="music", **kw: mm_plays.append(path)
+        self.s.renpy.music.get_playing = lambda channel="music": None
+        self.s.main_menu = False
+        self.s.play_main_menu_bgm_if_active()
+        self.assertEqual(mm_plays, [])
+        self.s.main_menu = True
+        self.s.play_main_menu_bgm_if_active()
+        self.assertEqual(mm_plays, ["audio/bgm/main_menu_theme_before.ogg"])

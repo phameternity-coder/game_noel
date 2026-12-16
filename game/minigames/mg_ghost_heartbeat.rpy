@@ -485,6 +485,7 @@ label run_ghost_heartbeat_minigame(enc_num=1, cur_stress=0):
     return _hb_result
 
 label test_ghost_heartbeat_from_menu:
+    $ stop_bgm_safe(0.2)
     $ reset_game_state()
     $ phase = "horror"
     $ current_room = "PT13"
