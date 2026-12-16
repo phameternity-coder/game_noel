@@ -64,10 +64,8 @@ label build_christmas_tree_sequence:
     if game_minutes >= 420:
         jump midnight_late_penalty
 
-    ## 2. Treo đèn LED & Gắn quả châu
-    $ add_time(10, passive_hunger=False)
-    $ change_stress(10)
-    mc "Gỡ rối dây đèn LED mất cả buổi mới quấn xong lên cây (+10 phút, +10%% Stress)."
+    ## 2. Gắn quả châu & chuông lên cây thông
+    mc "Dựng xong thân cây ngay ngắn rồi! Giờ khui thùng lấy quả châu với chuông treo lên tán lá cho rực rỡ nào."
 
     call run_tree_ornaments_minigame
 
@@ -104,6 +102,7 @@ label build_christmas_tree_sequence:
 
         "Kệ, không lau - Gắn thẳng lên cây":
             $ cleaned_star = False
+            mc "Kệ bụi đi, giữ thăng bằng trên thang rồi canh đúng nhịp gắn ngôi sao lên đỉnh!"
             call run_tree_timing_minigame("star")
             mc "Gắn xong ngôi sao rồi!"
 

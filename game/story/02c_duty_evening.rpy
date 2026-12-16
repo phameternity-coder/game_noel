@@ -107,12 +107,14 @@ label duty_stage2_loop:
     elif _s2_act == "sort_boxes":
         $ stem_view = "R57_1"
         scene expression get_room_bg("R57") with dissolve
+        mc "Linh kiện, ốc vít với dây điện vương vãi đầy bàn... Xếp gọn vào 3 hộp dụng cụ trước đã."
         $ _box_n = 1
         while _box_n <= 3:
             call run_toolbox_pack_minigame(_box_n)
             $ add_time(10, passive_hunger=True)
             $ change_stress(5)
             $ _box_n += 1
+        mc "Đóng gọn cả 3 hộp rồi! Giờ nhấc từng hộp cất đúng ngăn trên tủ đồ STEM thôi."
         call run_toolbox_shelf_minigame
         $ add_time(15, passive_hunger=True)
         $ duty_done.add("sort_boxes")
@@ -140,6 +142,10 @@ label duty_stage2_loop:
         $ _dw_side = 1 if _s2_act == "decor_window_1" else 2
         $ stem_view = "R57_1" if _dw_side == 1 else "R57_2"
         scene expression get_room_bg("R57") with dissolve
+        if _dw_side == 1:
+            mc "Mở thùng sticker Giáng sinh ra trước khung cửa sổ bên trái xem dán sao cho đẹp nào."
+        else:
+            mc "Giờ sang khung cửa sổ bên phải, chọn thêm mấy tấm sticker dán cho cân hai bên."
         call run_decor_window_minigame(_dw_side)
 
     elif _s2_act in ("hangup_rope_1", "hangup_rope_2"):
@@ -155,10 +161,12 @@ label duty_stage2_loop:
         $ stem_view = "R57_2"
         menu:
             "Dán poster Giáng sinh cẩn thận bằng keo 2 mặt (5 phút, -5%% Stress)":
+                mc "Canh thẳng mép từng tờ poster với keo hai mặt để ghim lên bảng gỗ cho ngay ngắn nào."
                 call run_pin_poster_minigame("careful")
                 $ add_time(5, passive_hunger=True)
                 $ change_stress(-5)
             "Dán nhanh bằng băng dính thường (3 phút)":
+                mc "Cắt sẵn vài đoạn băng dính rồi dán thẳng cả 3 tấm poster lên bảng cho lẹ!"
                 call run_pin_poster_minigame("tape")
                 $ add_time(3, passive_hunger=True)
         $ duty_done.add("pin_poster")

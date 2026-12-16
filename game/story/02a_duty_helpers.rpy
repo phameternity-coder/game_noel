@@ -1,13 +1,9 @@
 ## Duty navigation, free-roam loop, overtime & stage transitions
 
 label auto_navigate_to_target(target_place, target_desc):
-    python:
-        _nav_path = bfs_path("PT14", target_place)
-        _nav_str = " → ".join(_nav_path)
-
     $ current_room = "PT14"
-    scene expression get_room_bg("PT14") with dissolve
-    "Bạn bước ra khỏi Phòng STEM, men theo lối đi ([_nav_str]) để tới [target_desc]."
+    scene black with dissolve
+    "Bạn bước ra khỏi Phòng STEM, men theo hành lang đi tới [target_desc]."
     $ current_room = target_place
     return
 

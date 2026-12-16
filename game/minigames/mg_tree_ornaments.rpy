@@ -200,17 +200,6 @@ init python:
                         rv.blit(renpy.render(Solid("#86efacaa"), 4, 4, st, at), (TREE_CX - hw + 2, y))
                         rv.blit(renpy.render(Solid("#86efacaa"), 4, 4, st, at), (TREE_CX + hw - 6, y))
 
-            # Dây đèn LED vàng vừa quấn xong ở bước trước
-            led_pts = (
-                (428, 128, "#fde047"), (472, 152, "#fef08a"),
-                (382, 224, "#fef08a"), (446, 250, "#fde047"), (512, 272, "#7dd3fc"),
-                (342, 344, "#fca5a5"), (418, 372, "#fde047"), (492, 386, "#fef08a"), (562, 356, "#86efac"),
-                (292, 456, "#fde047"), (386, 482, "#fca5a5"), (480, 476, "#fef08a"), (576, 464, "#7dd3fc"), (626, 486, "#fde047"),
-            )
-            for lx, ly, lc in led_pts:
-                rv.blit(renpy.render(Solid("#f59e0b55"), 12, 12, st, at), (lx - 6, ly - 6))
-                rv.blit(renpy.render(Solid(lc), 6, 6, st, at), (lx - 3, ly - 3))
-
         def _draw_crate_panel(self, rv, st, at):
             rv.blit(renpy.render(Solid("#0b111ce8"), TREE_BOX_W, TREE_CANVAS_H, st, at), (TREE_BOX_X, 0))
             rv.blit(renpy.render(Solid("#f2c96b55"), TREE_BOX_W, 2, st, at), (TREE_BOX_X, 0))

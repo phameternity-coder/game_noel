@@ -56,11 +56,13 @@ label duty_stage1_loop:
         menu:
             "Đẩy bàn ghế mở rộng không gian:"
             "Bưng bàn cẩn thận (30 phút)":
+                mc "Bưng từng bộ bàn ghế gọn vào sát tường thôi, nhẹ tay kẻo xước sàn."
                 call run_push_table_minigame("careful")
                 $ add_time(30, passive_hunger=False)
                 $ change_hunger(-10)
                 mc "Phù... hơi nặng nhưng không làm trầy sàn nhà."
             "Đẩy bàn mạnh bạo cho nhanh (15 phút)":
+                mc "Thôi kệ, đẩy thẳng một mạch cho lẹ còn làm việc khác!"
                 call run_push_table_minigame("rough")
                 $ add_time(15, passive_hunger=False)
                 $ change_hunger(-5)
@@ -83,6 +85,7 @@ label duty_stage1_loop:
                 $ current_room = "R57"
                 $ stem_view = "R57_2"
                 scene expression get_room_bg("R57") with dissolve
+                mc "Giặt sạch khăn rồi, giờ lên bảng lau kỹ từng góc thôi."
                 call run_wipe_board_minigame("careful")
                 $ add_time(10, passive_hunger=False)
                 mc "Khăn sạch nên lau bảng rất nhanh (tốn thêm 10 phút)."
@@ -93,6 +96,7 @@ label duty_stage1_loop:
                 $ current_room = "R57"
                 $ stem_view = "R57_2"
                 scene expression get_room_bg("R57") with dissolve
+                mc "Vắt tạm cái khăn ẩm rồi cầm lên lau nhanh cho xong bảng nào."
                 call run_wipe_board_minigame("rough")
                 $ add_time(15, passive_hunger=False)
                 $ change_stress(10)
@@ -110,15 +114,16 @@ label duty_stage1_loop:
                 $ add_time(10, passive_hunger=False)
                 $ change_stress(15)
                 mc "Mùi rác ngoài hành lang làm mình thấy khó chịu..."
-            "Chịu khó mang ra khu tập kết rác ở Dãy C (PC4, 20 phút)":
-                call auto_navigate_to_target("PC4", "Khu vực Dãy C (PC4)")
+            "Chịu khó mang ra Dãy C (PC4, 20 phút)":
+                call auto_navigate_to_target("PC4", "khu tập kết rác Dãy C")
                 scene expression get_room_bg("PC4") with dissolve
+                mc "Ra tới Dãy C rồi... Nhiều túi rác lẫn lộn quá, phải phân loại đúng từng thùng thôi."
                 call run_trash_sort_minigame
                 $ _trash_ok = bool(_return)
                 $ add_time(20, passive_hunger=False)
                 $ change_hunger(-5)
                 if _trash_ok:
-                    mc "Tới khu Dãy C rồi. Khoan... có vật gì lấp ló trong góc thùng rác?"
+                    mc "Phù, cuối cùng cũng xong. Khoan... có vật gì lấp ló trong góc thùng rác?"
                     menu:
                         "Cúi xuống kiểm tra (5 phút)":
                             $ add_time(5, passive_hunger=False)
