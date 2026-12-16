@@ -33,10 +33,12 @@ def make_heartbeat_hit() -> np.ndarray:
         env = np.where(active, (1.0 - np.exp(-tl / 0.008)) * np.exp(-tl / decay), 0.0)
         return np.sin(phase) * env
 
-    lub = _thump(t, 66.0, 42.0, 0.055, 0.035) * 0.85
-    dub = _thump(t - 0.115, 78.0, 46.0, 0.065, 0.038) * 0.72
-    sub = np.sin(2.0 * math.pi * 38.0 * t) * np.exp(-t / 0.09) * 0.20
-    return (lub + dub + sub) * 0.85
+    lub = _thump(t, 88.0, 50.0, 0.065, 0.038) * 1.0 + _thump(t, 155.0, 82.0, 0.022, 0.015) * 0.48
+    dub = _thump(t - 0.115, 102.0, 54.0, 0.072, 0.040) * 0.88 + _thump(t - 0.115, 172.0, 88.0, 0.024, 0.016) * 0.40
+    sub = np.sin(2.0 * math.pi * 46.0 * t) * np.exp(-t / 0.10) * 0.30
+    sig = np.tanh((lub + dub + sub) * 1.45)
+    peak = max(1e-6, float(np.max(np.abs(sig))))
+    return (sig / peak) * 0.97
 
 
 def make_heartbeat_miss() -> np.ndarray:
@@ -55,8 +57,10 @@ def make_heartbeat_miss() -> np.ndarray:
     rasp_env = np.exp(-t / 0.032)
     rasp = np.convolve(noise, np.ones(5) / 5.0, mode="same") * rasp_env * 0.35
 
-    sig = (tone_a * 0.45 + tone_b * 0.35 + tone_c) * env + rasp
-    return sig * 0.78
+    sig = (tone_a * 0.55 + tone_b * 0.45 + tone_c * 0.75) * env + rasp * 1.35
+    sat = np.tanh(sig * 1.6)
+    peak = max(1e-6, float(np.max(np.abs(sat))))
+    return (sat / peak) * 0.97
 
 
 def main():

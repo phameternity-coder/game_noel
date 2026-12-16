@@ -485,15 +485,3 @@ label run_ghost_heartbeat_minigame(enc_num=1, cur_stress=0):
         $ renpy.show_screen("survival_hud")
     window auto
     return _hb_result
-
-label test_ghost_heartbeat_from_menu:
-    $ stop_bgm_safe(0.2); reset_game_state(); phase = "horror"; current_room = "PT13"
-    scene expression get_room_bg("PT13")
-    call run_ghost_heartbeat_minigame(1, 30)
-    $ _hb_test_res = _return
-    if _hb_test_res and _hb_test_res.get("won"):
-        $ renpy.notify(__("Hoàn thành test! Lỗi: {}/3").format(_hb_test_res.get("misses", 0)))
-    else:
-        $ renpy.notify(__("Bị phát hiện! (3/3 lỗi)"))
-    $ renpy.full_restart()
-    return
