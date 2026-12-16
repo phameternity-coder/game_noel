@@ -267,6 +267,8 @@ class TestDecorWindow(unittest.TestCase):
         dw.undo_last()
         self.assertEqual(len(dw.placed), 4)
         self.assertFalse(dw.can_finish())
+        self.assertIsNone(dw.ui_undo_last())
+        self.assertEqual(len(dw.placed), 3)
 
         while len(dw.placed) < self.s.DECOR_MAX_STICKERS:
             self.assertTrue(dw.place_from_box((x0 + x1) // 2, (y0 + y1) // 2))
@@ -301,8 +303,8 @@ class TestPinPoster(unittest.TestCase):
             self.assertTrue(pp.place("p3", 140, 320))
             self.assertTrue(pp.done())
 
-            # Gỡ gần nhất
-            self.assertEqual(pp.undo_last(), "p3")
+            # Gỡ gần nhất (ui_undo_last phải trả None để Function() không thoát screen)
+            self.assertIsNone(pp.ui_undo_last())
             self.assertFalse(pp.done())
 
 
@@ -367,9 +369,13 @@ class TestGhostHeartbeat(unittest.TestCase):
         self.assertEqual(st.misses, 0)
         self.assertTrue(st.summary()["perfect"])
         self.assertFalse(st.ready_to_close())
+        self.assertIsNone(st.ui_check_close())
 
         self._advance_to(st, st.finish_at + self.s.HB_CLOSE_DELAY + 0.02, t_ref)
         self.assertTrue(st.ready_to_close())
+        res = st.ui_check_close()
+        self.assertIsInstance(res, dict)
+        self.assertTrue(res["won"])
 
     def test_wrong_early_late_and_three_misses_fail(self):
         st = self.s.GhostHeartbeatState(encounter_num=2, stress_level=0, seed=15)

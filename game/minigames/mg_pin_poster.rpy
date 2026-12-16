@@ -87,6 +87,10 @@ init python:
                 return last_pid
             return None
 
+        def ui_undo_last(self):
+            self.undo_last()
+            return None
+
         def done(self):
             return len(self.placed) == len(POSTER_DEFS)
 
@@ -401,7 +405,7 @@ screen pin_poster_screen(mode="careful"):
                     textbutton _("Gỡ gần nhất"):
                         style "hud_btn_pill"
                         sensitive (_pp_cnt > 0)
-                        action [Function(pp_state.undo_last), Function(renpy.redraw, pp_canvas, 0)]
+                        action [Function(pp_state.ui_undo_last), Function(renpy.redraw, pp_canvas, 0)]
                         padding (16, 10)
                         text_size 21
                     textbutton _("Hoàn thành"):

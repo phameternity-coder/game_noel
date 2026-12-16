@@ -105,9 +105,7 @@ init -1 python:
 
         def _check_win(self):
             if not self.finished and all(b["state"] != "pending" for b in self.beats):
-                self.won = True
-                self.finished = True
-                self.finish_at = self.elapsed
+                self.won = True; self.finished = True; self.finish_at = self.elapsed
 
         def _spawn_hit_fx(self):
             self.hit_pulse_born = self.elapsed
@@ -133,10 +131,7 @@ init -1 python:
             if "play_sfx_safe" in globals():
                 play_sfx_safe("heartbeat_miss")
             if self.misses >= self.max_misses:
-                self.failed = True
-                self.won = False
-                self.finished = True
-                self.finish_at = self.elapsed
+                self.failed = True; self.won = False; self.finished = True; self.finish_at = self.elapsed
 
         def step_tick(self, now=None):
             cur = time.monotonic() if now is None else now
@@ -218,6 +213,11 @@ init -1 python:
             self.press_side(side)
             return None
 
+        def ui_check_close(self):
+            if self.ready_to_close():
+                return self.summary()
+            return None
+
         def ready_to_close(self):
             return self.finished and (self.elapsed >= (self.finish_at + HB_CLOSE_DELAY))
 
@@ -241,8 +241,7 @@ init -1 python:
                 return 1.0
             if self.elapsed >= HB_INTRO_SEC:
                 return 0.0
-            t = (self.elapsed - 1.20) / (HB_INTRO_SEC - 1.20)
-            return max(0.0, (1.0 - t) ** 1.6)
+            return max(0.0, (1.0 - (self.elapsed - 1.20) / (HB_INTRO_SEC - 1.20)) ** 1.6)
 
         def summary(self):
             return {"won": bool(self.won), "misses": int(self.misses), "hits": int(self.hits), "total": int(len(self.beats)), "perfect": bool(self.won and self.misses == 0)}
@@ -449,7 +448,10 @@ init -1 python:
                 r2 = renpy.render(Transform(self.txt_i2, alpha=ia), 800, 44, st, at)
                 r.blit(r2, (960 - int(r2.get_size()[0] // 2), iy + 92))
             self._render_heart_stage(r, now_t, reduce_motion, st, at)
-            if not self.state.ready_to_close():
+            if self.state.ready_to_close():
+                if hasattr(renpy, "end_interaction"):
+                    renpy.end_interaction(self.state.summary())
+            else:
                 renpy.redraw(self, 0)
             return r
 
@@ -458,7 +460,7 @@ screen ghost_heartbeat_screen(st):
     zorder 120
     key ["K_LEFT", "K_a"] action Function(st.ui_press, "left")
     key ["K_RIGHT", "K_d"] action Function(st.ui_press, "right")
-    timer 0.05 repeat True action If(st.ready_to_close(), Return(st.summary()))
+    timer 0.05 repeat True action Function(st.ui_check_close, _update_screens=False)
     add st.get_widget()
     button:
         xpos 0 ypos 0 xysize (960, 1080) background None hover_background None
@@ -485,10 +487,7 @@ label run_ghost_heartbeat_minigame(enc_num=1, cur_stress=0):
     return _hb_result
 
 label test_ghost_heartbeat_from_menu:
-    $ stop_bgm_safe(0.2)
-    $ reset_game_state()
-    $ phase = "horror"
-    $ current_room = "PT13"
+    $ stop_bgm_safe(0.2); reset_game_state(); phase = "horror"; current_room = "PT13"
     scene expression get_room_bg("PT13")
     call run_ghost_heartbeat_minigame(1, 30)
     $ _hb_test_res = _return

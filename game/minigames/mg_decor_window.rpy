@@ -106,7 +106,10 @@ init python:
 
     def calc_decor_window_outcome(count):
         """Trả về (phút, hunger_delta, stress_delta, mô tả bậc) theo số sticker đã dán."""
-        n = int(count)
+        try:
+            n = int(count)
+        except (TypeError, ValueError):
+            n = DECOR_MIN_STICKERS
         if n >= 20:
             return 20, -10, -10, "Rực rỡ lung linh"
         if n >= 10:
@@ -160,6 +163,10 @@ init python:
         def undo_last(self):
             if self.placed:
                 return self.placed.pop()
+            return None
+
+        def ui_undo_last(self):
+            self.undo_last()
             return None
 
         def find_placed_at(self, x, y, radius=26):
@@ -437,7 +444,7 @@ screen decor_window_screen(side=1):
                     textbutton _("Gỡ gần nhất"):
                         style "hud_btn_pill"
                         sensitive (_dw_cnt > 0)
-                        action [Function(dw_state.undo_last), Function(renpy.redraw, dw_canvas, 0)]
+                        action [Function(dw_state.ui_undo_last), Function(renpy.redraw, dw_canvas, 0)]
                         padding (16, 10)
                         text_size 21
                     textbutton _("Hoàn thành"):
@@ -454,6 +461,8 @@ screen decor_window_screen(side=1):
 
 label run_decor_window_minigame(side=1):
     $ _dw_count = renpy.call_screen("decor_window_screen", side=side)
+    if isinstance(_dw_count, bool) or not isinstance(_dw_count, int):
+        $ _dw_count = DECOR_MIN_STICKERS
     $ _dw_mins, _dw_h, _dw_s, _dw_tier = calc_decor_window_outcome(_dw_count)
     $ add_time(_dw_mins, passive_hunger=True)
     if _dw_h != 0:
