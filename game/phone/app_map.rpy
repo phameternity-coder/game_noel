@@ -18,7 +18,7 @@ screen phone_app_map(inspected_id=None, map_top_tip=None):
 
     $ _is_horror = (phase == "horror")
     $ _nav_info = get_nav_guidance(current_room, nav_target) if nav_target else None
-    $ _path_dots = compute_path_dots(_nav_info["path"], 1024, 601, target_id=nav_target, step_px=16) if (_nav_info and _nav_info["path"]) else []
+    $ _path_dots = compute_path_dots(_nav_info["path"], 1200, 704, target_id=nav_target, step_px=18) if (_nav_info and _nav_info["path"]) else []
     $ _c_idle = "gui/custom/btn_tool_horror_idle.png" if _is_horror else "gui/custom/btn_tool_idle.png"
     $ _c_hover = "gui/custom/btn_tool_horror_hover.png" if _is_horror else "gui/custom/btn_tool_hover.png"
 
@@ -104,7 +104,7 @@ screen phone_app_map(inspected_id=None, map_top_tip=None):
                         add Transform("gui/custom/nav_icon_close.png", xysize=(18, 18)) yalign 0.5
                         text _("Đóng") font FONT_HAND_FALLBACK size 18 color "#ffcbd1" yalign 0.5
 
-        ## Phần thân: Khung bản đồ 1024x601 bên trái + Chú thích & Dẫn đường bên phải
+        ## Phần thân: Khung bản đồ 1200x704 bên trái + Chú thích & Dẫn đường bên phải
         hbox:
             spacing 16
 
@@ -114,58 +114,59 @@ screen phone_app_map(inspected_id=None, map_top_tip=None):
                 yalign 0.5
 
                 fixed:
-                    xsize 1024
-                    ysize 601
+                    xsize 1200
+                    ysize 704
 
-                    add "images/ui/school_map.webp"
+                    add Transform("images/ui/school_map.webp", size=(1200, 704))
 
                     ## Lộ trình dẫn đường ngắn nhất bằng các chấm xanh dương
                     for dx, dy in _path_dots:
-                        add Solid("#38bdf8", xysize=(7, 7)) xpos dx ypos dy xanchor 0.5 yanchor 0.5
+                        add Solid("#38bdf8", xysize=(8, 8)) xpos dx ypos dy xanchor 0.5 yanchor 0.5
 
                     ## Nút Cổng Chính (PGATE): rê chuột để xem chi tiết, bấm để bật/tắt dẫn đường
                     $ _gx, _gy = PLACES["PGATE"]["pos"]
                     if nav_target == "PGATE":
-                        add Solid("#38bdf8", xysize=(26, 26)) xpos int(_gx * 1024) ypos int(_gy * 601) xanchor 0.5 yanchor 0.5 at (ui_no_motion if persistent.reduce_motion else ui_map_pulse)
+                        add Solid("#38bdf8", xysize=(30, 30)) xpos int(_gx * 1200) ypos int(_gy * 704) xanchor 0.5 yanchor 0.5 at (ui_no_motion if persistent.reduce_motion else ui_map_pulse)
                     button:
-                        xpos int(_gx * 1024)
-                        ypos int(_gy * 601)
+                        xpos int(_gx * 1200)
+                        ypos int(_gy * 704)
                         xanchor 0.5
                         yanchor 0.5
-                        xysize (18, 18)
+                        xysize (22, 22)
                         padding (0, 0)
                         background ("#10b981" if (_is_horror and gate_unlocked) else "#38bdf8")
                         hover_background "#93c5fd"
                         hovered SetScreenVariable("inspected_id", "PGATE")
                         action [SetScreenVariable("inspected_id", "PGATE"), SetVariable("nav_target", None if (nav_target == "PGATE" or current_room == "PGATE") else "PGATE")]
-                        text "C" size 12 color "#0f172a" bold True xalign 0.5 yalign 0.5 substitute False
+                        text "C" size 14 color "#0f172a" bold True xalign 0.5 yalign 0.5 substitute False
 
                     ## Các phòng R01..R60: rê chuột vào là hiện thông tin, bấm chuột là dẫn đường ngay
                     for rid, rdata in ROOMS.items():
                         $ rx, ry = rdata["pos"]
                         $ rcol, rhov, rsize, rchar = get_map_dot_style(rid)
+                        $ _btn_sz = rsize + 5
                         if rid == nav_target:
-                            add Solid("#38bdf8", xysize=(rsize + 8, rsize + 8)) xpos int(rx * 1024) ypos int(ry * 601) xanchor 0.5 yanchor 0.5 at (ui_no_motion if persistent.reduce_motion else ui_map_pulse)
+                            add Solid("#38bdf8", xysize=(_btn_sz + 8, _btn_sz + 8)) xpos int(rx * 1200) ypos int(ry * 704) xanchor 0.5 yanchor 0.5 at (ui_no_motion if persistent.reduce_motion else ui_map_pulse)
                         button:
-                            xpos int(rx * 1024)
-                            ypos int(ry * 601)
+                            xpos int(rx * 1200)
+                            ypos int(ry * 704)
                             xanchor 0.5
                             yanchor 0.5
-                            xysize (rsize, rsize)
+                            xysize (_btn_sz, _btn_sz)
                             padding (0, 0)
                             background rcol
                             hover_background rhov
                             hovered SetScreenVariable("inspected_id", rid)
                             action [SetScreenVariable("inspected_id", rid), SetVariable("nav_target", None if (nav_target == rid or current_room == rid) else rid)]
                             if rchar:
-                                text rchar size (14 if rchar == "★" else 15) color ("#ffffff" if rchar == "★" else "#111827") bold True xalign 0.5 yalign 0.5 substitute False
+                                text rchar size (16 if rchar == "★" else 17) color ("#ffffff" if rchar == "★" else "#111827") bold True xalign 0.5 yalign 0.5 substitute False
 
                     ## Ghim đỏ tại vị trí hiện tại của người chơi
                     $ _px, _py = get_loc_pos(current_room)
-                    $ _pin_x = int(_px * 1024)
-                    $ _pin_y = int(_py * 601)
-                    add Solid("#38bdf866", xysize=(24, 24)) xpos _pin_x ypos _pin_y xanchor 0.5 yanchor 0.5
-                    add Solid("#ffffff", xysize=(9, 9)) xpos _pin_x ypos _pin_y xanchor 0.5 yanchor 0.5
+                    $ _pin_x = int(_px * 1200)
+                    $ _pin_y = int(_py * 704)
+                    add Solid("#38bdf866", xysize=(26, 26)) xpos _pin_x ypos _pin_y xanchor 0.5 yanchor 0.5
+                    add Solid("#ffffff", xysize=(10, 10)) xpos _pin_x ypos _pin_y xanchor 0.5 yanchor 0.5
                     vbox:
                         spacing -4
                         xpos _pin_x
@@ -174,123 +175,127 @@ screen phone_app_map(inspected_id=None, map_top_tip=None):
                         yanchor 1.0
                         frame:
                             background "#ef4444"
-                            padding (7, 2)
+                            padding (8, 2)
                             xalign 0.5
-                            text _("BẠN") size 13 color "#ffffff" bold True
-                        text "▼" font "DejaVuSans.ttf" size 16 color "#ef4444" xalign 0.5 substitute False
+                            text _("BẠN") size 14 color "#ffffff" bold True
+                        text "▼" font "DejaVuSans.ttf" size 17 color "#ef4444" xalign 0.5 substitute False
 
-            ## Bảng thông tin & chú thích bên phải (342 x 644, đồng bộ hud_card)
+            ## Bảng thông tin & chú thích bên phải (350 x 708, bố cục cố định không tràn khung)
             frame:
                 style ("hud_card_horror" if _is_horror else "hud_card")
-                xsize 342
-                ysize 644
+                xsize 350
+                ysize 708
                 padding (16, 14)
 
-                viewport:
-                    scrollbars "vertical"
-                    mousewheel True
-                    draggable True
-                    vscrollbar_unscrollable "hide"
-                    vscrollbar_xsize 10
+                vbox:
+                    spacing 12
                     xfill True
-                    yfill True
 
-                    vbox:
-                        spacing 10
+                    ## Vị trí hiện tại & mã cổng (gọn 1 khối)
+                    frame:
+                        style ("hud_card_horror" if _is_horror else "hud_card_active")
+                        padding (14, 10)
                         xfill True
+                        vbox:
+                            spacing 4
+                            text _("VỊ TRÍ HIỆN TẠI") font FONT_MONO_BOLD size 14 color "#94a3b8"
+                            text "{}".format(get_loc_name(current_room)) font FONT_DISPLAY_FALLBACK size 23 color "#ffe49e" substitute False
+                            if _is_horror:
+                                text "{}: [{}][{}][{}][{}]  ·  {}/4  ·  {}/8".format(__("Mã"), gate_digits[0], gate_digits[1], gate_digits[2], gate_digits[3], count_mandatory_solved(), count_electives_solved()) font FONT_MONO_BOLD size 15 color "#e6e1d6" substitute False
 
-                        ## Vị trí hiện tại & mã cổng (gọn 1 khối)
-                        frame:
-                            style ("hud_card_horror" if _is_horror else "hud_card_active")
-                            padding (12, 10)
+                    $ _is_gate_sel = (_insp == "PGATE")
+                    $ _ir = PLACES["PGATE"] if _is_gate_sel else ROOMS.get(_insp, {})
+                    $ _ist = "unlocked" if _is_gate_sel else get_room_access_state(_insp)
+                    $ _isubj = None if _is_gate_sel else ROOM_TO_SUBJECT.get(_insp)
+                    $ _ist_txt = __("Cổng ra trường") if _is_gate_sel else {
+                        "curse": __("Có lời nguyền"),
+                        "unlocked": __("Đã mở"),
+                        "door_only": __("Ngoài cửa"),
+                        "locked_forever": __("Luôn đóng"),
+                        "locked_no_interior": __("Đã giải"),
+                        "locked": __("Đang khóa"),
+                    }.get(_ist, __("Đang khóa"))
+                    $ _sel_nav = get_nav_guidance(current_room, _insp)
+
+                    $ _accent_strip = "#c084fc" if (_isubj in MANDATORY_SUBJECTS and _ist == "curse") else ("#fde047" if _ist == "curse" else ("#86efac" if _ist in ("unlocked", "door_only") else "#64748b"))
+                    frame:
+                        style "hud_card"
+                        padding (14, 14)
+                        xfill True
+                        ysize 320
+                        hbox:
+                            spacing 12
                             xfill True
-                            vbox:
-                                spacing 4
-                                text "{}".format(get_loc_name(current_room)) font FONT_DISPLAY_FALLBACK size 19 color "#ffe49e" substitute False
-                                if _is_horror:
-                                    text "[{}][{}][{}][{}]  ·  {}/4  ·  {}/8".format(gate_digits[0], gate_digits[1], gate_digits[2], gate_digits[3], count_mandatory_solved(), count_electives_solved()) font FONT_MONO_BOLD size 14 color "#e6e1d6" substitute False
-
-                        $ _is_gate_sel = (_insp == "PGATE")
-                        $ _ir = PLACES["PGATE"] if _is_gate_sel else ROOMS.get(_insp, {})
-                        $ _ist = "unlocked" if _is_gate_sel else get_room_access_state(_insp)
-                        $ _isubj = None if _is_gate_sel else ROOM_TO_SUBJECT.get(_insp)
-                        $ _ist_txt = __("Cổng ra trường") if _is_gate_sel else {
-                            "curse": __("Có lời nguyền"),
-                            "unlocked": __("Đã mở"),
-                            "door_only": __("Ngoài cửa"),
-                            "locked_forever": __("Luôn đóng"),
-                            "locked_no_interior": __("Đã giải"),
-                            "locked": __("Đang khóa"),
-                        }.get(_ist, __("Đang khóa"))
-                        $ _sel_nav = get_nav_guidance(current_room, _insp)
-
-                        $ _accent_strip = "#c084fc" if (_isubj in MANDATORY_SUBJECTS and _ist == "curse") else ("#fde047" if _ist == "curse" else ("#86efac" if _ist in ("unlocked", "door_only") else "#64748b"))
-                        frame:
-                            style "hud_card"
-                            padding (12, 10)
-                            xfill True
-                            hbox:
-                                spacing 10
+                            yfill True
+                            frame:
+                                background _accent_strip
+                                xsize 4
+                                ysize 292
+                                yalign 0.5
+                                padding (0, 0)
+                                null
+                            fixed:
                                 xfill True
-                                frame:
-                                    background _accent_strip
-                                    xsize 4
-                                    ysize 110
-                                    yalign 0.0
-                                    padding (0, 0)
-                                    null
+                                yfill True
                                 vbox:
-                                    spacing 5
+                                    spacing 7
                                     xfill True
-                                    text "{}".format(_ir.get("name", _insp)) font "fonts/Lora-Bold.ttf" size 18 color "#f3c969" substitute False
-                                    text "{}  ·  {}".format(_ir.get("zone", ""), _ist_txt) font FONT_HAND_FALLBACK size 17 color _accent_strip substitute False
+                                    text "{}".format(_ir.get("name", _insp)) font "fonts/Lora-Bold.ttf" size 25 color "#f3c969" substitute False
+                                    text "{}  ·  {}".format(_ir.get("zone", ""), _ist_txt) font FONT_HAND_FALLBACK size 22 color _accent_strip substitute False
                                     if _isubj and _is_horror:
                                         $ _solved_tag = __(" · Đã giải") if _isubj in solved_subjects else (__(" · Đã biết") if _isubj in known_subjects else "")
                                         $ _main_tag = __(" [Chính]") if _isubj in MANDATORY_SUBJECTS else ""
-                                        text "{}{}{}".format(__(SUBJECT_META[_isubj]["name"]), _solved_tag, _main_tag) font FONT_HAND_FALLBACK size 17 color "#8ecae6" substitute False
+                                        text "{}{}{}".format(__(SUBJECT_META[_isubj]["name"]), _solved_tag, _main_tag) font FONT_HAND_FALLBACK size 21 color "#8ecae6" substitute False
 
                                     if _sel_nav:
                                         if _sel_nav["reached"]:
-                                            text _("Đang đứng tại đây") font FONT_HAND_FALLBACK size 17 color "#7ad3a4"
+                                            text _("Đang đứng tại đây") font FONT_HAND_FALLBACK size 22 color "#7ad3a4"
                                         elif _sel_nav["highlight_room"]:
-                                            text _("Ngay trước cửa") font FONT_HAND_FALLBACK size 17 color "#7ad3a4"
+                                            text _("Ngay trước cửa") font FONT_HAND_FALLBACK size 22 color "#7ad3a4"
                                         else:
-                                            text "{} {}".format(__("Cách"), _sel_nav["steps"]) + " " + __("bước") font FONT_HAND_FALLBACK size 17 color "#38bdf8" bold True substitute False
+                                            text "{} {}".format(__("Cách"), _sel_nav["steps"]) + " " + __("bước") font FONT_HAND_FALLBACK size 22 color "#38bdf8" bold True substitute False
 
-                                    $ _room_whisper = ee_map_room_whisper(_insp, phase, gate_unlocked, cleaned_star, found_hidden_items, stress)
-                                    if _room_whisper:
-                                        text _room_whisper font FONT_MONO_FALLBACK size 13 color ("#ff8c99" if _is_horror else "#f2c96b") substitute False
+                                if nav_target == _insp:
+                                    textbutton _("✕ Hủy dẫn đường"):
+                                        style "hud_btn_danger"
+                                        action SetVariable("nav_target", None)
+                                        xfill True
+                                        yminimum 54
+                                        yalign 1.0
+                                        padding (12, 10)
+                                        text_size 22
+                                        text_xalign 0.5
+                                elif _sel_nav and not _sel_nav["reached"]:
+                                    textbutton _("★ Dẫn đường"):
+                                        style "hud_btn_success"
+                                        action SetVariable("nav_target", _insp)
+                                        xfill True
+                                        yminimum 54
+                                        yalign 1.0
+                                        padding (12, 10)
+                                        text_size 22
+                                        text_xalign 0.5
 
-                                    null height 2
-                                    if nav_target == _insp:
-                                        textbutton _("✕ Hủy dẫn đường"):
-                                            style "hud_btn_danger"
-                                            action SetVariable("nav_target", None)
-                                            xfill True
-                                            padding (12, 8)
-                                            text_size 18
-                                            text_xalign 0.5
-                                    elif _sel_nav and not _sel_nav["reached"]:
-                                        textbutton _("★ Dẫn đường"):
-                                            style "hud_btn_success"
-                                            action SetVariable("nav_target", _insp)
-                                            xfill True
-                                            padding (12, 8)
-                                            text_size 18
-                                            text_xalign 0.5
-
-                        add Solid("#f4efe624") xsize 308 ysize 1
-
-                        ## Chú thích siêu gọn 2 cột (không phải cuộn)
-                        grid 2 3:
+                    ## Chú thích chữ to rõ ràng, vừa khít phía dưới khung
+                    frame:
+                        style "hud_card"
+                        padding (14, 14)
+                        xfill True
+                        ysize 196
+                        vbox:
+                            spacing 10
                             xfill True
-                            spacing 6
-                            text _("● Bạn") font FONT_HAND_FALLBACK size 16 color "#ff8c99"
-                            text (_("★ Chính") if _is_horror else _("■ Đã mở")) font FONT_HAND_FALLBACK size 16 color ("#d8b4fe" if _is_horror else "#86efac")
-                            text (_("! Phụ") if _is_horror else _("■ Đang khóa")) font FONT_HAND_FALLBACK size 16 color ("#ffe49e" if _is_horror else "#a8b2bd")
-                            text (_("■ Đã mở") if _is_horror else _("• Lộ trình")) font FONT_HAND_FALLBACK size 16 color ("#86efac" if _is_horror else "#38bdf8")
-                            text (_("■ Đang khóa") if _is_horror else "") font FONT_HAND_FALLBACK size 16 color "#a8b2bd"
-                            text (_("• Lộ trình") if _is_horror else "") font FONT_HAND_FALLBACK size 16 color "#38bdf8"
+                            text _("CHÚ THÍCH BẢN ĐỒ") font FONT_MONO_BOLD size 16 color "#cbd5e1"
+                            grid 2 3:
+                                xfill True
+                                xspacing 12
+                                yspacing 10
+                                text _("● Bạn") font FONT_HAND_FALLBACK size 22 color "#ff8c99"
+                                text (_("★ Chính") if _is_horror else _("■ Đã mở")) font FONT_HAND_FALLBACK size 22 color ("#d8b4fe" if _is_horror else "#86efac")
+                                text (_("! Phụ") if _is_horror else _("■ Đang khóa")) font FONT_HAND_FALLBACK size 22 color ("#ffe49e" if _is_horror else "#a8b2bd")
+                                text (_("■ Đã mở") if _is_horror else _("• Lộ trình")) font FONT_HAND_FALLBACK size 22 color ("#86efac" if _is_horror else "#38bdf8")
+                                text (_("■ Đang khóa") if _is_horror else "") font FONT_HAND_FALLBACK size 22 color "#a8b2bd"
+                                text (_("• Lộ trình") if _is_horror else "") font FONT_HAND_FALLBACK size 22 color "#38bdf8"
 
 
 screen pinned_map_phone_widget(pin_hover_rid=None):

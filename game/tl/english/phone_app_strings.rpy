@@ -257,3 +257,9 @@ translate english strings:
 
     old "Đã lau"
     new "Wiped"
+
+    old "CHÚ THÍCH BẢN ĐỒ"
+    new "MAP LEGEND"
+
+    old "Mã"
+    new "Code"

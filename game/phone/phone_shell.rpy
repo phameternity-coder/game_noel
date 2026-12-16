@@ -39,8 +39,8 @@ screen phone_screen(initial_app=None):
             background Frame("gui/custom/phone_chassis.png", Borders(24, 24, 24, 24))
             xalign 0.5
             yalign 0.5
-            xsize 1492
-            ysize 756
+            xsize 1680
+            ysize 820
             padding (16, 14)
 
             hbox:
@@ -58,9 +58,9 @@ screen phone_screen(initial_app=None):
                 ## Màn hình OLED bên trong điện thoại ngang
                 frame:
                     style ("hud_panel_horror" if _is_horror else "hud_panel")
-                    xsize 1418
-                    ysize 728
-                    padding (16, 12)
+                    xsize 1606
+                    ysize 792
+                    padding (18, 14)
 
                     use phone_app_map(inspected_id, map_top_tip)
 
