@@ -152,7 +152,7 @@ screen rotate_landscape_hint_screen():
                         add Solid("#0b111c", xysize=(54, 86)) align (0.5, 0.45)
                         add Solid("#f2c96b", xysize=(18, 4)) xalign 0.5 ypos 94
 
-                text _("Xoay ngang màn hình") font FONT_TITLE_FALLBACK size 34 color "#f2c96b" xalign 0.5 text_align 0.5
+                text _("Xoay ngang màn hình") font FONT_DISPLAY_FALLBACK size 34 color "#f2c96b" xalign 0.5 text_align 0.5
                 text _("Hãy xoay ngang điện thoại hoặc máy tính bảng để có trải nghiệm tốt nhất.") font FONT_HAND_FALLBACK size 24 color "#ede7dc" xalign 0.5 text_align 0.5 xmaximum 600
 
                 ## Thanh đếm ngược 5 giây
