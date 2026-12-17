@@ -192,7 +192,7 @@ screen about():
                     null height 4
                     hbox:
                         xfill True
-                        text _("Ghi chú lề vở: Z/X lật trang · C sổ thoại · Ngôi sao sạch bụi phản chiếu sự thật.") font FONT_MONO_FALLBACK size 19 color "#94a3b8" yalign 0.5
+                        text _("Ghi chú lề vở: Click / bấm phím bất kỳ để đọc tiếp · C sổ thoại · Ngôi sao sạch bụi phản chiếu sự thật.") font FONT_MONO_FALLBACK size 19 color "#94a3b8" yalign 0.5
                         textbutton _("// Gấp góc"):
                             xalign 1.0
                             yalign 0.5

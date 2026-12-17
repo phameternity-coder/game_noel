@@ -119,7 +119,7 @@ label duty_stage1_loop:
                 $ change_stress(15)
                 mc "Mùi rác ngoài hành lang làm mình thấy khó chịu..."
             "Chịu khó mang ra Dãy C (20 phút)":
-                call auto_navigate_to_target("PC4", "khu tập kết rác Dãy C") from _call_auto_navigate_to_target_1
+                call auto_navigate_to_target("PC4", "Dãy C") from _call_auto_navigate_to_target_1
                 scene expression get_room_bg("PC4") with dissolve
                 mc "Ra tới Dãy C rồi... Nhiều túi rác lẫn lộn quá, phải phân loại đúng từng thùng thôi."
                 call run_trash_sort_minigame from _call_run_trash_sort_minigame
@@ -127,7 +127,7 @@ label duty_stage1_loop:
                 $ add_time(20, passive_hunger=False)
                 $ change_hunger(-5)
                 if _trash_ok:
-                    mc "Phù, cuối cùng cũng xong. Khoan... có vật gì lấp ló trong góc thùng rác?"
+                    mc "Phù, cuối cùng cũng xong. Khoan... có vật gì lấp ló trong góc thùng rác này?"
                     menu:
                         "Cúi xuống kiểm tra (5 phút)":
                             $ add_time(5, passive_hunger=False)
@@ -138,10 +138,11 @@ label duty_stage1_loop:
                         "Thôi kệ, quay về phòng STEM":
                             mc "Chắc là rác của ai đó bỏ đi thôi."
                 else:
-                    mc "Phù... Mình đã bỏ hết túi rác vào các thùng ở khu Dãy C rồi, giờ quay về phòng STEM thôi."
+                    mc "Phù... cuối cùng cũng xong, giờ quay về phòng STEM thôi."
                 $ current_room = "R57"
                 $ stem_view = "R57_1"
                 $ sync_location_bgm()
+                scene expression get_room_bg("R57") with dissolve
         $ renpy.notify(__("Hoàn thành việc vứt rác"))
         $ duty_done.add("throw_trash")
         call check_vital_jump from _call_check_vital_jump_17

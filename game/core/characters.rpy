@@ -48,7 +48,6 @@ image cg classroom_morning = DynamicDisplayable(_dyn_cg, "classroom_morning", "P
 image cg gate_noon = DynamicDisplayable(_dyn_cg, "gate_noon", "Cổng trường buổi trưa", "Cổng trường Quốc Học nắng gắt lúc tan học buổi trưa.", "morning")
 image cg gate_dawn = DynamicDisplayable(_dyn_cg, "gate_dawn", "Cổng trường lúc bình minh", "Ánh bình minh rực rỡ trước cổng trường Quốc Học.", "morning")
 image cg PB3_morning = DynamicDisplayable(_dyn_cg, "PB3_morning", "Trước cầu thang Dãy B buổi sáng", "Khung cảnh buổi sáng trước cầu thang Dãy B.", "morning")
-image cg ending_h2so4 = DynamicDisplayable(_dyn_cg, "ending_h2so4", "H2SO4 ENDING - Hóa chất mất nhãn", "Đừng bao giờ uống thử dung dịch không nhãn trong phòng thí nghiệm Hóa...", "horror")
 
 transform epilogue_left:
     xpos 0.25 xanchor 0.5 ypos 1.0 yanchor 1.0

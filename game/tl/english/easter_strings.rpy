@@ -295,9 +295,6 @@ translate english strings:
     old "(Click chuột hoặc bấm Space để tiếp tục)"
     new "(Click or press Space to continue)"
 
-    old "(Click chuột để tiếp tục)"
-    new "(Click to continue)"
-
     old "Đêm Giáng sinh năm ấy vẫn còn có người đang thức..."
     new "That Christmas night, someone is still wide awake..."
 

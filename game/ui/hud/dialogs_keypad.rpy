@@ -101,7 +101,7 @@ screen breathe_dialog_screen(line_text):
 
             text __(line_text) style "say_dialogue" substitute False
 
-            text _("(Click hoặc bấm Space / Z để tiếp tục)") font FONT_MONO_FALLBACK size 20 color "#a8b2bd" xpos 1684 xanchor 1.0 ypos 192
+            text _("(Click chuột hoặc bấm phím bất kỳ để tiếp tục)") font FONT_MONO_FALLBACK size 20 color "#a8b2bd" xpos 1684 xanchor 1.0 ypos 192
 
 
 screen mystery_bear_use_screen():
@@ -209,7 +209,7 @@ screen hud_tutorial_screen():
             {
                 "rect": (84, 1010, 980, 56),
                 "title": __("4/4 - GHI CHÚ & PHÍM TẮT"),
-                "body": __("• Ghi chú (hoặc Esc -> Ghi chú): Thông tin những mẫu giấy bạn vô tình nhặt được.\n• Phím tắt: Click / Enter đọc tiếp, C mở Lịch sử, Tab để tua thoại, Esc mở Menu."),
+                "body": __("• Ghi chú (hoặc Esc -> Ghi chú): Thông tin những mẩu giấy bạn vô tình nhặt được.\n• Phím tắt: Click / bấm phím bất kỳ đọc tiếp, C mở Lịch sử, Tab để tua thoại, Esc mở Menu."),
                 "arrow": "down",
                 "arrow_pos": (900, 956),
                 "card_pos": (110, 948, 0.0, 1.0),

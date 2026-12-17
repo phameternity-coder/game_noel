@@ -82,11 +82,11 @@ translate english strings:
     old "Đang tua"
     new "Skipping"
 
-    old "Click chuột để tiếp  (hoặc Enter / Z  ·  X: Hiện ngay)"
-    new "Click to continue  (or Enter / Z  ·  X: Show all)"
+    old "Click chuột hoặc bấm phím bất kỳ để tiếp"
+    new "Click or press any key to continue"
 
-    old "(Click hoặc bấm Space / Z để tiếp tục)"
-    new "(Click or press Space / Z to continue)"
+    old "(Click chuột hoặc bấm phím bất kỳ để tiếp tục)"
+    new "(Click or press any key to continue)"
 
     old "Bạn"
     new "You"
@@ -98,8 +98,8 @@ translate english strings:
     old "Phát triển bằng {a=https://www.renpy.org/}Ren'Py{/a} [renpy.version_only].\n\n[renpy.license!t]"
     new "Built with {a=https://www.renpy.org/}Ren'Py{/a} [renpy.version_only].\n\n[renpy.license!t]"
 
-    old "Ghi chú lề vở: Z/X lật trang · C sổ thoại · Ngôi sao sạch bụi phản chiếu sự thật."
-    new "Margin note: Z/X next page · C dialogue log · A clean star reflects the truth."
+    old "Ghi chú lề vở: Click / bấm phím bất kỳ để đọc tiếp · C sổ thoại · Ngôi sao sạch bụi phản chiếu sự thật."
+    new "Margin note: Click / any key to continue · C dialogue log · A clean star reflects the truth."
 
     old "25/12 - Đừng ngủ gật trong lớp nữa."
     new "25/12 - Stop nodding off in class."

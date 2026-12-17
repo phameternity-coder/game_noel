@@ -71,7 +71,7 @@ screen say(who, what):
     key "c" action ShowMenu("history")
 
     if not renpy.variant("touch"):
-        text _("Click chuột để tiếp  (hoặc Enter / Z  ·  X: Hiện ngay)") font FONT_MONO_FALLBACK size 19 color "#e6e1d6" outlines [(2, "#05070af2", 0, 0)] xpos 1824 xanchor 1.0 ypos 1026
+        text _("Click chuột hoặc bấm phím bất kỳ để tiếp") font FONT_MONO_FALLBACK size 19 color "#e6e1d6" outlines [(2, "#05070af2", 0, 0)] xpos 1824 xanchor 1.0 ypos 1026
 
 
 init python:

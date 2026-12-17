@@ -373,26 +373,26 @@ translate english strings:
     old "1/4 - CHỈ SỐ SINH TỒN"
     new "1/4 - SURVIVAL STATS"
 
-    old "Giữ Căng thẳng (Stress) dưới 100% và Độ no (Hunger) trên 0% để không gục ngã giữa đêm."
-    new "Keep Stress under 100% and Hunger above 0% so you don't collapse tonight."
+    old "Đây là Độ căng thẳng (Stress) và Độ no (Hunger) của bạn. Hãy giữ Stress dưới 100% và Hunger trên 0% để không gục ngã giữa đêm."
+    new "These are your Stress and Hunger levels. Keep Stress under 100% and Hunger above 0% so you don't collapse tonight."
 
     old "2/4 - ĐỒNG HỒ & ĐỊA ĐIỂM"
     new "2/4 - CLOCK & LOCATION"
 
-    old "Theo dõi khung giờ (17h-18h30, 18h30-22h, 22h-00h) và vị trí hiện tại. Cố gắng hoàn thành mọi việc trực nhật trước 00:00!"
-    new "Watch the time shifts (17:00-18:30, 18:30-22:00, 22:00-00:00) and your current location. Finish all duties before 00:00!"
+    old "Theo dõi khung giờ và vị trí hiện tại. Cố gắng hoàn thành mọi việc trực nhật trước 00:00!"
+    new "Watch the clock and your current location. Try to finish all duties before 00:00!"
 
     old "3/4 - CÔNG CỤ HỖ TRỢ"
     new "3/4 - QUICK TOOLS"
 
-    old "• Điện thoại: Mở Bản đồ, Ảnh và giải trí.\n• Balo: Dùng đồ ăn thức uống và xem kỷ vật.\n• Hít thở: Giảm 5% Căng thẳng (tốn 10 phút)."
-    new "• Phone: Open Map, Photos, and games.\n• Bag: Use food/drinks and check relics.\n• Breathe: Reduce 5% Stress (takes 10 min)."
+    old "• Điện thoại: Mở Bản đồ, Ảnh và giải trí.\n• Balo: Xem vật phẩm hiện có và dùng thực phẩm.\n• Hít thở: Giảm 5% Căng thẳng (tốn 10 phút)."
+    new "• Phone: Open Map, Photos, and mini-apps.\n• Bag: Check items and use food/drinks.\n• Breathe: Reduce 5% Stress (costs 10 min)."
 
     old "4/4 - GHI CHÚ & PHÍM TẮT"
     new "4/4 - NOTES & CONTROLS"
 
-    old "• Ghi chú (hoặc Esc -> Ghi chú): Tự lưu các mẩu giấy nhặt được và ghép Hồ sơ bí mật.\n• Phím tắt: Click / Z / Enter đọc tiếp, X hiện nhanh chữ, C mở Lịch sử, Esc mở Menu."
-    new "• Notes (or Esc -> Notes): Saves found scraps and links secret case files.\n• Keys: Click / Z / Enter advance, X skip reveal, C open Log, Esc open Menu."
+    old "• Ghi chú (hoặc Esc -> Ghi chú): Thông tin những mẩu giấy bạn vô tình nhặt được.\n• Phím tắt: Click / bấm phím bất kỳ đọc tiếp, C mở Lịch sử, Tab để tua thoại, Esc mở Menu."
+    new "• Notes (or Esc -> Notes): Info from paper scraps you happen to pick up.\n• Controls: Click / any key to advance, C for Log, Tab to skip dialogue, Esc for Menu."
 
     old "Bỏ qua"
     new "Skip"

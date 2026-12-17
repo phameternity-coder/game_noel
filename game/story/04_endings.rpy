@@ -314,9 +314,9 @@ label ending_h2so4:
     $ play_sfx_safe("scream")
     $ unlock_achievement("h2so4_end")
 
-    scene cg ending_h2so4 with vpunch
+    scene expression get_room_bg(current_room) with vpunch
     "Bạn mở nắp lọ hóa chất mất nhãn và uống thử một ngụm... Ngay lập tức, cổ họng và thực quản như bị lửa thiêu đốt dữ dội!"
-    "Chất lỏng sánh nặng đó là axit sunfuric (H2SO4) đậm đặc! Bạn ngã quỵ xuống sàn phòng thí nghiệm, không thể thở nổi khi màn đêm nuốt chửng mọi thứ..."
+    "Chất lỏng sánh nặng đó là axit sunfuric (H2SO4) đậm đặc! Bạn ngã quỵ xuống sàn, không thể thở nổi khi màn đêm nuốt chửng mọi thứ..."
     $ _sys_tip = __("Mẹo: Đừng bao giờ đụng hay nếm thử hóa chất không nhãn mác trong phòng thí nghiệm!")
     sys "[_sys_tip]"
 

@@ -98,13 +98,17 @@ label stage_transition_choice(stage_desc, next_time_str, target_minutes, next_ph
         $ advance_to_stage_time(target_minutes, next_phase)
         return
 
+    $ current_room = "R57"
+    $ sync_location_bgm()
+    scene expression get_room_bg("R57") with dissolve
+
     $ _intro_prompt = "Bạn đã hoàn thành {} lúc {{cur}}. Bạn muốn làm gì tiếp theo?".format(stage_desc)
     $ _intro_choice = renpy.call_screen(
         "stage_prompt_screen",
         prompt_fmt=_intro_prompt,
         choices=[
-            ("Giải trí một chút (Tự do đến khung giờ tiếp theo)", "explore"),
-            ("Ngủ chút nào (Chuyển sang khung giờ tiếp theo ngay luôn)", "skip"),
+            ("{i}Tự do đến khung giờ tiếp theo{/i}", "explore"),
+            ("{i}Chuyển sang khung giờ tiếp theo ngay luôn{/i}", "skip"),
         ],
         target_minutes=target_minutes,
     )

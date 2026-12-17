@@ -303,7 +303,7 @@ screen credits_content(ctrl, exit_action, skip_action, skip_label):
             text _("Cây thông, kỳ thi và Giáng sinh") font FONT_DISPLAY_FALLBACK size 44 color "#ffffff" xalign 0.5 outlines [(3, "#05070ae8", 0, 0)]
             add Solid("#00000000", xysize=(1, 12))
             if ctrl.stage == "thankyou":
-                text _("(Click chuột để tiếp tục)") font FONT_MONO_FALLBACK size 18 color "#cbd5e1" xalign 0.5
+                text _("(Click chuột hoặc bấm phím bất kỳ để tiếp tục)") font FONT_MONO_FALLBACK size 18 color "#cbd5e1" xalign 0.5
 
         if ctrl.stage == "fadeout":
             timer (0.15 if persistent.reduce_motion else 0.9) action exit_action
