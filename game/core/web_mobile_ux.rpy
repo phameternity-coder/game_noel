@@ -1,5 +1,5 @@
 ## ============================================================================
-## WEB COOKIE CONSENT (ULTRA-LIGHT < 1 KB) & MOBILE/TABLET ROTATE HINT (5s)
+## WEB COOKIE CONSENT (< 1 KB) & MOBILE/TABLET ROTATE HINT (5s)
 ## ============================================================================
 
 init -1 python:
@@ -76,6 +76,31 @@ init -1 python:
             return _ux_run_js_int(js, 0) == 1
         return False
 
+    def ux_is_mobile_web():
+        return _ux_is_web() and ux_is_mobile_or_tablet()
+
+    def ux_can_fullscreen():
+        """Trả về False trên Safari iOS/iPadOS vì Apple chặn Fullscreen trong iframe."""
+        try:
+            if renpy.variant("pc"):
+                return True
+        except Exception:
+            pass
+        if not _ux_is_web():
+            return False
+        js = (
+            "(function(){"
+            "try{"
+            "var ua=navigator.userAgent||'';"
+            "if(/iPhone|iPod|iPad/i.test(ua)) return 0;"
+            "if((navigator.maxTouchPoints||0)>0 && /Macintosh/i.test(ua)) return 0;"
+            "if(document.fullscreenEnabled||document.webkitFullscreenEnabled) return 1;"
+            "}catch(e){}"
+            "return 0;"
+            "})()"
+        )
+        return _ux_run_js_int(js, 0) == 1
+
     def ux_should_show_rotate_hint():
         """Chỉ hiện 1 lần duy nhất (5s) trên APK và Web điện thoại/máy tính bảng."""
         global _ROTATE_HINT_SHOWN_SESSION
@@ -105,7 +130,7 @@ init -1 python:
                 pass
 
     def web_cookie_build_payload():
-        """Tạo JSON siêu gọn (< 1 KB) lưu ngôn ngữ, cài đặt nhẹ, thành tựu, ghi chú và Giveaway."""
+        """Tạo JSON gọn (< 1 KB) lưu ngôn ngữ, cài đặt, thành tựu, ghi chú và Giveaway."""
         p = _ux_persistent()
         lang = "en" if (hasattr(store, "_preferences") and getattr(store._preferences, "language", None) == "english") else "vi"
         payload = {
@@ -270,7 +295,7 @@ init -1 python:
                 pass
         if hasattr(renpy, "hide_screen"):
             renpy.hide_screen("web_cookie_consent_screen")
-        renpy.notify(_t("Đã bật lưu tiến trình siêu nhẹ trên trình duyệt."))
+        renpy.notify(_t("Đã bật lưu tiến trình bằng Cookie."))
 
     def web_cookie_decline():
         global _WEB_COOKIE_DECLINED_SESSION
@@ -281,7 +306,7 @@ init -1 python:
         web_cookie_clear()
         if hasattr(renpy, "hide_screen"):
             renpy.hide_screen("web_cookie_consent_screen")
-        renpy.notify(_t("Không lưu cookie. Trò chơi vẫn hoạt động bình thường."))
+        renpy.notify(_t("Không lưu Cookie. Bạn vẫn có thể chơi bình thường."))
 
     def web_cookie_toggle():
         p = _ux_persistent()
@@ -343,8 +368,8 @@ screen web_cookie_consent_screen():
                 spacing 2
                 xmaximum 630
                 yalign 0.5
-                text _("Lưu tiến trình bằng Cookie siêu nhẹ (< 1 KB)?") font FONT_MONO_BOLD size 17 color "#f2c96b"
-                text _("Chỉ nhớ cài đặt, thành tựu, ghi chú và mã Giveaway để không bị mất khi đóng trình duyệt.") font FONT_HAND_FALLBACK size 19 color "#e6e1d6"
+                text _("Cho phép dùng Cookie để lưu tiến trình game?") font FONT_MONO_BOLD size 18 color "#f2c96b"
+                text _("Giúp giữ lại cài đặt, thành tựu, ghi chú và mã Giveaway khi đóng trình duyệt.") font FONT_HAND_FALLBACK size 19 color "#e6e1d6"
 
             hbox:
                 spacing 10
@@ -370,12 +395,15 @@ screen web_cookie_consent_screen():
 
 screen web_preferences_notice():
     add Solid("#94a3b828") xsize 578 ysize 1
-    text _("Bản Web / iOS: Chạm vào màn hình để bật âm thanh, nên xoay ngang điện thoại và dùng Toàn màn hình để trải nghiệm tốt nhất.") font FONT_HAND_FALLBACK size 19 color "#86efac" xmaximum 578
+    if ux_is_mobile_web():
+        text _("Mobile (iOS / Android): Chạm màn hình để bật âm thanh và xoay ngang điện thoại. Trên Safari iPhone, bạn có thể ẩn thanh địa chỉ hoặc Thêm vào MH chính để xem rộng hơn.") font FONT_HAND_FALLBACK size 19 color "#86efac" xmaximum 578
+    else:
+        text _("Trên Web: Bấm vào màn hình để bật âm thanh, hoặc bật Toàn màn hình để chơi thoải mái hơn.") font FONT_HAND_FALLBACK size 19 color "#86efac" xmaximum 578
     hbox:
         spacing 12
         xfill True
         yalign 0.5
-        text _("Cookie lưu tiến trình (< 1 KB):") font FONT_MONO_BOLD size 15 color "#f2c96b" yalign 0.5
+        text _("Cookie lưu tiến trình:") font FONT_MONO_BOLD size 15 color "#f2c96b" yalign 0.5
         textbutton (_("Đang bật") if persistent.web_cookie_consent is True else _("Đang tắt")):
             style "pref_preset_button"
             xalign 1.0

@@ -257,15 +257,15 @@ screen hud_tutorial_screen():
         ypos _cy
         xanchor _cax
         yanchor _cay
-        xsize 680
-        padding (28, 22)
+        xsize (760 if renpy.variant("touch") else 680)
+        padding ((30, 24) if renpy.variant("touch") else (28, 22))
 
         vbox:
             spacing 12
             xfill True
 
-            text _cur["title"] font FONT_DISPLAY_FALLBACK size 25 color "#f2c96b" substitute False
-            text _cur["body"] font FONT_HAND_FALLBACK size 24 color "#f7f4ee" line_spacing 5 xmaximum 624 substitute False
+            text _cur["title"] font FONT_DISPLAY_FALLBACK size (28 if renpy.variant("touch") else 25) color "#f2c96b" substitute False
+            text _cur["body"] font FONT_HAND_FALLBACK size (26 if renpy.variant("touch") else 24) color "#f7f4ee" line_spacing 5 xmaximum (700 if renpy.variant("touch") else 624) substitute False
 
             hbox:
                 spacing 12
@@ -274,8 +274,8 @@ screen hud_tutorial_screen():
                 textbutton _("Bỏ qua"):
                     style "hud_btn_pill"
                     action Return(True)
-                    padding (18, 9)
-                    text_size 18
+                    padding ((22, 12) if renpy.variant("touch") else (18, 9))
+                    text_size (21 if renpy.variant("touch") else 18)
                     text_color "#94a3b8"
 
                 hbox:
@@ -285,20 +285,20 @@ screen hud_tutorial_screen():
                         textbutton _("← Trước"):
                             style "hud_btn_pill"
                             action SetScreenVariable("step_idx", step_idx - 1)
-                            padding (20, 9)
-                            text_size 19
+                            padding ((24, 12) if renpy.variant("touch") else (20, 9))
+                            text_size (22 if renpy.variant("touch") else 19)
                     if step_idx < 3:
                         textbutton _("Tiếp theo →"):
                             style "hud_btn_success"
                             action SetScreenVariable("step_idx", step_idx + 1)
-                            padding (22, 9)
-                            text_size 19
+                            padding ((26, 12) if renpy.variant("touch") else (22, 9))
+                            text_size (22 if renpy.variant("touch") else 19)
                     else:
                         textbutton _("Bắt đầu trực nhật!"):
                             style "hud_btn_success"
                             action Return(True)
-                            padding (22, 9)
-                            text_size 19
+                            padding ((26, 12) if renpy.variant("touch") else (22, 9))
+                            text_size (22 if renpy.variant("touch") else 19)
 
 
 screen wipe_confirm_step1():

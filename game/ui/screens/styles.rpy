@@ -199,6 +199,15 @@ transform ui_modal_pop:
     alpha 0.0
     linear 0.12 alpha 1.0
 
+transform ui_static_zoom(z=1.0):
+    zoom z
+    alpha 1.0
+
+transform ui_modal_zoom_pop(z=1.0):
+    zoom z
+    alpha 0.0
+    linear 0.12 alpha 1.0
+
 transform ui_fade_in:
     alpha 0.0
     linear 0.14 alpha 1.0

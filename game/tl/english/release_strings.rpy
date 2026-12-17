@@ -190,8 +190,11 @@ translate english strings:
     old "• Thanh điều hướng: Quay lại, về Trang chủ hoặc bấm Esc để cất điện thoại."
     new "• Navigation Bar: Go Back, Home, or press Esc to put your phone away."
 
-    old "Bản Web / iOS: Chạm vào màn hình để bật âm thanh, nên xoay ngang điện thoại và dùng Toàn màn hình để trải nghiệm tốt nhất."
-    new "Web / iOS: Tap screen to enable audio; rotate to landscape and use Fullscreen for the best experience."
+    old "Mobile (iOS / Android): Chạm màn hình để bật âm thanh và xoay ngang điện thoại. Trên Safari iPhone, bạn có thể ẩn thanh địa chỉ hoặc Thêm vào MH chính để xem rộng hơn."
+    new "Mobile (iOS / Android): Tap screen to enable audio and rotate horizontally. On iPhone Safari, hide the toolbar or Add to Home Screen for a larger view."
+
+    old "Trên Web: Bấm vào màn hình để bật âm thanh, hoặc bật Toàn màn hình để chơi thoải mái hơn."
+    new "Web: Click or tap screen to enable audio, or switch to Fullscreen for a better view."
 
     old "Xoay ngang màn hình"
     new "Rotate horizontally"
@@ -202,11 +205,11 @@ translate english strings:
     old "Tự đóng sau 5 giây - chạm vào màn hình để ẩn ngay"
     new "Closes in 5 seconds - tap anywhere to dismiss"
 
-    old "Lưu tiến trình bằng Cookie siêu nhẹ (< 1 KB)?"
-    new "Save progress with a tiny Cookie (< 1 KB)?"
+    old "Cho phép dùng Cookie để lưu tiến trình game?"
+    new "Allow Cookies to save your game progress?"
 
-    old "Chỉ nhớ cài đặt, thành tựu, ghi chú và mã Giveaway để không bị mất khi đóng trình duyệt."
-    new "Only stores settings, achievements, notes, and your Giveaway code so they stay safe."
+    old "Giúp giữ lại cài đặt, thành tựu, ghi chú và mã Giveaway khi đóng trình duyệt."
+    new "Keeps your settings, achievements, notes, and Giveaway code safe across sessions."
 
     old "Đồng ý"
     new "Allow"
@@ -214,17 +217,32 @@ translate english strings:
     old "Không lưu"
     new "No thanks"
 
-    old "Đã bật lưu tiến trình siêu nhẹ trên trình duyệt."
-    new "Lightweight browser cookie saving enabled."
+    old "Đã bật lưu tiến trình bằng Cookie."
+    new "Cookie progress saving enabled."
 
-    old "Không lưu cookie. Trò chơi vẫn hoạt động bình thường."
+    old "Không lưu Cookie. Bạn vẫn có thể chơi bình thường."
     new "Cookies disabled. The game still works normally."
 
-    old "Cookie lưu tiến trình (< 1 KB):"
-    new "Progress cookie (< 1 KB):"
+    old "Cookie lưu tiến trình:"
+    new "Progress Cookie:"
 
     old "Đang bật"
     new "Enabled"
 
     old "Đang tắt"
     new "Disabled"
+
+    old "(Chạm vào ô bên trên để gõ tên)"
+    new "(Tap the box above to type your name)"
+
+    old "Chạm vùng chơi hoặc bấm nút bên dưới"
+    new "Tap the game or use buttons below"
+
+    old "NHẢY"
+    new "JUMP"
+
+    old "CÚI NÉ CHIM"
+    new "DUCK"
+
+    old "ĐANG CÚI (CHẠM ĐỂ ĐỨNG)"
+    new "DUCKING (TAP TO STAND)"

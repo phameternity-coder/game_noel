@@ -199,55 +199,69 @@ screen chrome_dino_browser_screen():
                         padding (4, 4)
                         add dino_game
 
-                    ## Phần chữ lỗi mất mạng chuẩn giao diện Chrome
-                    vbox:
-                        spacing 12
-                        xsize 760
-                        xpos 10
-
-                        text _("Không có kết nối Internet") size 32 color page_fg bold True
-                        text _("Hãy thử:") size 20 color page_sub
-                        vbox:
-                            spacing 6
-                            xpos 24
-                            text _("• Kiểm tra lại cáp mạng, modem và bộ định tuyến") size 19 color page_sub
-                            text _("• Kết nối lại với Wi-Fi") size 19 color page_sub
-                            text _("• Nhấn SPACE / ↑ / Click chuột để nhảy, giữ ↓ để cúi né chim") size 19 color page_sub
-
-                        text "ERR_INTERNET_DISCONNECTED" size 15 color page_sub substitute False
-
+                    ## Phần chữ lỗi mất mạng (chỉ hiện đầy đủ trên Desktop để Mobile thoáng chỗ cho nút chạm)
                     if not renpy.variant("touch"):
+                        vbox:
+                            spacing 12
+                            xsize 760
+                            xpos 10
+
+                            text _("Không có kết nối Internet") size 32 color page_fg bold True
+                            text _("Hãy thử:") size 20 color page_sub
+                            vbox:
+                                spacing 6
+                                xpos 24
+                                text _("• Kiểm tra lại cáp mạng, modem và bộ định tuyến") size 19 color page_sub
+                                text _("• Kết nối lại với Wi-Fi") size 19 color page_sub
+                                text _("• Nhấn SPACE / ↑ / Click chuột để nhảy, giữ ↓ để cúi né chim") size 19 color page_sub
+
+                            text "ERR_INTERNET_DISCONNECTED" size 15 color page_sub substitute False
+
                         null height 14
 
-                    frame:
-                        background Solid("#2b2d31" if is_night else "#f8f9fa")
-                        xfill True
-                        padding (18, 12)
-                        hbox:
+                        frame:
+                            background Solid("#2b2d31" if is_night else "#f8f9fa")
                             xfill True
-                            text "{}  |  {}  |  {}: [persistent.dino_high_score] {}".format(__("SPACE / ↑ / Click = Nhảy"), __("↓ = Cúi (hoặc hạ nhanh)"), __("Kỷ lục"), __("điểm")) size 18 color page_sub yalign 0.5
-                            text _("Bấm ✕ hoặc ESC để thoát") size 18 color page_sub xalign 1.0 yalign 0.5
+                            padding (18, 12)
+                            hbox:
+                                xfill True
+                                text "{}  |  {}  |  {}: [persistent.dino_high_score] {}".format(__("SPACE / ↑ / Click = Nhảy"), __("↓ = Cúi (hoặc hạ nhanh)"), __("Kỷ lục"), __("điểm")) size 18 color page_sub yalign 0.5
+                                text _("Bấm ✕ hoặc ESC để thoát") size 18 color page_sub xalign 1.0 yalign 0.5
+                    else:
+                        frame:
+                            background Solid("#2b2d31" if is_night else "#f8f9fa")
+                            xfill True
+                            padding (18, 10)
+                            hbox:
+                                xfill True
+                                text "{}: [persistent.dino_high_score] {}".format(__("Kỷ lục"), __("điểm")) size 22 color page_fg bold True yalign 0.5
+                                text _("Chạm vùng chơi hoặc bấm nút bên dưới") size 20 color page_sub xalign 1.0 yalign 0.5
 
-                    if renpy.variant("touch"):
+                        null height 8
+
                         hbox:
-                            spacing 24
+                            spacing 36
                             xalign 0.5
-                            textbutton _("Nhảy"):
+                            textbutton _("NHẢY"):
                                 action Function(dino_game.press_jump)
-                                padding (36, 10)
-                                background Solid("#3b82f6")
-                                hover_background Solid("#2563eb")
-                                text_size 22
+                                xysize (360, 86)
+                                background Solid("#2563eb")
+                                hover_background Solid("#1d4ed8")
+                                text_size 28
                                 text_color "#ffffff"
                                 text_bold True
-                            textbutton (__("Đang cúi (Chạm để đứng)") if dino_game.ducking else __("Cúi né chim")):
+                                text_xalign 0.5
+                                text_yalign 0.5
+                            textbutton (__("ĐANG CÚI (CHẠM ĐỂ ĐỨNG)") if dino_game.ducking else __("CÚI NÉ CHIM")):
                                 action Function(dino_game.set_duck, not dino_game.ducking)
-                                padding (36, 10)
-                                background Solid("#f59e0b" if dino_game.ducking else "#475569")
-                                hover_background Solid("#d97706" if dino_game.ducking else "#334155")
-                                text_size 22
+                                xysize (420, 86)
+                                background Solid("#d97706" if dino_game.ducking else "#334155")
+                                hover_background Solid("#b45309" if dino_game.ducking else "#1e293b")
+                                text_size 26
                                 text_color "#ffffff"
                                 text_bold True
+                                text_xalign 0.5
+                                text_yalign 0.5
 
 
 label play_chrome_dino_minigame:

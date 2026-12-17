@@ -54,7 +54,8 @@ screen push_table_screen(st):
     modal True
     zorder 95
 
-    timer 0.05 repeat True action Function(push_table_tick)
+    if st.cooldown() > 0 and not st.ready():
+        timer (0.12 if ("ux_is_mobile_web" in globals() and ux_is_mobile_web()) else 0.05) repeat True action Function(push_table_tick)
     key "K_SPACE" action Function(push_table_press, st)
 
     add Solid("#05080fd6")

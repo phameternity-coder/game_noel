@@ -138,22 +138,28 @@ init -1 python:
 
 screen atmosphere_overlay():
     zorder 5
+    $ _skip_motes = persistent.reduce_motion or (
+        "ux_is_mobile_web" in globals() and ux_is_mobile_web()
+    ) or any(
+        renpy.get_screen(_ms)
+        for _ms in ("chrome_dino_browser_screen", "phone_screen", "wipe_board_screen", "lockpick_screen", "ghost_heartbeat_screen")
+    )
     if not main_menu and not epilogue_calm_text:
         if phase == "morning":
             add Solid("#fef3c70a")
-            if not persistent.reduce_motion:
+            if not _skip_motes:
                 add SnowBlossom("gui/custom/mote_warm.png", count=8, border=40, xspeed=(-14, 14), yspeed=(12, 26), start=1.5)
         elif phase == "afternoon":
             add Solid("#f59e0b12")
-            if not persistent.reduce_motion:
+            if not _skip_motes:
                 add SnowBlossom("gui/custom/mote_warm.png", count=8, border=40, xspeed=(-18, 18), yspeed=(14, 28), start=1.5)
         elif phase == "night":
             add Solid("#0f172a24")
-            if not persistent.reduce_motion:
+            if not _skip_motes:
                 add SnowBlossom("gui/custom/mote_cold.png", count=10, border=40, xspeed=(-12, 12), yspeed=(16, 32), start=1.5)
         elif phase == "horror":
             $ _h_alpha = min(90, 34 + int(max(0, stress) * 0.52))
             $ _h_hex = "#{:02x}{:02x}{:02x}{:02x}".format(22 if stress >= 60 else 10, 4, 8, _h_alpha)
             add Solid(_h_hex)
-            if not persistent.reduce_motion:
+            if not _skip_motes:
                 add SnowBlossom("gui/custom/mote_ash.png", count=14, border=40, xspeed=(-20, 20), yspeed=(-34, -14), start=1.5)

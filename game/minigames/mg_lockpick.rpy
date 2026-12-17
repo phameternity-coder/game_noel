@@ -224,7 +224,7 @@ screen lockpick_screen(st):
     else:
         key "K_SPACE" action Function(st.ui_attempt_pick)
         key "K_RETURN" action Function(st.ui_attempt_pick)
-    timer 0.02 repeat True action Function(st.step_tick)
+    timer (0.033 if ("ux_is_mobile_web" in globals() and ux_is_mobile_web()) else 0.02) repeat True action Function(st.step_tick)
 
     add "#04070cd8"
 

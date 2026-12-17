@@ -70,17 +70,27 @@ init python:
             self.half_h = WIPE_TOWEL_H * r / 2.0
             self.towel_outer = Solid("#1d4ed8aa", xysize=(WIPE_TOWEL_W, WIPE_TOWEL_H))
             self.towel_inner = Solid("#93c5fdd0", xysize=(int(WIPE_TOWEL_W * r), int(WIPE_TOWEL_H * r)))
+            self._rcache = {}
+
+        def _cached(self, key, fn):
+            rv = self._rcache.get(key)
+            if rv is None:
+                rv = fn()
+                self._rcache[key] = rv
+            return rv
 
         def render(self, width, height, st, at):
             rv = renpy.Render(WIPE_IMG_W, WIPE_IMG_H)
-            dirty_r = renpy.render(self.dirty, WIPE_IMG_W, WIPE_IMG_H, st, at)
-            clean_r = renpy.render(self.clean, WIPE_IMG_W, WIPE_IMG_H, st, at)
+            dirty_r = self._cached("dirty", lambda: renpy.render(self.dirty, WIPE_IMG_W, WIPE_IMG_H, st, at))
+            clean_r = self._cached("clean", lambda: renpy.render(self.clean, WIPE_IMG_W, WIPE_IMG_H, st, at))
             rv.blit(dirty_r, (0, 0))
 
-            # Chỗ đã lau: dán phần ảnh sạch lên. Gộp các ô liền nhau trên cùng một hàng để vẽ nhanh.
+            # Chỗ đã lau: bỏ qua nhanh hàng trống và gộp các ô liền nhau để vẽ nhanh trên Mobile
             cell = WIPE_CELL
             for r in range(self.grid.rows):
                 row = self.grid.cells[r]
+                if 1 not in row:
+                    continue
                 c = 0
                 while c < self.grid.cols:
                     if row[c]:
@@ -98,11 +108,11 @@ init python:
             # Cái khăn: viền ngoài là cả tấm khăn, ô sáng ở giữa là vùng thật sự lau được
             if self.pos is not None:
                 px, py = self.pos
-                outer = renpy.render(self.towel_outer, WIPE_TOWEL_W, WIPE_TOWEL_H, st, at)
+                outer = self._cached("outer", lambda: renpy.render(self.towel_outer, WIPE_TOWEL_W, WIPE_TOWEL_H, st, at))
                 rv.blit(outer, (px - WIPE_TOWEL_W / 2.0, py - WIPE_TOWEL_H / 2.0))
                 iw = self.half_w * 2
                 ih = self.half_h * 2
-                inner = renpy.render(self.towel_inner, iw, ih, st, at)
+                inner = self._cached("inner", lambda: renpy.render(self.towel_inner, iw, ih, st, at))
                 rv.blit(inner, (px - self.half_w, py - self.half_h))
             return rv
 
@@ -147,7 +157,7 @@ screen wipe_board_screen(mode):
     zorder 95
     default board = WipeBoard(mode)
 
-    timer 0.1 repeat True action Function(wipe_tick)
+    timer (0.2 if ("ux_is_mobile_web" in globals() and ux_is_mobile_web()) else 0.1) repeat True action Function(wipe_tick)
 
     add Solid("#05080fd6")
 

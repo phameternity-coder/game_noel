@@ -91,7 +91,7 @@ init -2 python:
         },
         "cheat_sheet": {
             "name": "Phao cứu sinh",
-            "desc": "Mảnh đề cương viết tay nhỏ xíu (xếp tối đa 5 phao/ô). Dùng lúc giải lời nguyền để bỏ 2 đáp án sai và xem gợi ý. Bấm Vứt đi sẽ bỏ từng tờ.",
+            "desc": "Mảnh đề cương viết tay nhỏ gọn (xếp tối đa 5 phao/ô). Dùng lúc giải lời nguyền để bỏ 2 đáp án sai và xem gợi ý. Bấm Vứt đi sẽ bỏ từng tờ.",
             "time": 0,
             "stress": 0,
             "hunger": 0,

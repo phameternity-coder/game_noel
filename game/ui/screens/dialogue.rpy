@@ -124,18 +124,21 @@ screen input(prompt):
     style_prefix "input"
 
     window:
+        style "window"
         background ui_textbox_bg(phase, stress, persistent.reduce_motion)
 
         vbox:
             xanchor 0.0
             xpos 48
             xsize 1644
-            ypos 32
-            spacing 10
+            ypos 26
+            spacing 8
 
             text prompt style "input_prompt"
             input id "input"
             add Solid("#f2c96b99") xsize 620 ysize 2
+            if renpy.variant("touch"):
+                text _("(Chạm vào ô bên trên để gõ tên)") font FONT_MONO_FALLBACK size 18 color "#94a3b8"
 
 style input_prompt is default
 

@@ -69,7 +69,8 @@ screen phone_screen(initial_app=None):
 
     else:
         ## Điện thoại đứng (Dọc) cho Home, Ảnh, Trình duyệt, Flappy Point và Thông tin
-        frame at (ui_modal_pop if not persistent.reduce_motion else ui_no_motion):
+        $ _phone_zoom = 1.13 if renpy.variant("touch") else 1.0
+        frame at (ui_modal_zoom_pop(_phone_zoom) if not persistent.reduce_motion else ui_static_zoom(_phone_zoom)):
             background Frame("gui/custom/phone_chassis.png", Borders(24, 24, 24, 24))
             xalign 0.5
             yalign 0.5

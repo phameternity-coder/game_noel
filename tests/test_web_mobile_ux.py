@@ -1,4 +1,4 @@
-"""Unit tests cho Web Cookie siêu nhẹ (< 1 KB) và gợi ý xoay ngang Mobile/Tablet (5s)."""
+"""Unit tests cho Web Cookie lưu tiến trình (< 1 KB), gợi ý xoay ngang Mobile/Tablet (5s) & iOS Fullscreen guard."""
 import types
 import unittest
 from pathlib import Path
@@ -141,3 +141,17 @@ class TestWebMobileUx(unittest.TestCase):
         self.assertTrue(ns["persistent"].web_cookie_consent)
         self.assertFalse(ns["web_cookie_should_prompt"]())
         self.assertTrue(any("qhqn_noel_p=" in c for c in ns["_js_calls"]))
+
+    def test_fullscreen_guard_blocks_ios_web_and_allows_pc(self):
+        ns_pc = _load_ux_namespace(variants={"pc"})
+        self.assertTrue(ns_pc["ux_can_fullscreen"]())
+        self.assertFalse(ns_pc["ux_is_mobile_web"]())
+
+        ns_ios = _load_ux_namespace(variants={"web", "touch"}, js_int_rv=0)
+        self.assertFalse(ns_ios["ux_can_fullscreen"]())
+        self.assertTrue(ns_ios["ux_is_mobile_web"]())
+
+        ns_web_pc = _load_ux_namespace(variants={"web"}, js_int_rv=0)
+        ns_web_pc["_ux_run_js_int"] = lambda code, default=0: 1 if "fullscreenEnabled" in code else 0
+        self.assertTrue(ns_web_pc["ux_can_fullscreen"]())
+        self.assertFalse(ns_web_pc["ux_is_mobile_web"]())

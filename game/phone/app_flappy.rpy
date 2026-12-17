@@ -43,7 +43,16 @@ init python:
 
         def __init__(self, **kwargs):
             super(FlappyPointGame, self).__init__(**kwargs)
+            self._rcache = {}
+            self._redraw_step = (1.0 / 30.0) if ("ux_is_mobile_web" in globals() and ux_is_mobile_web()) else 0
             self.reset(start_immediately=False)
+
+        def _cached_r(self, key, builder):
+            rv = self._rcache.get(key)
+            if rv is None:
+                rv = builder()
+                self._rcache[key] = rv
+            return rv
 
         def reset(self, start_immediately=False):
             self.state = "running" if start_immediately else "idle"
@@ -196,15 +205,13 @@ init python:
             ch = y2 - y1
             if cw <= 0 or ch <= 0:
                 return
-            r.blit(renpy.render(Solid(col, xysize=(cw, ch)), cw, ch, 0, 0), (x1, y1))
+            r.blit(self._cached_r(("s", col, cw, ch), lambda: renpy.render(Solid(col, xysize=(cw, ch)), cw, ch, 0, 0)), (x1, y1))
 
         def _blit_text(self, r, txt, cx, y, size=18, color="#ffffff", font="fonts/Lora-Bold.ttf", shadow="#1e293b", bold=True):
             if shadow:
-                t_sh = Text(txt, font=font, size=size, color=shadow, bold=bold, substitute=False)
-                sr = renpy.render(t_sh, self.WIDTH, 120, 0, 0)
+                sr = self._cached_r(("ts", txt, font, size, shadow, bold), lambda: renpy.render(Text(txt, font=font, size=size, color=shadow, bold=bold, substitute=False), self.WIDTH, 120, 0, 0))
                 r.blit(sr, (int(cx - sr.width // 2) + 2, int(y) + 2))
-            t_fg = Text(txt, font=font, size=size, color=color, bold=bold, substitute=False)
-            fr = renpy.render(t_fg, self.WIDTH, 120, 0, 0)
+            fr = self._cached_r(("tf", txt, font, size, color, bold), lambda: renpy.render(Text(txt, font=font, size=size, color=color, bold=bold, substitute=False), self.WIDTH, 120, 0, 0))
             r.blit(fr, (int(cx - fr.width // 2), int(y)))
             return fr.height
 
@@ -283,12 +290,12 @@ init python:
 
         def _draw_bird(self, r):
             if self.state == "dead":
-                disp, sz = _FLAPPY_POINT_DEAD, 24
+                key, disp, sz = "dead", _FLAPPY_POINT_DEAD, 24
             elif self.flap_anim_t > 0.0:
-                disp, sz = _FLAPPY_POINT_FLAP, 26
+                key, disp, sz = "flap", _FLAPPY_POINT_FLAP, 26
             else:
-                disp, sz = _FLAPPY_POINT_IDLE, 24
-            br = renpy.render(disp, sz, sz, 0, 0)
+                key, disp, sz = "idle", _FLAPPY_POINT_IDLE, 24
+            br = self._cached_r(("bird", key), lambda: renpy.render(disp, sz, sz, 0, 0))
             r.blit(br, (int(self.BIRD_X - sz // 2), int(self.bird_y - sz // 2)))
 
         def _draw_game_over_card(self, r):
@@ -372,7 +379,7 @@ init python:
                 self._blit_rect(r, "#ffffff" + a_hex, 0, 0, self.WIDTH, self.HEIGHT)
 
             if self.state in ("idle", "running") or (self.state == "dead" and self.dead_time < 0.45):
-                renpy.redraw(self, 0)
+                renpy.redraw(self, self._redraw_step)
 
             return r
 

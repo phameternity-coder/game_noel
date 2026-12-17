@@ -142,7 +142,7 @@ screen survival_hud():
                 xalign 0.5
                 yalign 0.5
                 add "gui/custom/icon_phone.png" xalign 0.5
-                text _("Điện thoại") font FONT_HAND_FALLBACK size 17 color "#f7f4ee" xalign 0.5
+                text _("Điện thoại") font FONT_HAND_FALLBACK size (19 if renpy.variant("touch") else 17) color "#f7f4ee" xalign 0.5
 
         button:
             style "hud_circle_btn"
@@ -157,7 +157,7 @@ screen survival_hud():
                 xalign 0.5
                 yalign 0.5
                 add "gui/custom/icon_backpack.png" xalign 0.5
-                text _("Balo") font FONT_HAND_FALLBACK size 17 color "#f7f4ee" xalign 0.5
+                text _("Balo") font FONT_HAND_FALLBACK size (19 if renpy.variant("touch") else 17) color "#f7f4ee" xalign 0.5
 
         button:
             style "hud_circle_btn"
@@ -173,7 +173,7 @@ screen survival_hud():
                 xalign 0.5
                 yalign 0.5
                 add ("gui/custom/icon_wind.png" if stress > 0 else Transform("gui/custom/icon_wind.png", alpha=0.35)) xalign 0.5
-                text _("Hít thở") font FONT_HAND_FALLBACK size 17 color ("#f7f4ee" if stress > 0 else "#64748b") xalign 0.5
+                text _("Hít thở") font FONT_HAND_FALLBACK size (19 if renpy.variant("touch") else 17) color ("#f7f4ee" if stress > 0 else "#64748b") xalign 0.5
 
     if hud_hover_tip:
         $ _tip_map = {"phone": __("Mở Điện thoại (Xem Bản đồ / Giải trí)"), "bag": __("Mở Balo ({}/{} ô)").format(get_inv_slot_count(), INV_MAX_SLOTS), "breathe": (__("Hít thở sâu (-5% Căng thẳng, +10 phút)") if stress > 0 else __("Bạn đang bình tĩnh"))}

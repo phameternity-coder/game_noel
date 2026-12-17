@@ -10,7 +10,8 @@ screen quick_menu():
 
     zorder 100
 
-    if quick_menu:
+    $ _hide_quick_modal = any(renpy.get_screen(_ms) for _ms in ("phone_screen", "inventory_screen", "achievements_screen", "chrome_dino_browser_screen", "wipe_board_screen", "push_table_screen", "lockpick_screen", "ghost_heartbeat_screen", "gate_keypad_screen"))
+    if quick_menu and not _hide_quick_modal:
 
         frame:
             style "quick_menu_bar"
@@ -39,8 +40,8 @@ style window:
     variant "small"
     xsize 1740
     xalign 0.5
-    ypos 700
-    ysize 320
+    ypos 714
+    ysize 262
 
 style say_dialogue:
     variant "small"
@@ -49,14 +50,14 @@ style say_dialogue:
 style quick_menu_bar:
     variant "touch"
     xpos 96
-    ypos 1012
-    padding (12, 6)
+    ypos 990
+    padding (14, 7)
     background Frame(Solid("#0b0e10e8"), Borders(12, 8, 12, 8))
 
 style quick_button:
     variant "touch"
-    padding (16, 8)
-    yminimum 44
+    padding (18, 9)
+    yminimum 46
     idle_background Frame("gui/custom/btn_sharp_idle.png", Borders(8, 6, 8, 6))
     hover_background Frame("gui/custom/btn_sharp_hover.png", Borders(8, 6, 8, 6))
     selected_background Frame("gui/custom/btn_sharp_hover.png", Borders(8, 6, 8, 6))
@@ -67,11 +68,15 @@ style quick_button:
 style quick_button_text:
     variant "touch"
     font FONT_MONO_BOLD
-    size 22
+    size 23
     color "#e6e1d6"
     hover_color "#ffe49e"
     selected_color "#f2c96b"
     insensitive_color "#64748b"
+
+style hud_circle_btn:
+    variant "touch"
+    xysize (104, 86)
 
 style game_menu_viewport:
     variant "small"

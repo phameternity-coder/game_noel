@@ -67,7 +67,7 @@ screen preferences():
                         spacing 12
                         hbox:
                             spacing 24
-                            if renpy.variant("pc") or renpy.variant("web"):
+                            if ux_can_fullscreen():
                                 vbox:
                                     style_prefix "radio"
                                     label _("Hiển thị")
