@@ -444,14 +444,19 @@ class TestQuizAndMinigames(unittest.TestCase):
                     f"Sai tỉ lệ độ khó khi random cho {sid}: {picked_levels}",
                 )
 
-        for sid in ("van", "ly", "hoa"):
+        expected_pools = {
+            "van": {"easy": 4, "medium": 4, "hard": 2},
+            "ly": {"easy": 3, "medium": 5, "hard": 2},
+            "hoa": {"easy": 4, "medium": 4, "hard": 2},
+        }
+        for sid, exp_dist in expected_pools.items():
             pool_levels = {}
             for q in self.s.QUIZ_BANK[sid]:
                 lvl = q.get("level")
                 pool_levels[lvl] = pool_levels.get(lvl, 0) + 1
             self.assertEqual(
                 pool_levels,
-                {"easy": 4, "medium": 4, "hard": 2},
+                exp_dist,
                 f"Sai phân bố độ khó trong ngân hàng câu hỏi {sid}: {pool_levels}",
             )
 

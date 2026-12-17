@@ -242,6 +242,14 @@ screen main_menu():
                 add "gui/custom/icon_help.png" zoom 0.82 yalign 0.5
                 text _("Hướng dẫn") font FONT_HAND_FALLBACK size 23 color (_title_accent if menu_hover_help else "#ede7dc") outlines [(1, "#05070ae6", 0, 0)] yalign 0.5
 
+        if giveaway_has_pending_unsent():
+            button:
+                style "main_menu_sfx_button"
+                alt _("Gửi lại Giveaway")
+                action [Function(giveaway_load_pending_for_retry), Show("giveaway_form_screen")]
+                padding (8, 6)
+                text _("★ Gửi Giveaway") font FONT_HAND_FALLBACK size 23 color "#86efac" outlines [(1, "#05070ae6", 0, 0)] yalign 0.5
+
     ## Công tắc ngôn ngữ VN | EN dạng hộp dossier 0px góc trên phải
     frame:
         background Frame("gui/custom/btn_sharp_idle.png", Borders(12, 8, 12, 8))

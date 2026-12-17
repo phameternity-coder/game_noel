@@ -24,6 +24,15 @@ screen quick_menu():
                 textbutton _("Tự động") action Preference("auto-forward", "toggle")
                 textbutton _("Lưu") action ShowMenu("save")
                 textbutton _("Cài đặt") action ShowMenu("preferences")
+                button:
+                    style "quick_button"
+                    action ShowMenu("notes_screen")
+                    hbox:
+                        spacing 6
+                        yalign 0.5
+                        text _("Ghi chú") style "quick_button_text" yalign 0.5
+                        if lore_has_unread():
+                            add Solid("#ef4444", xysize=(9, 9)) yalign 0.5
 
 
 style window:

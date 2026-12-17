@@ -159,9 +159,9 @@ define config.window_icon = "gui/window_icon.png"
 
 init python:
 
-    ## Tối ưu bộ nhớ cho máy cấu hình thấp, Windows 32-bit và thiết bị di động
-    config.image_cache_size_mb = 64 if renpy.mobile else 128
-    config.predict_statements = 16 if renpy.mobile else 32
+    ## Tối ưu bộ nhớ cho Web/iOS Safari, máy cấu hình thấp, Windows 32-bit và thiết bị di động
+    config.image_cache_size_mb = 48 if renpy.variant("web") else (64 if renpy.mobile else 128)
+    config.predict_statements = 8 if renpy.variant("web") else (16 if renpy.mobile else 32)
 
     ## The following functions take file patterns. File patterns are case-
     ## insensitive, and matched against the path relative to the base directory,
@@ -198,6 +198,13 @@ init python:
     build.classify('README.md', None)
     build.classify('pytest.ini', None)
     build.classify('AGENTS.md', None)
+    build.classify('fanpage_screenshots/**', None)
+    build.classify('dist/**', None)
+    build.classify('build_sandbox/**', None)
+    build.classify('game/phone/README_PHONE_DEV.md', None)
+    build.classify('game/audio/sfx/README.txt', None)
+    build.classify('android.json', None)
+    build.classify('**.keystore', None)
 
     ## To archive files, classify them as 'archive'.
 
@@ -205,6 +212,7 @@ init python:
     build.classify('game/**.png', 'archive')
     build.classify('game/**.jpg', 'archive')
     build.classify('game/**.ogg', 'archive')
+    build.classify('game/**.wav', 'archive')
     build.classify('game/**.ttf', 'archive')
 
     ## Files matching documentation patterns are duplicated in a mac app build,

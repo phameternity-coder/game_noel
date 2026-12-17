@@ -79,7 +79,10 @@ screen preferences():
                                 label _("Ngôn ngữ / Language")
                                 textbutton "Tiếng Việt" action Language(None)
                                 textbutton "English" action Language("english")
-                        if renpy.variant("pc") and not _preferences.fullscreen:
+                        if renpy.variant("web"):
+                            add Solid("#94a3b828") xsize 578 ysize 1
+                            text _("Bản Web / iOS: Chạm vào màn hình để bật âm thanh, nên xoay ngang điện thoại và dùng Toàn màn hình để trải nghiệm tốt nhất.") font FONT_HAND_FALLBACK size 19 color "#86efac" xmaximum 578
+                        elif renpy.variant("pc") and not _preferences.fullscreen:
                             $ _wm = ux_get_window_metrics()
                             add Solid("#94a3b828") xsize 578 ysize 1
                             vbox:

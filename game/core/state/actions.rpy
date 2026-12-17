@@ -73,6 +73,7 @@ init -1 python:
             pers.seen_notes = set()
             pers.unlocked_threads = set()
             pers.seen_threads = set()
+            pers.giveaway_pending = None
             for attr in ("_seen_ever", "_seen_images", "_seen_audio"):
                 val = getattr(pers, attr, None)
                 if isinstance(val, dict):

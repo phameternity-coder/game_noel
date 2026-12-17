@@ -331,7 +331,7 @@ class TestAssetsIntegrity(unittest.TestCase):
 
     def test_all_audio_decode_with_ffprobe(self):
         ogg_files = sorted((GAME_DIR / "audio").rglob("*.ogg"))
-        self.assertEqual(len(ogg_files), 27)
+        self.assertEqual(len(ogg_files), 47)
         for path in ogg_files:
             res = subprocess.run(
                 [

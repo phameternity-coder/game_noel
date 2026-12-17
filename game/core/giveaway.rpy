@@ -1,5 +1,5 @@
 ## ============================================================================
-## GIVEAWAY GOOGLE SHEET SUBMISSION (HIDDEN ENDING)
+## GIVEAWAY GOOGLE SHEET SUBMISSION (HIDDEN ENDING - EXE / APK / WEB / OFFLINE)
 ## ============================================================================
 
 default giveaway_run_code = ""
@@ -19,9 +19,58 @@ init -1 python:
     import time
     import urllib.request
 
-    ## Dan URL Web App sau khi deploy tools/giveaway_apps_script.js vao day:
+    ## URL Web App deploy tu tools/giveaway_apps_script.js:
     GIVEAWAY_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyhdF_cI7JHsx3PHtiOfXJEOLmYj9m1V4OIizfD2-_mwZDe6hUIegudevLEr7DOfCuFlw/exec"
     GIVEAWAY_APP_TOKEN = "qh-noel-2026-hidden"
+
+    def _giveaway_persistent():
+        return globals().get("persistent", None)
+
+    def _giveaway_save_pending(submitted=None):
+        p = _giveaway_persistent()
+        if p is None:
+            return
+        cur = getattr(p, "giveaway_pending", None)
+        if not isinstance(cur, dict):
+            cur = {}
+        if not store.giveaway_run_code:
+            return
+        rec = {
+            "run_code": str(store.giveaway_run_code),
+            "name": str(getattr(store, "giveaway_name", "") or "").strip(),
+            "student_class": str(getattr(store, "giveaway_class", "") or "").strip(),
+            "school": str(getattr(store, "giveaway_school", "") or "").strip(),
+            "game_time": str(cur.get("game_time") or format_game_time()),
+            "submitted": bool(store.giveaway_submitted if submitted is None else submitted),
+        }
+        p.giveaway_pending = rec
+        if hasattr(renpy, "save_persistent"):
+            try:
+                renpy.save_persistent()
+            except Exception:
+                pass
+
+    def giveaway_has_pending_unsent():
+        p = _giveaway_persistent()
+        if p is None:
+            return False
+        rec = getattr(p, "giveaway_pending", None)
+        return isinstance(rec, dict) and bool(rec.get("run_code")) and not bool(rec.get("submitted"))
+
+    def giveaway_load_pending_for_retry():
+        p = _giveaway_persistent()
+        if p is None:
+            return
+        rec = getattr(p, "giveaway_pending", None)
+        if isinstance(rec, dict) and rec.get("run_code"):
+            store.giveaway_run_code = str(rec.get("run_code", ""))
+            store.giveaway_name = str(rec.get("name", ""))
+            store.giveaway_class = str(rec.get("student_class", ""))
+            store.giveaway_school = str(rec.get("school", ""))
+            store.giveaway_submitted = bool(rec.get("submitted", False))
+            store.giveaway_sending = False
+            store.giveaway_error = ""
+            store.giveaway_status = _t("Đã khôi phục mã xác nhận chưa gửi. Kiểm tra mạng và bấm Gửi lại.")
 
     def giveaway_make_run_code(seed_text=""):
         raw = "{}-{}-{}".format(time.time(), random.randint(100000, 999999), seed_text)
@@ -35,6 +84,7 @@ init -1 python:
         store.giveaway_error = ""
         if not store.giveaway_submitted:
             store.giveaway_status = ""
+        _giveaway_save_pending()
 
     def giveaway_validate_fields(name, student_class, school):
         if not str(name or "").strip():
@@ -56,29 +106,116 @@ init -1 python:
             "run_code": str(run_code),
         }
 
+    def giveaway_format_receipt_text():
+        p = _giveaway_persistent()
+        rec = getattr(p, "giveaway_pending", None) if p is not None else None
+        gtime = (rec.get("game_time") if isinstance(rec, dict) and rec.get("game_time") else format_game_time())
+        return "HIDDEN ENDING | Ma: {} | Ten: {} | Lop: {} | Truong: {} | Gio: {}".format(
+            str(store.giveaway_run_code or "").strip(),
+            str(store.giveaway_name or "").strip() or "-",
+            str(store.giveaway_class or "").strip() or "-",
+            str(store.giveaway_school or "").strip() or "-",
+            gtime,
+        )
+
+    def giveaway_copy_receipt():
+        text = giveaway_format_receipt_text()
+        copied = False
+        if hasattr(renpy, "variant") and renpy.variant("web"):
+            try:
+                import emscripten
+                js_str = json.dumps(text)
+                emscripten.run_script(
+                    "(function(t){try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t);return;}}catch(e){}"
+                    "try{var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';"
+                    "document.body.appendChild(ta);ta.focus();ta.select();document.execCommand('copy');document.body.removeChild(ta);}catch(e){}})(" + js_str + ");"
+                )
+                copied = True
+            except Exception:
+                copied = False
+        else:
+            try:
+                import pygame
+                if not pygame.scrap.get_init():
+                    pygame.scrap.init()
+                pygame.scrap.put(pygame.SCRAP_TEXT, text.encode("utf-8"))
+                copied = True
+            except Exception:
+                copied = False
+        store.giveaway_error = ""
+        if copied:
+            store.giveaway_status = _t("Đã sao chép Mã xác nhận & thông tin vào bộ nhớ tạm!")
+        else:
+            store.giveaway_status = _t("Hãy chụp ảnh màn hình kèm Mã xác nhận bên trên để gửi BTC.")
+        renpy.restart_interaction()
+        return copied
+
+    def giveaway_web_prompt_field(attr_name, prompt_label):
+        if not (hasattr(renpy, "variant") and renpy.variant("web")):
+            return
+        try:
+            import emscripten
+            cur_val = str(getattr(store, attr_name, "") or "")
+            js = "((function(){var v=window.prompt(" + json.dumps(_t(prompt_label)) + "," + json.dumps(cur_val) + ");return v===null?'__CANCEL__':String(v);})())"
+            res = emscripten.run_script_string(js)
+            if res != "__CANCEL__":
+                setattr(store, attr_name, res.strip()[:80])
+                _giveaway_save_pending()
+                renpy.restart_interaction()
+        except Exception:
+            pass
+
+    def _giveaway_parse_response(raw_text):
+        txt = str(raw_text or "").strip()
+        if not txt:
+            return {"ok": True}
+        return json.loads(txt)
+
+    def _giveaway_post_http(url, payload, timeout=12):
+        # Dung text/plain; charset=utf-8 de tranh CORS preflight OPTIONS bi chan tren Web/iOS khi goi Google Apps Script
+        body = json.dumps(payload).encode("utf-8")
+        if hasattr(renpy, "fetch"):
+            raw = renpy.fetch(
+                url,
+                method="POST",
+                data=body,
+                content_type="text/plain; charset=utf-8",
+                timeout=timeout,
+                result="text",
+            )
+            return _giveaway_parse_response(raw)
+
+        req = urllib.request.Request(
+            url,
+            data=body,
+            headers={"Content-Type": "text/plain; charset=utf-8"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw = resp.read().decode("utf-8", errors="replace")
+        return _giveaway_parse_response(raw)
+
+    def _giveaway_apply_result(data=None, failed=False):
+        if not failed and isinstance(data, dict) and data.get("ok"):
+            store.giveaway_submitted = True
+            store.giveaway_status = _t("Đã gửi thông tin thành công! Chúc mừng bạn nhận vé Giveaway.")
+            store.giveaway_error = ""
+            _giveaway_save_pending(submitted=True)
+        elif not failed:
+            store.giveaway_error = _t("Máy chủ chưa ghi nhận được. Mã đã lưu tạm - bạn có thể sao chép hoặc thử gửi lại.")
+            _giveaway_save_pending(submitted=False)
+        else:
+            store.giveaway_error = _t("Không có kết nối mạng hoặc lỗi gửi. Mã đã lưu tạm - bạn có thể sao chép hoặc gửi lại khi có mạng!")
+            _giveaway_save_pending(submitted=False)
+        store.giveaway_sending = False
+        renpy.restart_interaction()
+
     def _giveaway_post_worker(url, payload):
         try:
-            body = json.dumps(payload).encode("utf-8")
-            req = urllib.request.Request(
-                url,
-                data=body,
-                headers={"Content-Type": "application/json; charset=utf-8"},
-                method="POST",
-            )
-            with urllib.request.urlopen(req, timeout=8) as resp:
-                raw = resp.read().decode("utf-8", errors="replace")
-                data = json.loads(raw) if raw.strip() else {"ok": True}
-            if data.get("ok"):
-                store.giveaway_submitted = True
-                store.giveaway_status = _t("Đã gửi thông tin thành công! Chúc mừng bạn nhận vé Giveaway.")
-                store.giveaway_error = ""
-            else:
-                store.giveaway_error = _t("Máy chủ chưa ghi nhận được. Hãy chụp ảnh màn hình kèm Mã xác nhận gửi BTC.")
+            data = _giveaway_post_http(url, payload, timeout=12)
+            _giveaway_apply_result(data=data, failed=False)
         except Exception:
-            store.giveaway_error = _t("Không có kết nối mạng hoặc lỗi gửi. Hãy chụp ảnh màn hình kèm Mã xác nhận gửi BTC.")
-        finally:
-            store.giveaway_sending = False
-            renpy.restart_interaction()
+            _giveaway_apply_result(failed=True)
 
     def giveaway_submit():
         if store.giveaway_sending or store.giveaway_submitted:
@@ -98,13 +235,24 @@ init -1 python:
         store.giveaway_sending = True
         store.giveaway_error = ""
         store.giveaway_status = _t("Đang gửi thông tin lên hệ thống...")
+        _giveaway_save_pending(submitted=False)
+
+        p = _giveaway_persistent()
+        rec = getattr(p, "giveaway_pending", None) if p is not None else None
+        gtime = (rec.get("game_time") if isinstance(rec, dict) and rec.get("game_time") else format_game_time())
         payload = giveaway_build_payload(
             store.giveaway_name,
             store.giveaway_class,
             store.giveaway_school,
-            format_game_time(),
+            gtime,
             store.giveaway_run_code,
         )
+
+        # Tren Ren'Py 8.3 (PC/Android/Web): renpy.fetch da tu xu ly bat dong bo (requests thread / Emscripten fetchFile)
+        if hasattr(renpy, "fetch"):
+            _giveaway_post_worker(GIVEAWAY_WEBHOOK_URL.strip(), payload)
+            return
+
         t = threading.Thread(target=_giveaway_post_worker, args=(GIVEAWAY_WEBHOOK_URL.strip(), payload), daemon=True)
         t.start()
         renpy.restart_interaction()
@@ -119,7 +267,7 @@ screen giveaway_form_screen():
     default _inp_school = VariableInputValue("giveaway_school", returnable=False)
 
     on "show" action Function(giveaway_prepare_run)
-    key "K_ESCAPE" action If(renpy.get_screen("ending_summary_screen"), Hide("giveaway_form_screen"), Return())
+    key "K_ESCAPE" action If(renpy.get_screen("ending_summary_screen") or main_menu, Hide("giveaway_form_screen"), Return())
 
     add Solid("#04070ee6")
 
@@ -128,11 +276,11 @@ screen giveaway_form_screen():
         background Frame(ui_panel_bg("horror", persistent.reduce_motion), Borders(28, 28, 28, 28))
         xalign 0.5
         yalign 0.5
-        xsize 780
-        padding (40, 34)
+        xsize 820
+        padding (38, 28)
 
         vbox:
-            spacing 14
+            spacing 12
             xfill True
 
             hbox:
@@ -140,7 +288,7 @@ screen giveaway_form_screen():
                 text _("PHIẾU NHẬN QUÀ GIVEAWAY") font FONT_DISPLAY_FALLBACK size 32 color "#ffe49e" yalign 0.5
                 textbutton _("Đóng"):
                     style "hud_btn_pill"
-                    action If(renpy.get_screen("ending_summary_screen"), Hide("giveaway_form_screen"), Return())
+                    action If(renpy.get_screen("ending_summary_screen") or main_menu, Hide("giveaway_form_screen"), Return())
                     xalign 1.0
                     yalign 0.5
                     padding (16, 8)
@@ -158,10 +306,19 @@ screen giveaway_form_screen():
                     text giveaway_run_code font FONT_MONO_BOLD size 20 color "#86efac" xalign 1.0 yalign 0.5 substitute False
 
             vbox:
-                spacing 10
+                spacing 8
                 xfill True
 
-                text _("Họ và tên (vd: Nguyễn Văn A - bấm vào ô để nhập)") font FONT_MONO_BOLD size 15 color "#f2c96b"
+                hbox:
+                    xfill True
+                    text _("Họ và tên (vd: Nguyễn Văn A - bấm vào ô để nhập)") font FONT_MONO_BOLD size 15 color "#f2c96b" yalign 0.5
+                    if renpy.variant("web"):
+                        textbutton _("Nhập nhanh"):
+                            style "hud_btn_pill"
+                            action Function(giveaway_web_prompt_field, "giveaway_name", "Nhập Họ và tên của bạn:")
+                            xalign 1.0
+                            padding (12, 4)
+                            text_size 15
                 button:
                     style "hud_card"
                     xfill True
@@ -174,7 +331,16 @@ screen giveaway_form_screen():
                         size 24
                         color "#ffffff"
 
-                text _("Lớp (vd: 11A4 - bấm vào ô để nhập)") font FONT_MONO_BOLD size 15 color "#f2c96b"
+                hbox:
+                    xfill True
+                    text _("Lớp (vd: 11A4 - bấm vào ô để nhập)") font FONT_MONO_BOLD size 15 color "#f2c96b" yalign 0.5
+                    if renpy.variant("web"):
+                        textbutton _("Nhập nhanh"):
+                            style "hud_btn_pill"
+                            action Function(giveaway_web_prompt_field, "giveaway_class", "Nhập Lớp của bạn (vd: 11A4):")
+                            xalign 1.0
+                            padding (12, 4)
+                            text_size 15
                 button:
                     style "hud_card"
                     xfill True
@@ -187,7 +353,16 @@ screen giveaway_form_screen():
                         size 24
                         color "#ffffff"
 
-                text _("Trường (vd: THPT Quốc Học Quy Nhơn - bấm vào ô để nhập)") font FONT_MONO_BOLD size 15 color "#f2c96b"
+                hbox:
+                    xfill True
+                    text _("Trường (vd: THPT Quốc Học Quy Nhơn - bấm vào ô để nhập)") font FONT_MONO_BOLD size 15 color "#f2c96b" yalign 0.5
+                    if renpy.variant("web"):
+                        textbutton _("Nhập nhanh"):
+                            style "hud_btn_pill"
+                            action Function(giveaway_web_prompt_field, "giveaway_school", "Nhập tên Trường của bạn:")
+                            xalign 1.0
+                            padding (12, 4)
+                            text_size 15
                 button:
                     style "hud_card"
                     xfill True
@@ -201,9 +376,9 @@ screen giveaway_form_screen():
                         color "#ffffff"
 
             if giveaway_error:
-                text giveaway_error font FONT_HAND_FALLBACK size 20 color "#fca5a5" substitute False
+                text giveaway_error font FONT_HAND_FALLBACK size 19 color "#fca5a5" substitute False
             elif giveaway_status:
-                text giveaway_status font FONT_HAND_FALLBACK size 20 color "#86efac" substitute False
+                text giveaway_status font FONT_HAND_FALLBACK size 19 color "#86efac" substitute False
 
             hbox:
                 spacing 14
@@ -211,17 +386,24 @@ screen giveaway_form_screen():
                 textbutton (_("Đã gửi thành công") if giveaway_submitted else (_("Đang gửi...") if giveaway_sending else _("Gửi thông tin Giveaway"))):
                     action Function(giveaway_submit)
                     sensitive (not giveaway_sending and not giveaway_submitted)
-                    xsize 360
-                    ysize 60
+                    xsize 340
+                    ysize 58
                     idle_background Frame("gui/custom/btn_sharp_hover.png", Borders(14, 10, 14, 10))
                     hover_background Frame("gui/custom/btn_sharp_idle.png", Borders(14, 10, 14, 10))
                     insensitive_background Frame("gui/custom/btn_sharp_idle.png", Borders(14, 10, 14, 10))
                     hover_sound "audio/sfx/hover.ogg"
                     activate_sound "audio/sfx/click.ogg"
                     text_font FONT_HAND_FALLBACK
-                    text_size 26
+                    text_size 24
                     text_color ("#86efac" if giveaway_submitted else "#ffe49e")
                     text_hover_color "#ffffff"
                     text_insensitive_color "#94a3b8"
                     text_xalign 0.5
                     text_yalign 0.5
+
+                textbutton _("Sao chép mã"):
+                    style "hud_btn_pill"
+                    action Function(giveaway_copy_receipt)
+                    xsize 190
+                    ysize 58
+                    text_size 22

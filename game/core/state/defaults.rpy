@@ -48,6 +48,7 @@ default persistent.unlocked_notes = set()
 default persistent.seen_notes = set()
 default persistent.unlocked_threads = set()
 default persistent.seen_threads = set()
+default persistent.giveaway_pending = None
 
 ## Trạng thái điện thoại & dẫn đường bản đồ
 default phone_open_app = "home"

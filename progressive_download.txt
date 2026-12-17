@@ -1,0 +1,17 @@
+# RenPyWeb progressive download rules - first match applies
+# Keep core UI, main menu, fonts, and morning intro bundled in game.zip;
+# stream heavy night/horror BGs, phone gallery photos, CGs, and BGM on demand.
+- image game/gui/**
+- image game/images/ui/**
+- image game/images/items/**
+- image game/images/bg/afternoon/R57*
+- image game/images/cg/classroom_morning*
++ image game/images/phone_photos/**
++ image game/images/bg/night/**
++ image game/images/bg/horror/**
++ image game/images/bg/afternoon/**
++ image game/images/cg/**
++ image game/images/sprites/**
++ image game/images/minigames/**
+- music game/audio/sfx/**
++ music game/audio/bgm/**

@@ -40,9 +40,14 @@ def _load_giveaway_ns():
     )
     ns = {
         "store": store,
+        "persistent": types.SimpleNamespace(giveaway_pending=None),
         "_t": lambda s: s,
         "format_game_time": lambda: "01:45",
-        "renpy": types.SimpleNamespace(restart_interaction=lambda: None),
+        "renpy": types.SimpleNamespace(
+            restart_interaction=lambda: None,
+            save_persistent=lambda: None,
+            variant=lambda v: False,
+        ),
     }
     for b in blocks:
         exec(compile(b, str(GIVEAWAY_RPY), "exec"), ns)
@@ -60,6 +65,7 @@ class TestGiveaway(unittest.TestCase):
         first_code = store.giveaway_run_code
         ns["giveaway_prepare_run"]()
         self.assertEqual(store.giveaway_run_code, first_code)
+        self.assertTrue(ns["giveaway_has_pending_unsent"]())
 
     def test_validate_fields(self):
         ns, _ = _load_giveaway_ns()
@@ -79,3 +85,37 @@ class TestGiveaway(unittest.TestCase):
         self.assertEqual(payload["game_time"], "01:45")
         self.assertEqual(payload["run_code"], "QH-1234-ABCD")
         self.assertEqual(payload["token"], ns["GIVEAWAY_APP_TOKEN"])
+
+    def test_fetch_text_plain_cors_and_offline_retry(self):
+        ns, store = _load_giveaway_ns()
+        calls = []
+
+        def fake_fetch_fail(url, **kwargs):
+            calls.append((url, kwargs))
+            raise OSError("Network unreachable")
+
+        ns["renpy"].fetch = fake_fetch_fail
+        ns["giveaway_prepare_run"]()
+        saved_code = store.giveaway_run_code
+        store.giveaway_name = "Nguyen Van A"
+        store.giveaway_class = "11A4"
+        store.giveaway_school = "THPT Quoc Hoc Quy Nhon"
+
+        # Offline submit preserves ticket in persistent for later retry
+        ns["giveaway_submit"]()
+        self.assertFalse(store.giveaway_submitted)
+        self.assertTrue(ns["giveaway_has_pending_unsent"]())
+        self.assertIn("text/plain", calls[0][1]["content_type"])
+
+        # Simulate reopening game after offline quit -> reload pending -> retry online
+        store.giveaway_run_code = ""
+        store.giveaway_name = ""
+        ns["giveaway_load_pending_for_retry"]()
+        self.assertEqual(store.giveaway_run_code, saved_code)
+        self.assertEqual(store.giveaway_name, "Nguyen Van A")
+
+        ns["renpy"].fetch = lambda url, **kw: '{"ok": true}'
+        ns["giveaway_submit"]()
+        self.assertTrue(store.giveaway_submitted)
+        self.assertFalse(ns["giveaway_has_pending_unsent"]())
+        self.assertIn(saved_code, ns["giveaway_format_receipt_text"]())
