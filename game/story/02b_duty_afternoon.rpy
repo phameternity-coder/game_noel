@@ -10,15 +10,15 @@ label afternoon_duty_start:
 
 
 label duty_stage1_loop:
-    call check_vital_jump
+    call check_vital_jump from _call_check_vital_jump_14
     if game_minutes >= 420:
         jump midnight_late_penalty
     if {"push_tables", "clean_board", "throw_trash"}.issubset(duty_done):
-        call stage_transition_choice("việc trực nhật (17h-18h30)", "18:30", 90, "night")
+        call stage_transition_choice("việc trực nhật (17h-18h30)", "18:30", 90, "night") from _call_stage_transition_choice
         jump duty_stage2_intro
     if game_minutes >= 90:
         $ _s1_left = [t for t in ("push_tables", "clean_board", "throw_trash") if t not in duty_done]
-        call handle_stage_overtime("trực nhật buổi chiều", _s1_left, "night")
+        call handle_stage_overtime("trực nhật buổi chiều", _s1_left, "night") from _call_handle_stage_overtime
         jump duty_stage2_intro
 
     $ current_room = "R57"
@@ -58,23 +58,23 @@ label duty_stage1_loop:
             "Đẩy bàn ghế mở rộng không gian:"
             "Bưng bàn cẩn thận (30 phút)":
                 mc "Bưng từng bộ bàn ghế gọn vào sát tường thôi, nhẹ tay kẻo xước sàn."
-                call run_push_table_minigame("careful")
+                call run_push_table_minigame("careful") from _call_run_push_table_minigame
                 $ add_time(30, passive_hunger=False)
                 $ change_hunger(-10)
                 mc "Phù... hơi nặng nhưng không làm trầy sàn nhà."
             "Đẩy bàn mạnh bạo cho nhanh (15 phút)":
                 mc "Thôi kệ, đẩy thẳng một mạch cho lẹ còn làm việc khác!"
-                call run_push_table_minigame("rough")
+                call run_push_table_minigame("rough") from _call_run_push_table_minigame_1
                 $ add_time(15, passive_hunger=False)
                 $ change_hunger(-5)
                 $ change_stress(10)
                 mc "Két-! Tiếng chân bàn rít lên khiến mình hơi giật mình."
         $ renpy.notify(__("Hoàn thành việc đẩy bàn"))
         $ duty_done.add("push_tables")
-        call check_vital_jump
+        call check_vital_jump from _call_check_vital_jump_15
 
     elif _s1_act == "clean_board":
-        call auto_navigate_to_target("PT6", get_loc_name("R60"))
+        call auto_navigate_to_target("PT6", get_loc_name("R60")) from _call_auto_navigate_to_target
         $ current_room = "R60"
         $ sync_location_bgm()
         scene expression get_room_bg("R60") with dissolve
@@ -89,7 +89,7 @@ label duty_stage1_loop:
                 $ sync_location_bgm()
                 scene expression get_room_bg("R57") with dissolve
                 mc "Giặt sạch khăn rồi, giờ lên bảng lau kỹ từng góc thôi."
-                call run_wipe_board_minigame("careful")
+                call run_wipe_board_minigame("careful") from _call_run_wipe_board_minigame
                 $ add_time(10, passive_hunger=False)
                 mc "Khăn sạch nên lau bảng rất nhanh (tốn thêm 10 phút)."
 
@@ -101,7 +101,7 @@ label duty_stage1_loop:
                 $ sync_location_bgm()
                 scene expression get_room_bg("R57") with dissolve
                 mc "Vắt tạm cái khăn ẩm rồi cầm lên lau nhanh cho xong bảng nào."
-                call run_wipe_board_minigame("rough")
+                call run_wipe_board_minigame("rough") from _call_run_wipe_board_minigame_1
                 $ add_time(15, passive_hunger=False)
                 $ change_stress(10)
                 mc "Khăn còn dính phấn nên lau mãi mới xong (+15 phút, +10%% Stress)."
@@ -109,7 +109,7 @@ label duty_stage1_loop:
         if "n02_lights" not in lore_unlocked_notes_set():
             "Kẹt dưới máng phấn có một trang vở xé góc, nét mực xanh đã nhạt."
             $ unlock_lore_note("n02_lights")
-        call check_vital_jump
+        call check_vital_jump from _call_check_vital_jump_16
 
     elif _s1_act == "throw_trash":
         menu:
@@ -119,10 +119,10 @@ label duty_stage1_loop:
                 $ change_stress(15)
                 mc "Mùi rác ngoài hành lang làm mình thấy khó chịu..."
             "Chịu khó mang ra Dãy C (20 phút)":
-                call auto_navigate_to_target("PC4", "khu tập kết rác Dãy C")
+                call auto_navigate_to_target("PC4", "khu tập kết rác Dãy C") from _call_auto_navigate_to_target_1
                 scene expression get_room_bg("PC4") with dissolve
                 mc "Ra tới Dãy C rồi... Nhiều túi rác lẫn lộn quá, phải phân loại đúng từng thùng thôi."
-                call run_trash_sort_minigame
+                call run_trash_sort_minigame from _call_run_trash_sort_minigame
                 $ _trash_ok = bool(_return)
                 $ add_time(20, passive_hunger=False)
                 $ change_hunger(-5)
@@ -144,12 +144,12 @@ label duty_stage1_loop:
                 $ sync_location_bgm()
         $ renpy.notify(__("Hoàn thành việc vứt rác"))
         $ duty_done.add("throw_trash")
-        call check_vital_jump
+        call check_vital_jump from _call_check_vital_jump_17
 
     elif _s1_act == "piano":
-        call play_pipe_piano_minigame
+        call play_pipe_piano_minigame from _call_play_pipe_piano_minigame_1
 
     elif _s1_act == "dino":
-        call play_chrome_dino_minigame
+        call play_chrome_dino_minigame from _call_play_chrome_dino_minigame_1
 
     jump duty_stage1_loop

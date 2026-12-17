@@ -17,11 +17,11 @@ label night_explore_start:
     mc "Trên bàn STEM có một tờ đề cương nháp phát sáng mờ ảo kìa."
     mc "Không biết sao nhưng trực giác mách bảo mình phải giải nó!"
 
-    call run_curse_quiz("stem_tutorial")
+    call run_curse_quiz("stem_tutorial") from _call_run_curse_quiz
     mc "Hiểu rồi, mình cần phải giải những môn học kiêm lời nguyền để có thể thoát khỏi nơi này!!!"
 
 label night_explore_loop:
-    call check_vital_jump
+    call check_vital_jump from _call_check_vital_jump_29
 
     if game_minutes >= 825:
         jump ending_bad
@@ -41,10 +41,10 @@ label night_explore_loop:
         $ current_room = _act_arg
         $ sync_location_bgm()
         $ ghost_cooldown = max(0, ghost_cooldown - 1)
-        call check_vital_jump
-        call maybe_ghost_encounter
+        call check_vital_jump from _call_check_vital_jump_30
+        call maybe_ghost_encounter from _call_maybe_ghost_encounter
         if current_room == "PT19" and phase == "horror" and "pt19_mystery_bear" not in looted_spots:
-            call maybe_pt19_mystery_bear
+            call maybe_pt19_mystery_bear from _call_maybe_pt19_mystery_bear
 
     elif _act_type == "enter_room":
         $ play_door_open(_act_arg)
@@ -77,18 +77,18 @@ label night_explore_loop:
 
     elif _act_type == "curse":
         $ _c_subj, _c_room = _act_arg
-        call run_curse_quiz(_c_subj)
+        call run_curse_quiz(_c_subj) from _call_run_curse_quiz_1
         if _c_subj in solved_subjects and ROOMS[_c_room]["access"] != "no_interior_curse":
             $ play_door_open(_c_room)
             $ last_place = current_room
             $ current_room = _c_room
 
     elif _act_type == "loot":
-        call handle_room_loot(_act_arg)
+        call handle_room_loot(_act_arg) from _call_handle_room_loot_1
 
     elif _act_type == "lockpick_r38":
         if "R38" not in unlocked_rooms:
-            call run_lockpick_minigame
+            call run_lockpick_minigame from _call_run_lockpick_minigame
 
     elif _act_type == "gate":
         if phase != "horror":
@@ -149,7 +149,7 @@ label maybe_ghost_encounter:
         if _has_earplugs:
             $ renpy.notify(__("Tai nghe chống ồn giúp giảm bớt tiếng rít (-50% Stress)!"))
         $ stop_sfx_safe(0.15, channel="sfx_loop")
-        call run_ghost_heartbeat_minigame(ghost_encounters, stress)
+        call run_ghost_heartbeat_minigame(ghost_encounters, stress) from _call_run_ghost_heartbeat_minigame
         $ _hb_res = _return
         if _hb_res and _hb_res.get("won"):
             if _hb_res.get("misses", 0) == 0:
@@ -198,7 +198,7 @@ label maybe_ghost_encounter:
             hide ghost jumpscare with dissolve
         $ unlock_lore_note("n15_ghost")
         $ resolve_ghost_vital_ending()
-        call check_vital_jump
+        call check_vital_jump from _call_check_vital_jump_31
     return
 
 
@@ -230,7 +230,7 @@ label maybe_pt19_mystery_bear:
                     mc "Thôi cứ cất tạm vào túi đồ vậy."
                     $ give_item("mystery_bear", 1)
             hide mystery_bear_item with dissolve
-            call check_vital_jump
+            call check_vital_jump from _call_check_vital_jump_32
         "Thôi khỏi":
             mc "Chỗ này tối om lạnh lẽo quá, chẳng có việc gì ở đây cả."
     return
@@ -319,5 +319,5 @@ label handle_room_loot(room_id):
     else:
         mc "Phòng này trống trơn, chẳng tìm thấy vật dụng gì hữu ích."
 
-    call check_vital_jump
+    call check_vital_jump from _call_check_vital_jump_33
     return

@@ -262,5 +262,5 @@ label play_chrome_dino_minigame:
         mc "Làm vài ván Chrome Dino được [_dino_best_run] điểm, giải tỏa căng thẳng cũng ổn áp phết!"
     else:
         mc "Mở trình duyệt Chrome ngó qua con khủng long mất mạng chút rồi quay lại làm tiếp."
-    call check_vital_jump
+    call check_vital_jump from _call_check_vital_jump_3
     return

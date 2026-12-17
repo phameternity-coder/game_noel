@@ -34,7 +34,7 @@ label maybe_trigger_phone_call:
                 $ stop_sfx_safe()
                 mc "Giờ này nghe điện thoại thì chỉ mất thời gian."
         $ duty_done.add("phone_call")
-        call check_vital_jump
+        call check_vital_jump from _call_check_vital_jump_18
     return
 
 
@@ -47,16 +47,16 @@ label duty_stage2_intro:
     mc "Trời đã tối hẳn rồi. Bụng bắt đầu cồn cào."
 
 label duty_stage2_loop:
-    call check_vital_jump
+    call check_vital_jump from _call_check_vital_jump_19
     if game_minutes >= 420:
         jump midnight_late_penalty
     $ _s2_req = {"sort_boxes", "get_decor_box", "decor_window_1", "decor_window_2", "hangup_rope_1", "hangup_rope_2", "pin_poster"}
     if _s2_req.issubset(duty_done):
-        call stage_transition_choice("việc trang trí buổi tối (18h30-22h00)", "22:00", 300, "night")
+        call stage_transition_choice("việc trang trí buổi tối (18h30-22h00)", "22:00", 300, "night") from _call_stage_transition_choice_1
         jump duty_stage3_intro
     if game_minutes >= 300:
         $ _s2_left = [t for t in ("sort_boxes", "get_decor_box", "decor_window_1", "decor_window_2", "hangup_rope_1", "hangup_rope_2", "pin_poster") if t not in duty_done]
-        call handle_stage_overtime("trang trí buổi tối", _s2_left, "night")
+        call handle_stage_overtime("trang trí buổi tối", _s2_left, "night") from _call_handle_stage_overtime_1
         jump duty_stage3_intro
 
     $ current_room = "R57"
@@ -110,17 +110,17 @@ label duty_stage2_loop:
         mc "Linh kiện, ốc vít với dây điện vương vãi đầy bàn... Xếp gọn vào 3 hộp dụng cụ trước đã."
         $ _box_n = 1
         while _box_n <= 3:
-            call run_toolbox_pack_minigame(_box_n)
+            call run_toolbox_pack_minigame(_box_n) from _call_run_toolbox_pack_minigame
             $ add_time(10, passive_hunger=True)
             $ change_stress(5)
             $ _box_n += 1
         mc "Đóng gọn cả 3 hộp rồi! Giờ nhấc từng hộp cất đúng ngăn trên tủ đồ STEM thôi."
-        call run_toolbox_shelf_minigame
+        call run_toolbox_shelf_minigame from _call_run_toolbox_shelf_minigame
         $ add_time(15, passive_hunger=True)
         $ duty_done.add("sort_boxes")
         mc "Mấy con ốc vít, dây điện rối tung cả lên. Xếp xong cả 3 hộp lên kệ mà mỏi nhừ."
         $ unlock_lore_note("n02_lights")
-        call check_vital_jump
+        call check_vital_jump from _call_check_vital_jump_20
 
     elif _s2_act == "get_decor_box":
         menu:
@@ -136,7 +136,7 @@ label duty_stage2_loop:
                 $ change_hunger(-5)
                 mc "Lấy được thùng đồ trang trí xuống an toàn rồi."
         $ duty_done.add("get_decor_box")
-        call check_vital_jump
+        call check_vital_jump from _call_check_vital_jump_21
 
     elif _s2_act in ("decor_window_1", "decor_window_2"):
         $ _dw_side = 1 if _s2_act == "decor_window_1" else 2
@@ -146,7 +146,7 @@ label duty_stage2_loop:
             mc "Mở thùng sticker Giáng sinh ra trước khung cửa sổ bên trái xem dán sao cho đẹp nào."
         else:
             mc "Giờ sang khung cửa sổ bên phải, chọn thêm mấy tấm sticker dán cho cân hai bên."
-        call run_decor_window_minigame(_dw_side)
+        call run_decor_window_minigame(_dw_side) from _call_run_decor_window_minigame
 
     elif _s2_act in ("hangup_rope_1", "hangup_rope_2"):
         $ add_time(20, passive_hunger=True)
@@ -154,24 +154,24 @@ label duty_stage2_loop:
         $ change_hunger(-5)
         $ duty_done.add(_s2_act)
         mc "Leo ghế căng từng dây kim tuyến lên tường góc này mỏi tay thật sự (+20 phút, +10%% Stress, -5%% Hunger)."
-        call check_vital_jump
-        call maybe_trigger_phone_call
+        call check_vital_jump from _call_check_vital_jump_22
+        call maybe_trigger_phone_call from _call_maybe_trigger_phone_call
 
     elif _s2_act == "pin_poster":
         $ stem_view = "R57_2"
         menu:
             "Dán poster Giáng sinh cẩn thận bằng keo 2 mặt (5 phút, -5%% Stress)":
                 mc "Canh thẳng mép từng tờ poster với keo hai mặt để ghim lên bảng gỗ cho ngay ngắn nào."
-                call run_pin_poster_minigame("careful")
+                call run_pin_poster_minigame("careful") from _call_run_pin_poster_minigame
                 $ add_time(5, passive_hunger=True)
                 $ change_stress(-5)
             "Dán nhanh bằng băng dính thường (3 phút)":
                 mc "Cắt sẵn vài đoạn băng dính rồi dán thẳng cả 3 tấm poster lên bảng cho lẹ!"
-                call run_pin_poster_minigame("tape")
+                call run_pin_poster_minigame("tape") from _call_run_pin_poster_minigame_1
                 $ add_time(3, passive_hunger=True)
         $ duty_done.add("pin_poster")
         scene expression get_room_bg("R57") with dissolve
         mc "Ghim xong poster lên bảng và tô điểm lại góc này rồi, nhìn phòng có không khí Giáng sinh hẳn!"
-        call check_vital_jump
+        call check_vital_jump from _call_check_vital_jump_23
 
     jump duty_stage2_loop

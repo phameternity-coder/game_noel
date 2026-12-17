@@ -81,7 +81,7 @@ screen main_menu():
     tag menu
     on "show" action Function(play_main_menu_bgm_if_active)
     default mm_hover = ""
-    default menu_hover_gh = False
+    default menu_hover_social = ""
     default menu_hover_info = False
     default menu_hover_help = False
     default menu_hover_credits = False
@@ -277,25 +277,44 @@ screen main_menu():
                 text_hover_color _title_accent
                 text_selected_color _title_accent
 
-    ## Huy hiệu CLB & GitHub gộp thành 1 nút hộp dossier 0px góc dưới phải
-    button:
-        style "main_menu_sfx_button"
-        alt "GitHub"
+    ## Góc dưới phải: Dãy icon trần Github / Itch.io (hover phóng to + popup phía trên) + watermark bên dưới
+    $ _mm_socials = [("github", "Github", "gui/custom/icon_github.png", "https://github.com/phameternity-coder/game_noel"), ("itchio", "Itch.io", "gui/custom/icon_itchio.png", "https://itch.io")]
+    vbox:
         xalign 0.98
         yalign 0.96
-        ysize 48
-        background Frame("gui/custom/btn_sharp_idle.png", Borders(12, 8, 12, 8))
-        hover_background Frame("gui/custom/btn_sharp_hover.png", Borders(12, 8, 12, 8))
-        padding (14, 6)
-        action OpenURL("https://github.com/phameternity-coder/game_noel")
-        hovered SetScreenVariable("menu_hover_gh", True)
-        unhovered SetScreenVariable("menu_hover_gh", False)
-        at (ui_no_motion if _rm else (ui_mm_sub_hover if menu_hover_gh else ui_mm_sub_idle))
+        spacing 10
+
         hbox:
-            spacing 10
-            yalign 0.5
-            text ("GitHub" if menu_hover_gh else "[AIoT × EPIC]") font FONT_MONO_BOLD size 18 color (_title_accent if menu_hover_gh else "#ede7dc") yalign 0.5 substitute False
-            add "gui/custom/icon_github.png" zoom 0.76 yalign 0.5
+            xalign 1.0
+            spacing 16
+
+            for _s_id, _s_tip, _s_img, _s_url in _mm_socials:
+                $ _s_hov = (menu_hover_social == _s_id)
+                fixed:
+                    xysize (72, 72)
+                    if _s_hov:
+                        frame:
+                            background Frame("gui/custom/btn_sharp_idle.png", Borders(10, 6, 10, 6))
+                            padding (12, 5)
+                            xalign 0.5
+                            ypos -4
+                            yanchor 1.0
+                            text _s_tip font FONT_MONO_BOLD size 15 color _title_accent outlines [(1, "#05070ae0", 0, 0)] substitute False
+                    button:
+                        style "main_menu_sfx_button"
+                        alt _s_tip
+                        xysize (72, 72)
+                        padding (0, 0)
+                        action OpenURL(_s_url)
+                        hovered SetScreenVariable("menu_hover_social", _s_id)
+                        unhovered SetScreenVariable("menu_hover_social", "")
+                        add Transform(_s_img, xysize=(64, 64), fit="contain", matrixcolor=TintMatrix(_title_accent if _s_hov else "#ede7dc")) align (0.5, 0.5) at (ui_no_motion if _rm else (ui_mm_icon_hover if _s_hov else ui_mm_icon_idle))
+
+        frame:
+            background Frame("gui/custom/btn_sharp_idle.png", Borders(12, 8, 12, 8))
+            padding (14, 6)
+            xalign 1.0
+            text "AIoT × EPIC 2.0" font FONT_MONO_BOLD size 17 kerning 1 color "#ede7dc" outlines [(1, "#05070ae0", 0, 0)] substitute False
 
 
 style main_menu_sfx_button is button:

@@ -459,5 +459,5 @@ screen pipe_piano_screen():
 label play_pipe_piano_minigame:
     call screen pipe_piano_screen
     $ add_time(5, passive_hunger=False)
-    call check_vital_jump
+    call check_vital_jump from _call_check_vital_jump_6
     return

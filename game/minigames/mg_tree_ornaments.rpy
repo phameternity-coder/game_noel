@@ -436,5 +436,5 @@ label run_tree_ornaments_minigame:
         mc "Trang trí xong [_to_count] quả châu & chuông lên cây thông ([_to_tier])! (+[_to_mins] phút, [_to_stress]%% Stress)"
     else:
         mc "Gắn xong [_to_count] quả châu & chuông lên cây thông rồi (+[_to_mins] phút)."
-    call check_vital_jump
+    call check_vital_jump from _call_check_vital_jump_9
     return

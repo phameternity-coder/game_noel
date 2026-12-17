@@ -12,7 +12,7 @@ label auto_navigate_to_target(target_place, target_desc):
 
 label afternoon_roam_loop(target_minutes):
     while True:
-        call check_vital_jump
+        call check_vital_jump from _call_check_vital_jump_10
         if game_minutes >= 420:
             $ current_room = "R57"
             $ last_place = "PT14"
@@ -53,7 +53,7 @@ label afternoon_roam_loop(target_minutes):
             $ _lname = get_loc_name(_r_arg)
             mc "Cửa [_lname] đang bị khóa chặt."
         elif _r_type == "loot":
-            call handle_room_loot(_r_arg)
+            call handle_room_loot(_r_arg) from _call_handle_room_loot
         elif _r_type == "gate":
             mc "Chưa thể ra về lúc này - bạn vẫn còn việc trực nhật và trang trí ở trường chưa xong!"
 
@@ -91,7 +91,7 @@ label handle_stage_overtime(stage_name, left_tasks, next_phase=None):
 
 
 label stage_transition_choice(stage_desc, next_time_str, target_minutes, next_phase=None):
-    call check_vital_jump
+    call check_vital_jump from _call_check_vital_jump_11
     if game_minutes >= 420:
         jump midnight_late_penalty
     if game_minutes >= target_minutes:
@@ -108,7 +108,7 @@ label stage_transition_choice(stage_desc, next_time_str, target_minutes, next_ph
         ],
         target_minutes=target_minutes,
     )
-    call check_vital_jump
+    call check_vital_jump from _call_check_vital_jump_12
     if game_minutes >= 420:
         jump midnight_late_penalty
     if _intro_choice == "skip" or _intro_choice == "time_up" or game_minutes >= target_minutes:
@@ -116,7 +116,7 @@ label stage_transition_choice(stage_desc, next_time_str, target_minutes, next_ph
         return
 
     while True:
-        call check_vital_jump
+        call check_vital_jump from _call_check_vital_jump_13
         if game_minutes >= 420:
             jump midnight_late_penalty
         if game_minutes >= target_minutes:
@@ -141,11 +141,11 @@ label stage_transition_choice(stage_desc, next_time_str, target_minutes, next_ph
         )
 
         if _ft_choice == "roam":
-            call afternoon_roam_loop(target_minutes)
+            call afternoon_roam_loop(target_minutes) from _call_afternoon_roam_loop
         elif _ft_choice == "piano":
-            call play_pipe_piano_minigame
+            call play_pipe_piano_minigame from _call_play_pipe_piano_minigame
         elif _ft_choice == "dino":
-            call play_chrome_dino_minigame
+            call play_chrome_dino_minigame from _call_play_chrome_dino_minigame
         elif _ft_choice == "skip":
             $ advance_to_stage_time(target_minutes, next_phase)
             return

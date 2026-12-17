@@ -315,5 +315,5 @@ label run_lockpick_minigame:
     elif _lp_st.attempts > 0:
         $ add_time(5, passive_hunger=False)
         mc "Chưa phá được ổ khóa Phòng Bộ môn... (+5 phút)"
-    call check_vital_jump
+    call check_vital_jump from _call_check_vital_jump_5
     return

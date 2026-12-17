@@ -154,7 +154,7 @@ label run_tree_timing_minigame(mode="tree"):
                 $ _fails += 1
                 if not persistent.reduce_motion:
                     show layer master at stress_shake_light
-                call check_vital_jump
+                call check_vital_jump from _call_check_vital_jump_7
                 if _fails >= 3:
                     # Sửa: trượt đỏ 3 lần thì làm lại từ phần 1 (theo thiết kế gốc)
                     mc "Trượt 3 lần liên tiếp rồi... Tán cây bị lỏng, phải tháo ra lắp lại từ phần 1!"
@@ -183,6 +183,6 @@ label run_tree_timing_minigame(mode="tree"):
             else:
                 $ change_stress(10)
                 $ _fails += 1
-                call check_vital_jump
+                call check_vital_jump from _call_check_vital_jump_8
 
     return

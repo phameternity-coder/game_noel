@@ -350,7 +350,7 @@ label run_curse_quiz(subject_id):
         if not persistent.reduce_motion:
             show layer master at stress_shake_heavy
         mc "Hết giờ rồi! Xấp đề cương bùng lên luồng khí lạnh khiến tim mình đập thình thịch... (+[_time_spent] phút, [_hunger_cost]%% Hunger)"
-        call check_vital_jump
+        call check_vital_jump from _call_check_vital_jump
         return
 
     $ _pass_need = 2 if subject_id == "stem_tutorial" else 3
@@ -386,7 +386,7 @@ label run_curse_quiz(subject_id):
         if gate_unlocked and subject_id == "toan":
             $ _sys_g = __("Đã có đủ 4 chữ số! Cổng Chính sẵn sàng mở khóa!")
             sys "[_sys_g]"
-        call check_vital_jump
+        call check_vital_jump from _call_check_vital_jump_1
     else:
         python:
             _time_spent, _hunger_cost = (10, 0) if subject_id == "stem_tutorial" else calc_quiz_ingame_cost(_total_q_time, _q_time)
@@ -396,6 +396,6 @@ label run_curse_quiz(subject_id):
             add_time(_time_spent, passive_hunger=False)
             _cost_note = "+{} phút{}".format(_time_spent, ", {}% Hunger".format(_hunger_cost) if _hunger_cost != 0 else "")
         mc "Chỉ đúng [_score]/[_total_q] câu... Lời nguyền vẫn chưa bị phá vỡ. Mình cần tập trung hơn hoặc tìm thêm Phao thi! ([_cost_note])"
-        call check_vital_jump
+        call check_vital_jump from _call_check_vital_jump_2
 
     return

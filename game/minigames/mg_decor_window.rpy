@@ -474,5 +474,5 @@ label run_decor_window_minigame(side=1):
         mc "Trang trí xong cửa sổ với [_dw_count] sticker ([_dw_tier])! (+[_dw_mins] phút, [_dw_h]%% Hunger, [_dw_s]%% Stress)"
     else:
         mc "Dán xong [_dw_count] sticker lên cửa sổ góc này rồi (+[_dw_mins] phút)."
-    call check_vital_jump
+    call check_vital_jump from _call_check_vital_jump_4
     return

@@ -9,7 +9,7 @@ label duty_stage3_intro:
     mc "Cũng khuya rồi, mí mắt bắt đầu sụp xuống (+10%% Stress buồn ngủ). Chỉ còn bước dựng cây thông Noel và gắn ngôi sao thôi!"
 
 label duty_stage3_loop:
-    call check_vital_jump
+    call check_vital_jump from _call_check_vital_jump_24
     if game_minutes >= 420:
         jump midnight_late_penalty
     if tree_decorated:
@@ -23,7 +23,7 @@ label duty_stage3_loop:
             "Nhắm mắt ngủ luôn cho lại sức (-30%% Stress)":
                 $ change_stress(-30)
                 $ slept_before_midnight = True
-        call check_vital_jump
+        call check_vital_jump from _call_check_vital_jump_25
         jump midnight_transformation
 
     $ current_room = "R57"
@@ -48,7 +48,7 @@ label duty_stage3_loop:
     if _s3_act == "switch_view":
         $ stem_view = "R57_2" if stem_view == "R57_1" else "R57_1"
     elif _s3_act == "build_tree":
-        call build_christmas_tree_sequence
+        call build_christmas_tree_sequence from _call_build_christmas_tree_sequence
 
     jump duty_stage3_loop
 
@@ -59,7 +59,7 @@ label build_christmas_tree_sequence:
     ## 1. Lắp chân đế & 3 phần thân cây thông qua Minigame Timing
     $ add_time(10, passive_hunger=False)
     mc "Lắp xong chân đế 4 chân trên tấm thảm (10 phút). Giờ đến phần tỉa và lắp thân cây thông!"
-    call run_tree_timing_minigame("tree")
+    call run_tree_timing_minigame("tree") from _call_run_tree_timing_minigame
 
     if game_minutes >= 420:
         jump midnight_late_penalty
@@ -67,7 +67,7 @@ label build_christmas_tree_sequence:
     ## 2. Gắn quả châu & chuông lên cây thông
     mc "Dựng xong thân cây ngay ngắn rồi! Giờ khui thùng lấy quả châu với chuông treo lên tán lá cho rực rỡ nào."
 
-    call run_tree_ornaments_minigame
+    call run_tree_ornaments_minigame from _call_run_tree_ornaments_minigame
 
     if game_minutes >= 420:
         jump midnight_late_penalty
@@ -98,12 +98,12 @@ label build_christmas_tree_sequence:
             mc "HẢ?! Phản chiếu trong ngôi sao... {shk}có một người đang đứng ngay sau lưng mình!!{/shk}"
             "Bạn hoảng hốt trượt chân ngã khỏi thang. Khi mở mắt ra, ngôi sao đã nằm ngay ngắn trên đỉnh cây thông - dưới chân thang rơi lại một mẩu giấy cuộn nhỏ xíu."
             $ unlock_lore_note("n05_star")
-            call check_vital_jump
+            call check_vital_jump from _call_check_vital_jump_26
 
         "Kệ, không lau - Gắn thẳng lên cây":
             $ cleaned_star = False
             mc "Kệ bụi đi, giữ thăng bằng trên thang rồi canh đúng nhịp gắn ngôi sao lên đỉnh!"
-            call run_tree_timing_minigame("star")
+            call run_tree_timing_minigame("star") from _call_run_tree_timing_minigame_1
             mc "Gắn xong ngôi sao rồi!"
 
     scene expression get_room_bg("R57_after") with dissolve
@@ -128,7 +128,7 @@ label midnight_late_penalty:
     "00:00 đã điểm mà cây thông vẫn chưa hoàn thiện! Tiếng thét chói tai vang sát bên tai bạn khiến tim muốn ngừng đập!"
     hide ghost with dissolve
     $ resolve_ghost_vital_ending()
-    call check_vital_jump
+    call check_vital_jump from _call_check_vital_jump_27
     jump midnight_transformation
 
 
@@ -146,7 +146,7 @@ label midnight_transformation:
     if not slept_before_midnight and not unfinished_duty_penalty:
         $ change_stress(15)
         mc "Giật cả mình! Tiếng chuông trường lúc 00:00 vang lên dồn dập như tiếng trống!"
-        call check_vital_jump
+        call check_vital_jump from _call_check_vital_jump_28
     else:
         "{b}BOONG-! BOONG-!{/b} Tiếng chuông đồng hồ nửa đêm hòa cùng tiếng trống trường rền vang khắp không gian."
 

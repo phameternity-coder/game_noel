@@ -300,6 +300,14 @@ transform ui_mm_sub_hover:
 transform ui_mm_sub_idle:
     easeout_cubic 0.12 yoffset 0 alpha 0.78
 
+transform ui_mm_icon_hover:
+    subpixel True
+    easeout_cubic 0.14 zoom 1.15 alpha 1.0
+
+transform ui_mm_icon_idle:
+    subpixel True
+    easeout_cubic 0.14 zoom 1.0 alpha 0.82
+
 transform ui_mm_sweep_bg:
     xpos 0
     ypos 0
