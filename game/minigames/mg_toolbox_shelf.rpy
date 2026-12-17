@@ -215,14 +215,13 @@ screen toolbox_shelf_screen():
             if board.puz.done():
                 text _("Tuyệt vời! Cả 3 hộp dụng cụ đã gọn gàng trên kệ!") font FONT_HAND_FALLBACK size 27 color "#86efac" xalign 0.5
                 textbutton _("HOÀN TẤT"):
-                    style "hud_btn_success"
+                    style "hud_btn_finish"
                     action Return(True)
                     xalign 0.5
                     padding (54, 13)
                     yminimum 56
                     text_font FONT_MONO_BOLD
                     text_size 25
-                    text_color "#ffffff"
             elif board.status == "wrong":
                 $ _wb, _ws = board.status_detail
                 text __("Không thả được! Hộp {} phải vào Ngăn {}, không phải Ngăn {}!").format(_wb, _wb, _ws) font FONT_HAND_FALLBACK size 25 color "#fca5a5" xalign 0.5 substitute False

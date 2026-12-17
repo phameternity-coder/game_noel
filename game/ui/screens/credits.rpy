@@ -143,6 +143,11 @@ init python:
                 return True
             return False
 
+        def ui_trigger_fadeout(self):
+            """Wrapper cho Ren'Py Function(): luôn trả None để không làm thoát ui.interact() trên Main Menu."""
+            self.trigger_fadeout()
+            return None
+
     def _build_credits_vbox(mode):
         is_hidden = (mode == "hidden")
         hdr_col = "#ff6b78" if is_hidden else "#f2c96b"
@@ -281,14 +286,14 @@ screen credits_content(ctrl, exit_action, skip_action, skip_label):
         add Solid(_scrim_col) at (ui_no_motion if persistent.reduce_motion else (credits_fade_out if ctrl.stage == "fadeout" else credits_fade_in))
 
         if ctrl.stage == "thankyou":
-            key "K_SPACE" action Function(ctrl.trigger_fadeout)
-            key "K_RETURN" action Function(ctrl.trigger_fadeout)
-            key "dismiss" action Function(ctrl.trigger_fadeout)
+            key "K_SPACE" action Function(ctrl.ui_trigger_fadeout)
+            key "K_RETURN" action Function(ctrl.ui_trigger_fadeout)
+            key "dismiss" action Function(ctrl.ui_trigger_fadeout)
             button:
                 xysize (1920, 1080)
                 padding (0, 0)
                 background None
-                action Function(ctrl.trigger_fadeout)
+                action Function(ctrl.ui_trigger_fadeout)
 
         vbox at (ui_no_motion if persistent.reduce_motion else (credits_fade_out if ctrl.stage == "fadeout" else credits_fade_in)):
             spacing 20

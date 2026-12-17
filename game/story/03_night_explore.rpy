@@ -143,7 +143,7 @@ label maybe_ghost_encounter:
         $ play_sfx_safe("foot_step")
         $ play_sfx_loop_safe("ghost_idle", channel="sfx_loop")
         scene expression get_room_bg(current_room)
-        show ghost crying at center, ghost_fade
+        show ghost crying at center with dissolve
         ai_do "...Cạch... cạch... Đã đến giờ kiểm tra rồi... Sao cậu vẫn còn lang thang..."
         $ _has_earplugs = inventory.get("earplugs", 0) > 0
         if _has_earplugs:
@@ -263,8 +263,11 @@ label handle_room_loot(room_id):
     elif room_id == "R40":
         $ give_item("tea", 1)
         mc "Trên bàn trưng bày Phòng Truyền thống có đặt sẵn 1 ấm trà còn ấm một cách kỳ lạ!"
-        mc "Mùi trà nhài thoang thoảng... quen lạ lùng. Dưới khay còn kẹp một mẩu giấy bút chì."
-        $ unlock_lore_note("n07_tea")
+        if "n07_tea" not in lore_unlocked_notes_set():
+            mc "Mùi trà nhài thoang thoảng... quen lạ lùng. Dưới khay còn kẹp một mẩu giấy bút chì."
+            $ unlock_lore_note("n07_tea")
+        else:
+            mc "Mùi trà nhài thoang thoảng... quen lạ lùng."
     elif room_id == "R39":
         $ give_item("water", 2)
         mc "Trong giỏ xe ở Nhà xe Dãy A có 2 chai nước lọc còn nguyên."

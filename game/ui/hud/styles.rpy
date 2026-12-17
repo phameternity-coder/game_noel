@@ -51,6 +51,21 @@ style hud_btn_success_text is button_text:
     color "#e2fced"
     hover_color "#ffffff"
 
+style hud_btn_finish is button:
+    idle_background Frame(Composite((48, 48), (0, 0), Solid("#14532d", xysize=(48, 48)), (2, 2), Solid("#16a34a", xysize=(44, 44))), Borders(4, 4, 4, 4))
+    hover_background Frame(Composite((48, 48), (0, 0), Solid("#86efac", xysize=(48, 48)), (2, 2), Solid("#18211e", xysize=(44, 44))), Borders(4, 4, 4, 4))
+    insensitive_background Frame(Composite((48, 48), (0, 0), Solid("#334155", xysize=(48, 48)), (2, 2), Solid("#0f172a", xysize=(44, 44))), Borders(4, 4, 4, 4))
+    hover_sound "audio/sfx/hover.ogg"
+    activate_sound "audio/sfx/click.ogg"
+
+style hud_btn_finish_text is button_text:
+    font FONT_HAND_FALLBACK
+    color "#ffffff"
+    hover_color "#bbf7d0"
+    insensitive_color "#64748b"
+    outlines [(1, "#052e16d0", 0, 0)]
+    bold True
+
 style hud_btn_nav_target is hud_btn_pill:
     idle_background Frame("gui/custom/card_active.png", Borders(12, 8, 12, 8))
     hover_background Frame("gui/custom/btn_sharp_hover.png", Borders(12, 8, 12, 8))

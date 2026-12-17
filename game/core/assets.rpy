@@ -308,11 +308,7 @@ transform vital_text_distort:
 
 transform ghost_fade:
     alpha 0.0
-    linear 0.8 alpha 0.82
-    block:
-        linear 1.6 alpha 0.65
-        linear 1.6 alpha 0.88
-        repeat
+    linear 0.5 alpha 1.0
 
 init 999 python:
     sync_main_menu_music()

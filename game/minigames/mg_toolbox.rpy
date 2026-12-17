@@ -328,13 +328,12 @@ screen toolbox_pack_screen(n):
                 if board.puz.done():
                     text _("Hộp đã đầy gọn gàng!") font FONT_HAND_FALLBACK size 26 color "#86efac" yalign 0.5
                     textbutton (_("TIẾP TỤC") if n == 3 else _("HỘP TIẾP THEO")):
-                        style "hud_btn_success"
+                        style "hud_btn_finish"
                         action Return(True)
                         padding (48, 12)
                         yminimum 54
                         text_font FONT_MONO_BOLD
                         text_size 24
-                        text_color "#ffffff"
                 else:
                     frame:
                         style "hud_card"

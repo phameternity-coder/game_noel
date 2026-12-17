@@ -409,11 +409,11 @@ screen pin_poster_screen(mode="careful"):
                         padding (16, 10)
                         text_size 21
                     textbutton _("Hoàn thành"):
-                        style "hud_btn_success"
+                        style "hud_btn_finish"
                         sensitive _pp_ready
                         action (Return(True) if _pp_ready else None)
-                        padding (22, 10)
-                        text_size 22
+                        padding (26, 10)
+                        text_size 23
 
             add pp_canvas xalign 0.5
 

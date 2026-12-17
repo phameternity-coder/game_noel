@@ -74,8 +74,8 @@ translate english strings:
     new "Restart"
 
     # --- 4-Ring Concentric Lockpick (R38) ---
-    old "Canh kim vào dải VÀNG rồi bấm Space để bẩy vòng 1/4!"
-    new "Time the needle inside the GOLD arc and press Space to pick ring 1/4!"
+    old "Canh kim vào dải VÀNG rồi chạm vòng khóa hoặc bấm Space!"
+    new "Time the needle inside the GOLD arc, then tap the dial or press Space!"
 
     old "CÁCH! Cả 4 vòng khóa Phòng Bộ môn đã bật mở!"
     new "CLICK! All 4 Department Room lock rings snapped open!"

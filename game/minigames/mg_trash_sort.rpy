@@ -288,14 +288,13 @@ screen trash_sort_screen():
                             text _("Có món bị bỏ nhầm thùng mất rồi...") font FONT_HAND_FALLBACK size 29 color "#fca5a5" xalign 0.5
                         text "{}: {}/{}".format(__("Phân loại chuẩn"), st.correct_count(), len(st.items)) font FONT_MONO_BOLD size 23 color "#f7f4ee" xalign 0.5 substitute False
                         textbutton _("TIẾP TỤC"):
-                            style "hud_btn_success"
+                            style "hud_btn_finish"
                             action Return(st.perfect())
                             xalign 0.5
                             padding (56, 15)
                             yminimum 58
                             text_font FONT_MONO_BOLD
                             text_size 24
-                            text_color "#ffffff"
             else:
                 ## Hàng 6 món rác ở khay trên
                 hbox:
@@ -396,7 +395,7 @@ screen trash_sort_screen():
 
                 ## Nút xác nhận chỉ cho bấm khi đã xếp đủ 6/6 món
                 textbutton (_("XÁC NHẬN PHÂN LOẠI") if st.done() else _("Xếp đủ {}/{} món để xác nhận").format(st.placed_count(), len(st.items))):
-                    style ("hud_btn_success" if st.done() else "hud_btn_pill")
+                    style "hud_btn_finish"
                     sensitive st.done()
                     action Function(st.submit)
                     substitute False
@@ -405,7 +404,6 @@ screen trash_sort_screen():
                     yminimum 54
                     text_font FONT_MONO_BOLD
                     text_size 21
-                    text_color ("#ffffff" if st.done() else "#64748b")
 
 
 ## Trả về True nếu phân loại đúng hết, False nếu có sai. Story đọc kết quả qua _return.

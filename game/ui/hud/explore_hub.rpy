@@ -10,6 +10,7 @@ screen room_explore_hub(loc_id, roam_target=None):
     $ ldata = PLACES[loc_id] if is_place else ROOMS[loc_id]
     $ _here_rooms = ldata.get("rooms", []) if is_place else []
     $ _show_bottom = (not is_place) or bool(_here_rooms) or (loc_id == "PGATE") or (roam_target is not None)
+    $ _top_h = 390 if _show_bottom else 798
     $ _is_horror = (phase == "horror")
     $ _hub_bg = ui_panel_bg(phase, persistent.reduce_motion)
     $ _nav = get_nav_guidance(loc_id, nav_target) if nav_target else None
@@ -21,7 +22,7 @@ screen room_explore_hub(loc_id, roam_target=None):
         xpos 1488
         ypos 142
         xsize 410
-        ysize 390
+        ysize _top_h
         padding (18, 14)
 
         vbox:
@@ -42,7 +43,7 @@ screen room_explore_hub(loc_id, roam_target=None):
                 hbox:
                     xfill True
                     text _("DI CHUYỂN") font FONT_MONO_BOLD size 15 color "#a8b2bd" yalign 0.5
-                    if len(ldata["connections"]) > 4:
+                    if len(ldata["connections"]) > (4 if _show_bottom else 10):
                         text _("↓ Cuộn thêm") font FONT_MONO_BOLD size 14 color "#f2c96b" xalign 1.0 yalign 0.5
             else:
                 hbox:

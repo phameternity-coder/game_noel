@@ -448,11 +448,11 @@ screen decor_window_screen(side=1):
                         padding (16, 10)
                         text_size 21
                     textbutton _("Hoàn thành"):
-                        style "hud_btn_success"
+                        style "hud_btn_finish"
                         sensitive _dw_ready
                         action (Return(_dw_cnt) if _dw_ready else None)
-                        padding (22, 10)
-                        text_size 22
+                        padding (26, 10)
+                        text_size 23
 
             add dw_canvas xalign 0.5
 

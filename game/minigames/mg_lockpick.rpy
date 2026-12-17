@@ -5,17 +5,17 @@ init -1 python:
     import random
     import time
 
-    LOCKPICK_ARCS = [24.0, 18.0, 14.0, 10.5]
-    LOCKPICK_SPEEDS = [140.0, 175.0, 210.0, 245.0]
-    LOCKPICK_RADII = [192.0, 154.0, 116.0, 78.0]
-    LOCKPICK_TICKS = [108, 90, 72, 72]
-    LOCKPICK_TICK_SIZES = [(6, 10), (6, 10), (5, 9), (4, 7)]
+    LOCKPICK_ARCS = [32.0, 26.0, 21.0, 16.5]
+    LOCKPICK_SPEEDS = [125.0, 150.0, 175.0, 200.0]
+    LOCKPICK_RADII = [224.0, 182.0, 140.0, 98.0]
+    LOCKPICK_TICKS = [116, 96, 80, 72]
+    LOCKPICK_TICK_SIZES = [(7, 12), (7, 12), (6, 11), (5, 9)]
 
     class LockDialVisual(renpy.Displayable):
         def __init__(self, state):
             super(LockDialVisual, self).__init__()
             self.state = state
-            self.size = 440
+            self.size = 500
 
         def render(self, width, height, st, at):
             r = renpy.Render(self.size, self.size)
@@ -131,7 +131,7 @@ init -1 python:
             self.flash_err_until = 0.0
             self.target_degs = [float(self.rng.randint(40, 320)) for _ in range(4)]
             self.next_reverse_at = cur + self.rng.uniform(1.15, 2.0)
-            self.status_msg = __("Canh kim vào dải VÀNG rồi bấm Space để bẩy vòng 1/4!")
+            self.status_msg = __("Canh kim vào dải VÀNG rồi chạm vòng khóa hoặc bấm Space!")
 
         @property
         def target_deg(self):
@@ -233,7 +233,7 @@ screen lockpick_screen(st):
         background Frame(_panel_bg, Borders(28, 28, 28, 28))
         xalign 0.5
         yalign 0.5
-        xsize 780
+        xsize 840
         padding (34, 22)
 
         vbox:
@@ -263,11 +263,13 @@ screen lockpick_screen(st):
                 text __("Dải vàng: ±{:.1f}°").format(st.current_arc()) font FONT_MONO_BOLD size 18 color "#f2c96b" substitute False
                 text __("Gãy que: {}/{}").format(st.misses, st.max_misses) font FONT_MONO_BOLD size 18 color ("#f87171" if st.misses > 0 else "#e6edf3") substitute False
 
-            frame:
+            button:
                 xalign 0.5
-                xysize (456, 456)
+                xysize (516, 516)
                 padding (8, 8)
                 background "#0b111ce0"
+                hover_background "#0f172ae8"
+                action (Function(st.ui_attempt_pick) if (not st.won and not st.failed) else NullAction())
                 add st.get_widget() xalign 0.5 yalign 0.5
 
             text st.status_msg font FONT_HAND_FALLBACK size 21 color ("#68c28e" if st.won else ("#f87171" if st.failed else "#e6edf3")) xalign 0.5 substitute False
@@ -277,31 +279,32 @@ screen lockpick_screen(st):
                 xalign 0.5
                 if st.won:
                     textbutton _("Đóng"):
-                        style "hud_btn_pill"
+                        style "hud_btn_finish"
                         action Return(True)
-                        padding (36, 12)
-                        text_size 23
-                        text_color "#68c28e"
+                        padding (44, 14)
+                        text_size 24
                 else:
                     if st.failed:
                         textbutton _("Thử que khóa mới (R)"):
                             style "hud_btn_pill"
                             action Function(st.reset_game)
-                            padding (26, 12)
-                            text_size 22
+                            padding (30, 14)
+                            text_size 23
                             text_color "#f2c96b"
                     else:
                         textbutton _("MỞ CHỐT! (Space)"):
                             style "hud_btn_pill"
                             action Function(st.ui_attempt_pick)
-                            padding (30, 12)
-                            text_size 23
+                            padding (46, 15)
+                            yminimum 62
+                            text_size 25
                             text_color "#f2c96b"
                     textbutton _("Quay lại"):
                         style "hud_btn_pill"
                         action Return(False)
-                        padding (24, 12)
-                        text_size 21
+                        padding (26, 14)
+                        yminimum 60
+                        text_size 22
 
 
 label run_lockpick_minigame:

@@ -80,9 +80,7 @@ init -1 python:
         ntitle = _lore_t(ndef["title"])
         unotes = lore_unlocked_notes_set()
         if note_id in unotes:
-            newly = sync_lore_threads(silent=True)
-            if not silent:
-                _lore_notify("{}: {}".format(_lore_t("Đã có trong Ghi chú"), ntitle))
+            sync_lore_threads(silent=True)
             return False
         unotes.add(note_id)
         newly = sync_lore_threads(silent=True)

@@ -114,7 +114,8 @@ label intro_morning:
     $ sync_location_bgm()
     scene expression get_room_bg("R57") with dissolve
     "Bạn đẩy cửa bước vào Phòng STEM - nơi ngổn ngang bàn ghế và đồ đạc."
-    "Vừa mở cặp ra, một mẩu giấy nháp gấp tư rơi xuống sàn - trên giấy có vài dòng viết vội bằng bút chì gỗ đã cùn."
-    $ unlock_lore_note("n01_chalk")
+    if "n01_chalk" not in lore_unlocked_notes_set():
+        "Vừa mở cặp ra, một mẩu giấy nháp gấp tư rơi xuống sàn - trên giấy có vài dòng viết vội bằng bút chì gỗ đã cùn."
+        $ unlock_lore_note("n01_chalk")
 
     jump afternoon_duty_start

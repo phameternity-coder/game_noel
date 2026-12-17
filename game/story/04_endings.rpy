@@ -257,7 +257,7 @@ label ending_hidden:
     $ stem_view = "R57_2"
 
     scene expression get_room_bg("R57_2") with dissolve
-    show ghost crying at center, ghost_fade
+    show ghost crying at center with dissolve
     "Đẩy cửa bước vào phòng STEM, ở góc tối dưới gốc cây thông, \"Ai đó\" đang thu mình run rẩy ôm chặt xấp đề cương."
     ai_do "...Hức... Chưa xong... Nếu không giải hết, tên mình sẽ mất luôn mất... Mình chỉ muốn gắn xong cây thông thôi mà..."
     mc "Đủ rồi... Không ai gạch tên cậu nữa đâu. Cậu làm tốt lắm rồi. Nghỉ đi, phần còn lại... để tôi trông cho."

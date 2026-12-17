@@ -70,7 +70,9 @@ class TestLoreNotesSystem:
 
         # Unlock 3 of 4 notes for Mạch I (th_nameless)
         assert unlock("n02_lights") is True
-        assert unlock("n02_lights") is False  # idempotent
+        assert len(ns["_notifies"]) == 1
+        assert unlock("n02_lights") is False  # idempotent & no repeat notify
+        assert len(ns["_notifies"]) == 1
         assert unlock("n03_idcard") is True
         assert "th_nameless" not in ns["persistent"].unlocked_threads
         assert unlock("n09_exam5") is True

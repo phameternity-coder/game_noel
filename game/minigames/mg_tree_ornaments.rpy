@@ -416,11 +416,11 @@ screen tree_ornaments_screen():
                         padding (16, 10)
                         text_size 21
                     textbutton _("Hoàn thành"):
-                        style "hud_btn_success"
+                        style "hud_btn_finish"
                         sensitive _to_ready
                         action (Return(_to_cnt) if _to_ready else None)
-                        padding (22, 10)
-                        text_size 22
+                        padding (26, 10)
+                        text_size 23
 
             add to_canvas xalign 0.5
 

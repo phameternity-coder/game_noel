@@ -493,7 +493,7 @@ class TestCredits(unittest.TestCase):
             ctrl.step(0.06, fast=True)
         self.assertEqual(ctrl.stage, "thankyou")
 
-        # Giai doan fade in loi cam on -> cho click -> trigger_fadeout() -> Return("done")
-        self.assertTrue(ctrl.trigger_fadeout())
+        # Giai doan fade in loi cam on -> cho click -> ui_trigger_fadeout() phai tra None
+        self.assertIsNone(ctrl.ui_trigger_fadeout())
         self.assertEqual(ctrl.stage, "fadeout")
         self.assertFalse(ctrl.trigger_fadeout())
