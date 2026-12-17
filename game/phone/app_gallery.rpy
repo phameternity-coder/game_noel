@@ -6,29 +6,8 @@ default gallery_view_idx = None
 
 init python:
     PHONE_GALLERY_PHOTOS = [
-        {"id": "img_2791", "image": "images/phone_photos/IMG_2791.webp"},
-        {"id": "fb_9582", "image": "images/phone_photos/958281313_1568775991675966_9203798453160665781_n.webp"},
-        {"id": "img_8418", "image": "images/phone_photos/IMG_8418.webp"},
-        {"id": "img_8422", "image": "images/phone_photos/IMG_8422.webp"},
-        {"id": "img_8427", "image": "images/phone_photos/IMG_8427.webp"},
-        {"id": "img_8444", "image": "images/phone_photos/IMG_8444.webp"},
-        {"id": "img_8445", "image": "images/phone_photos/IMG_8445.webp"},
-        {"id": "img_8446", "image": "images/phone_photos/IMG_8446.webp"},
-        {"id": "img_8447", "image": "images/phone_photos/IMG_8447.webp"},
-        {"id": "img_8448", "image": "images/phone_photos/IMG_8448.webp"},
-        {"id": "img_8449", "image": "images/phone_photos/IMG_8449.webp"},
-        {"id": "img_8450", "image": "images/phone_photos/IMG_8450.webp"},
-        {"id": "img_8452", "image": "images/phone_photos/IMG_8452.webp"},
-        {"id": "img_8460", "image": "images/phone_photos/IMG_8460.webp"},
-        {"id": "img_8461", "image": "images/phone_photos/IMG_8461.webp"},
-        {"id": "img_8463", "image": "images/phone_photos/IMG_8463.webp"},
-        {"id": "img_8534", "image": "images/phone_photos/IMG_8534.webp"},
-        {"id": "img_8578", "image": "images/phone_photos/IMG_8578.webp"},
-        {"id": "img_8579", "image": "images/phone_photos/IMG_8579.webp"},
-        {"id": "img_8588", "image": "images/phone_photos/IMG_8588.webp"},
-        {"id": "fb_9441", "image": "images/phone_photos/944103353_1973425673648821_5092261052983128345_n.webp"},
-        {"id": "fb_9506", "image": "images/phone_photos/950698098_1810411610209204_6544378196266598631_n.webp"},
-        {"id": "tim_do_bi_mat", "image": "images/phone_photos/tim do bi mat.webp"},
+        {"id": ("tim_do_bi_mat" if _i == 28 else "photo_{:02d}".format(_i)), "image": "images/phone_photos/photo_{:02d}.webp".format(_i)}
+        for _i in range(1, 29)
     ]
 
     PHONE_GALLERY_SECRET = {
