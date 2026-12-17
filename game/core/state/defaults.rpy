@@ -49,6 +49,8 @@ default persistent.seen_notes = set()
 default persistent.unlocked_threads = set()
 default persistent.seen_threads = set()
 default persistent.giveaway_pending = None
+default persistent.rotate_hint_seen = False
+default persistent.web_cookie_consent = None
 
 ## Trạng thái điện thoại & dẫn đường bản đồ
 default phone_open_app = "home"

@@ -192,3 +192,39 @@ translate english strings:
 
     old "Bản Web / iOS: Chạm vào màn hình để bật âm thanh, nên xoay ngang điện thoại và dùng Toàn màn hình để trải nghiệm tốt nhất."
     new "Web / iOS: Tap screen to enable audio; rotate to landscape and use Fullscreen for the best experience."
+
+    old "Xoay ngang màn hình"
+    new "Rotate horizontally"
+
+    old "Hãy xoay ngang điện thoại hoặc máy tính bảng để có trải nghiệm tốt nhất."
+    new "Please rotate your phone or tablet horizontally for the best experience."
+
+    old "Tự đóng sau 5 giây - chạm vào màn hình để ẩn ngay"
+    new "Closes in 5 seconds - tap anywhere to dismiss"
+
+    old "Lưu tiến trình bằng Cookie siêu nhẹ (< 1 KB)?"
+    new "Save progress with a tiny Cookie (< 1 KB)?"
+
+    old "Chỉ nhớ cài đặt, thành tựu, ghi chú và mã Giveaway để không bị mất khi đóng trình duyệt."
+    new "Only stores settings, achievements, notes, and your Giveaway code so they stay safe."
+
+    old "Đồng ý"
+    new "Allow"
+
+    old "Không lưu"
+    new "No thanks"
+
+    old "Đã bật lưu tiến trình siêu nhẹ trên trình duyệt."
+    new "Lightweight browser cookie saving enabled."
+
+    old "Không lưu cookie. Trò chơi vẫn hoạt động bình thường."
+    new "Cookies disabled. The game still works normally."
+
+    old "Cookie lưu tiến trình (< 1 KB):"
+    new "Progress cookie (< 1 KB):"
+
+    old "Đang bật"
+    new "Enabled"
+
+    old "Đang tắt"
+    new "Disabled"

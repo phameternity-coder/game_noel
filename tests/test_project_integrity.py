@@ -266,14 +266,20 @@ class TestCodeRulesCompliance(unittest.TestCase):
             )
 
     def test_no_long_dashes_in_game_scripts(self):
-        """Toàn bộ .rpy trong game/ và AGENTS.md chỉ dùng dấu gạch ngang ngắn '-', cấm U+2014/U+2013."""
-        for rpy_path in sorted(GAME_DIR.rglob("*.rpy")):
-            txt = rpy_path.read_text(encoding="utf-8")
-            self.assertNotIn("\u2014", txt, f"Còn em-dash trong {rpy_path.relative_to(ROOT)}")
-            self.assertNotIn("\u2013", txt, f"Còn en-dash trong {rpy_path.relative_to(ROOT)}")
-        agents_txt = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
-        self.assertNotIn("\u2014", agents_txt, "Còn em-dash trong AGENTS.md")
-        self.assertNotIn("\u2013", agents_txt, "Còn en-dash trong AGENTS.md")
+        """Toàn bộ .rpy trong game/, tools/, tests/, README.md và AGENTS.md chỉ dùng '-', cấm U+2014/U+2013."""
+        scan_files = (
+            sorted(GAME_DIR.rglob("*.rpy"))
+            + sorted((ROOT / "tools").rglob("*.py"))
+            + sorted((ROOT / "tools").rglob("*.js"))
+            + sorted((ROOT / "tests").rglob("*.py"))
+            + [ROOT / "AGENTS.md", ROOT / "README.md"]
+        )
+        for path in scan_files:
+            if not path.is_file():
+                continue
+            txt = path.read_text(encoding="utf-8")
+            self.assertNotIn("\u2014", txt, f"Còn em-dash trong {path.relative_to(ROOT)}")
+            self.assertNotIn("\u2013", txt, f"Còn en-dash trong {path.relative_to(ROOT)}")
 
     def test_agents_md_constraints(self):
         """AGENTS.md tồn tại, <= 200 dòng và mỗi dòng <= 1000 ký tự."""

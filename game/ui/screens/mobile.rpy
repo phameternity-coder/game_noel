@@ -88,3 +88,78 @@ style slider_vbox:
 style slider_slider:
     variant "small"
     xsize 460
+
+
+## ============================================================================
+## 5-SECOND ROTATE-TO-LANDSCAPE HINT (ANDROID APK + WEB IOS/ANDROID/IPAD/TABLET)
+## ============================================================================
+
+transform ux_rotate_device_anim:
+    anchor (0.5, 0.5)
+    rotate 0
+    pause 0.35
+    easein_quad 0.85 rotate -90
+    pause 0.95
+    easeout_quad 0.45 rotate 0
+    pause 0.2
+    repeat
+
+transform ux_rotate_device_static:
+    anchor (0.5, 0.5)
+    rotate -90
+
+transform ux_rotate_bar_shrink:
+    xzoom 1.0
+    linear 5.0 xzoom 0.0
+
+transform ux_rotate_fade_in:
+    alpha 0.0
+    ease 0.25 alpha 1.0
+
+screen rotate_landscape_hint_screen():
+    zorder 260
+    timer 5.0 action Function(ux_dismiss_rotate_hint)
+    $ _rm = persistent.reduce_motion
+
+    button:
+        background Solid("#05070acc")
+        xfill True
+        yfill True
+        padding (0, 0)
+        action Function(ux_dismiss_rotate_hint)
+
+        frame:
+            background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
+            align (0.5, 0.5)
+            xsize 680
+            padding (34, 28)
+            at (ui_no_motion if _rm else ux_rotate_fade_in)
+
+            vbox:
+                spacing 16
+                xalign 0.5
+
+                ## Biểu tượng thiết bị xoay ngang (vẽ bằng hình học sắc nét 0px)
+                fixed:
+                    xysize (140, 140)
+                    xalign 0.5
+
+                    fixed:
+                        xysize (64, 104)
+                        align (0.5, 0.5)
+                        at (ux_rotate_device_static if _rm else ux_rotate_device_anim)
+                        add Solid("#ede7dc", xysize=(64, 104))
+                        add Solid("#0b111c", xysize=(54, 86)) align (0.5, 0.45)
+                        add Solid("#f2c96b", xysize=(18, 4)) xalign 0.5 ypos 94
+
+                text _("Xoay ngang màn hình") font FONT_TITLE_FALLBACK size 34 color "#f2c96b" xalign 0.5 text_align 0.5
+                text _("Hãy xoay ngang điện thoại hoặc máy tính bảng để có trải nghiệm tốt nhất.") font FONT_HAND_FALLBACK size 24 color "#ede7dc" xalign 0.5 text_align 0.5 xmaximum 600
+
+                ## Thanh đếm ngược 5 giây
+                fixed:
+                    xysize (420, 6)
+                    xalign 0.5
+                    add Solid("#334155", xysize=(420, 6))
+                    add Solid("#f2c96b", xysize=(420, 6)) at (ui_no_motion if _rm else ux_rotate_bar_shrink)
+
+                text _("Tự đóng sau 5 giây - chạm vào màn hình để ẩn ngay") font FONT_MONO_FALLBACK size 15 color "#94a3b8" xalign 0.5 text_align 0.5

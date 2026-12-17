@@ -20,6 +20,7 @@
   - `core/atmosphere.rpy`: (`init -1`) `CHAR_PALETTE` speaker color progression, `atmo_speaker_style`, `atmo_textbox_fx` (bleed/crack/tremble), custom text tags (`shk`, `imp`, `redacted`), `screen atmosphere_overlay`.
   - `core/characters.rpy`: (`init -1`) `Character(...)` defs (`ai_do` Zalgo name with `DejaVuSans.ttf`, italic `narrator`), textbleep callbacks, `[Z]`/`[X]` dismiss keymap, dynamic sprites/CGs.
   - `core/display_adaptive.rpy`: (`init -1`) Multi-aspect adaptive windowing & taskbar-safe fitting (`ux_compute_fit_window`).
+  - `core/web_mobile_ux.rpy`: (`init -1`) 5-second mobile/tablet rotate-to-landscape hint (APK + Web iOS/Android/iPad) & ultra-light (`< 1 KB`) Web cookie consent/backup (`qhqn_noel_p`).
   - `core/easter_eggs.rpy`: (`init -1`) Marginalia, uncanny phone carrier, map whispers, 7-ending hints, `06:45` clock flicker & non-saved `_EE_PEEK` corner-fold state.
   - `core/lore_data.rpy` (`init -2`) & `core/lore_engine.rpy` (`init -1`): 18 persistent philosophical fragments (`LORE_NOTES`, A+C+subtle D) & 4 auto-synthesizing case threads (`LORE_THREADS`, Act II / Part 2 expansion hooks).
   - `core/state/`: `defaults.rpy` (`default` & `persistent.*`), `definitions.rpy` (`init -2` `MANDATORY_SUBJECTS`, `ELECTIVE_SUBJECTS`, `ITEM_DEFS`, `ACHIEVEMENTS`), `actions.rpy` (`init -1` `reset_game_state`, `add_time`, `change_stress`/`change_hunger`, `use_item`, `can_trigger_hidden_ending`).

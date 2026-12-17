@@ -74,6 +74,10 @@ init -1 python:
             pers.unlocked_threads = set()
             pers.seen_threads = set()
             pers.giveaway_pending = None
+            pers.rotate_hint_seen = False
+            pers.web_cookie_consent = None
+            if "web_cookie_clear" in globals():
+                web_cookie_clear()
             for attr in ("_seen_ever", "_seen_images", "_seen_audio"):
                 val = getattr(pers, attr, None)
                 if isinstance(val, dict):

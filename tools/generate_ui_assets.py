@@ -995,7 +995,7 @@ def _make_ghost_heartbeat_assets():
 def main():
     CUSTOM_DIR.mkdir(parents=True, exist_ok=True)
 
-    # 1) 3-frame Boiling Textbox (1740x238) — OMORI 0px black/chalkboard box + double stroke
+    # 1) 3-frame Boiling Textbox (1740x238) - OMORI 0px black/chalkboard box + double stroke
     for idx in range(3):
         _sketch_box(
             1740,

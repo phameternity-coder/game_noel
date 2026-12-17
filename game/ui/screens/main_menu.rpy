@@ -79,7 +79,7 @@ style navigation_button_text:
 screen main_menu():
 
     tag menu
-    on "show" action Function(play_main_menu_bgm_if_active)
+    on "show" action [Function(play_main_menu_bgm_if_active), Function(ux_on_main_menu_show)]
     default mm_hover = ""
     default menu_hover_social = ""
     default menu_hover_info = False
@@ -286,7 +286,7 @@ screen main_menu():
                 text_selected_color _title_accent
 
     ## Góc dưới phải: Dãy icon trần Github / Itch.io (hover phóng to + popup phía trên) + watermark bên dưới
-    $ _mm_socials = [("github", "Github", "gui/custom/icon_github.png", "https://github.com/phameternity-coder/game_noel"), ("itchio", "Itch.io", "gui/custom/icon_itchio.png", "https://itch.io")]
+    $ _mm_socials = [("github", "Github", "gui/custom/icon_github.png", "https://github.com/phameternity-coder/game_noel"), ("itchio", "Itch.io", "gui/custom/icon_itchio.png", "https://epic-qhqn.itch.io/caythong_kythi_va_giangsinh")]
     vbox:
         xalign 0.98
         yalign 0.96
