@@ -62,7 +62,7 @@ init -2 python:
             "hint": "Quảng trường lịch sử tại thủ đô Hà Nội ngày 02/09/1945.",
         },
         {
-            "q": "Thể thơ nào có nguồn gốc từ Nhật Bản, cực kỳ ngắn gọn với chỉ 3 dòng (thường gồm 17 âm tiết theo cấu trúc 5 - 7 - 5)?",
+            "q": "Thể thơ nào có nguồn gốc từ Nhật Bản, cực kỳ ngắn gọn với chỉ 3 dòng (thường gồm 17 âm tiết)?",
             "choices": ["A. Thơ Đường luật", "B. Thơ Sonnet", "C. Thơ Haiku", "D. Thơ Tanka"],
             "ans": 2,
             "level": "medium",
@@ -303,7 +303,7 @@ init -2 python:
         },
         {
             "q": "Cho 0° < α < 180°. Khẳng định nào sau đây đúng?",
-            "choices": ["A. cos α = cos (180 - α)", "B. sin (180 - α) = sin α", "C. tan α = tan (90 - α)", "D. cot (180 - α) = cot (90 - α)"],
+            "choices": ["A. cos α = cos(180 - α)", "B. sin(180 - α) = sin α", "C. tan α = tan(90 - α)", "D. cot (180 - α) = cot(90 - α)"],
             "ans": 1,
             "level": "medium",
             "hint": "Hai góc bù nhau có sin góc này bằng sin góc kia; cos góc này bằng âm cos góc kia.",

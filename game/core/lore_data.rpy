@@ -25,7 +25,7 @@ init -2 python:
             "title": "Mẩu giấy nháp gấp tư",
             "source": "Phòng STEM · 17:00",
             "hint": "Phòng STEM lúc bắt đầu trực nhật.",
-            "text": "Chữ bút chì gỗ viết vội bên lề nháp: \"Phòng STEM. Xong trước 12 giờ. Đèn hành lang tắt rồi bật lại thì khóa cửa, ai gọi cũng đừng thưa.\"",
+            "text": "Chữ bút chì gỗ viết vội bên lề nháp: \"Phòng STEM. Xong trước 12 giờ đêm. Đèn hành lang tắt rồi bật lại thì khóa cửa, ai gọi cũng đừng thưa.\"",
         },
         {
             "id": "n02_lights",
@@ -36,7 +36,7 @@ init -2 python:
             "title": "Trang vở ngày 21/12",
             "source": "Phòng STEM · Máng phấn",
             "hint": "Dọn dẹp phòng STEM.",
-            "text": "21/12. Mình mua thêm hai dây đèn vàng cho cây thông. Cả lớp hôm nay lại cãi nhau vì 0.25 điểm. Ước gì tối 24 có một góc trường không ai nhắc tới bảng điểm nữa.",
+            "text": "21/12. Mình mua thêm hai dây đèn vàng cho cây thông. Cả lớp hôm nay lại cãi nhau vì 0.25 điểm. Ước gì tối ngày 24 có một góc trường không ai nhắc tới bảng điểm nữa.",
         },
         {
             "id": "n03_idcard",
@@ -58,7 +58,7 @@ init -2 python:
             "title": "Cuốn kỷ yếu kín trang",
             "source": "Cuộc gọi buổi tối",
             "hint": "Câu chuyện cũ về đêm Giáng sinh.",
-            "text": "Ai cũng nghe đồn khóa trước từng có người trực nhật tối 24 rồi biến mất. Nhưng lật cuốn kỷ yếu năm đó lại chẳng thấy ô ảnh nào trống - như người ấy chưa từng tồn tại.",
+            "text": "Ai cũng nghe đồn khóa trước từng có người trực nhật tối ngày 24 rồi biến mất. Nhưng lật cuốn kỷ yếu năm đó lại chẳng thấy ô ảnh nào trống - như người ấy chưa từng tồn tại.",
         },
         {
             "id": "n05_star",
@@ -113,7 +113,7 @@ init -2 python:
             "title": "Mặt sau bài kiểm tra 5 điểm",
             "source": "Thư viện Dãy trên",
             "hint": "Gầm tủ Thư viện Dãy trên.",
-            "text": "Chi chít dấu tẩy phía sau tờ bài làm nhàu nát: \"Thức ba đêm rồi mà vẫn chỉ được 5. Nếu mình biến mất khỏi danh sách lớp, chắc cũng chẳng ai để ý.\"",
+            "text": "Chi chít dấu tẩy phía sau tờ bài làm nhàu nát: \"Thức ba đêm rồi mà chỉ được 5. Nếu mình biến mất khỏi danh sách lớp, chắc cũng chẳng ai để ý.\"",
         },
         {
             "id": "n10_sedative",

@@ -38,7 +38,7 @@ init -2 python:
             "choices": ["A. 50 Hz", "B. 60 Hz", "C. 100 Hz", "D. 220 Hz"],
             "ans": 0,
             "level": "hard",
-            "hint": "Điện áp 220V - tần số 50...",
+            "hint": "Điện áp 220V - tần số 50Hz",
         },
         {
             "q": "Ở điều kiện áp suất khí quyển bình thường (1 atm), nước tinh khiết sôi ở nhiệt độ bao nhiêu?",
@@ -52,10 +52,10 @@ init -2 python:
             "choices": ["A. 2 N", "B. 10 N", "C. 14 N", "D. 15 N"],
             "ans": 3,
             "level": "medium",
-            "hint": "Độ lớn hợp lực F của hai lực đồng quy luôn thỏa mãn bất đẳng thức: |F1 - F2| <= F <= F1 + F2.",
+            "hint": "Độ lớn hợp lực F của hai lực đồng quy luôn thỏa mãn: |F1 - F2| ≤ F ≤ F1 + F2.",
         },
         {
-            "q": "Một vật rơi tự do từ độ cao h xuống đất trong thời gian 2 s. Lấy g = 10 m/s^2, vận tốc của vật ngay trước khi chạm đất là bao nhiêu?",
+            "q": "Một vật rơi tự do từ độ cao h xuống đất trong thời gian 2s. Lấy g = 10 m/s^2, vận tốc của vật ngay trước khi chạm đất là bao nhiêu?",
             "choices": ["A. 10 m/s", "B. 20 m/s", "C. 40 m/s", "D. 5 m/s"],
             "ans": 1,
             "level": "medium",
@@ -72,7 +72,7 @@ init -2 python:
             "q": "Hiện tượng quang học nào giúp ta nhìn thấy hình ảnh của chính mình khi đứng trước gương phẳng?",
             "choices": ["A. Khúc xạ ánh sáng", "B. Phản xạ ánh sáng", "C. Tán sắc ánh sáng", "D. Hấp thụ ánh sáng"],
             "ans": 1,
-            "level": "easy",
+            "level": "medium",
             "hint": "Bề mặt gương phẳng nhẵn bóng làm tia sáng dội ngược trở lại mắt người quan sát.",
         },
     ]
@@ -144,7 +144,7 @@ init -2 python:
             "choices": ["A. Metan (CH4)", "B. Etilen (C2H4)", "C. Axetilen (C2H2)", "D. Benzen (C6H6)"],
             "ans": 0,
             "level": "medium",
-            "hint": "Khí thiên nhiên có thành phần chủ yếu là metan, mỗi phân tử của nó gồm 1 nguyên tử C và 4 nguyên tử H.",
+            "hint": "Khí thiên nhiên có thành phần chủ yếu là ..., mỗi phân tử của nó gồm 1 nguyên tử C và 4 nguyên tử H.",
         },
         {
             "q": "Oxit nào sau đây là oxit bazơ?",
@@ -199,18 +199,18 @@ init -2 python:
             "hint": "Bộ phận này thường nằm ẩn sâu dưới mặt đất, giúp giữ cho cây đứng vững trước gió bão.",
         },
         {
-            "q": "Bốn nguyên tố hóa học chính chiếm khoảng 96% khối lượng cơ thể sống (được gọi là các nguyên tố đại lượng chủ chốt) bao gồm:",
+            "q": "Bốn nguyên tố hóa học chính chiếm khoảng 96% khối lượng cơ thể sống bao gồm:",
             "choices": ["A. C, H, O, N", "B. C, Ca, P, Fe", "C. H, O, Na, K", "D. N, S, Mg, Zn"],
             "ans": 0,
             "level": "hard",
-            "hint": "C, H, O, N là bốn nguyên tố cơ bản nhất cấu tạo nên các đại phân tử hữu cơ (protein, carbohydrate, lipid, nucleic acid).",
+            "hint": "C, H, O, N là bốn nguyên tố cơ bản nhất cấu tạo nên các phân tử hữu cơ (protein, carbohydrate, lipid, nucleic acid).",
         },
         {
             "q": "Quá trình cây xanh sử dụng ánh sáng mặt trời để tự tạo ra chất dinh dưỡng được gọi là gì?",
             "choices": ["A. Quá trình hô hấp", "B. Quá trình thoát hơi nước", "C. Quá trình quang hợp", "D. Quá trình nảy mầm"],
             "ans": 2,
             "level": "easy",
-            "hint": "Quá trình này diễn ra chủ yếu ở lá cây nhờ chất diệp lục, giúp hấp thụ khí các-bô-níc và nhả ra khí ô-xi cho chúng ta hít thở.",
+            "hint": "Quá trình này diễn ra chủ yếu ở lá cây, giúp hấp thụ khí các-bô-níc và nhả ra khí ô-xi cho chúng ta hít thở.",
         },
         {
             "q": "Hệ cơ quan nào giúp cơ thể nhận biết và phản ứng lại với các kích thích từ môi trường?",
@@ -266,17 +266,17 @@ init -2 python:
         },
         {
             "q": "Mùa mưa ở tỉnh Bình Định cũ (nay thuộc Gia Lai) thường tập trung vào khoảng thời gian nào trong năm?",
-            "choices": ["A. Từ tháng 1 đến tháng 4", "B. Từ tháng 5 đến tháng 8", "C. Từ tháng 9 đến tháng 12", "D. Từ tháng 6 đến tháng 11"],
+            "choices": ["A. Từ tháng 1 → tháng 4", "B. Từ tháng 5 → tháng 8", "C. Từ tháng 9 → tháng 12", "D. Từ tháng 6 → tháng 11"],
             "ans": 2,
             "level": "medium",
-            "hint": "Khí hậu Duyên hải Nam Trung Bộ có đặc trưng là mùa mưa \"đến muộn\" so với Tây Nguyên hay Bắc Bộ, thường gây lụt lớn vào các tháng cuối năm.",
+            "hint": "Mùa mưa thường gây lụt lớn vào các tháng cuối năm.",
         },
         {
             "q": "Trong khí quyển Trái Đất, tầng nào tập trung phần lớn hơi nước và là nơi diễn ra hầu hết các hiện tượng thời tiết như mây, mưa, gió, bão?",
             "choices": ["A. Tầng bình lưu", "B. Tầng đối lưu", "C. Tầng giữa", "D. Tầng nhiệt"],
             "ans": 1,
             "level": "medium",
-            "hint": "Đây là tầng khí quyển nằm sát bề mặt Trái Đất nhất, chiếm tới khoảng 80% khối lượng không khí của toàn khí quyển.",
+            "hint": "Đây là tầng khí quyển nằm sát bề mặt Trái Đất nhất, chiếm tới khoảng 80% khối lượng không khí của khí quyển.",
         },
         {
             "q": "Hướng chạy chính của các dãy núi ở Bình Định là hướng nào?",
@@ -286,14 +286,14 @@ init -2 python:
             "hint": "Các dãy núi ở Bình Định chủ yếu chạy theo hướng Bắc - Nam.",
         },
         {
-            "q": "Thắng cảnh Eo Gió với những vách đá dựng đứng kỳ vĩ bị sóng biển bào mòn thuộc xã nào của thành phố Quy Nhơn?",
+            "q": "Thắng cảnh Eo Gió với những vách đá kỳ vĩ thuộc xã nào của thành phố Quy Nhơn trước đây?",
             "choices": ["A. Xã Nhơn Hải", "B. Xã Nhơn Châu", "C. Xã Nhơn Hội", "D. Xã Nhơn Lý"],
             "ans": 3,
             "level": "medium",
-            "hint": "Đây cũng là xã ven biển nổi tiếng với làng chài Nhơn Lý và là bến thuyền xuất phát đi Kỳ Co.",
+            "hint": "Nổi tiếng với làng chài Nhơn Lý và là bến thuyền xuất phát đi Kỳ Co.",
         },
         {
-            "q": "Tỉnh Bình Định cũ (nay thuộc Gia Lai) nằm ở khu vực nào của Việt Nam và tiếp giáp với các tỉnh nào ở phía Bắc và phía Nam?",
+            "q": "Tỉnh Bình Định cũ (nay thuộc Gia Lai) tiếp giáp với các tỉnh nào ở phía Bắc và phía Nam?",
             "choices": [
                 "A. Phía Bắc giáp Quảng Nam, phía Nam giáp Phú Yên",
                 "B. Phía Bắc giáp Quảng Ngãi, phía Nam giáp Phú Yên",
@@ -302,7 +302,7 @@ init -2 python:
             ],
             "ans": 1,
             "level": "hard",
-            "hint": "Bình Định nằm kẹp giữa Quảng Ngãi ở phía bắc và Phú Yên ở phía nam trong vùng Duyên hải Nam Trung Bộ.",
+            "hint": "Bình Định nằm kẹp giữa Quảng Ngãi ở phía bắc và Phú Yên ở phía nam.",
         },
     ]
 
@@ -343,7 +343,7 @@ init -2 python:
             "hint": "Giống như xếp hàng mua vé.",
         },
         {
-            "q": "Một hình ảnh kỹ thuật số có dung lượng 2 MB. Dung lượng này tương đương với bao nhiêu KB (tính theo quy ước nhị phân trong tin học)?",
+            "q": "Một hình ảnh kỹ thuật số có dung lượng 2 MB. Dung lượng này tương đương với bao nhiêu KB?",
             "choices": ["A. 2000 KB", "B. 2048 KB", "C. 1024 KB", "D. 2024 KB"],
             "ans": 1,
             "level": "easy",

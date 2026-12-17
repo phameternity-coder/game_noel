@@ -39,7 +39,7 @@ label intro_morning:
             mc "Dạ em xin lỗi thầy, tối qua em ôn bài khuya quá nên lỡ thiếp đi..."
             gv "Thái độ nhận lỗi được, nhưng kỷ luật vẫn là kỷ luật. Chiều nay ở lại trực nhật và trang trí cây thông Noel ở phòng STEM cho tôi!"
 
-        "Cố cãi ráng giữ sĩ diện":
+        "Cố gắng cãi lời thầy":
             $ morning_choice = 2
             $ change_stress(5)
             show teacher cross at center with dissolve

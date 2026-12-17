@@ -45,7 +45,7 @@ init -2 python:
             "choices": ["A. Bộ luật Dân sự", "B. Hiến pháp", "C. Luật Giáo dục", "D. Luật Thanh niên"],
             "ans": 1,
             "level": "medium",
-            "hint": "Đây là đạo luật gốc, nền tảng của quốc gia mà mọi bộ luật và văn bản dưới luật khác đều phải tuân thủ và không được trái ngược.",
+            "hint": "Đây là đạo luật gốc mà mọi bộ luật và văn bản dưới luật khác đều phải tuân thủ và không được trái ngược.",
         },
         {
             "q": "Nguồn thu nhập chính và ổn định nhất của ngân sách nhà nước đến từ đâu?",
@@ -57,7 +57,7 @@ init -2 python:
             ],
             "ans": 1,
             "level": "medium",
-            "hint": "Đây là khoản đóng góp bắt buộc theo luật định đối với các tổ chức và cá nhân có thu nhập hoặc hoạt động kinh doanh, chiếm tỉ trọng lớn nhất trong tổng thu ngân sách.",
+            "hint": "Dến từ khoản đóng góp bắt buộc theo luật đối với các tổ chức và cá nhân có thu nhập chiếm tỉ trọng lớn trong tổng thu ngân sách.",
         },
         {
             "q": "Khoản tiền mà người sử dụng phải trả thêm cho tổ chức tín dụng khi vay vốn trong một khoảng thời gian nhất định được gọi là gì?",
@@ -142,7 +142,7 @@ init -2 python:
             "choices": ["A. Tiện", "B. Phay", "C. Khoan", "D. Đúc"],
             "ans": 3,
             "level": "hard",
-            "hint": "Gia công không phoi là phương pháp tạo hình sản phẩm bằng cách nấu chảy hoặc biến dạng vật liệu mà không cắt bỏ lớp kim loại thừa thành vụn (phoi).",
+            "hint": "Là phương pháp tạo hình sản phẩm bằng cách nấu chảy hoặc biến dạng vật liệu.",
         },
         {
             "q": "Khí cụ điện nào dưới đây có chức năng tự động cắt mạch điện khi xảy ra sự cố quá tải hoặc ngắn mạch?",
