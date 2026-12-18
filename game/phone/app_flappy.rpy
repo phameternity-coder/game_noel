@@ -43,16 +43,19 @@ init python:
 
         def __init__(self, **kwargs):
             super(FlappyPointGame, self).__init__(**kwargs)
-            self._rcache = {}
+            self._dcache = {}
             self._redraw_step = (1.0 / 30.0) if ("ux_is_mobile_web" in globals() and ux_is_mobile_web()) else 0
             self.reset(start_immediately=False)
 
-        def _cached_r(self, key, builder):
-            rv = self._rcache.get(key)
-            if rv is None:
-                rv = builder()
-                self._rcache[key] = rv
-            return rv
+        def _disp(self, key, builder):
+            d = self._dcache.get(key)
+            if d is None:
+                d = builder()
+                self._dcache[key] = d
+            return d
+
+        def visit(self):
+            return [_FLAPPY_POINT_IDLE, _FLAPPY_POINT_FLAP, _FLAPPY_POINT_DEAD] + list(self._dcache.values())
 
         def reset(self, start_immediately=False):
             self.state = "running" if start_immediately else "idle"
@@ -193,7 +196,7 @@ init python:
             if self._check_collision():
                 self._trigger_dead()
 
-        def _blit_rect(self, r, col, x, y, w, h, max_h=None):
+        def _blit_rect(self, r, col, x, y, w, h, max_h=None, st=0, at=0):
             """Vẽ hình chữ nhật được cắt gọn trong khung màn hình điện thoại."""
             if max_h is None:
                 max_h = self.HEIGHT
@@ -205,13 +208,16 @@ init python:
             ch = y2 - y1
             if cw <= 0 or ch <= 0:
                 return
-            r.blit(self._cached_r(("s", col, cw, ch), lambda: renpy.render(Solid(col, xysize=(cw, ch)), cw, ch, 0, 0)), (x1, y1))
+            d = self._disp(("s", col, cw, ch), lambda: Solid(col, xysize=(cw, ch)))
+            r.blit(renpy.render(d, cw, ch, st, at), (x1, y1))
 
-        def _blit_text(self, r, txt, cx, y, size=18, color="#ffffff", font="fonts/Lora-Bold.ttf", shadow="#1e293b", bold=True):
+        def _blit_text(self, r, txt, cx, y, size=18, color="#ffffff", font="fonts/Lora-Bold.ttf", shadow="#1e293b", bold=True, st=0, at=0):
             if shadow:
-                sr = self._cached_r(("ts", txt, font, size, shadow, bold), lambda: renpy.render(Text(txt, font=font, size=size, color=shadow, bold=bold, substitute=False), self.WIDTH, 120, 0, 0))
+                td_s = self._disp(("ts", txt, font, size, shadow, bold), lambda: Text(txt, font=font, size=size, color=shadow, bold=bold, substitute=False))
+                sr = renpy.render(td_s, self.WIDTH, 120, st, at)
                 r.blit(sr, (int(cx - sr.width // 2) + 2, int(y) + 2))
-            fr = self._cached_r(("tf", txt, font, size, color, bold), lambda: renpy.render(Text(txt, font=font, size=size, color=color, bold=bold, substitute=False), self.WIDTH, 120, 0, 0))
+            td_f = self._disp(("tf", txt, font, size, color, bold), lambda: Text(txt, font=font, size=size, color=color, bold=bold, substitute=False))
+            fr = renpy.render(td_f, self.WIDTH, 120, st, at)
             r.blit(fr, (int(cx - fr.width // 2), int(y)))
             return fr.height
 
@@ -288,14 +294,14 @@ init python:
             self._blit_rect(r, "#ded895", 0, self.PLAY_H + 18, self.WIDTH, self.GROUND_H - 18)
             self._blit_rect(r, "#d0c874", 0, self.PLAY_H + 22, self.WIDTH, 4)
 
-        def _draw_bird(self, r):
+        def _draw_bird(self, r, st=0, at=0):
             if self.state == "dead":
-                key, disp, sz = "dead", _FLAPPY_POINT_DEAD, 24
+                disp, sz = _FLAPPY_POINT_DEAD, 24
             elif self.flap_anim_t > 0.0:
-                key, disp, sz = "flap", _FLAPPY_POINT_FLAP, 26
+                disp, sz = _FLAPPY_POINT_FLAP, 26
             else:
-                key, disp, sz = "idle", _FLAPPY_POINT_IDLE, 24
-            br = self._cached_r(("bird", key), lambda: renpy.render(disp, sz, sz, 0, 0))
+                disp, sz = _FLAPPY_POINT_IDLE, 24
+            br = renpy.render(disp, sz, sz, st, at)
             r.blit(br, (int(self.BIRD_X - sz // 2), int(self.bird_y - sz // 2)))
 
         def _draw_game_over_card(self, r):
@@ -357,19 +363,19 @@ init python:
             for pipe in self.pipes:
                 self._draw_pipe(r, pipe)
             self._draw_ground(r)
-            self._draw_bird(r)
+            self._draw_bird(r, st, at)
 
             if self.state != "idle":
-                self._blit_text(r, str(self.score), self.WIDTH // 2, 18, size=38, color="#ffffff", shadow="#1c1917")
+                self._blit_text(r, str(self.score), self.WIDTH // 2, 18, size=38, color="#ffffff", shadow="#1c1917", st=st, at=at)
 
             if self.state == "idle":
-                self._blit_text(r, "FLAPPY POINT", self.WIDTH // 2, 108, size=32, color="#fef08a", shadow="#1c1917")
-                self._blit_text(r, "Sẵn sàng bay!", self.WIDTH // 2, 152, size=18, color="#ffffff", font=FONT_MONO_BOLD, shadow="#0369a1")
+                self._blit_text(r, "FLAPPY POINT", self.WIDTH // 2, 108, size=32, color="#fef08a", shadow="#1c1917", st=st, at=at)
+                self._blit_text(r, "Sẵn sàng bay!", self.WIDTH // 2, 152, size=18, color="#ffffff", font=FONT_MONO_BOLD, shadow="#0369a1", st=st, at=at)
 
                 hx, hy, hw, hh = 56, 336, self.WIDTH - 112, 44
-                self._blit_rect(r, "#1c1917cc", hx, hy, hw, hh)
-                self._blit_rect(r, "#facc15", hx, hy, hw, 2)
-                self._blit_text(r, "Chạm màn hình hoặc SPACE để bay", self.WIDTH // 2, hy + 13, size=14, color="#f8fafc", font=FONT_MONO_BOLD, shadow=None)
+                self._blit_rect(r, "#1c1917cc", hx, hy, hw, hh, st=st, at=at)
+                self._blit_rect(r, "#facc15", hx, hy, hw, 2, st=st, at=at)
+                self._blit_text(r, "Chạm màn hình hoặc SPACE để bay", self.WIDTH // 2, hy + 13, size=14, color="#f8fafc", font=FONT_MONO_BOLD, shadow=None, st=st, at=at)
 
             elif self.state == "dead":
                 self._draw_game_over_card(r)

@@ -70,19 +70,11 @@ init python:
             self.half_h = WIPE_TOWEL_H * r / 2.0
             self.towel_outer = Solid("#1d4ed8aa", xysize=(WIPE_TOWEL_W, WIPE_TOWEL_H))
             self.towel_inner = Solid("#93c5fdd0", xysize=(int(WIPE_TOWEL_W * r), int(WIPE_TOWEL_H * r)))
-            self._rcache = {}
-
-        def _cached(self, key, fn):
-            rv = self._rcache.get(key)
-            if rv is None:
-                rv = fn()
-                self._rcache[key] = rv
-            return rv
 
         def render(self, width, height, st, at):
             rv = renpy.Render(WIPE_IMG_W, WIPE_IMG_H)
-            dirty_r = self._cached("dirty", lambda: renpy.render(self.dirty, WIPE_IMG_W, WIPE_IMG_H, st, at))
-            clean_r = self._cached("clean", lambda: renpy.render(self.clean, WIPE_IMG_W, WIPE_IMG_H, st, at))
+            dirty_r = renpy.render(self.dirty, WIPE_IMG_W, WIPE_IMG_H, st, at)
+            clean_r = renpy.render(self.clean, WIPE_IMG_W, WIPE_IMG_H, st, at)
             rv.blit(dirty_r, (0, 0))
 
             # Chỗ đã lau: bỏ qua nhanh hàng trống và gộp các ô liền nhau để vẽ nhanh trên Mobile
@@ -108,11 +100,11 @@ init python:
             # Cái khăn: viền ngoài là cả tấm khăn, ô sáng ở giữa là vùng thật sự lau được
             if self.pos is not None:
                 px, py = self.pos
-                outer = self._cached("outer", lambda: renpy.render(self.towel_outer, WIPE_TOWEL_W, WIPE_TOWEL_H, st, at))
+                outer = renpy.render(self.towel_outer, WIPE_TOWEL_W, WIPE_TOWEL_H, st, at)
                 rv.blit(outer, (px - WIPE_TOWEL_W / 2.0, py - WIPE_TOWEL_H / 2.0))
-                iw = self.half_w * 2
-                ih = self.half_h * 2
-                inner = self._cached("inner", lambda: renpy.render(self.towel_inner, iw, ih, st, at))
+                iw = int(self.half_w * 2)
+                ih = int(self.half_h * 2)
+                inner = renpy.render(self.towel_inner, iw, ih, st, at)
                 rv.blit(inner, (px - self.half_w, py - self.half_h))
             return rv
 
@@ -145,7 +137,7 @@ init python:
             return None
 
         def visit(self):
-            return [self.dirty, self.clean]
+            return [self.dirty, self.clean, self.towel_outer, self.towel_inner]
 
     def wipe_tick():
         # Chạy 10 lần/giây để % tiến độ được vẽ lại

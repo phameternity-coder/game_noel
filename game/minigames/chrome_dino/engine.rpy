@@ -21,7 +21,7 @@ init python:
             self.GROUND_Y = int(ground_y)
             self.DINO_X = int(dino_x)
             self.best_session_score = 0
-            self._rcache = {}
+            self._dcache = {}
             self._redraw_step = (1.0 / 30.0) if ("ux_is_mobile_web" in globals() and ux_is_mobile_web()) else 0
             self.reset(start_immediately=False)
 
@@ -29,26 +29,30 @@ init python:
         def _get_sprite(theme, name):
             return DINO_SPRITE_CACHE[(theme, name)]
 
-        def _cached_render(self, key, builder):
-            rv = self._rcache.get(key)
-            if rv is None:
-                rv = builder()
-                self._rcache[key] = rv
-            return rv
+        def _disp(self, key, builder):
+            d = self._dcache.get(key)
+            if d is None:
+                d = builder()
+                self._dcache[key] = d
+            return d
 
-        def _cached_solid(self, col, w, h):
+        def _solid_r(self, col, w, h, st, at):
             w, h = int(w), int(h)
-            return self._cached_render(("solid", col, w, h), lambda: renpy.render(Solid(col, xysize=(w, h)), w, h, 0, 0))
+            d = self._disp(("solid", col, w, h), lambda: Solid(col, xysize=(w, h)))
+            return renpy.render(d, w, h, st, at)
 
-        def _cached_sprite_r(self, theme, name):
-            def _mk():
-                disp, sw, sh = self._get_sprite(theme, name)
-                return renpy.render(disp, sw, sh, 0, 0)
-            return self._cached_render(("spr", theme, name), _mk)
+        def _sprite_r(self, theme, name, st, at):
+            disp, sw, sh = self._get_sprite(theme, name)
+            return renpy.render(disp, sw, sh, st, at)
 
-        def _blit_score_row(self, r, theme, fg_col, hi, shown_score):
+        def visit(self):
+            items = list(self._dcache.values())
+            if "DINO_SPRITE_CACHE" in globals():
+                items.extend(v[0] for v in DINO_SPRITE_CACHE.values())
+            return items
+
+        def _blit_score_row(self, r, theme, fg_col, hi, shown_score, st, at):
             line = "HI {:05d}   {:05d}".format(hi, shown_score)
-            # Render 14x18 glyph once per character instead of calling Pango shaping every frame
             glyphs = []
             total_w = 0
             for ch in line:
@@ -56,10 +60,11 @@ init python:
                     total_w += 9
                     glyphs.append((None, 9))
                 else:
-                    gr = self._cached_render(
+                    gd = self._disp(
                         ("g", theme, ch),
-                        lambda c=ch: renpy.render(Text(c, size=24, color=fg_col, bold=True, substitute=False), 40, 40, 0, 0),
+                        lambda c=ch: Text(c, size=24, color=fg_col, bold=True, substitute=False),
                     )
+                    gr = renpy.render(gd, 40, 40, st, at)
                     glyphs.append((gr, gr.width))
                     total_w += gr.width
             x = self.WIDTH - total_w - 24
@@ -264,20 +269,20 @@ init python:
             muted_col = "#9ca3af" if night else "#757575"
 
             r = renpy.Render(self.WIDTH, self.HEIGHT)
-            r.blit(self._cached_solid(bg_col, self.WIDTH, self.HEIGHT), (0, 0))
+            r.blit(self._solid_r(bg_col, self.WIDTH, self.HEIGHT, st, at), (0, 0))
 
             # Trăng & sao khi vào chế độ ban đêm
             if night:
-                star_r = self._cached_solid("#9ca3af", 3, 3)
+                star_r = self._solid_r("#9ca3af", 3, 3, st, at)
                 for sx, sy in self.stars:
                     r.blit(star_r, (sx, sy))
-                r.blit(self._cached_sprite_r(theme, "moon"), (max(120, self.WIDTH - 230), 42))
+                r.blit(self._sprite_r(theme, "moon", st, at), (max(120, self.WIDTH - 230), 42))
 
             # Đường mặt đất & sỏi
-            r.blit(self._cached_solid(fg_col, self.WIDTH, 2), (0, self.GROUND_Y))
+            r.blit(self._solid_r(fg_col, self.WIDTH, 2, st, at), (0, self.GROUND_Y))
             for bx, bw, by_off in self.bumps:
                 if 0 <= bx <= self.WIDTH:
-                    r.blit(self._cached_solid(muted_col, int(bw), 2), (int(bx), self.GROUND_Y + by_off))
+                    r.blit(self._solid_r(muted_col, int(bw), 2, st, at), (int(bx), self.GROUND_Y + by_off))
 
             # Chướng ngại vật
             for ob in self.obstacles:
@@ -285,7 +290,7 @@ init python:
                     key_name = "ptero1" if self.anim_frame == 0 else "ptero2"
                 else:
                     key_name = ob["kind"]
-                r.blit(self._cached_sprite_r(theme, key_name), (int(ob["x"]), int(ob["y"])))
+                r.blit(self._sprite_r(theme, key_name, st, at), (int(ob["x"]), int(ob["y"])))
 
             # Khủng long
             if self.state == "dead":
@@ -304,44 +309,41 @@ init python:
                 d_key = "dino_run1" if self.anim_frame == 0 else "dino_run2"
                 dy = float(self.GROUND_Y - 66)
 
-            r.blit(self._cached_sprite_r(theme, d_key), (self.DINO_X, int(dy)))
+            r.blit(self._sprite_r(theme, d_key, st, at), (self.DINO_X, int(dy)))
 
-            # Bảng điểm góc phải trên (dùng cache glyph, không render Text mới mỗi khung)
+            # Bảng điểm góc phải trên
             hi = int(store.persistent.dino_high_score)
             shown_score = self.milestone_val if (self.milestone_timer > 0.0 and int(self.milestone_timer * 10) % 2 == 0) else self.score
-            self._blit_score_row(r, theme, fg_col, hi, shown_score)
+            self._blit_score_row(r, theme, fg_col, hi, shown_score, st, at)
 
-            # Thông báo trạng thái (cache 1 lần duy nhất)
+            # Thông báo trạng thái
             if self.state == "idle":
-                hr = self._cached_render(
+                hd = self._disp(
                     ("idle", theme, self.WIDTH),
-                    lambda: renpy.render(
-                        Text(
-                            "Chạm vùng chơi hoặc bấm NHẢY!" if self.WIDTH < 700 or ("renpy" in globals() and renpy.variant("touch")) else "Nhấn SPACE / ↑ hoặc Click vào đây để bắt đầu!",
-                            size=20, color=muted_col, bold=True, substitute=False,
-                        ),
-                        max(300, self.WIDTH - 40), 32, 0, 0,
+                    lambda: Text(
+                        "Chạm vùng chơi hoặc bấm NHẢY!" if self.WIDTH < 700 or ("renpy" in globals() and renpy.variant("touch")) else "Nhấn SPACE / ↑ hoặc Click vào đây để bắt đầu!",
+                        size=20, color=muted_col, bold=True, substitute=False,
                     ),
                 )
+                hr = renpy.render(hd, max(300, self.WIDTH - 40), 32, st, at)
                 r.blit(hr, ((self.WIDTH - hr.width) // 2, int(self.HEIGHT * 0.36)))
             elif self.state == "dead":
-                gr = self._cached_render(
+                gd = self._disp(
                     ("go", theme),
-                    lambda: renpy.render(Text("G A M E   O V E R", size=30, color=fg_col, bold=True, substitute=False), max(300, self.WIDTH - 40), 40, 0, 0),
+                    lambda: Text("G A M E   O V E R", size=30, color=fg_col, bold=True, substitute=False),
                 )
+                gr = renpy.render(gd, max(300, self.WIDTH - 40), 40, st, at)
                 r.blit(gr, ((self.WIDTH - gr.width) // 2, int(self.HEIGHT * 0.28)))
 
-                rr = self._cached_render(
+                rd = self._disp(
                     ("retry", theme),
-                    lambda: renpy.render(
-                        Frame(
-                            Text("↻  Chơi lại", size=22, color="#ffffff", bold=True, substitute=False),
-                            background=Solid("#3b82f6"),
-                            padding=(28, 10),
-                        ),
-                        max(300, self.WIDTH - 40), 60, 0, 0,
+                    lambda: Frame(
+                        Text("↻  Chơi lại", size=22, color="#ffffff", bold=True, substitute=False),
+                        background=Solid("#3b82f6"),
+                        padding=(28, 10),
                     ),
                 )
+                rr = renpy.render(rd, max(300, self.WIDTH - 40), 60, st, at)
                 r.blit(rr, ((self.WIDTH - rr.width) // 2, int(self.HEIGHT * 0.46)))
 
             if self.state == "running" or (self.state == "dead" and self.dead_time < 0.3):

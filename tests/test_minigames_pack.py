@@ -34,6 +34,10 @@ def _build_minigame_runtime():
         GAME_DIR / "minigames" / "mg_pin_poster.rpy",
         GAME_DIR / "minigames" / "mg_ghost_heartbeat.rpy",
         GAME_DIR / "minigames" / "mg_tree_ornaments.rpy",
+        GAME_DIR / "minigames" / "mg_wipe_board.rpy",
+        GAME_DIR / "minigames" / "chrome_dino" / "sprites.rpy",
+        GAME_DIR / "minigames" / "chrome_dino" / "engine.rpy",
+        GAME_DIR / "phone" / "app_flappy.rpy",
         GAME_DIR / "ui" / "screens" / "credits.rpy",
     ]
     for path in mg_files:
@@ -497,3 +501,67 @@ class TestCredits(unittest.TestCase):
         self.assertIsNone(ctrl.ui_trigger_fadeout())
         self.assertEqual(ctrl.stage, "fadeout")
         self.assertFalse(ctrl.trigger_fadeout())
+
+
+class TestRenderSafety(unittest.TestCase):
+    def setUp(self):
+        self.s = _build_minigame_runtime()
+        self.s.persistent.flappy_high_score = 0
+        self.s.persistent.dino_high_score = 0
+        self.s.store = type("S", (), {"persistent": self.s.persistent})()
+        self.s.renpy.variant = lambda name: False
+        self.s.renpy.restart_interaction = lambda: None
+
+    def _install_strict_renderer(self):
+        issued = []
+
+        class StrictRender(object):
+            def __init__(self, w, h):
+                self.width = int(w)
+                self.height = int(h)
+                self.killed = False
+                issued.append(self)
+
+            def blit(self, child, pos):
+                if child.killed:
+                    raise AssertionError("Reused killed Render across frames!")
+
+            def subsurface(self, rect):
+                if self.killed:
+                    raise AssertionError("Subsurface called on killed Render!")
+                return StrictRender(rect[2], rect[3])
+
+        def fake_render(d, w, h, st, at):
+            return StrictRender(w, h)
+
+        self.s.renpy.Render = StrictRender
+        self.s.renpy.render = fake_render
+        return issued
+
+    def test_flappy_dino_wipe_never_reuse_killed_renders(self):
+        issued = self._install_strict_renderer()
+
+        flappy = self.s.FlappyPointGame()
+        dino = self.s.ChromeDinoGame()
+        wipe = self.s.WipeBoard("careful")
+        wipe.pos = (120, 120)
+        wipe.grid.wipe_rect(120, 120, 40, 40)
+
+        # Frame 1
+        flappy.render(flappy.WIDTH, flappy.HEIGHT, 0.1, 0.1)
+        dino.render(dino.WIDTH, dino.HEIGHT, 0.1, 0.1)
+        wipe.render(1120, 560, 0.1, 0.1)
+        self.assertGreater(len(flappy.visit()), 0)
+        self.assertGreater(len(dino.visit()), 0)
+        self.assertEqual(len(wipe.visit()), 4)
+
+        # Gia lap Ren'Py kill() cuoi frame
+        for rr in issued:
+            rr.killed = True
+
+        # Frame 2: khong duoc tai su dung bat ky Render nao da bi kill
+        flappy.flap()
+        flappy.render(flappy.WIDTH, flappy.HEIGHT, 0.2, 0.2)
+        dino.press_jump()
+        dino.render(dino.WIDTH, dino.HEIGHT, 0.2, 0.2)
+        wipe.render(1120, 560, 0.2, 0.2)
