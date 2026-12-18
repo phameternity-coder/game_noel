@@ -36,9 +36,7 @@ screen navigation(from_main_menu=False):
 
             textbutton _("Thông tin") action ShowMenu("about")
 
-            if renpy.variant("pc") or (renpy.variant("web") and not ux_is_mobile_or_tablet()):
-
-                textbutton _("Hướng dẫn") action ShowMenu("help")
+            textbutton _("Hướng dẫn") action ShowMenu("help")
 
             if renpy.variant("pc"):
 
@@ -232,19 +230,18 @@ screen main_menu():
                         add Solid("#ede7dc", xysize=(14, 2)) xpos 7 ypos 18
                     text _("Credits") font FONT_HAND_FALLBACK size (27 if _is_phone_mm else 23) color (_title_accent if menu_hover_credits else "#ede7dc") outlines [(1, "#05070ae6", 0, 0)] yalign 0.5
 
-        if renpy.variant("pc") or (renpy.variant("web") and not ux_is_mobile_or_tablet()):
-            button:
-                style "main_menu_sfx_button"
-                alt _("Hướng dẫn")
-                action ShowMenu("help")
-                hovered SetScreenVariable("menu_hover_help", True)
-                unhovered SetScreenVariable("menu_hover_help", False)
-                padding (4, 6)
-                at (ui_no_motion if _rm else (ui_mm_sub_hover if menu_hover_help else ui_mm_sub_idle))
-                hbox:
-                    spacing 9
-                    add "gui/custom/icon_help.png" zoom 0.82 yalign 0.5
-                    text _("Hướng dẫn") font FONT_HAND_FALLBACK size 23 color (_title_accent if menu_hover_help else "#ede7dc") outlines [(1, "#05070ae6", 0, 0)] yalign 0.5
+        button:
+            style "main_menu_sfx_button"
+            alt _("Hướng dẫn")
+            action ShowMenu("help")
+            hovered SetScreenVariable("menu_hover_help", True)
+            unhovered SetScreenVariable("menu_hover_help", False)
+            padding ((10, 8) if _is_phone_mm else (4, 6))
+            at (ui_no_motion if _rm else (ui_mm_sub_hover if menu_hover_help else ui_mm_sub_idle))
+            hbox:
+                spacing 9
+                add "gui/custom/icon_help.png" zoom (0.95 if _is_phone_mm else 0.82) yalign 0.5
+                text _("Hướng dẫn") font FONT_HAND_FALLBACK size (27 if _is_phone_mm else 23) color (_title_accent if menu_hover_help else "#ede7dc") outlines [(1, "#05070ae6", 0, 0)] yalign 0.5
 
         if giveaway_has_pending_unsent():
             button:

@@ -92,6 +92,7 @@ init -2 python:
         "cheat_sheet": {
             "name": "Phao cứu sinh",
             "desc": "Mảnh đề cương viết tay nhỏ gọn (xếp tối đa 5 phao/ô). Dùng lúc giải lời nguyền để bỏ 2 đáp án sai và xem gợi ý. Bấm Vứt đi sẽ bỏ từng tờ.",
+            "desc_day": "Mảnh phao thi viết tay nhỏ gọn (xếp tối đa 5 phao/ô), giấu kỹ để gian lận khi vào phòng kiểm tra. Bấm Vứt đi sẽ bỏ từng tờ.",
             "time": 0,
             "stress": 0,
             "hunger": 0,
@@ -194,6 +195,19 @@ init -2 python:
             "Thoát khỏi trường (True hoặc Survival Ending) khi vẫn giữ Gấu bông bí ẩn trong túi đồ.",
         ),
     }
+
+    def get_cheat_sheet_desc(cur_phase=None):
+        """Trước 00:00 chỉ mô tả phao dùng để gian lận thi; từ 00:00 trở đi hiện mô tả giải lời nguyền."""
+        if cur_phase is None:
+            cur_phase = globals().get("phase", "morning")
+        idef = ITEM_DEFS["cheat_sheet"]
+        return idef["desc"] if cur_phase == "horror" else idef.get("desc_day", idef["desc"])
+
+    CHEAT_SHEET_DAY_DIALOG_LINES = [
+        "Đây là phao thi bí mật của mình... Phải giấu kỹ để dùng lúc gian lận trong phòng kiểm tra, không thể lôi ra bừa lúc này được!",
+        "Mình liếc nhanh qua mảnh phao viết tay... Chữ nhỏ li ti toàn công thức tủ để xoay xở lúc thi cử, nhưng giờ chưa tới giờ kiểm tra.",
+        "Gấp gọn tờ phao lại thôi. Lôi tài liệu gian lận ra giữa lúc chưa thi thế này chẳng có tác dụng gì cả.",
+    ]
 
     CHEAT_SHEET_DIALOG_LINES = [
         "Đây là phao cứu sinh quý giá của mình... Phải giữ kỹ để dùng lúc giải lời nguyền môn học, không thể dùng bừa lúc này được!",

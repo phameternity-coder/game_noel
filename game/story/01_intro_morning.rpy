@@ -96,6 +96,8 @@ label intro_morning:
         "Bạn có muốn xem hướng dẫn giao diện và cách chơi nhanh không?"
         "Có, xem hướng dẫn (4 bước)":
             call screen hud_tutorial_screen
+            if _return:
+                sys "Bạn có thể xem thêm hướng dẫn chi tiết (bao gồm cách Lưu & Tải game) bất cứ lúc nào tại mục Hướng dẫn trong Menu hoặc Điện thoại."
         "Bỏ qua, mình đã biết cách chơi":
             pass
 

@@ -26,10 +26,16 @@ init python:
             }
         if iid == "cheat_sheet":
             q_lbl = "{}/5 {}".format(qty, __("phao")) if qty is not None else __("Tối đa 5 phao/ô")
+            if globals().get("phase", "morning") == "horror":
+                return {
+                    "cat": "Hỗ trợ thi",
+                    "cat_col": "#93c5fd",
+                    "chips": [("Bỏ 2 đáp án sai", "#f2c96b"), ("Dùng trong đề thi", "#93c5fd"), (q_lbl, "#cbd5e1")],
+                }
             return {
-                "cat": "Hỗ trợ thi",
+                "cat": "Tài liệu thi",
                 "cat_col": "#93c5fd",
-                "chips": [("Bỏ 2 đáp án sai", "#f2c96b"), ("Dùng trong đề thi", "#93c5fd"), (q_lbl, "#cbd5e1")],
+                "chips": [("Gian lận khi thi", "#f2c96b"), ("Giấu kỹ trong cặp", "#93c5fd"), (q_lbl, "#cbd5e1")],
             }
         if iid == "mystery_bear":
             return {
@@ -291,7 +297,7 @@ screen inventory_screen():
                             $ _sel_disp_id = "half_water" if (_sel_iid == "water" and _sel_qty == 1) else _sel_iid
                             $ _meta = inv_item_meta(_sel_iid, _sel_qty)
                             $ _sel_name = __(ITEM_DEFS[_sel_disp_id]["name"])
-                            $ _sel_desc = __(ITEM_DEFS[_sel_disp_id]["desc"])
+                            $ _sel_desc = __(get_cheat_sheet_desc(phase)) if _sel_disp_id == "cheat_sheet" else __(ITEM_DEFS[_sel_disp_id]["desc"])
                             $ _sel_img = get_item_image_path(_sel_disp_id)
                             $ _sel_detail = inv_slot_detail_line(_sel_iid, _sel_qty)
                         else:

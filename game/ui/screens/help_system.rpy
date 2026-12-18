@@ -8,6 +8,8 @@ screen help():
     tag menu
 
     default device = "basics"
+    $ _is_phone_help = ux_is_phone_ui()
+    $ _help_w = 1360 if _is_phone_help else 1280
 
     use game_menu(_("Hướng dẫn"), scroll="viewport"):
 
@@ -15,22 +17,25 @@ screen help():
 
         vbox:
             spacing 16
-            xsize 1280
+            xsize _help_w
 
             hbox:
                 spacing 12
 
                 textbutton _("Cơ bản") action SetScreenVariable("device", "basics")
+                textbutton _("Lưu & Tải") action SetScreenVariable("device", "save_load")
                 textbutton _("Chuột") action SetScreenVariable("device", "mouse")
                 textbutton _("Bàn phím") action SetScreenVariable("device", "keyboard")
 
                 if GamepadExists():
                     textbutton _("Tay cầm") action SetScreenVariable("device", "gamepad")
 
-            add Solid("#94a3b828") xsize 1280 ysize 1
+            add Solid("#94a3b828") xsize _help_w ysize 1
 
             if device == "basics":
                 use basics_help
+            elif device == "save_load":
+                use save_load_help
             elif device == "mouse":
                 use mouse_help
             elif device == "keyboard":
@@ -41,14 +46,25 @@ screen help():
 
 screen basics_help():
 
-    use help_row(_("Đọc & Chọn"), _("Chỉ cần bấm Chuột trái vào hộp thoại để đọc tiếp, hoặc bấm thẳng vào lựa chọn muốn đi."))
-    use help_row(_("Thanh công cụ"), _("Dưới đáy hộp thoại có các nút bấm nhanh (Lùi, Lịch sử, Lưu, Cài đặt). Nhấn Esc hoặc Chuột phải để mở Menu."))
+    use help_row(_("Đọc & Chọn"), _("Chỉ cần bấm Chuột trái (hoặc chạm màn hình) vào hộp thoại để đọc tiếp, hoặc bấm thẳng vào lựa chọn muốn đi."))
+    use help_row(_("Thanh công cụ"), _("Dưới đáy hộp thoại có các nút bấm nhanh (Lùi, Lịch sử, Lưu, Cài đặt, Ghi chú). Trên PC nhấn Esc hoặc Chuột phải để mở Menu."))
     use help_row(_("Chỉ số Sinh tồn"), _("Góc trên trái: giữ Căng thẳng (Stress) dưới 100% và Độ no (Hunger) trên 0%. Căng thẳng quá hãy bấm Hít thở ở góc phải."))
-    use help_row(_("Bản đồ & Dẫn đường"), _("Mở Điện thoại (góc phải) → Bản đồ, bấm vào chấm tên phòng để bật mũi tên ★ chỉ đường từng bước trên bảng Di chuyển."))
-    use help_row(_("Lưu & Tải lại"), _("Bạn có thể bấm Lưu bất kỳ lúc nào trước khi vào phòng nguy hiểm để chơi lại dễ dàng nếu chọn nhầm."))
+    use help_row(_("Bản đồ & Dẫn đường"), _("Mở Điện thoại (góc phải) -> Bản đồ, bấm vào chấm tên phòng để bật mũi tên ★ chỉ đường từng bước trên bảng Di chuyển."))
+    use help_row(_("Lưu & Tải game"), _("Bấm Lưu ở thanh nhanh dưới hộp thoại (hoặc mở Menu -> Lưu game) rồi chọn một ô để lưu. Mở Tải game để chơi tiếp (xem chi tiết ở mục Lưu & Tải phía trên)."))
+
+
+screen save_load_help():
+
+    use help_row(_("1. Lưu thủ công"), _("Trong lúc chơi, bấm nút Lưu trên thanh nhanh dưới hộp thoại (hoặc mở Menu -> Lưu game), rồi chọn một ô trống để lưu. Bấm vào ô đã có sẵn để ghi đè."))
+    use help_row(_("2. Các trang lưu"), _("Màn hình Lưu / Tải có các trang số 1-9 (có thể bấm vào chữ 'Trang ...' phía trên để đổi tên), trang A là Lưu tự động và trang Q là Lưu nhanh."))
+    use help_row(_("3. Lưu tự động (A)"), _("Game tự động lưu vào trang A ở các mốc chuyển cảnh và sự kiện quan trọng. Nếu lỡ gặp kết cục xấu, vào Tải game -> chọn trang A để quay lại."))
+    use help_row(_("4. Lưu & Tải nhanh (Q)"), _("Trên thanh nhanh dưới đáy (PC), bấm Lưu nhanh để lưu tức thì vào trang Q, và bấm Tải nhanh để nạp ngay bản lưu nhanh mới nhất."))
+    use help_row(_("5. Tải lại tiến trình"), _("Ở Menu chính chọn Tải game (hoặc trong lúc chơi mở Menu -> Tải game), chọn trang 1-9, A hoặc Q rồi bấm vào ô muốn chơi tiếp."))
+    use help_row(_("6. Xóa ô & Bản Web"), _("Trên PC, rê chuột vào ô lưu và bấm phím Delete để xóa. Trên trình duyệt Web, bản lưu nằm trong trình duyệt hiện tại (tránh dùng tab ẩn danh hoặc xóa cache)."))
 
 
 screen help_row(key_label, desc_text):
+    $ _is_phone_hr = ux_is_phone_ui()
     frame:
         background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
         padding (22, 14)
@@ -58,10 +74,10 @@ screen help_row(key_label, desc_text):
             frame:
                 background Frame("gui/custom/card_locked.png", Borders(12, 10, 12, 10))
                 padding (16, 10)
-                xsize 320
+                xsize (340 if _is_phone_hr else 320)
                 yalign 0.5
-                text key_label font FONT_MONO_BOLD size 21 color "#f2c96b" outlines [(1, "#05070ae0", 0, 0)] xalign 0.5 text_align 0.5
-            text desc_text font FONT_HAND_FALLBACK size 30 color "#f7f4ee" yalign 0.5
+                text key_label font FONT_MONO_BOLD size (23 if _is_phone_hr else 21) color "#f2c96b" outlines [(1, "#05070ae0", 0, 0)] xalign 0.5 text_align 0.5
+            text desc_text font FONT_HAND_FALLBACK size (32 if _is_phone_hr else 30) color "#f7f4ee" yalign 0.5
 
 
 screen keyboard_help():

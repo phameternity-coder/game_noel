@@ -185,7 +185,7 @@ screen hud_tutorial_screen():
     zorder 150
     default step_idx = 0
 
-    key "K_ESCAPE" action Return(True)
+    key "K_ESCAPE" action Return(False)
     key "K_LEFT" action If(step_idx > 0, SetScreenVariable("step_idx", step_idx - 1), NullAction())
     key "K_RIGHT" action If(step_idx < 3, SetScreenVariable("step_idx", step_idx + 1), Return(True))
     key "K_SPACE" action If(step_idx < 3, SetScreenVariable("step_idx", step_idx + 1), Return(True))
@@ -221,7 +221,7 @@ screen hud_tutorial_screen():
             {
                 "rect": (84, 982, 980, 74) if _is_t_tut else (84, 1010, 980, 56),
                 "title": __("4/4 - GHI CHÚ & PHÍM TẮT"),
-                "body": (__("• Ghi chú (hoặc Cài đặt -> Ghi chú): Thông tin những mẩu giấy bạn vô tình nhặt được.\n• Thao tác: Chạm màn hình để đọc tiếp, dùng thanh nút bên dưới để xem Lùi, Lịch sử, Tua hoặc Lưu game.") if _is_t_tut else __("• Ghi chú (hoặc Esc -> Ghi chú): Thông tin những mẩu giấy bạn vô tình nhặt được.\n• Phím tắt: Click / bấm phím bất kỳ đọc tiếp, C mở Lịch sử, Tab để tua thoại, Esc mở Menu.")),
+                "body": (__("• Ghi chú (hoặc Cài đặt -> Ghi chú): Thông tin những mẩu giấy bạn vô tình nhặt được.\n• Thao tác: Chạm màn hình để đọc tiếp, dùng thanh nút bên dưới để Lùi, Lịch sử, Tua hoặc Lưu game. Xem thêm chi tiết ở mục Hướng dẫn.") if _is_t_tut else __("• Ghi chú (hoặc Esc -> Ghi chú): Thông tin những mẩu giấy bạn vô tình nhặt được.\n• Phím tắt: Click / bấm phím bất kỳ đọc tiếp, C mở Lịch sử, Tab để tua thoại, Esc mở Menu. Xem thêm chi tiết ở mục Hướng dẫn.")),
                 "arrow": "down",
                 "arrow_pos": (900, 944) if _is_t_tut else (900, 956),
                 "card_pos": (110, 936 if _is_t_tut else 948, 0.0, 1.0),
@@ -285,7 +285,7 @@ screen hud_tutorial_screen():
 
                 textbutton _("Bỏ qua"):
                     style "hud_btn_pill"
-                    action Return(True)
+                    action Return(False)
                     padding ((22, 12) if renpy.variant("touch") else (18, 9))
                     text_size (21 if renpy.variant("touch") else 18)
                     text_color "#94a3b8"

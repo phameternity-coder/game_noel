@@ -322,5 +322,6 @@ screen phone_app_info():
                 xfill True
                 text _("• Bản đồ: Xem vị trí của bản thân và xem trạng thái của các phòng. Ấn chọn một phòng bất kì để được chỉ dẫn đến đó.") font FONT_HAND_FALLBACK size (22 if _is_phone_info else 20) color "#e2e8f0" line_spacing 4
                 text _("• Ghi chú: Trong menu, dùng để xem thông tin của những mẫu giấy thu thập được.") font FONT_HAND_FALLBACK size (22 if _is_phone_info else 20) color "#e2e8f0" line_spacing 4
+                text _("• Lưu & Tải: Dùng nút Lưu dưới hộp thoại hoặc Menu -> Lưu / Tải (trang A: tự động, trang Q: lưu nhanh, xem kỹ ở mục Hướng dẫn).") font FONT_HAND_FALLBACK size (22 if _is_phone_info else 20) color "#e2e8f0" line_spacing 4
                 text _("• Ảnh & Giải trí: Xem lại kỷ niệm hoặc chơi Flappy Point.") font FONT_HAND_FALLBACK size (22 if _is_phone_info else 20) color "#e2e8f0" line_spacing 4
                 text _("• Thanh điều hướng: Quay lại, về Trang chủ hoặc bấm Esc để cất điện thoại.") font FONT_HAND_FALLBACK size (22 if _is_phone_info else 20) color "#cbd5e1" line_spacing 4

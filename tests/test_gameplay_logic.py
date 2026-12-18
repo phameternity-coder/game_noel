@@ -180,11 +180,24 @@ class TestVariablesAndItems(unittest.TestCase):
         self.assertIsNotNone(self.s.resolve_asset("audio/sfx/mystery", self.s.AUDIO_EXTS))
         self.s.reset_game_state()
 
-        # 1. cheat_sheet không tiêu hao khi dùng ngoài quiz
+        # 1. cheat_sheet không tiêu hao khi dùng ngoài quiz; trước 00h chỉ nói về gian lận thi, từ 00h hiện mô tả giải lời nguyền
+        self.assertIn("gian lận", self.s.get_cheat_sheet_desc("afternoon"))
+        self.assertNotIn("lời nguyền", self.s.get_cheat_sheet_desc("afternoon"))
+        self.assertIn("lời nguyền", self.s.get_cheat_sheet_desc("horror"))
+
+        self.s.phase = "afternoon"
+        self.s._test_shown_screens.clear()
         self.s.inventory = {"cheat_sheet": 1}
         self.s.use_item("cheat_sheet")
         self.assertEqual(self.s.inventory["cheat_sheet"], 1)
-        self.assertTrue(any(sc == "breathe_dialog_screen" for sc, _ in self.s._test_shown_screens))
+        _day_lines = [kw.get("line_text", "") for sc, kw in self.s._test_shown_screens if sc == "breathe_dialog_screen"]
+        self.assertTrue(_day_lines and _day_lines[-1] in self.s.CHEAT_SHEET_DAY_DIALOG_LINES)
+
+        self.s.phase = "horror"
+        self.s._test_shown_screens.clear()
+        self.s.use_item("cheat_sheet")
+        _hor_lines = [kw.get("line_text", "") for sc, kw in self.s._test_shown_screens if sc == "breathe_dialog_screen"]
+        self.assertTrue(_hor_lines and _hor_lines[-1] in self.s.CHEAT_SHEET_DIALOG_LINES)
 
         # 2. Các vật phẩm tiêu hao thường
         cases = [

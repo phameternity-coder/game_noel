@@ -246,3 +246,73 @@ translate english strings:
 
     old "ĐANG CÚI (CHẠM ĐỂ ĐỨNG)"
     new "DUCKING (TAP TO STAND)"
+
+    # --- Cheat Sheet pre-00:00 & Save/Load Guide ---
+    old "Mảnh phao thi viết tay nhỏ gọn (xếp tối đa 5 phao/ô), giấu kỹ để gian lận khi vào phòng kiểm tra. Bấm Vứt đi sẽ bỏ từng tờ."
+    new "Tiny handwritten crib sheet (up to 5 sheets/slot), tucked away for cheating during exams. Discard drops 1 sheet at a time."
+
+    old "Đây là phao thi bí mật của mình... Phải giấu kỹ để dùng lúc gian lận trong phòng kiểm tra, không thể lôi ra bừa lúc này được!"
+    new "My secret exam crib sheet... Better keep it hidden for test cheating instead of pulling it out randomly now!"
+
+    old "Mình liếc nhanh qua mảnh phao viết tay... Chữ nhỏ li ti toàn công thức tủ để xoay xở lúc thi cử, nhưng giờ chưa tới giờ kiểm tra."
+    new "I glance over the tiny crib sheet... Crammed with formulas for exams, though test time isn't here yet."
+
+    old "Gấp gọn tờ phao lại thôi. Lôi tài liệu gian lận ra giữa lúc chưa thi thế này chẳng có tác dụng gì cả."
+    new "I fold the crib sheet back up. Pulling out exam cheats before a test isn't going to do anything."
+
+    old "Tài liệu thi"
+    new "Exam Notes"
+
+    old "Gian lận khi thi"
+    new "For exam cheating"
+
+    old "Giấu kỹ trong cặp"
+    new "Keep tucked away"
+
+    old "Lưu & Tải"
+    new "Save & Load"
+
+    old "Lưu & Tải game"
+    new "Save & Load"
+
+    old "Bấm Lưu ở thanh nhanh dưới hộp thoại (hoặc mở Menu -> Lưu game) rồi chọn một ô để lưu. Mở Tải game để chơi tiếp (xem chi tiết ở mục Lưu & Tải phía trên)."
+    new "Tap Save on the quick bar (or open Menu -> Save) and pick a slot to save. Open Load to resume (see Save & Load tab above for full steps)."
+
+    old "1. Lưu thủ công"
+    new "1. Manual Save"
+
+    old "Trong lúc chơi, bấm nút Lưu trên thanh nhanh dưới hộp thoại (hoặc mở Menu -> Lưu game), rồi chọn một ô trống để lưu. Bấm vào ô đã có sẵn để ghi đè."
+    new "While playing, press Save on the bottom bar (or open Menu -> Save), then click an empty slot to save or an existing slot to overwrite."
+
+    old "2. Các trang lưu"
+    new "2. Save Pages"
+
+    old "Màn hình Lưu / Tải có các trang số 1-9 (có thể bấm vào chữ 'Trang ...' phía trên để đổi tên), trang A là Lưu tự động và trang Q là Lưu nhanh."
+    new "The Save/Load screen has numbered pages 1-9 (click the 'Page ...' title to rename), page A for Autosave, and page Q for Quicksave."
+
+    old "3. Lưu tự động (A)"
+    new "3. Autosave (Page A)"
+
+    old "Game tự động lưu vào trang A ở các mốc chuyển cảnh và sự kiện quan trọng. Nếu lỡ gặp kết cục xấu, vào Tải game -> chọn trang A để quay lại."
+    new "The game autosaves to page A at key scenes and events. If you hit a bad outcome, open Load -> page A to jump back."
+
+    old "4. Lưu & Tải nhanh (Q)"
+    new "4. Quick Save/Load (Q)"
+
+    old "Trên thanh nhanh dưới đáy (PC), bấm Lưu nhanh để lưu tức thì vào trang Q, và bấm Tải nhanh để nạp ngay bản lưu nhanh mới nhất."
+    new "On the PC bottom bar, click Q.Save to save immediately to page Q, and Q.Load to reload your latest quicksave."
+
+    old "5. Tải lại tiến trình"
+    new "5. Loading Progress"
+
+    old "Ở Menu chính chọn Tải game (hoặc trong lúc chơi mở Menu -> Tải game), chọn trang 1-9, A hoặc Q rồi bấm vào ô muốn chơi tiếp."
+    new "From the Main Menu choose Load (or in-game Menu -> Load), pick page 1-9, A, or Q, then click a slot to resume."
+
+    old "6. Xóa ô & Bản Web"
+    new "6. Delete & Web Saves"
+
+    old "Trên PC, rê chuột vào ô lưu và bấm phím Delete để xóa. Trên trình duyệt Web, bản lưu nằm trong trình duyệt hiện tại (tránh dùng tab ẩn danh hoặc xóa cache)."
+    new "On PC, hover a save slot and press Delete to remove it. On Web, saves live in your current browser (avoid private mode or clearing site data)."
+
+    old "• Lưu & Tải: Dùng nút Lưu dưới hộp thoại hoặc Menu -> Lưu / Tải (trang A: tự động, trang Q: lưu nhanh, xem kỹ ở mục Hướng dẫn)."
+    new "• Save & Load: Use Save under the dialogue box or Menu -> Save / Load (page A: autosave, page Q: quicksave; see Help for details)."

@@ -400,7 +400,8 @@ init -1 python:
         if not item or slot["qty"] <= 0:
             return
         if item_id == "cheat_sheet":
-            renpy.show_screen("breathe_dialog_screen", line_text=random.choice(CHEAT_SHEET_DIALOG_LINES))
+            _cs_lines = CHEAT_SHEET_DIALOG_LINES if phase == "horror" else CHEAT_SHEET_DAY_DIALOG_LINES
+            renpy.show_screen("breathe_dialog_screen", line_text=random.choice(_cs_lines))
             renpy.restart_interaction()
             return
         if item_id == "mystery_bear":
