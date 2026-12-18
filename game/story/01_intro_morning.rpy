@@ -89,7 +89,7 @@ label intro_morning:
     $ play_bgm_safe("aternoon")
 
     scene expression get_room_bg("PT10") with dissolve
-    "17:00 - Cả ngôi trường đã vắng lặng không một bóng người. Hoàng hôn cam vàng rọi qua dãy sân bóng chuyền dẫn lên Khu Phòng Bộ Môn."
+    "17:00 - Cả ngôi trường đã vắng lặng không một bóng người. Hoàng hôn cam vàng rọi qua dãy sân bóng chuyền dẫn lên Dãy Phòng Thí nghiệm."
     mc "Thôi, tranh thủ đi thẳng lên Phòng STEM dọn dẹp sớm cho xong vậy."
 
     menu:
