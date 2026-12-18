@@ -44,12 +44,14 @@ screen phone_app_gallery(selected_photo_idx=None):
             text _("THƯ VIỆN ẢNH") font "fonts/Lora-Bold.ttf" size 21 color ("#ff8c99" if phase == "horror" else "#f3c969") bold True yalign 0.5
             text "{} {}".format(_total_photos, __("ảnh")) size 13 color "#94a3b8" xalign 1.0 yalign 0.5 substitute False
 
-        ## Lưới xem trước ảnh vuông 3 cột
+        ## Lưới xem trước ảnh vuông 3 cột (hỗ trợ lăn chuột trên PC & vuốt kéo mượt trên điện thoại)
         viewport:
             scrollbars "vertical"
             mousewheel True
+            draggable True
+            pagekeys True
             vscrollbar_unscrollable "hide"
-            vscrollbar_xsize 6
+            vscrollbar_xsize (10 if renpy.variant("touch") else 6)
             ysize 688
             xfill True
 
@@ -142,12 +144,13 @@ screen phone_gallery_viewer():
 
         ## Nút chuyển trái / phải giữa các ảnh kề nhau
         if _total_photos > 1:
+            $ _nav_arrow_sz = (92, 148) if renpy.variant("touch") else (68, 116)
             textbutton "‹":
                 action [If(_photos[_prev_idx]["id"] == "midnight_0000", Function(unlock_lore_note, "n16_photo00")), SetVariable("gallery_view_idx", _prev_idx)]
                 xalign 0.0
                 yalign 0.5
                 xoffset 28
-                xysize (68, 116)
+                xysize _nav_arrow_sz
                 background Solid("#0f172ab3")
                 hover_background Solid("#1e293be6")
                 hover_sound "audio/sfx/hover.ogg"
@@ -162,7 +165,7 @@ screen phone_gallery_viewer():
                 xalign 1.0
                 yalign 0.5
                 xoffset -28
-                xysize (68, 116)
+                xysize _nav_arrow_sz
                 background Solid("#0f172ab3")
                 hover_background Solid("#1e293be6")
                 hover_sound "audio/sfx/hover.ogg"

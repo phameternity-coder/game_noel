@@ -5,12 +5,12 @@ init python:
         """Trả về (color, hover_color, size, label_char) theo pha game và manh mối."""
         rst = get_room_map_status(room_id)
         if rst == "main_curse":
-            return ("#9333ea", "#c084fc", 22, "★")
+            return ("#9333ea", "#c084fc", 26, "★")
         if rst == "known_curse":
-            return ("#f59e0b", "#fde047", 20, "!")
+            return ("#f59e0b", "#fde047", 24, "!")
         if rst == "unlocked":
-            return ("#22c55e", "#86efac", 14, "")
-        return ("#64748b", "#94a3b8", 14, "")
+            return ("#22c55e", "#86efac", 20, "")
+        return ("#64748b", "#94a3b8", 17, "")
 
 
 screen phone_app_map(inspected_id=None, map_top_tip=None):
@@ -124,27 +124,29 @@ screen phone_app_map(inspected_id=None, map_top_tip=None):
                         add Solid("#38bdf8", xysize=(8, 8)) xpos dx ypos dy xanchor 0.5 yanchor 0.5
 
                     ## Nút Cổng Chính (PGATE): rê chuột để xem chi tiết, bấm để bật/tắt dẫn đường
+                    $ _touch_pad = 4 if renpy.variant("touch") else 0
                     $ _gx, _gy = PLACES["PGATE"]["pos"]
+                    $ _gate_sz = 32 + _touch_pad
                     if nav_target == "PGATE":
-                        add Solid("#38bdf8", xysize=(30, 30)) xpos int(_gx * 1200) ypos int(_gy * 704) xanchor 0.5 yanchor 0.5 at (ui_no_motion if persistent.reduce_motion else ui_map_pulse)
+                        add Solid("#38bdf8", xysize=(_gate_sz + 10, _gate_sz + 10)) xpos int(_gx * 1200) ypos int(_gy * 704) xanchor 0.5 yanchor 0.5 at (ui_no_motion if persistent.reduce_motion else ui_map_pulse)
                     button:
                         xpos int(_gx * 1200)
                         ypos int(_gy * 704)
                         xanchor 0.5
                         yanchor 0.5
-                        xysize (22, 22)
+                        xysize (_gate_sz, _gate_sz)
                         padding (0, 0)
                         background ("#10b981" if (_is_horror and gate_unlocked) else "#38bdf8")
                         hover_background "#93c5fd"
                         hovered SetScreenVariable("inspected_id", "PGATE")
                         action [SetScreenVariable("inspected_id", "PGATE"), SetVariable("nav_target", None if (nav_target == "PGATE" or current_room == "PGATE") else "PGATE")]
-                        text "C" size 14 color "#0f172a" bold True xalign 0.5 yalign 0.5 substitute False
+                        text "C" size 18 color "#0f172a" bold True xalign 0.5 yalign 0.5 substitute False
 
                     ## Các phòng R01..R60: rê chuột vào là hiện thông tin, bấm chuột là dẫn đường ngay
                     for rid, rdata in ROOMS.items():
                         $ rx, ry = rdata["pos"]
                         $ rcol, rhov, rsize, rchar = get_map_dot_style(rid)
-                        $ _btn_sz = rsize + 5
+                        $ _btn_sz = rsize + 6 + _touch_pad
                         if rid == nav_target:
                             add Solid("#38bdf8", xysize=(_btn_sz + 8, _btn_sz + 8)) xpos int(rx * 1200) ypos int(ry * 704) xanchor 0.5 yanchor 0.5 at (ui_no_motion if persistent.reduce_motion else ui_map_pulse)
                         button:
@@ -159,7 +161,7 @@ screen phone_app_map(inspected_id=None, map_top_tip=None):
                             hovered SetScreenVariable("inspected_id", rid)
                             action [SetScreenVariable("inspected_id", rid), SetVariable("nav_target", None if (nav_target == rid or current_room == rid) else rid)]
                             if rchar:
-                                text rchar size (16 if rchar == "★" else 17) color ("#ffffff" if rchar == "★" else "#111827") bold True xalign 0.5 yalign 0.5 substitute False
+                                text rchar size (19 if rchar == "★" else 20) color ("#ffffff" if rchar == "★" else "#111827") bold True xalign 0.5 yalign 0.5 substitute False
 
                     ## Ghim đỏ tại vị trí hiện tại của người chơi
                     $ _px, _py = get_loc_pos(current_room)
@@ -342,15 +344,17 @@ screen pinned_map_phone_widget(pin_hover_rid=None):
                             add Solid("#38bdf8", xysize=(4, 4)) xpos dx ypos dy xanchor 0.5 yanchor 0.5
 
                         ## Nút Cổng Chính
+                        $ _mini_touch_pad = 3 if renpy.variant("touch") else 0
                         $ _gx, _gy = PLACES["PGATE"]["pos"]
+                        $ _mgate_sz = 14 + _mini_touch_pad
                         if nav_target == "PGATE":
-                            add Solid("#38bdf8", xysize=(15, 15)) xpos int(_gx * 440) ypos int(_gy * 258) xanchor 0.5 yanchor 0.5
+                            add Solid("#38bdf8", xysize=(_mgate_sz + 5, _mgate_sz + 5)) xpos int(_gx * 440) ypos int(_gy * 258) xanchor 0.5 yanchor 0.5
                         button:
                             xpos int(_gx * 440)
                             ypos int(_gy * 258)
                             xanchor 0.5
                             yanchor 0.5
-                            xysize (11, 11)
+                            xysize (_mgate_sz, _mgate_sz)
                             padding (0, 0)
                             background "#38bdf8"
                             hover_background "#bae6fd"
@@ -362,7 +366,7 @@ screen pinned_map_phone_widget(pin_hover_rid=None):
                         for rid, rdata in ROOMS.items():
                             $ rx, ry = rdata["pos"]
                             $ rcol, rhov, rsize, rchar = get_map_dot_style(rid)
-                            $ _mini_sz = 12 if rchar else 9
+                            $ _mini_sz = (15 if rchar else 12) + _mini_touch_pad
                             if rid == nav_target:
                                 add Solid("#38bdf8", xysize=(_mini_sz + 5, _mini_sz + 5)) xpos int(rx * 440) ypos int(ry * 258) xanchor 0.5 yanchor 0.5
                             button:
