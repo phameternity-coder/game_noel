@@ -163,64 +163,76 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
                                         padding (12, 4)
                                         text "{}: {}/{}".format(__("Đúng"), score, total_q) font FONT_MONO_BOLD size 16 color "#991b1b" substitute False
 
-                ## Khung câu hỏi có vạch mực xanh bên trái
-                frame:
-                    background "#1e3a8a"
-                    padding (5, 0, 0, 0)
+                viewport:
+                    draggable True
+                    mousewheel True
+                    scrollbars "vertical"
+                    vscrollbar_unscrollable "hide"
                     xfill True
-                    frame:
-                        background "#fbfdff"
-                        padding (22, 16)
-                        xfill True
-                        yminimum 128
-                        text "{} {}: {}".format(__("Câu"), q_index + 1, q_data["q"]) font FONT_LORA_FALLBACK size 26 color "#0f172a" line_spacing 5 substitute False
+                    ymaximum 580
 
-                if hint_shown:
-                    frame:
-                        background "#059669"
-                        padding (4, 0, 0, 0)
+                    vbox:
+                        spacing 12
                         xfill True
+
+                        ## Khung câu hỏi có vạch mực xanh bên trái
                         frame:
-                            background "#e4f5ec"
-                            padding (16, 11)
+                            background "#1e3a8a"
+                            padding (5, 0, 0, 0)
                             xfill True
-                            text "{}: {}".format(__("Gợi ý từ Phao"), q_data["hint"]) font FONT_LORA_FALLBACK size 20 color "#065f46" substitute False
-
-                ## Các lựa chọn A / B / C / D trên giấy thi
-                vbox:
-                    spacing 10
-                    xfill True
-                    for idx, choice_txt in enumerate(q_data["choices"]):
-                        if subject_id == "stem_tutorial" and idx in wrong_eliminated:
-                            null
-                        elif idx in eliminated:
                             frame:
-                                background "#cbd5e1"
-                                padding (1, 1)
+                                background "#fbfdff"
+                                padding (22, 16)
+                                xfill True
+                                yminimum 128
+                                text "{} {}: {}".format(__("Câu"), q_index + 1, q_data["q"]) font FONT_LORA_FALLBACK size 26 color "#0f172a" line_spacing 5 substitute False
+
+                        if hint_shown:
+                            frame:
+                                background "#059669"
+                                padding (4, 0, 0, 0)
                                 xfill True
                                 frame:
-                                    background "#e2e8f0"
-                                    padding (20, 15)
+                                    background "#e4f5ec"
+                                    padding (16, 11)
                                     xfill True
-                                    text "{}  ({})".format(choice_txt, __("Đã bỏ bởi Phao")) font FONT_LORA_FALLBACK size 22 color "#64748b" substitute False
-                        else:
-                            frame:
-                                background "#cbd5e1"
-                                padding (1, 1)
-                                xfill True
-                                textbutton choice_txt:
-                                    substitute False
-                                    action Return(("answer", idx, remaining))
-                                    padding (20, 15)
-                                    xfill True
-                                    idle_background "#f8fbff"
-                                    hover_background "#d8e9fc"
-                                    hover_sound "audio/sfx/hover.ogg"
-                                    activate_sound "audio/sfx/click.ogg"
-                                    text_font FONT_LORA_FALLBACK
-                                    text_size 24
-                                    text_color "#1e293b"
-                                    text_hover_color "#1e3a8a"
+                                    text "{}: {}".format(__("Gợi ý từ Phao"), q_data["hint"]) font FONT_LORA_FALLBACK size 20 color "#065f46" substitute False
+
+                        ## Các lựa chọn A / B / C / D trên giấy thi
+                        vbox:
+                            spacing 10
+                            xfill True
+                            for idx, choice_txt in enumerate(q_data["choices"]):
+                                if subject_id == "stem_tutorial" and idx in wrong_eliminated:
+                                    null
+                                elif idx in eliminated:
+                                    frame:
+                                        background "#cbd5e1"
+                                        padding (1, 1)
+                                        xfill True
+                                        frame:
+                                            background "#e2e8f0"
+                                            padding (20, 15)
+                                            xfill True
+                                            text "{}  ({})".format(choice_txt, __("Đã bỏ bởi Phao")) font FONT_LORA_FALLBACK size 22 color "#64748b" substitute False
+                                else:
+                                    frame:
+                                        background "#cbd5e1"
+                                        padding (1, 1)
+                                        xfill True
+                                        textbutton choice_txt:
+                                            substitute False
+                                            action Return(("answer", idx, remaining))
+                                            padding (20, 15)
+                                            xfill True
+                                            idle_background "#f8fbff"
+                                            hover_background "#d8e9fc"
+                                            hover_sound "audio/sfx/hover.ogg"
+                                            activate_sound "audio/sfx/click.ogg"
+                                            text_font FONT_LORA_FALLBACK
+                                            text_size 24
+                                            text_color "#1e293b"
+                                            text_hover_color "#1e3a8a"
 
                 add Solid("#cbd5e1") xsize 868 ysize 1
 

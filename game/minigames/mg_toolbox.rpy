@@ -105,6 +105,9 @@ init -1 python:
             super(_TBBase, self).__init__(**kwargs)
             self.solids = {}
 
+        def visit(self):
+            return list(self.solids.values())
+
         def _blit_solid(self, rv, color, w, h, x, y, st, at):
             key = (color, int(w), int(h))
             s = self.solids.get(key)
@@ -125,6 +128,8 @@ init -1 python:
             self.down_pos = (0, 0)
             self.moved = False
             self.mouse = (0, 0)
+            self._touch = bool(renpy.variant("touch") or ("ux_is_mobile_or_tablet" in globals() and ux_is_mobile_or_tablet()))
+            self._drag_thresh = 24 if self._touch else 8
 
         def home(self, pid):
             i = self.puz.tray_order.index(pid)
@@ -244,7 +249,7 @@ init -1 python:
                 return None
             if ev.type == pygame.MOUSEMOTION:
                 self.mouse = (x, y)
-                if self.drag is not None and (abs(x - self.down_pos[0]) > 8 or abs(y - self.down_pos[1]) > 8):
+                if self.drag is not None and (abs(x - self.down_pos[0]) > self._drag_thresh or abs(y - self.down_pos[1]) > self._drag_thresh):
                     self.moved = True
                 if self.drag is not None or self.selected is not None:
                     renpy.redraw(self, 0)
@@ -289,7 +294,7 @@ screen toolbox_pack_screen(n):
     zorder 95
     default board = ToolboxPackBoard(n)
 
-    timer 0.1 repeat True action Function(toolbox_tick)
+    timer (0.25 if ("ux_is_mobile_web" in globals() and ux_is_mobile_web()) else 0.1) repeat True action Function(toolbox_tick)
     add Solid("#05080fd6")
 
     frame at (ui_modal_pop if not persistent.reduce_motion else ui_no_motion):

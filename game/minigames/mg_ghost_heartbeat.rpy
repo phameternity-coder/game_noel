@@ -2,6 +2,7 @@
 
 init -1 python:
     import math
+    import pygame
     import random
     import time
 
@@ -251,11 +252,11 @@ init -1 python:
             super(GhostHeartbeatStage, self).__init__()
             self.state = state
             self.w, self.h = 1920, 1080
-            self.ghost_disp = (
-                get_sprite_displayable("ghost", "crying", "??? (Khóc)", "#94a3b8")
-                if "get_sprite_displayable" in globals()
-                else Solid("#94a3b844", xysize=(500, 700))
-            )
+            self._solids = {}
+            self._prog_cache = None
+            self._touch = bool(renpy.variant("touch") or ("ux_is_mobile_or_tablet" in globals() and ux_is_mobile_or_tablet()))
+            self._redraw_step = (1.0 / 30.0) if ("ux_is_mobile_web" in globals() and ux_is_mobile_web()) else 0
+            self.ghost_disp = get_sprite_displayable("ghost", "crying", "??? (Khóc)", "#94a3b8") if "get_sprite_displayable" in globals() else Solid("#94a3b844", xysize=(500, 700))
             self.heart_ok = self._img("gui/custom/hb_heart_center.png", "#fef3c7", (270, 250))
             self.heart_err = self._img("gui/custom/hb_heart_center_err.png", "#ef4444", (270, 250))
             self.heart_ring = self._img("gui/custom/hb_heart_ring.png", "#fef3c755", (380, 350))
@@ -277,7 +278,7 @@ init -1 python:
             self.txt_miss_lbl = Text(__("Lỗi:"), font=FONT_MONO_BOLD, size=20, color="#cbd5e1", substitute=False)
             self.txt_earplugs = Text(__("Tai nghe: -50% Stress"), font=FONT_MONO_BOLD, size=18, color="#7dd3fc", substitute=False)
             self.txt_ad = Text(__("hoặc A / D"), font=FONT_MONO_BOLD, size=18, color="#cbd5e1", substitute=False)
-            if renpy.variant("touch"):
+            if self._touch:
                 self.txt_kl = Text(__("CHẠM TRÁI"), font=FONT_MONO_BOLD, size=20, color="#fff8e6", substitute=False)
                 self.txt_kr = Text(__("CHẠM PHẢI"), font=FONT_MONO_BOLD, size=20, color="#fff8e6", substitute=False)
                 self.txt_i2 = Text(__("Chạm nửa trái hoặc phải màn hình khi nửa tim khớp vào giữa"), font=FONT_HAND_FALLBACK, size=25, color="#e2e8f0", substitute=False)
@@ -286,17 +287,35 @@ init -1 python:
                 self.txt_kr = Text("→", font=FONT_HAND_FALLBACK, size=32, color="#fff8e6", substitute=False)
                 self.txt_i2 = Text(__("Bấm mũi tên Trái / Phải khi nửa tim khớp vào giữa (hỗ trợ chạm nửa màn hình)"), font=FONT_HAND_FALLBACK, size=24, color="#e2e8f0", substitute=False)
 
+        def _solid(self, col):
+            d = self._solids.get(col)
+            if d is None:
+                d = Solid(col); self._solids[col] = d
+            return d
+
+        def visit(self):
+            return [self.ghost_disp, self.heart_ok, self.heart_err, self.heart_ring, self.heart_left, self.heart_right, self.spark_img, self.glow_l, self.glow_r, self.glow_err_l, self.glow_err_r, self.textbox_bg, self.bg_disp, self.mote_img, self.panel_intro] + list(self.vigs) + list(self._solids.values())
+
+        def event(self, ev, x, y, st):
+            if ev.type == pygame.MOUSEBUTTONDOWN and getattr(ev, "button", None) == 1:
+                self.state.ui_press("left" if x < 960 else "right")
+                raise renpy.IgnoreEvent()
+            return None
+
         def _img(self, rel_path, fb_hex, size):
             return rel_path if renpy.loadable(rel_path) else Solid(fb_hex, xysize=size)
 
         def _render_top_hud(self, r, st, at):
             bar_w = 680 if self.state.has_earplugs else 470
             bx = 960 - (bar_w // 2)
-            r.blit(renpy.render(Solid("#07050acc"), bar_w, 52, st, at), (bx, 22))
-            r.blit(renpy.render(Solid("#f4efe644"), bar_w, 2, st, at), (bx, 22))
-            r.blit(renpy.render(Solid("#f4efe644"), bar_w, 2, st, at), (bx, 72))
+            r.blit(renpy.render(self._solid("#07050acc"), bar_w, 52, st, at), (bx, 22))
+            r.blit(renpy.render(self._solid("#f4efe644"), bar_w, 2, st, at), (bx, 22))
+            r.blit(renpy.render(self._solid("#f4efe644"), bar_w, 2, st, at), (bx, 72))
             t_r = renpy.render(self.txt_title, 260, 40, st, at)
-            p_r = renpy.render(Text("{}/{}".format(self.state.hits, self.state.total_beats), font=FONT_MONO_BOLD, size=22, color="#f2c96b", substitute=False), 100, 40, st, at)
+            p_key = (self.state.hits, self.state.total_beats)
+            if self._prog_cache is None or self._prog_cache[0] != p_key:
+                self._prog_cache = (p_key, Text("{}/{}".format(p_key[0], p_key[1]), font=FONT_MONO_BOLD, size=22, color="#f2c96b", substitute=False))
+            p_r = renpy.render(self._prog_cache[1], 100, 40, st, at)
             m_r = renpy.render(self.txt_miss_lbl, 80, 40, st, at)
             cx_cur = bx + 26
             r.blit(t_r, (cx_cur, 34))
@@ -306,7 +325,7 @@ init -1 python:
             r.blit(m_r, (cx_cur, 36))
             cx_cur += int(m_r.get_size()[0]) + 10
             for i in range(self.state.max_misses):
-                r.blit(renpy.render(Solid("#ef4444" if i < self.state.misses else "#334155"), 22, 14, st, at), (cx_cur + i * 30, 41))
+                r.blit(renpy.render(self._solid("#ef4444" if i < self.state.misses else "#334155"), 22, 14, st, at), (cx_cur + i * 30, 41))
             if self.state.has_earplugs:
                 r.blit(renpy.render(self.txt_earplugs, 230, 40, st, at), (cx_cur + self.state.max_misses * 30 + 18, 37))
 
@@ -430,19 +449,19 @@ init -1 python:
             if ia > 0.02:
                 iy = 460 - int((1.0 - ia) * 18.0)
                 r.blit(renpy.render(Transform(self.panel_intro, alpha=ia), 860, 152, st, at), (530, iy))
-                kw = 176 if renpy.variant("touch") else 64
+                kw = 176 if self._touch else 64
                 gap = 28
                 kx_l = 960 - gap // 2 - kw
                 kx_r = 960 + gap // 2
                 ky = iy + 26
                 for kx, ktxt in ((kx_l, self.txt_kl), (kx_r, self.txt_kr)):
-                    r.blit(renpy.render(Transform(Solid("#140f16", xysize=(kw, 48)), alpha=ia), kw, 48, st, at), (kx, ky))
-                    r.blit(renpy.render(Transform(Solid("#f2c96baa", xysize=(kw, 2)), alpha=ia), kw, 2, st, at), (kx, ky))
-                    r.blit(renpy.render(Transform(Solid("#f2c96baa", xysize=(kw, 2)), alpha=ia), kw, 2, st, at), (kx, ky + 46))
+                    r.blit(renpy.render(Transform(self._solid("#140f16"), xysize=(kw, 48), alpha=ia), kw, 48, st, at), (kx, ky))
+                    r.blit(renpy.render(Transform(self._solid("#f2c96baa"), xysize=(kw, 2), alpha=ia), kw, 2, st, at), (kx, ky))
+                    r.blit(renpy.render(Transform(self._solid("#f2c96baa"), xysize=(kw, 2), alpha=ia), kw, 2, st, at), (kx, ky + 46))
                     kr = renpy.render(Transform(ktxt, alpha=ia), kw, 48, st, at)
                     r.blit(kr, (kx + (kw - int(kr.get_size()[0])) // 2, ky + (48 - int(kr.get_size()[1])) // 2))
-                r.blit(renpy.render(Transform(Solid("#f4efe644", xysize=(2, 34)), alpha=ia), 2, 34, st, at), (959, ky + 7))
-                if not renpy.variant("touch"):
+                r.blit(renpy.render(Transform(self._solid("#f4efe644"), xysize=(2, 34), alpha=ia), 2, 34, st, at), (959, ky + 7))
+                if not self._touch:
                     rad = renpy.render(Transform(self.txt_ad, alpha=ia), 140, 36, st, at)
                     r.blit(rad, (kx_r + kw + 18, ky + 13))
                 r2 = renpy.render(Transform(self.txt_i2, alpha=ia), 800, 44, st, at)
@@ -452,7 +471,7 @@ init -1 python:
                 if hasattr(renpy, "end_interaction"):
                     renpy.end_interaction(self.state.summary())
             else:
-                renpy.redraw(self, 0)
+                renpy.redraw(self, self._redraw_step)
             return r
 
 screen ghost_heartbeat_screen(st):
@@ -462,14 +481,6 @@ screen ghost_heartbeat_screen(st):
     key ["K_RIGHT", "K_d"] action Function(st.ui_press, "right")
     timer 0.05 repeat True action Function(st.ui_check_close, _update_screens=False)
     add st.get_widget()
-    button:
-        xpos 0 ypos 0 xysize (960, 1080) background None hover_background None
-        action Function(st.ui_press, "left")
-        add Null()
-    button:
-        xpos 960 ypos 0 xysize (960, 1080) background None hover_background None
-        action Function(st.ui_press, "right")
-        add Null()
 
 label run_ghost_heartbeat_minigame(enc_num=1, cur_stress=0):
     $ _hb_had_hud = renpy.get_screen("survival_hud") is not None

@@ -138,8 +138,25 @@ init python:
             self.fill_col = fill_col
             self.hover_col = hover_col
             self.highlighted = bool(highlighted)
+            self._solids = {}
             self.width = 360
             self.height = 264
+
+        def _solid(self, col):
+            d = self._solids.get(col)
+            if d is None:
+                d = Solid(col)
+                self._solids[col] = d
+            return d
+
+        def visit(self):
+            return list(self._solids.values())
+
+        def set_highlighted(self, hl):
+            val = bool(hl)
+            if self.highlighted != val:
+                self.highlighted = val
+                renpy.redraw(self, 0)
 
         def render(self, width, height, st, at):
             r = renpy.Render(self.width, self.height)
@@ -160,20 +177,20 @@ init python:
                 lx = int(round(top_left + inset * t))
                 rx = int(round(top_right - inset * t))
                 inner_w = max(2, rx - lx - wall_t * 2)
-                r.blit(renpy.render(Solid(fill_c), inner_w, 2, st, at), (lx + wall_t, y))
-                r.blit(renpy.render(Solid(wall_c), wall_t, 2, st, at), (lx, y))
-                r.blit(renpy.render(Solid(wall_c), wall_t, 2, st, at), (rx - wall_t, y))
+                r.blit(renpy.render(self._solid(fill_c), inner_w, 2, st, at), (lx + wall_t, y))
+                r.blit(renpy.render(self._solid(wall_c), wall_t, 2, st, at), (lx, y))
+                r.blit(renpy.render(self._solid(wall_c), wall_t, 2, st, at), (rx - wall_t, y))
 
             # Gờ miệng mở ở 2 mép trên (không đóng đáy lớn)
-            r.blit(renpy.render(Solid(rim_c), 18, 6, st, at), (top_left - 6, top_y - 2))
-            r.blit(renpy.render(Solid(rim_c), 18, 6, st, at), (top_right - 12, top_y - 2))
+            r.blit(renpy.render(self._solid(rim_c), 18, 6, st, at), (top_left - 6, top_y - 2))
+            r.blit(renpy.render(self._solid(rim_c), 18, 6, st, at), (top_right - 12, top_y - 2))
 
             # Đáy nhỏ ở phía dưới khép kín thùng
             bot_left = top_left + inset
             bot_right = top_right - inset
             bot_w = bot_right - bot_left
-            r.blit(renpy.render(Solid(wall_c), bot_w, 7, st, at), (bot_left, bot_y - 6))
-            r.blit(renpy.render(Solid("#0b111a88"), max(2, bot_w - 16), 3, st, at), (bot_left + 8, bot_y - 9))
+            r.blit(renpy.render(self._solid(wall_c), bot_w, 7, st, at), (bot_left, bot_y - 6))
+            r.blit(renpy.render(self._solid("#0b111a88"), max(2, bot_w - 16), 3, st, at), (bot_left + 8, bot_y - 9))
             return r
 
     class TrashSortState(object):
@@ -236,6 +253,8 @@ screen trash_sort_screen():
     zorder 95
     default st = TrashSortState()
     default hover_bin = None
+    default bin_vis = {k: CutawayTrashBinVisual(wc, fc, hc, False) for k, _, _, wc, fc, hc in TRASH_BINS}
+    $ _is_t_ts = renpy.variant("touch") or ux_is_mobile_or_tablet()
 
     add Solid("#05080fd6")
 
@@ -330,7 +349,8 @@ screen trash_sort_screen():
                     xalign 0.5
                     for kind, title, desc, w_col, f_col, h_col in TRASH_BINS:
                         $ _bin_items = st.items_in_bin(kind)
-                        $ _bin_hl = (st.selected is not None and hover_bin == kind)
+                        $ _bin_hl = (st.selected is not None and (hover_bin == kind or _is_t_ts))
+                        $ bin_vis[kind].set_highlighted(_bin_hl)
                         vbox:
                             spacing 8
                             xsize 360
@@ -339,7 +359,7 @@ screen trash_sort_screen():
                                 xsize 360
                                 ysize 264
 
-                                add CutawayTrashBinVisual(w_col, f_col, h_col, _bin_hl)
+                                add bin_vis[kind]
 
                                 ## Vùng bấm của thùng rác (cho phép thả món đang cầm vào thùng)
                                 button:

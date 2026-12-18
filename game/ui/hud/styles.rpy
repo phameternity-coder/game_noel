@@ -90,3 +90,7 @@ style hud_circle_btn is button:
     hover_background Frame("gui/custom/btn_tool_hover.png", Borders(14, 14, 14, 14))
     hover_sound "audio/sfx/hover.ogg"
     activate_sound "audio/sfx/click.ogg"
+
+style hud_circle_btn:
+    variant "touch"
+    xysize (104, 86)

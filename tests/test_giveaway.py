@@ -119,3 +119,27 @@ class TestGiveaway(unittest.TestCase):
         self.assertTrue(store.giveaway_submitted)
         self.assertFalse(ns["giveaway_has_pending_unsent"]())
         self.assertIn(saved_code, ns["giveaway_format_receipt_text"]())
+
+    def test_prepare_preserves_retry_status_and_apps_script_contract(self):
+        ns, store = _load_giveaway_ns()
+        ns["persistent"].giveaway_pending = {
+            "run_code": "QH-ABCD-1234",
+            "name": "Tran Thi B",
+            "student_class": "11A2",
+            "school": "THPT Quoc Hoc Quy Nhon",
+            "game_time": "03:15",
+            "submitted": False,
+        }
+        ns["giveaway_load_pending_for_retry"]()
+        self.assertTrue(store.giveaway_status)
+        saved_msg = store.giveaway_status
+        ns["giveaway_prepare_run"]()
+        self.assertEqual(store.giveaway_status, saved_msg)
+
+        apps_script = (ROOT / "tools" / "giveaway_apps_script.js").read_text(encoding="utf-8")
+        self.assertIn(ns["GIVEAWAY_APP_TOKEN"], apps_script)
+        self.assertIn("duplicate: true", apps_script)
+        self.assertIn("doPost", apps_script)
+        ns["_giveaway_apply_result"](data={"ok": True, "duplicate": True}, failed=False)
+        self.assertTrue(store.giveaway_submitted)
+        self.assertEqual(store.giveaway_error, "")

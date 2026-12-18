@@ -103,14 +103,15 @@ init python:
             self.slide_elapsed = 0.0
             self.slide_interval = 7.5
             self.slide_fade_sec = 1.4
+            self.pointer_down = False
 
         def is_fast_forward(self):
             try:
                 keys = pygame.key.get_pressed()
                 mouse_down = pygame.mouse.get_pressed()[0]
-                return bool(mouse_down or keys[pygame.K_SPACE] or keys[pygame.K_DOWN] or keys[pygame.K_RETURN])
+                return bool(self.pointer_down or mouse_down or keys[pygame.K_SPACE] or keys[pygame.K_DOWN] or keys[pygame.K_RETURN])
             except Exception:
-                return False
+                return bool(self.pointer_down)
 
         def slide_pair(self):
             slides = CREDITS_BG_SLIDES.get(self.mode, CREDITS_BG_SLIDES["true"])
@@ -134,6 +135,7 @@ init python:
                 self.scroll_y += self.roll_speed * mult * dt
                 if self.scroll_y >= self.view_h + self.total_h - 30.0:
                     self.stage = "thankyou"
+                    self.pointer_down = False
                     return True
             return False
 
@@ -204,16 +206,35 @@ init python:
         def __init__(self, ctrl, **kwargs):
             super(CreditsBackdropDisplayable, self).__init__(**kwargs)
             self.ctrl = ctrl
+            self._slides = {}
+
+        def _slide_disp(self, path):
+            d = self._slides.get(path)
+            if d is None:
+                d = Transform(path, xysize=(1920, 1080), fit="cover")
+                self._slides[path] = d
+            return d
+
+        def visit(self):
+            return list(self._slides.values())
+
+        def event(self, ev, x, y, st):
+            if ev.type == pygame.MOUSEBUTTONDOWN and getattr(ev, "button", None) == 1:
+                self.ctrl.pointer_down = True
+            elif ev.type == pygame.MOUSEBUTTONUP and getattr(ev, "button", None) == 1:
+                self.ctrl.pointer_down = False
+            return None
 
         def render(self, width, height, st, at):
             prev_p, cur_p, alpha = self.ctrl.slide_pair()
             rv = renpy.Render(1920, 1080)
-            r_prev = renpy.render(Transform(prev_p, xysize=(1920, 1080), fit="cover"), 1920, 1080, st, at)
+            r_prev = renpy.render(self._slide_disp(prev_p), 1920, 1080, st, at)
             rv.blit(r_prev, (0, 0))
             if cur_p != prev_p and alpha > 0.01:
-                r_cur = renpy.render(Transform(cur_p, xysize=(1920, 1080), fit="cover", alpha=alpha), 1920, 1080, st, at)
+                r_cur = renpy.render(Transform(self._slide_disp(cur_p), alpha=alpha), 1920, 1080, st, at)
                 rv.blit(r_cur, (0, 0))
-            renpy.redraw(self, 0)
+            _step = 1.0 / 30.0 if ("ux_is_mobile_web" in globals() and ux_is_mobile_web()) else 0
+            renpy.redraw(self, _step)
             return rv
 
     class CreditsRollDisplayable(renpy.Displayable):
@@ -244,7 +265,8 @@ init python:
             rv = renpy.Render(self.width, self.height)
             y_pos = int(round(self.height - self.ctrl.scroll_y))
             rv.blit(cr, ((self.width - cr.width) // 2, y_pos))
-            renpy.redraw(self, 0)
+            _step = 1.0 / 30.0 if ("ux_is_mobile_web" in globals() and ux_is_mobile_web()) else 0
+            renpy.redraw(self, _step)
             return rv
 
 
@@ -264,7 +286,9 @@ screen credits_content(ctrl, exit_action, skip_action, skip_label):
     $ _final_bg = CREDITS_FINAL_BG[ctrl.mode]
     $ _scrim_col = "#05070dd8" if _is_hidden else "#090f1cc0"
 
+    $ _is_touch_cr = renpy.variant("touch") or ux_is_mobile_or_tablet()
     key "K_ESCAPE" action skip_action
+    key "game_menu" action skip_action
 
     if ctrl.stage == "roll":
         add CreditsBackdropDisplayable(ctrl)
@@ -278,7 +302,7 @@ screen credits_content(ctrl, exit_action, skip_action, skip_label):
             clipping True
             add CreditsRollDisplayable(ctrl)
 
-        text _("Giữ chuột hoặc phím Space để tua nhanh 3x") font FONT_MONO_FALLBACK size 16 color "#cbd5e1" xalign 0.5 ypos 996
+        text (_("Giữ màn hình để tua nhanh 3x") if _is_touch_cr else _("Giữ chuột hoặc phím Space để tua nhanh 3x")) font FONT_MONO_FALLBACK size 16 color "#cbd5e1" xalign 0.5 ypos 996 substitute False
 
     else:
         add Solid("#05070a")
@@ -308,7 +332,7 @@ screen credits_content(ctrl, exit_action, skip_action, skip_label):
             text _("Cây thông, kỳ thi và Giáng sinh") font FONT_DISPLAY_FALLBACK size 44 color "#ffffff" xalign 0.5 outlines [(3, "#05070ae8", 0, 0)]
             add Solid("#00000000", xysize=(1, 12))
             if ctrl.stage == "thankyou":
-                text _("(Click chuột hoặc bấm phím bất kỳ để tiếp tục)") font FONT_MONO_FALLBACK size 18 color "#cbd5e1" xalign 0.5
+                text (_("(Chạm màn hình để tiếp tục)") if _is_touch_cr else _("(Click chuột hoặc bấm phím bất kỳ để tiếp tục)")) font FONT_MONO_FALLBACK size 18 color "#cbd5e1" xalign 0.5 substitute False
 
         if ctrl.stage == "fadeout":
             timer (0.15 if persistent.reduce_motion else 0.9) action exit_action

@@ -44,8 +44,17 @@ init python:
         def __init__(self, **kwargs):
             super(FlappyPointGame, self).__init__(**kwargs)
             self._dcache = {}
+            self._solids = {}
+            self._score_cache = None
             self._redraw_step = (1.0 / 30.0) if ("ux_is_mobile_web" in globals() and ux_is_mobile_web()) else 0
             self.reset(start_immediately=False)
+
+        def _solid(self, col):
+            d = self._solids.get(col)
+            if d is None:
+                d = Solid(col)
+                self._solids[col] = d
+            return d
 
         def _disp(self, key, builder):
             d = self._dcache.get(key)
@@ -55,7 +64,7 @@ init python:
             return d
 
         def visit(self):
-            return [_FLAPPY_POINT_IDLE, _FLAPPY_POINT_FLAP, _FLAPPY_POINT_DEAD] + list(self._dcache.values())
+            return [_FLAPPY_POINT_IDLE, _FLAPPY_POINT_FLAP, _FLAPPY_POINT_DEAD] + list(self._solids.values()) + list(self._dcache.values())
 
         def reset(self, start_immediately=False):
             self.state = "running" if start_immediately else "idle"
@@ -124,6 +133,7 @@ init python:
             self.state = "dead"
             self.dead_time = 0.0
             self.flash_alpha = 0.55
+            renpy.restart_interaction()
 
         def _update(self, dt):
             if self.flash_alpha > 0.0:
@@ -189,7 +199,6 @@ init python:
                     if self.score > store.persistent.flappy_high_score:
                         store.persistent.flappy_high_score = self.score
                         self.is_new_best = True
-                        renpy.restart_interaction()
 
             self.pipes = [p for p in self.pipes if p["x"] > -(self.PIPE_W + 20)]
 
@@ -208,15 +217,21 @@ init python:
             ch = y2 - y1
             if cw <= 0 or ch <= 0:
                 return
-            d = self._disp(("s", col, cw, ch), lambda: Solid(col, xysize=(cw, ch)))
-            r.blit(renpy.render(d, cw, ch, st, at), (x1, y1))
+            r.blit(renpy.render(self._solid(col), cw, ch, st, at), (x1, y1))
 
-        def _blit_text(self, r, txt, cx, y, size=18, color="#ffffff", font="fonts/Lora-Bold.ttf", shadow="#1e293b", bold=True, st=0, at=0):
-            if shadow:
-                td_s = self._disp(("ts", txt, font, size, shadow, bold), lambda: Text(txt, font=font, size=size, color=shadow, bold=bold, substitute=False))
+        def _blit_text(self, r, txt, cx, y, size=18, color="#ffffff", font="fonts/Lora-Bold.ttf", shadow="#1e293b", bold=True, st=0, at=0, cache_score=False):
+            if cache_score:
+                if self._score_cache is None or self._score_cache[0] != (txt, size, color, shadow):
+                    td_s = Text(txt, font=font, size=size, color=shadow, bold=bold, substitute=False) if shadow else None
+                    td_f = Text(txt, font=font, size=size, color=color, bold=bold, substitute=False)
+                    self._score_cache = ((txt, size, color, shadow), td_s, td_f)
+                _, td_s, td_f = self._score_cache
+            else:
+                td_s = self._disp(("ts", txt, font, size, shadow, bold), lambda: Text(txt, font=font, size=size, color=shadow, bold=bold, substitute=False)) if shadow else None
+                td_f = self._disp(("tf", txt, font, size, color, bold), lambda: Text(txt, font=font, size=size, color=color, bold=bold, substitute=False))
+            if td_s is not None:
                 sr = renpy.render(td_s, self.WIDTH, 120, st, at)
                 r.blit(sr, (int(cx - sr.width // 2) + 2, int(y) + 2))
-            td_f = self._disp(("tf", txt, font, size, color, bold), lambda: Text(txt, font=font, size=size, color=color, bold=bold, substitute=False))
             fr = renpy.render(td_f, self.WIDTH, 120, st, at)
             r.blit(fr, (int(cx - fr.width // 2), int(y)))
             return fr.height
@@ -366,7 +381,7 @@ init python:
             self._draw_bird(r, st, at)
 
             if self.state != "idle":
-                self._blit_text(r, str(self.score), self.WIDTH // 2, 18, size=38, color="#ffffff", shadow="#1c1917", st=st, at=at)
+                self._blit_text(r, str(self.score), self.WIDTH // 2, 18, size=38, color="#ffffff", shadow="#1c1917", st=st, at=at, cache_score=(self.state == "running"))
 
             if self.state == "idle":
                 self._blit_text(r, "FLAPPY POINT", self.WIDTH // 2, 108, size=32, color="#fef08a", shadow="#1c1917", st=st, at=at)
@@ -381,16 +396,19 @@ init python:
                 self._draw_game_over_card(r)
 
             if self.flash_alpha > 0.0:
-                a_hex = "{:02x}".format(int(min(1.0, self.flash_alpha) * 255))
+                a_step = max(1, min(8, int(round(min(1.0, self.flash_alpha) * 8))))
+                a_hex = "{:02x}".format(min(255, a_step * 32))
                 self._blit_rect(r, "#ffffff" + a_hex, 0, 0, self.WIDTH, self.HEIGHT)
 
-            if self.state in ("idle", "running") or (self.state == "dead" and self.dead_time < 0.45):
+            if self.state == "idle":
+                renpy.redraw(self, max(self._redraw_step, 0.05))
+            elif self.state == "running" or (self.state == "dead" and self.dead_time < 0.45):
                 renpy.redraw(self, self._redraw_step)
 
             return r
 
         def event(self, ev, x, y, st):
-            if ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1:
+            if ev.type == pygame.MOUSEBUTTONDOWN and getattr(ev, "button", None) == 1:
                 if 0 <= x <= self.WIDTH and 0 <= y <= self.HEIGHT:
                     self.flap()
                     raise renpy.IgnoreEvent()

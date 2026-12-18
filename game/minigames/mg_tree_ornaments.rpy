@@ -6,6 +6,7 @@
 init python:
     import pygame
     import random
+    import time
 
     TREE_CANVAS_W = 1140
     TREE_CANVAS_H = 600
@@ -83,7 +84,7 @@ init python:
 
     def calc_tree_ornaments_outcome(count):
         """Trả về (phút, stress_delta, mô tả bậc) theo số quả châu/chuông đã gắn."""
-        n = int(count)
+        n = count if isinstance(count, int) else 0
         if n > 10:
             return 15, -5, "Lung linh sắc màu"
         if n >= 6:
@@ -142,6 +143,10 @@ init python:
                 return self.placed.pop()
             return None
 
+        def ui_undo_last(self):
+            self.undo_last()
+            return None
+
         def find_placed_at(self, x, y, radius=24):
             r2 = radius * radius
             for idx in range(len(self.placed) - 1, -1, -1):
@@ -162,8 +167,24 @@ init python:
             self.holding_from_box = False
             self.mouse = (0, 0)
             self.feedback_msg = ""
+            self._solids = {}
+            self._last_drag_redraw = 0.0
+            self._touch = bool(renpy.variant("touch") or ("ux_is_mobile_or_tablet" in globals() and ux_is_mobile_or_tablet()))
             self.box_rect = (TREE_BOX_X + 20, 168, TREE_BOX_W - 40, 184)
-            self.reroll_rect = (TREE_BOX_X + 20, 412, TREE_BOX_W - 40, 46)
+            self.reroll_rect = (TREE_BOX_X + 20, 412, TREE_BOX_W - 40, 54 if self._touch else 46)
+
+        def _solid(self, col):
+            d = self._solids.get(col)
+            if d is None:
+                d = Solid(col)
+                self._solids[col] = d
+            return d
+
+        def visit(self):
+            lst = list(self._solids.values())
+            for spr, _, _ in _ORN_SPRITE_CACHE.values():
+                lst.append(spr)
+            return lst
 
         def _in_rect(self, x, y, rect):
             rx, ry, rw, rh = rect
@@ -171,19 +192,19 @@ init python:
 
         def _draw_tree_backdrop(self, rv, st, at, highlight_canopy=False):
             # Nền phòng STEM ban đêm ấm áp sau cây thông
-            rv.blit(renpy.render(Solid("#0b1322"), TREE_WIN_W, TREE_WIN_H, st, at), (0, 0))
-            rv.blit(renpy.render(Solid("#132038"), TREE_WIN_W - 80, TREE_WIN_H - 60, st, at), (40, 20))
+            rv.blit(renpy.render(self._solid("#0b1322"), TREE_WIN_W, TREE_WIN_H, st, at), (0, 0))
+            rv.blit(renpy.render(self._solid("#132038"), TREE_WIN_W - 80, TREE_WIN_H - 60, st, at), (40, 20))
             # Sàn gỗ + thảm tròn dưới chân cây
-            rv.blit(renpy.render(Solid("#2b1e16"), TREE_WIN_W, 74, st, at), (0, TREE_WIN_H - 74))
-            rv.blit(renpy.render(Solid("#7f1d1d"), 360, 28, st, at), (TREE_CX - 180, TREE_WIN_H - 54))
-            rv.blit(renpy.render(Solid("#b91c1c"), 320, 16, st, at), (TREE_CX - 160, TREE_WIN_H - 48))
+            rv.blit(renpy.render(self._solid("#2b1e16"), TREE_WIN_W, 74, st, at), (0, TREE_WIN_H - 74))
+            rv.blit(renpy.render(self._solid("#7f1d1d"), 360, 28, st, at), (TREE_CX - 180, TREE_WIN_H - 54))
+            rv.blit(renpy.render(self._solid("#b91c1c"), 320, 16, st, at), (TREE_CX - 160, TREE_WIN_H - 48))
 
             # Thân cây & chậu
-            rv.blit(renpy.render(Solid("#5c2d0c"), 56, 52, st, at), (TREE_CX - 28, 514))
-            rv.blit(renpy.render(Solid("#78350f"), 42, 48, st, at), (TREE_CX - 21, 516))
-            rv.blit(renpy.render(Solid("#991b1b"), 116, 44, st, at), (TREE_CX - 58, 548))
-            rv.blit(renpy.render(Solid("#dc2626"), 106, 36, st, at), (TREE_CX - 53, 552))
-            rv.blit(renpy.render(Solid("#facc15"), 122, 6, st, at), (TREE_CX - 61, 546))
+            rv.blit(renpy.render(self._solid("#5c2d0c"), 56, 52, st, at), (TREE_CX - 28, 514))
+            rv.blit(renpy.render(self._solid("#78350f"), 42, 48, st, at), (TREE_CX - 21, 516))
+            rv.blit(renpy.render(self._solid("#991b1b"), 116, 44, st, at), (TREE_CX - 58, 548))
+            rv.blit(renpy.render(self._solid("#dc2626"), 106, 36, st, at), (TREE_CX - 53, 552))
+            rv.blit(renpy.render(self._solid("#facc15"), 122, 6, st, at), (TREE_CX - 61, 546))
 
             # 4 tầng tán lá xanh vẽ theo dải quét cân đối
             tier_cols = (("#14532d", "#166534"), ("#14532d", "#15803d"), ("#0f4725", "#166534"), ("#0c3b1e", "#15803d"))
@@ -193,18 +214,18 @@ init python:
                 for y in range(y0, y1, 3):
                     t = (y - y0) / span
                     hw = int(round(hw0 + (hw1 - hw0) * t))
-                    rv.blit(renpy.render(Solid(edge_c), hw * 2, 3, st, at), (TREE_CX - hw, y))
+                    rv.blit(renpy.render(self._solid(edge_c), hw * 2, 3, st, at), (TREE_CX - hw, y))
                     if hw > 6:
-                        rv.blit(renpy.render(Solid(fill_c), (hw - 5) * 2, 3, st, at), (TREE_CX - hw + 5, y))
+                        rv.blit(renpy.render(self._solid(fill_c), (hw - 5) * 2, 3, st, at), (TREE_CX - hw + 5, y))
                     if highlight_canopy and (y - y0) % 12 == 0 and hw > 8:
-                        rv.blit(renpy.render(Solid("#86efacaa"), 4, 4, st, at), (TREE_CX - hw + 2, y))
-                        rv.blit(renpy.render(Solid("#86efacaa"), 4, 4, st, at), (TREE_CX + hw - 6, y))
+                        rv.blit(renpy.render(self._solid("#86efacaa"), 4, 4, st, at), (TREE_CX - hw + 2, y))
+                        rv.blit(renpy.render(self._solid("#86efacaa"), 4, 4, st, at), (TREE_CX + hw - 6, y))
 
         def _draw_crate_panel(self, rv, st, at):
-            rv.blit(renpy.render(Solid("#0b111ce8"), TREE_BOX_W, TREE_CANVAS_H, st, at), (TREE_BOX_X, 0))
-            rv.blit(renpy.render(Solid("#f2c96b55"), TREE_BOX_W, 2, st, at), (TREE_BOX_X, 0))
-            rv.blit(renpy.render(Solid("#f2c96b55"), TREE_BOX_W, 2, st, at), (TREE_BOX_X, TREE_CANVAS_H - 2))
-            rv.blit(renpy.render(Solid("#f2c96b55"), 2, TREE_CANVAS_H, st, at), (TREE_BOX_X, 0))
+            rv.blit(renpy.render(self._solid("#0b111ce8"), TREE_BOX_W, TREE_CANVAS_H, st, at), (TREE_BOX_X, 0))
+            rv.blit(renpy.render(self._solid("#f2c96b55"), TREE_BOX_W, 2, st, at), (TREE_BOX_X, 0))
+            rv.blit(renpy.render(self._solid("#f2c96b55"), TREE_BOX_W, 2, st, at), (TREE_BOX_X, TREE_CANVAS_H - 2))
+            rv.blit(renpy.render(self._solid("#f2c96b55"), 2, TREE_CANVAS_H, st, at), (TREE_BOX_X, 0))
 
             hdr = Text(__("THÙNG TRANG TRÍ"), font=FONT_MONO_BOLD, size=17, color="#f2c96b")
             hr = renpy.render(hdr, TREE_BOX_W - 20, 40, st, at)
@@ -219,12 +240,12 @@ init python:
             body_y, body_h, mouth_h = 222, 124, 26
 
             # Thùng bìa carton nâu nhìn thẳng mặt trước, nắp đang mở
-            rv.blit(renpy.render(Solid("#78350f"), bw - 6, mouth_h + 4, st, at), (bx + 3, body_y - mouth_h - 2))
-            rv.blit(renpy.render(Solid("#361504"), bw - 12, mouth_h, st, at), (bx + 6, body_y - mouth_h))
-            rv.blit(renpy.render(Solid("#854d0e"), 14, 34, st, at), (bx - 12, body_y - 16))
-            rv.blit(renpy.render(Solid("#b46927"), 10, 28, st, at), (bx - 9, body_y - 13))
-            rv.blit(renpy.render(Solid("#854d0e"), 14, 34, st, at), (bx + bw - 2, body_y - 16))
-            rv.blit(renpy.render(Solid("#b46927"), 10, 28, st, at), (bx + bw - 1, body_y - 13))
+            rv.blit(renpy.render(self._solid("#78350f"), bw - 6, mouth_h + 4, st, at), (bx + 3, body_y - mouth_h - 2))
+            rv.blit(renpy.render(self._solid("#361504"), bw - 12, mouth_h, st, at), (bx + 6, body_y - mouth_h))
+            rv.blit(renpy.render(self._solid("#854d0e"), 14, 34, st, at), (bx - 12, body_y - 16))
+            rv.blit(renpy.render(self._solid("#b46927"), 10, 28, st, at), (bx - 9, body_y - 13))
+            rv.blit(renpy.render(self._solid("#854d0e"), 14, 34, st, at), (bx + bw - 2, body_y - 16))
+            rv.blit(renpy.render(self._solid("#b46927"), 10, 28, st, at), (bx + bw - 1, body_y - 13))
 
             if not self.st_obj.is_full() and self.drag_mode != "box" and not self.holding_from_box:
                 cur_oid = self.st_obj.next_item
@@ -232,15 +253,15 @@ init python:
                 rv.blit(renpy.render(spr, sw, sh, st, at), (bx + (bw - sw) // 2, body_y - (sh // 2) - 4))
 
             outer_bd = "#4ade80" if self.holding_from_box else "#4a2107"
-            rv.blit(renpy.render(Solid(outer_bd), bw, body_h, st, at), (bx, body_y))
-            rv.blit(renpy.render(Solid("#9c5a25"), bw - 6, body_h - 6, st, at), (bx + 3, body_y + 3))
-            rv.blit(renpy.render(Solid("#d18f52"), bw - 6, 5, st, at), (bx + 3, body_y + 3))
-            rv.blit(renpy.render(Solid("#783f12"), bw - 6, 12, st, at), (bx + 3, body_y + body_h - 15))
+            rv.blit(renpy.render(self._solid(outer_bd), bw, body_h, st, at), (bx, body_y))
+            rv.blit(renpy.render(self._solid("#9c5a25"), bw - 6, body_h - 6, st, at), (bx + 3, body_y + 3))
+            rv.blit(renpy.render(self._solid("#d18f52"), bw - 6, 5, st, at), (bx + 3, body_y + 3))
+            rv.blit(renpy.render(self._solid("#783f12"), bw - 6, 12, st, at), (bx + 3, body_y + body_h - 15))
 
             lbl_w, lbl_h = 108, 36
             lbl_x, lbl_y = bx + (bw - lbl_w) // 2, body_y + 44
-            rv.blit(renpy.render(Solid("#5c2d0c"), lbl_w, lbl_h, st, at), (lbl_x, lbl_y))
-            rv.blit(renpy.render(Solid("#f5ead8"), lbl_w - 4, lbl_h - 4, st, at), (lbl_x + 2, lbl_y + 2))
+            rv.blit(renpy.render(self._solid("#5c2d0c"), lbl_w, lbl_h, st, at), (lbl_x, lbl_y))
+            rv.blit(renpy.render(self._solid("#f5ead8"), lbl_w - 4, lbl_h - 4, st, at), (lbl_x + 2, lbl_y + 2))
             box_tag = Text("NOEL · TREE", font=FONT_MONO_BOLD, size=14, color="#6b3410")
             btr = renpy.render(box_tag, lbl_w - 8, lbl_h - 6, st, at)
             rv.blit(btr, (lbl_x + (lbl_w - btr.width) // 2, lbl_y + (lbl_h - btr.height) // 2))
@@ -256,8 +277,8 @@ init python:
                 rv.blit(ntr, (TREE_BOX_X + (TREE_BOX_W - ntr.width) // 2, body_y + body_h + 16))
 
             rx, ry, rw, rh = self.reroll_rect
-            rv.blit(renpy.render(Solid("#334155"), rw, rh, st, at), (rx, ry))
-            rv.blit(renpy.render(Solid("#0f172a"), rw - 2, rh - 2, st, at), (rx + 1, ry + 1))
+            rv.blit(renpy.render(self._solid("#334155"), rw, rh, st, at), (rx, ry))
+            rv.blit(renpy.render(self._solid("#0f172a"), rw - 2, rh - 2, st, at), (rx + 1, ry + 1))
             rt = Text(__("Bốc mẫu khác"), font=FONT_MONO_BOLD, size=15, color="#7dd3fc")
             rr = renpy.render(rt, rw, rh, st, at)
             rv.blit(rr, (rx + (rw - rr.width) // 2, ry + (rh - rr.height) // 2))
@@ -301,11 +322,19 @@ init python:
 
             if ev.type == pygame.MOUSEMOTION:
                 if self.drag_mode is not None or self.holding_from_box:
-                    renpy.redraw(self, 0)
+                    if "ux_is_mobile_web" in globals() and ux_is_mobile_web():
+                        now = time.monotonic()
+                        if now - self._last_drag_redraw >= 0.033:
+                            self._last_drag_redraw = now
+                            renpy.redraw(self, 0)
+                    else:
+                        renpy.redraw(self, 0)
                 return None
 
+            _grab_r = 36 if self._touch else 24
+
             if ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 3:
-                pidx = self.st_obj.find_placed_at(x, y)
+                pidx = self.st_obj.find_placed_at(x, y, radius=_grab_r)
                 if pidx is not None:
                     self.st_obj.remove_placed(pidx)
                     self.feedback_msg = ""
@@ -340,7 +369,7 @@ init python:
                         renpy.redraw(self, 0)
                         return None
 
-                pidx = self.st_obj.find_placed_at(x, y)
+                pidx = self.st_obj.find_placed_at(x, y, radius=_grab_r)
                 if pidx is not None:
                     self.drag_mode = ("placed", pidx)
                     renpy.redraw(self, 0)
@@ -412,7 +441,7 @@ screen tree_ornaments_screen():
                     textbutton _("Gỡ gần nhất"):
                         style "hud_btn_pill"
                         sensitive (_to_cnt > 0)
-                        action [Function(to_state.undo_last), Function(renpy.redraw, to_canvas, 0)]
+                        action [Function(to_state.ui_undo_last), Function(renpy.redraw, to_canvas, 0)]
                         padding (16, 10)
                         text_size 21
                     textbutton _("Hoàn thành"):
@@ -424,7 +453,8 @@ screen tree_ornaments_screen():
 
             add to_canvas xalign 0.5
 
-            text _("Mẹo: Kéo quả châu/chuông từ thùng treo lên tán cây; kéo lại để chỉnh vị trí, chuột phải hoặc kéo về thùng để gỡ.") font FONT_HAND_FALLBACK size 20 color "#94a3b8" xalign 0.5
+            $ _to_tip = _("Mẹo: Kéo hoặc chạm thùng để treo lên tán cây; kéo về thùng hoặc bấm 'Gỡ gần nhất' để gỡ.") if (renpy.variant("touch") or ux_is_mobile_or_tablet()) else _("Mẹo: Kéo quả châu/chuông từ thùng treo lên tán cây; kéo lại để chỉnh vị trí, chuột phải hoặc kéo về thùng để gỡ.")
+            text _to_tip font FONT_HAND_FALLBACK size 20 color "#94a3b8" xalign 0.5 substitute False
 
 
 label run_tree_ornaments_minigame:

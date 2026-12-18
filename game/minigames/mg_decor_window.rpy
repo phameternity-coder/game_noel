@@ -6,6 +6,7 @@
 init python:
     import pygame
     import random
+    import time
 
     DECOR_CANVAS_W = 1140
     DECOR_CANVAS_H = 600
@@ -190,9 +191,22 @@ init python:
             self.holding_from_box = False
             self.mouse = (0, 0)
             self.feedback_msg = ""
+            self._solids = {}
+            self._last_drag_redraw = 0.0
+            self._touch = bool(renpy.variant("touch") or ("ux_is_mobile_or_tablet" in globals() and ux_is_mobile_or_tablet()))
             # Vùng thùng sticker nằm bên phải (x: 920..1140)
             self.box_rect = (DECOR_BOX_X + 20, 168, DECOR_BOX_W - 40, 184)
-            self.reroll_rect = (DECOR_BOX_X + 20, 412, DECOR_BOX_W - 40, 46)
+            self.reroll_rect = (DECOR_BOX_X + 20, 412, DECOR_BOX_W - 40, 54 if self._touch else 46)
+
+        def _solid(self, col):
+            d = self._solids.get(col)
+            if d is None:
+                d = Solid(col)
+                self._solids[col] = d
+            return d
+
+        def visit(self):
+            return [self.bg] + list(self._solids.values()) + [v[0] for v in _DECOR_SPRITE_CACHE.values()]
 
         def _in_rect(self, x, y, rect):
             rx, ry, rw, rh = rect
@@ -212,12 +226,12 @@ init python:
                     over_this = (x0 + 10 <= mx <= x1 - 10 and y0 + 10 <= my <= y1 - 10)
                     col = "#22c55e38" if over_this else ("#7dd3fc24" if over_any else "#fde04720")
                     pw, ph = x1 - x0, y1 - y0
-                    rv.blit(renpy.render(Solid(col), pw, ph, st, at), (x0, y0))
+                    rv.blit(renpy.render(self._solid(col), pw, ph, st, at), (x0, y0))
                     bcol = "#4ade80cc" if over_this else "#7dd3fc88"
-                    rv.blit(renpy.render(Solid(bcol), pw, 2, st, at), (x0, y0))
-                    rv.blit(renpy.render(Solid(bcol), pw, 2, st, at), (x0, y1 - 2))
-                    rv.blit(renpy.render(Solid(bcol), 2, ph, st, at), (x0, y0))
-                    rv.blit(renpy.render(Solid(bcol), 2, ph, st, at), (x1 - 2, y0))
+                    rv.blit(renpy.render(self._solid(bcol), pw, 2, st, at), (x0, y0))
+                    rv.blit(renpy.render(self._solid(bcol), pw, 2, st, at), (x0, y1 - 2))
+                    rv.blit(renpy.render(self._solid(bcol), 2, ph, st, at), (x0, y0))
+                    rv.blit(renpy.render(self._solid(bcol), 2, ph, st, at), (x1 - 2, y0))
 
             # Sticker đã dán lên 4 tấm kính
             for idx, item in enumerate(self.st_obj.placed):
@@ -227,10 +241,10 @@ init python:
                 rv.blit(renpy.render(spr, sw, sh, st, at), (item["x"] - sw // 2, item["y"] - sh // 2))
 
             # Panel Thùng sticker bên phải
-            rv.blit(renpy.render(Solid("#0b111ce8"), DECOR_BOX_W, DECOR_CANVAS_H, st, at), (DECOR_BOX_X, 0))
-            rv.blit(renpy.render(Solid("#f2c96b55"), DECOR_BOX_W, 2, st, at), (DECOR_BOX_X, 0))
-            rv.blit(renpy.render(Solid("#f2c96b55"), DECOR_BOX_W, 2, st, at), (DECOR_BOX_X, DECOR_CANVAS_H - 2))
-            rv.blit(renpy.render(Solid("#f2c96b55"), 2, DECOR_CANVAS_H, st, at), (DECOR_BOX_X, 0))
+            rv.blit(renpy.render(self._solid("#0b111ce8"), DECOR_BOX_W, DECOR_CANVAS_H, st, at), (DECOR_BOX_X, 0))
+            rv.blit(renpy.render(self._solid("#f2c96b55"), DECOR_BOX_W, 2, st, at), (DECOR_BOX_X, 0))
+            rv.blit(renpy.render(self._solid("#f2c96b55"), DECOR_BOX_W, 2, st, at), (DECOR_BOX_X, DECOR_CANVAS_H - 2))
+            rv.blit(renpy.render(self._solid("#f2c96b55"), 2, DECOR_CANVAS_H, st, at), (DECOR_BOX_X, 0))
 
             # Tiêu đề thùng sticker
             hdr = Text(__("THÙNG STICKER"), font=FONT_MONO_BOLD, size=17, color="#f2c96b")
@@ -249,13 +263,13 @@ init python:
             mouth_h = 26
 
             # 1. Thành trong miệng hộp tối màu & 2 cánh nắp mở sang hai bên
-            rv.blit(renpy.render(Solid("#78350f"), bw - 6, mouth_h + 4, st, at), (bx + 3, body_y - mouth_h - 2))
-            rv.blit(renpy.render(Solid("#361504"), bw - 12, mouth_h, st, at), (bx + 6, body_y - mouth_h))
+            rv.blit(renpy.render(self._solid("#78350f"), bw - 6, mouth_h + 4, st, at), (bx + 3, body_y - mouth_h - 2))
+            rv.blit(renpy.render(self._solid("#361504"), bw - 12, mouth_h, st, at), (bx + 6, body_y - mouth_h))
             # Cánh nắp trái & phải mở loe nhẹ ra hai bên
-            rv.blit(renpy.render(Solid("#854d0e"), 14, 34, st, at), (bx - 12, body_y - 16))
-            rv.blit(renpy.render(Solid("#b46927"), 10, 28, st, at), (bx - 9, body_y - 13))
-            rv.blit(renpy.render(Solid("#854d0e"), 14, 34, st, at), (bx + bw - 2, body_y - 16))
-            rv.blit(renpy.render(Solid("#b46927"), 10, 28, st, at), (bx + bw - 1, body_y - 13))
+            rv.blit(renpy.render(self._solid("#854d0e"), 14, 34, st, at), (bx - 12, body_y - 16))
+            rv.blit(renpy.render(self._solid("#b46927"), 10, 28, st, at), (bx - 9, body_y - 13))
+            rv.blit(renpy.render(self._solid("#854d0e"), 14, 34, st, at), (bx + bw - 2, body_y - 16))
+            rv.blit(renpy.render(self._solid("#b46927"), 10, 28, st, at), (bx + bw - 1, body_y - 13))
 
             # 2. Sticker đang thò nửa trên ra khỏi miệng hộp (nửa dưới chìm sau thành hộp trước)
             if not self.st_obj.is_full() and self.drag_mode != "box" and not self.holding_from_box:
@@ -267,17 +281,17 @@ init python:
 
             # 3. Mặt trước thân hộp màu nâu (đè lên nửa dưới sticker)
             outer_bd = "#4ade80" if self.holding_from_box else "#4a2107"
-            rv.blit(renpy.render(Solid(outer_bd), bw, body_h, st, at), (bx, body_y))
-            rv.blit(renpy.render(Solid("#9c5a25"), bw - 6, body_h - 6, st, at), (bx + 3, body_y + 3))
+            rv.blit(renpy.render(self._solid(outer_bd), bw, body_h, st, at), (bx, body_y))
+            rv.blit(renpy.render(self._solid("#9c5a25"), bw - 6, body_h - 6, st, at), (bx + 3, body_y + 3))
             # Viền sáng gờ bìa miệng hộp & bóng cạnh dưới
-            rv.blit(renpy.render(Solid("#d18f52"), bw - 6, 5, st, at), (bx + 3, body_y + 3))
-            rv.blit(renpy.render(Solid("#783f12"), bw - 6, 12, st, at), (bx + 3, body_y + body_h - 15))
+            rv.blit(renpy.render(self._solid("#d18f52"), bw - 6, 5, st, at), (bx + 3, body_y + 3))
+            rv.blit(renpy.render(self._solid("#783f12"), bw - 6, 12, st, at), (bx + 3, body_y + body_h - 15))
             # Nhãn giấy dán chính giữa thân hộp
             lbl_w, lbl_h = 108, 36
             lbl_x = bx + (bw - lbl_w) // 2
             lbl_y = body_y + 44
-            rv.blit(renpy.render(Solid("#5c2d0c"), lbl_w, lbl_h, st, at), (lbl_x, lbl_y))
-            rv.blit(renpy.render(Solid("#f5ead8"), lbl_w - 4, lbl_h - 4, st, at), (lbl_x + 2, lbl_y + 2))
+            rv.blit(renpy.render(self._solid("#5c2d0c"), lbl_w, lbl_h, st, at), (lbl_x, lbl_y))
+            rv.blit(renpy.render(self._solid("#f5ead8"), lbl_w - 4, lbl_h - 4, st, at), (lbl_x + 2, lbl_y + 2))
             box_tag = Text("NOEL · STEM", font=FONT_MONO_BOLD, size=14, color="#6b3410")
             btr = renpy.render(box_tag, lbl_w - 8, lbl_h - 6, st, at)
             rv.blit(btr, (lbl_x + (lbl_w - btr.width) // 2, lbl_y + (lbl_h - btr.height) // 2))
@@ -295,8 +309,8 @@ init python:
 
             # Nút đổi sticker ngẫu nhiên khác trong thùng
             rx, ry, rw, rh = self.reroll_rect
-            rv.blit(renpy.render(Solid("#334155"), rw, rh, st, at), (rx, ry))
-            rv.blit(renpy.render(Solid("#0f172a"), rw - 2, rh - 2, st, at), (rx + 1, ry + 1))
+            rv.blit(renpy.render(self._solid("#334155"), rw, rh, st, at), (rx, ry))
+            rv.blit(renpy.render(self._solid("#0f172a"), rw - 2, rh - 2, st, at), (rx + 1, ry + 1))
             rt = Text(__("Bốc mẫu khác"), font=FONT_MONO_BOLD, size=15, color="#7dd3fc")
             rr = renpy.render(rt, rw, rh, st, at)
             rv.blit(rr, (rx + (rw - rr.width) // 2, ry + (rh - rr.height) // 2))
@@ -329,12 +343,17 @@ init python:
 
             if ev.type == pygame.MOUSEMOTION:
                 if self.drag_mode is not None or self.holding_from_box:
-                    renpy.redraw(self, 0)
+                    if "ux_is_mobile_web" in globals() and ux_is_mobile_web():
+                        now = time.monotonic()
+                        if now - self._last_drag_redraw >= 0.033:
+                            self._last_drag_redraw = now; renpy.redraw(self, 0)
+                    else:
+                        renpy.redraw(self, 0)
                 return None
 
+            _grab_r = 36 if self._touch else 26
             if ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 3:
-                # Chuột phải vào sticker trên kính để gỡ nhanh
-                pidx = self.st_obj.find_placed_at(x, y)
+                pidx = self.st_obj.find_placed_at(x, y, radius=_grab_r)
                 if pidx is not None:
                     self.st_obj.remove_placed(pidx)
                     self.feedback_msg = ""
@@ -369,7 +388,7 @@ init python:
                         renpy.redraw(self, 0)
                         return None
 
-                pidx = self.st_obj.find_placed_at(x, y)
+                pidx = self.st_obj.find_placed_at(x, y, radius=_grab_r)
                 if pidx is not None:
                     self.drag_mode = ("placed", pidx)
                     renpy.redraw(self, 0)
@@ -456,7 +475,8 @@ screen decor_window_screen(side=1):
 
             add dw_canvas xalign 0.5
 
-            text _("Mẹo: Kéo sticker từ thùng dán lên 4 ô kính; kéo lại sticker trên kính để chỉnh vị trí, chuột phải hoặc kéo về thùng để gỡ.") font FONT_HAND_FALLBACK size 20 color "#94a3b8" xalign 0.5
+            $ _dw_tip = _("Mẹo: Kéo hoặc chạm thùng để dán lên 4 ô kính; kéo về thùng hoặc bấm 'Gỡ gần nhất' để gỡ.") if (renpy.variant("touch") or ux_is_mobile_or_tablet()) else _("Mẹo: Kéo sticker từ thùng dán lên 4 ô kính; kéo lại sticker trên kính để chỉnh vị trí, chuột phải hoặc kéo về thùng để gỡ.")
+            text _dw_tip font FONT_HAND_FALLBACK size 20 color "#94a3b8" xalign 0.5 substitute False
 
 
 label run_decor_window_minigame(side=1):

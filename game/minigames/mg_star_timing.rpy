@@ -1,6 +1,8 @@
 ## Minigame thanh Timing (lắp thân cây thông 3 bước & gắn sao)
 
 init python:
+    import time
+
     def _eval_timing_hit(pos, green_half, yellow_half):
         dist = abs(pos - 0.5)
         if dist <= green_half:
@@ -17,18 +19,69 @@ init python:
             return 0.0, 1
         return nxt, direction
 
+    class TimingBarState(object):
+        def __init__(self, speed, green_half, yellow_half):
+            self.pos = 0.0
+            self.direction = 1
+            self.speed = float(speed)
+            self.green_half = float(green_half)
+            self.yellow_half = float(yellow_half)
+            self.last_tick = time.monotonic()
+
+        def step(self, now=None):
+            cur = time.monotonic() if now is None else now
+            dt = min(0.08, max(0.0, cur - self.last_tick))
+            self.last_tick = cur
+            scale = dt / 0.02
+            self.pos, self.direction = _step_timing_cursor(self.pos, self.direction, self.speed * scale)
+
+        def eval_hit(self):
+            return _eval_timing_hit(self.pos, self.green_half, self.yellow_half)
+
+    class TimingBarVisual(getattr(renpy, "Displayable", object)):
+        TRACK_W = 900
+        TRACK_H = 76
+
+        def __init__(self, st_obj):
+            super(TimingBarVisual, self).__init__()
+            self.st_obj = st_obj
+            self._solids = {}
+            self._redraw_step = (1.0 / 30.0) if ("ux_is_mobile_web" in globals() and ux_is_mobile_web()) else 0
+
+        def _solid(self, col):
+            d = self._solids.get(col)
+            if d is None:
+                d = Solid(col)
+                self._solids[col] = d
+            return d
+
+        def visit(self):
+            return list(self._solids.values())
+
+        def render(self, width, height, st, at):
+            self.st_obj.step()
+            tw = self.TRACK_W
+            yw = int(tw * self.st_obj.yellow_half * 2)
+            gw = int(tw * self.st_obj.green_half * 2)
+            nx = max(0, min(tw - 12, int(self.st_obj.pos * tw) - 6))
+            r = renpy.Render(tw, self.TRACK_H)
+            r.blit(renpy.render(self._solid("#b91c1c"), tw, 50, st, at), (0, 13))
+            r.blit(renpy.render(self._solid("#d97706"), yw, 50, st, at), ((tw - yw) // 2, 13))
+            r.blit(renpy.render(self._solid("#16a34a"), gw, 50, st, at), ((tw - gw) // 2, 13))
+            r.blit(renpy.render(self._solid("#f3c96988"), 2, 66, st, at), (tw // 2 - 1, 5))
+            r.blit(renpy.render(self._solid("#020617"), 12, 76, st, at), (nx, 0))
+            r.blit(renpy.render(self._solid("#fffbeb"), 6, 70, st, at), (nx + 3, 3))
+            renpy.redraw(self, self._redraw_step)
+            return r
+
 screen timing_bar_screen(title, step_num, total_steps, speed, green_half, yellow_half, fails):
     modal True
     zorder 95
-    default cur_pos = 0.0
-    default cur_dir = 1
+    default t_state = TimingBarState(speed, green_half, yellow_half)
+    default t_vis = TimingBarVisual(t_state)
+    $ _is_t_tm = renpy.variant("touch") or ux_is_mobile_or_tablet()
 
-    timer 0.02 repeat True action [
-        SetScreenVariable("cur_pos", _step_timing_cursor(cur_pos, cur_dir, speed)[0]),
-        SetScreenVariable("cur_dir", _step_timing_cursor(cur_pos, cur_dir, speed)[1]),
-    ]
-
-    key "K_SPACE" action Return(_eval_timing_hit(cur_pos, green_half, yellow_half))
+    key "K_SPACE" action Return(t_state.eval_hit())
 
     add Solid("#05080fd6")
 
@@ -67,34 +120,14 @@ screen timing_bar_screen(title, step_num, total_steps, speed, green_half, yellow
                             add Solid("#ef4444" if f_i < fails else "#334155", xysize=(20, 14)) yalign 0.5
                         text "{}/3".format(fails) font FONT_MONO_BOLD size 18 color ("#ff8c99" if fails > 0 else "#a8b2bd") yalign 0.5 substitute False
 
-            text _("Canh vạch sáng vào vùng XANH LÁ ở giữa rồi bấm chuột vào nút CHỐT! (hoặc phím Space)") font FONT_HAND_FALLBACK size 25 color "#86efac" xalign 0.5
+            text (_("Canh vạch sáng vào vùng XANH LÁ ở giữa rồi chạm nút CHỐT!") if _is_t_tm else _("Canh vạch sáng vào vùng XANH LÁ ở giữa rồi bấm chuột vào nút CHỐT! (hoặc phím Space)")) font FONT_HAND_FALLBACK size 25 color "#86efac" xalign 0.5 substitute False
 
             ## Thanh Timing rộng 900px bọc viền tối
-            $ track_w = 900
-            $ yellow_w = int(track_w * yellow_half * 2)
-            $ green_w = int(track_w * green_half * 2)
-            $ needle_x = max(0, min(track_w - 12, int(cur_pos * track_w) - 6))
-
             frame:
                 style "hud_card_locked"
                 xalign 0.5
                 padding (12, 10)
-                fixed:
-                    xsize track_w
-                    ysize 76
-
-                    add Solid("#b91c1c", xysize=(track_w, 50)) ypos 13
-                    add Solid("#d97706", xysize=(yellow_w, 50)) xalign 0.5 ypos 13
-                    add Solid("#16a34a", xysize=(green_w, 50)) xalign 0.5 ypos 13
-                    add Solid("#f3c96988", xysize=(2, 66)) xalign 0.5 ypos 5
-
-                    ## Kim chạy tương phản cao (viền đen + lõi trắng vàng)
-                    fixed:
-                        xpos needle_x
-                        ypos 0
-                        xysize (12, 76)
-                        add Solid("#020617", xysize=(12, 76))
-                        add Solid("#fffbeb", xysize=(6, 70)) xpos 3 ypos 3
+                add t_vis
 
             hbox:
                 spacing 18
@@ -112,9 +145,9 @@ screen timing_bar_screen(title, step_num, total_steps, speed, green_half, yellow
                     padding (16, 9)
                     text _("■ Đỏ: Trượt (+10% Căng thẳng)") font FONT_HAND_FALLBACK size 24 color "#ff8c99"
 
-            textbutton _("CHỐT! (Phím Space)"):
+            textbutton (_("CHỐT!") if _is_t_tm else _("CHỐT! (Phím Space)")):
                 style "hud_btn_success"
-                action Return(_eval_timing_hit(cur_pos, green_half, yellow_half))
+                action Return(t_state.eval_hit())
                 xalign 0.5
                 padding (56, 18)
                 yminimum 64

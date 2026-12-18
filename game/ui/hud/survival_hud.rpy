@@ -20,14 +20,18 @@ screen survival_hud():
         else:
             add Transform("gui/custom/vignette_sketch_horror.png", alpha=0.68)
 
+    $ _pin_suppressed = any(renpy.get_screen(_ms) for _ms in ("phone_screen", "choice", "stage_prompt_screen", "input"))
+    $ _pin_showing = bool(map_pinned and not _pin_suppressed)
+
     ## Cảnh báo 06:30 trong pha kinh dị
     if _is_horror and game_minutes >= 810:
         frame:
             style "hud_card_horror"
-            xalign 0.5
+            xpos (630 if _pin_showing else 960)
+            xanchor (0.0 if _pin_showing else 0.5)
             ypos 126
             padding (26, 10)
-            text _("CẢNH BÁO 06:30 - SẮP HẾT GIỜ! Hãy ra Cổng Chính nhập mã thoát trước 06:45!") font FONT_MONO_BOLD size 19 color "#ffe49e" xalign 0.5
+            text _("CẢNH BÁO 06:30 - SẮP HẾT GIỜ! Hãy ra Cổng Chính nhập mã thoát trước 06:45!") font FONT_MONO_BOLD size 19 color "#ffe49e" xalign 0.5 xmaximum (800 if _pin_showing else 1400)
 
     ## Trái: Bảng chỉ số sinh tồn 0px 2 hàng siêu gọn (cột cố định, 2 thanh thẳng tuyệt đối)
     frame:
@@ -122,6 +126,7 @@ screen survival_hud():
     ## Phải: 3 nút vuông có nhãn chữ rõ ràng (Điện thoại / Balo / Hít thở)
     $ _c_idle = "gui/custom/btn_tool_horror_idle.png" if _is_horror else "gui/custom/btn_tool_idle.png"
     $ _c_hover = "gui/custom/btn_tool_horror_hover.png" if _is_horror else "gui/custom/btn_tool_hover.png"
+    $ _hud_t_sz = 19 if (renpy.variant("touch") or ux_is_mobile_or_tablet()) else 17
 
     hbox:
         xpos 1898
@@ -142,7 +147,7 @@ screen survival_hud():
                 xalign 0.5
                 yalign 0.5
                 add "gui/custom/icon_phone.png" xalign 0.5
-                text _("Điện thoại") font FONT_HAND_FALLBACK size (19 if renpy.variant("touch") else 17) color "#f7f4ee" xalign 0.5
+                text _("Điện thoại") font FONT_HAND_FALLBACK size _hud_t_sz color "#f7f4ee" xalign 0.5 substitute False
 
         button:
             style "hud_circle_btn"
@@ -157,7 +162,7 @@ screen survival_hud():
                 xalign 0.5
                 yalign 0.5
                 add "gui/custom/icon_backpack.png" xalign 0.5
-                text _("Balo") font FONT_HAND_FALLBACK size (19 if renpy.variant("touch") else 17) color "#f7f4ee" xalign 0.5
+                text _("Balo") font FONT_HAND_FALLBACK size _hud_t_sz color "#f7f4ee" xalign 0.5 substitute False
 
         button:
             style "hud_circle_btn"
@@ -173,7 +178,7 @@ screen survival_hud():
                 xalign 0.5
                 yalign 0.5
                 add ("gui/custom/icon_wind.png" if stress > 0 else Transform("gui/custom/icon_wind.png", alpha=0.35)) xalign 0.5
-                text _("Hít thở") font FONT_HAND_FALLBACK size (19 if renpy.variant("touch") else 17) color ("#f7f4ee" if stress > 0 else "#64748b") xalign 0.5
+                text _("Hít thở") font FONT_HAND_FALLBACK size _hud_t_sz color ("#f7f4ee" if stress > 0 else "#64748b") xalign 0.5 substitute False
 
     if hud_hover_tip:
         $ _tip_map = {"phone": __("Mở Điện thoại (Xem Bản đồ / Giải trí)"), "bag": __("Mở Balo ({}/{} ô)").format(get_inv_slot_count(), INV_MAX_SLOTS), "breathe": (__("Hít thở sâu (-5% Căng thẳng, +10 phút)") if stress > 0 else __("Bạn đang bình tĩnh"))}
@@ -181,9 +186,9 @@ screen survival_hud():
             background Frame(_hud_bg, Borders(20, 14, 20, 14))
             xpos 1898
             xanchor 1.0
-            ypos 96
+            ypos 104
             padding (16, 8)
             text _tip_map.get(hud_hover_tip, "") font FONT_MONO_FALLBACK size 16 color "#ffe49e" substitute False
 
-    if map_pinned and not renpy.get_screen("phone_screen"):
+    if _pin_showing:
         use pinned_map_phone_widget(pin_hover_rid)

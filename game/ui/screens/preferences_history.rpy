@@ -36,7 +36,7 @@ screen pref_volume_row(label_text, mixer_name, pref_key, sample_chan=None, sampl
                 action SetMixer(mixer_name, max(0.0, round(_vol_cur - 0.1, 2)))
             bar:
                 value Preference(pref_key)
-                xsize (340 if sample_snd else 460)
+                xsize (320 if sample_snd else 440)
                 yalign 0.5
             textbutton "+":
                 style "slider_step_button"
@@ -51,18 +51,18 @@ screen preferences():
     use game_menu(_("Cài đặt"), scroll="viewport"):
 
         hbox:
-            spacing 24
-            xsize 1300
+            spacing 20
+            xsize 1272
 
             ## Cột trái: Hiển thị, Ngôn ngữ, Tua nhanh & Hiệu ứng
             vbox:
                 spacing 20
-                xsize 630
+                xsize 616
 
                 frame:
                     background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
                     padding (26, 22)
-                    xsize 630
+                    xsize 616
                     vbox:
                         spacing 12
                         hbox:
@@ -83,7 +83,7 @@ screen preferences():
                             use web_preferences_notice()
                         elif renpy.variant("pc") and not _preferences.fullscreen:
                             $ _wm = ux_get_window_metrics()
-                            add Solid("#94a3b828") xsize 578 ysize 1
+                            add Solid("#94a3b828") xsize 564 ysize 1
                             vbox:
                                 spacing 6
                                 hbox:
@@ -105,15 +105,15 @@ screen preferences():
                                         style "pref_preset_button"
                                         action Function(ux_set_window_preset, 960, 540)
                                 if _wm["is_wide_mismatch"]:
-                                    text _("Tỷ lệ cửa sổ đang khác 16:9 - bấm 'Vừa màn hình' để vừa khung đẹp nhất.") font FONT_HAND_FALLBACK size 19 color "#ffe49e" xmaximum 578
+                                    text _("Tỷ lệ cửa sổ đang khác 16:9 - bấm 'Vừa màn hình' để vừa khung đẹp nhất.") font FONT_HAND_FALLBACK size 19 color "#ffe49e" xmaximum 564
                         else:
-                            text _("Bấm chọn khung màn hình hoặc đổi ngôn ngữ bất cứ lúc nào.") font FONT_HAND_FALLBACK size 21 color "#94a3b8" xmaximum 578
+                            text _("Bạn có thể đổi ngôn ngữ bất cứ lúc nào.") font FONT_HAND_FALLBACK size 21 color "#94a3b8" xmaximum 564
 
                 $ _left_min_h = (420 if _wm["is_wide_mismatch"] else 444) if (renpy.variant("pc") and not _preferences.fullscreen) else 498
                 frame:
                     background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
                     padding (26, 22)
-                    xsize 630
+                    xsize 616
                     yminimum _left_min_h
                     vbox:
                         spacing 14
@@ -124,19 +124,19 @@ screen preferences():
                             textbutton _("Sau lựa chọn") action Preference("after choices", "toggle")
                             textbutton _("Hiệu ứng chuyển cảnh") action InvertSelected(Preference("transitions", "toggle"))
 
-                        add Solid("#94a3b828") xsize 578 ysize 1
+                        add Solid("#94a3b828") xsize 564 ysize 1
 
                         vbox:
                             style_prefix "check"
                             label _("Hiệu ứng & Trải nghiệm")
                             textbutton _("Giảm hiệu ứng nhấp nháy") action ToggleField(persistent, "reduce_motion")
-                            text _("Bật mục này nếu bạn thấy chữ rung hoặc chớp sáng khó đọc.") font FONT_HAND_FALLBACK size 21 color "#94a3b8" xmaximum 578
+                            text _("Bật mục này nếu bạn thấy chữ rung hoặc chớp sáng khó đọc.") font FONT_HAND_FALLBACK size 21 color "#94a3b8" xmaximum 564
 
             ## Cột phải: Tốc độ chữ, Âm lượng & Xóa dữ liệu
             vbox:
                 style_prefix "slider"
                 spacing 20
-                xsize 646
+                xsize 636
 
                 frame:
                     background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))

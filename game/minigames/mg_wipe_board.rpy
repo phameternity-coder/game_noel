@@ -7,6 +7,7 @@
 
 init python:
     import pygame
+    import time
 
     WIPE_IMG_W = 1120       # kích thước bảng hiển thị (px). Ảnh gốc 1600x800 được thu nhỏ về cỡ này
     WIPE_IMG_H = 560
@@ -70,6 +71,8 @@ init python:
             self.half_h = WIPE_TOWEL_H * r / 2.0
             self.towel_outer = Solid("#1d4ed8aa", xysize=(WIPE_TOWEL_W, WIPE_TOWEL_H))
             self.towel_inner = Solid("#93c5fdd0", xysize=(int(WIPE_TOWEL_W * r), int(WIPE_TOWEL_H * r)))
+            self._last_motion_redraw = 0.0
+            self._touch = bool(renpy.variant("touch") or ("ux_is_mobile_or_tablet" in globals() and ux_is_mobile_or_tablet()))
 
         def render(self, width, height, st, at):
             rv = renpy.Render(WIPE_IMG_W, WIPE_IMG_H)
@@ -108,7 +111,7 @@ init python:
                 rv.blit(inner, (px - self.half_w, py - self.half_h))
             return rv
 
-        def _move(self, x, y):
+        def _move(self, x, y, force_redraw=False):
             inside = (0 <= x < WIPE_IMG_W and 0 <= y < WIPE_IMG_H)
             self.pos = (x, y) if inside else None
             if inside and self.pressing:
@@ -119,17 +122,26 @@ init python:
                 self.last = (x, y)
             elif not inside:
                 self.last = None
-            renpy.redraw(self, 0)
+            if force_redraw or not ("ux_is_mobile_web" in globals() and ux_is_mobile_web()):
+                renpy.redraw(self, 0)
+            else:
+                now = time.monotonic()
+                if now - self._last_motion_redraw >= 0.033:
+                    self._last_motion_redraw = now
+                    renpy.redraw(self, 0)
 
         def event(self, ev, x, y, st):
             inside = (0 <= x < WIPE_IMG_W and 0 <= y < WIPE_IMG_H)
             if ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1 and inside:
                 self.pressing = True
                 self.last = None
-                self._move(x, y)
+                self._move(x, y, force_redraw=True)
             elif ev.type == pygame.MOUSEBUTTONUP and ev.button == 1:
                 self.pressing = False
                 self.last = None
+                if self._touch:
+                    self.pos = None
+                    renpy.redraw(self, 0)
             elif ev.type == pygame.MOUSEMOTION:
                 self._move(x, y)
             if self.grid.progress() >= WIPE_GOAL:
@@ -165,12 +177,13 @@ screen wipe_board_screen(mode):
             spacing 14
             xalign 0.5
 
+            $ _is_t_wb = renpy.variant("touch") or ux_is_mobile_or_tablet()
             if mode == "careful":
                 text _("Lau bảng bằng khăn đã giặt sạch") font FONT_DISPLAY_FALLBACK size 34 color "#f2c96b" xalign 0.5
-                text _("Giữ chuột trái và kéo khăn: lau đến đâu sạch đến đó!") font FONT_HAND_FALLBACK size 25 color "#86efac" xalign 0.5
+                text (_("Chạm và kéo khăn trên bảng: lau đến đâu sạch đến đó!") if _is_t_wb else _("Giữ chuột trái và kéo khăn: lau đến đâu sạch đến đó!")) font FONT_HAND_FALLBACK size 25 color "#86efac" xalign 0.5 substitute False
             else:
                 text _("Lau bảng bằng khăn còn dính phấn") font FONT_DISPLAY_FALLBACK size 34 color "#f2c96b" xalign 0.5
-                text _("Khăn chỉ nhúng qua loa nên chỉ lau được vùng sáng ở giữa khăn. Giữ chuột trái và kéo!") font FONT_HAND_FALLBACK size 25 color "#fca5a5" xalign 0.5
+                text (_("Khăn chỉ nhúng qua loa nên chỉ lau được vùng sáng ở giữa khăn. Chạm và kéo để lau!") if _is_t_wb else _("Khăn chỉ nhúng qua loa nên chỉ lau được vùng sáng ở giữa khăn. Giữ chuột trái và kéo!")) font FONT_HAND_FALLBACK size 25 color "#fca5a5" xalign 0.5 substitute False
 
             frame:
                 style "hud_card_locked"

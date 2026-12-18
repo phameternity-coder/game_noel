@@ -82,7 +82,7 @@ init -1 python:
             store.giveaway_run_code = giveaway_make_run_code(getattr(store, "player_name", "A"))
         store.giveaway_sending = False
         store.giveaway_error = ""
-        if not store.giveaway_submitted:
+        if not store.giveaway_submitted and not store.giveaway_status:
             store.giveaway_status = ""
         _giveaway_save_pending()
 
@@ -125,12 +125,15 @@ init -1 python:
             try:
                 import emscripten
                 js_str = json.dumps(text)
-                emscripten.run_script(
-                    "(function(t){try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t);return;}}catch(e){}"
+                copied = bool(emscripten.run_script_int(
+                    "((function(t){"
                     "try{var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';"
-                    "document.body.appendChild(ta);ta.focus();ta.select();document.execCommand('copy');document.body.removeChild(ta);}catch(e){}})(" + js_str + ");"
-                )
-                copied = True
+                    "document.body.appendChild(ta);ta.focus();ta.select();var ok=document.execCommand('copy');document.body.removeChild(ta);"
+                    "if(ok)return 1;}catch(e){}"
+                    "try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).catch(function(){});}}catch(e){}"
+                    "return 0;"
+                    "})(" + js_str + "))"
+                ) == 1)
             except Exception:
                 copied = False
         else:
@@ -268,6 +271,7 @@ screen giveaway_form_screen():
 
     on "show" action Function(giveaway_prepare_run)
     key "K_ESCAPE" action If(renpy.get_screen("ending_summary_screen") or main_menu, Hide("giveaway_form_screen"), Return())
+    key "game_menu" action If(renpy.get_screen("ending_summary_screen") or main_menu, Hide("giveaway_form_screen"), Return())
 
     add Solid("#04070ee6")
 
@@ -275,7 +279,7 @@ screen giveaway_form_screen():
         style "hud_panel_horror"
         background Frame(ui_panel_bg("horror", persistent.reduce_motion), Borders(28, 28, 28, 28))
         xalign 0.5
-        yalign 0.5
+        yalign (0.12 if (renpy.variant("small") or renpy.variant("touch") or ux_is_mobile_or_tablet()) else 0.5)
         xsize 820
         padding (38, 28)
 
@@ -323,10 +327,11 @@ screen giveaway_form_screen():
                     style "hud_card"
                     xfill True
                     padding (14, 10)
-                    action _inp_name.Toggle()
+                    action _inp_name.Enable()
                     input:
                         value _inp_name
                         length 60
+                        pixel_width 700
                         font FONT_HAND_FALLBACK
                         size 24
                         color "#ffffff"
@@ -345,10 +350,11 @@ screen giveaway_form_screen():
                     style "hud_card"
                     xfill True
                     padding (14, 10)
-                    action _inp_class.Toggle()
+                    action _inp_class.Enable()
                     input:
                         value _inp_class
                         length 24
+                        pixel_width 700
                         font FONT_HAND_FALLBACK
                         size 24
                         color "#ffffff"
@@ -367,10 +373,11 @@ screen giveaway_form_screen():
                     style "hud_card"
                     xfill True
                     padding (14, 10)
-                    action _inp_school.Toggle()
+                    action _inp_school.Enable()
                     input:
                         value _inp_school
                         length 80
+                        pixel_width 700
                         font FONT_HAND_FALLBACK
                         size 24
                         color "#ffffff"

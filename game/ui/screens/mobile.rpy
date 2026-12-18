@@ -10,7 +10,7 @@ screen quick_menu():
 
     zorder 100
 
-    $ _hide_quick_modal = any(renpy.get_screen(_ms) for _ms in ("phone_screen", "inventory_screen", "achievements_screen", "chrome_dino_browser_screen", "wipe_board_screen", "push_table_screen", "lockpick_screen", "ghost_heartbeat_screen", "gate_keypad_screen"))
+    $ _hide_quick_modal = any(renpy.get_screen(_ms) for _ms in QUICK_MODAL_HIDE_SCREENS)
     if quick_menu and not _hide_quick_modal:
 
         frame:
@@ -73,10 +73,6 @@ style quick_button_text:
     hover_color "#ffe49e"
     selected_color "#f2c96b"
     insensitive_color "#64748b"
-
-style hud_circle_btn:
-    variant "touch"
-    xysize (104, 86)
 
 style game_menu_viewport:
     variant "small"

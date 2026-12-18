@@ -56,10 +56,11 @@ screen phone_app_map(inspected_id=None, map_top_tip=None):
                         text _tip_labels.get(map_top_tip, "") font FONT_MONO_FALLBACK size 14 color "#ffe49e" substitute False
 
                 ## Nút Ghim bản đồ có chữ rõ ràng
+                $ _is_map_touch = renpy.variant("touch") or ux_is_mobile_or_tablet()
                 button:
                     style ("hud_btn_success" if map_pinned else "hud_btn_pill")
                     alt _("Ghim bản đồ")
-                    ysize 42
+                    ysize (48 if _is_map_touch else 42)
                     padding (14, 6)
                     yalign 0.5
                     action ToggleVariable("map_pinned")
@@ -76,7 +77,7 @@ screen phone_app_map(inspected_id=None, map_top_tip=None):
                     button:
                         style "hud_btn_pill"
                         alt _("Về trang chủ điện thoại")
-                        ysize 42
+                        ysize (48 if _is_map_touch else 42)
                         padding (14, 6)
                         yalign 0.5
                         action SetVariable("phone_open_app", "home")
@@ -92,7 +93,7 @@ screen phone_app_map(inspected_id=None, map_top_tip=None):
                 button:
                     style "hud_btn_danger"
                     alt _("Đóng điện thoại")
-                    ysize 42
+                    ysize (48 if _is_map_touch else 42)
                     padding (14, 6)
                     yalign 0.5
                     action Hide("phone_screen")
@@ -124,7 +125,7 @@ screen phone_app_map(inspected_id=None, map_top_tip=None):
                         add Solid("#38bdf8", xysize=(8, 8)) xpos dx ypos dy xanchor 0.5 yanchor 0.5
 
                     ## Nút Cổng Chính (PGATE): rê chuột để xem chi tiết, bấm để bật/tắt dẫn đường
-                    $ _touch_pad = 4 if renpy.variant("touch") else 0
+                    $ _touch_pad = 6 if _is_map_touch else 0
                     $ _gx, _gy = PLACES["PGATE"]["pos"]
                     $ _gate_sz = 32 + _touch_pad
                     if nav_target == "PGATE":
@@ -139,7 +140,7 @@ screen phone_app_map(inspected_id=None, map_top_tip=None):
                         background ("#10b981" if (_is_horror and gate_unlocked) else "#38bdf8")
                         hover_background "#93c5fd"
                         hovered SetScreenVariable("inspected_id", "PGATE")
-                        action [SetScreenVariable("inspected_id", "PGATE"), SetVariable("nav_target", None if (nav_target == "PGATE" or current_room == "PGATE") else "PGATE")]
+                        action (If(inspected_id != "PGATE", SetScreenVariable("inspected_id", "PGATE"), SetVariable("nav_target", None if (nav_target == "PGATE" or current_room == "PGATE") else "PGATE")) if _is_map_touch else [SetScreenVariable("inspected_id", "PGATE"), SetVariable("nav_target", None if (nav_target == "PGATE" or current_room == "PGATE") else "PGATE")])
                         text "C" size 18 color "#0f172a" bold True xalign 0.5 yalign 0.5 substitute False
 
                     ## Các phòng R01..R60: rê chuột vào là hiện thông tin, bấm chuột là dẫn đường ngay
@@ -159,7 +160,7 @@ screen phone_app_map(inspected_id=None, map_top_tip=None):
                             background rcol
                             hover_background rhov
                             hovered SetScreenVariable("inspected_id", rid)
-                            action [SetScreenVariable("inspected_id", rid), SetVariable("nav_target", None if (nav_target == rid or current_room == rid) else rid)]
+                            action (If(inspected_id != rid, SetScreenVariable("inspected_id", rid), SetVariable("nav_target", None if (nav_target == rid or current_room == rid) else rid)) if _is_map_touch else [SetScreenVariable("inspected_id", rid), SetVariable("nav_target", None if (nav_target == rid or current_room == rid) else rid)])
                             if rchar:
                                 text rchar size (19 if rchar == "★" else 20) color ("#ffffff" if rchar == "★" else "#111827") bold True xalign 0.5 yalign 0.5 substitute False
 
@@ -344,7 +345,8 @@ screen pinned_map_phone_widget(pin_hover_rid=None):
                             add Solid("#38bdf8", xysize=(4, 4)) xpos dx ypos dy xanchor 0.5 yanchor 0.5
 
                         ## Nút Cổng Chính
-                        $ _mini_touch_pad = 3 if renpy.variant("touch") else 0
+                        $ _is_mini_touch = renpy.variant("touch") or ux_is_mobile_or_tablet()
+                        $ _mini_touch_pad = 4 if _is_mini_touch else 0
                         $ _gx, _gy = PLACES["PGATE"]["pos"]
                         $ _mgate_sz = 14 + _mini_touch_pad
                         if nav_target == "PGATE":
@@ -360,7 +362,7 @@ screen pinned_map_phone_widget(pin_hover_rid=None):
                             hover_background "#bae6fd"
                             hovered SetScreenVariable("pin_hover_rid", "PGATE")
                             unhovered SetScreenVariable("pin_hover_rid", None)
-                            action SetVariable("nav_target", None if nav_target == "PGATE" else "PGATE")
+                            action [SetScreenVariable("pin_hover_rid", "PGATE"), SetVariable("nav_target", None if nav_target == "PGATE" else "PGATE")]
 
                         ## Các nút R trên mini map (bấm để chọn/hủy mục tiêu dẫn đường)
                         for rid, rdata in ROOMS.items():
@@ -380,7 +382,7 @@ screen pinned_map_phone_widget(pin_hover_rid=None):
                                 hover_background rhov
                                 hovered SetScreenVariable("pin_hover_rid", rid)
                                 unhovered SetScreenVariable("pin_hover_rid", None)
-                                action SetVariable("nav_target", None if nav_target == rid else rid)
+                                action [SetScreenVariable("pin_hover_rid", rid), SetVariable("nav_target", None if nav_target == rid else rid)]
 
                         ## Ghim đỏ vị trí người chơi
                         $ _px, _py = get_loc_pos(current_room)
@@ -397,7 +399,8 @@ screen pinned_map_phone_widget(pin_hover_rid=None):
             style "hud_btn_pill"
             action SetVariable("map_pinned", False)
             xsize 96
-            padding (12, 7)
+            yminimum (46 if _is_mini_touch else 0)
+            padding ((12, 10) if _is_mini_touch else (12, 7))
             text_size 16
             text_xalign 0.5
             text_color "#fca5a5"
@@ -406,7 +409,8 @@ screen pinned_map_phone_widget(pin_hover_rid=None):
             style "hud_btn_pill"
             action [SetVariable("phone_open_app", "map"), Show("phone_screen")]
             xsize 96
-            padding (12, 7)
+            yminimum (46 if _is_mini_touch else 0)
+            padding ((12, 10) if _is_mini_touch else (12, 7))
             text_size 16
             text_xalign 0.5
 
@@ -415,7 +419,8 @@ screen pinned_map_phone_widget(pin_hover_rid=None):
                 style "hud_btn_danger"
                 action SetVariable("nav_target", None)
                 xsize 96
-                padding (12, 7)
+                yminimum (46 if _is_mini_touch else 0)
+                padding ((12, 10) if _is_mini_touch else (12, 7))
                 text_size 16
                 text_xalign 0.5
 

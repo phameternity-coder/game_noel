@@ -69,7 +69,8 @@ screen phone_screen(initial_app=None):
 
     else:
         ## Điện thoại đứng (Dọc) cho Home, Ảnh, Trình duyệt, Flappy Point và Thông tin
-        $ _phone_zoom = 1.13 if renpy.variant("touch") else 1.0
+        $ _is_phone_touch = renpy.variant("touch") or ux_is_mobile_or_tablet()
+        $ _phone_zoom = 1.13 if _is_phone_touch else 1.0
         frame at (ui_modal_zoom_pop(_phone_zoom) if not persistent.reduce_motion else ui_static_zoom(_phone_zoom)):
             background Frame("gui/custom/phone_chassis.png", Borders(24, 24, 24, 24))
             xalign 0.5
@@ -181,7 +182,7 @@ screen phone_screen(initial_app=None):
                                 hover_background Solid("#7f1d1d")
                                 add Transform("gui/custom/nav_icon_close.png", xysize=(22, 22)) xalign 0.5 yalign 0.5
 
-        if nav_hover_tip:
+        if nav_hover_tip and not _is_phone_touch:
             $ _nav_tips = {"back": __("Quay lại"), "home": __("Trang chủ"), "close": __("Đóng")}
             $ _nav_xoff = -144 if nav_hover_tip == "back" else (144 if nav_hover_tip == "close" else 0)
             frame:

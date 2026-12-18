@@ -5,6 +5,7 @@ screen chrome_dino_browser_screen():
     zorder 98
 
     default dino_game = ChromeDinoGame()
+    $ _is_dino_touch = renpy.variant("touch") or ("ux_is_mobile_or_tablet" in globals() and ux_is_mobile_or_tablet())
     $ is_night = dino_game.is_night_mode()
     $ page_bg = "#202124" if is_night else "#ffffff"
     $ page_fg = "#e8eaed" if is_night else "#202124"
@@ -64,7 +65,7 @@ screen chrome_dino_browser_screen():
                                     action Return(max(dino_game.best_session_score, dino_game.score))
                                     xalign 1.0
                                     yalign 0.5
-                                    padding (8, 2)
+                                    padding ((14, 8) if _is_dino_touch else (8, 2))
                                     background None
                                     hover_background Solid("#e8eaed")
                                     text_size 20
@@ -167,8 +168,8 @@ screen chrome_dino_browser_screen():
 
                     textbutton _("Thoát trình duyệt"):
                         action Return(max(dino_game.best_session_score, dino_game.score))
-                        xsize 176
-                        ysize 40
+                        xsize (192 if _is_dino_touch else 176)
+                        ysize (46 if _is_dino_touch else 40)
                         padding (10, 0)
                         background Solid("#f1f3f4")
                         hover_background Solid("#fee2e2")
@@ -185,7 +186,7 @@ screen chrome_dino_browser_screen():
                 background Solid(page_bg)
                 xfill True
                 ysize 765
-                padding ((80, 24) if renpy.variant("touch") else (80, 42))
+                padding ((80, 24) if _is_dino_touch else (80, 42))
 
                 vbox:
                     spacing 18
@@ -200,7 +201,7 @@ screen chrome_dino_browser_screen():
                         add dino_game
 
                     ## Phần chữ lỗi mất mạng (chỉ hiện đầy đủ trên Desktop để Mobile thoáng chỗ cho nút chạm)
-                    if not renpy.variant("touch"):
+                    if not _is_dino_touch:
                         vbox:
                             spacing 12
                             xsize 760

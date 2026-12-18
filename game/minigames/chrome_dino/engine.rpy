@@ -75,6 +75,7 @@ init python:
 
         def reset(self, start_immediately=False):
             was_night = getattr(self, "score", 0) // 700 % 2 == 1
+            was_ducking = getattr(self, "ducking", False)
             self.state = "running" if start_immediately else "idle"
             self.last_st = None
             self.dino_y = float(self.GROUND_Y - 66)
@@ -102,7 +103,7 @@ init python:
                 [i * 75 + random.randint(0, 35), random.choice([4, 8, 12]), random.choice([4, 8])]
                 for i in range(bump_count)
             ]
-            if was_night:
+            if was_night or was_ducking:
                 renpy.restart_interaction()
             renpy.redraw(self, 0)
 
@@ -128,10 +129,13 @@ init python:
             renpy.redraw(self, 0)
 
         def _do_jump(self):
+            was_ducking = self.ducking
             self.dino_vy = self.JUMP_VEL
             self.on_ground = False
             self.ducking = False
             self.dino_y = float(self.GROUND_Y - 66)
+            if was_ducking:
+                renpy.restart_interaction()
 
         def set_duck(self, active):
             if self.state == "idle" and active:
@@ -318,10 +322,11 @@ init python:
 
             # Thông báo trạng thái
             if self.state == "idle":
+                _is_t_lbl = self.WIDTH < 700 or ("renpy" in globals() and (renpy.variant("touch") or ("ux_is_mobile_or_tablet" in globals() and ux_is_mobile_or_tablet())))
                 hd = self._disp(
-                    ("idle", theme, self.WIDTH),
+                    ("idle", theme, self.WIDTH, _is_t_lbl),
                     lambda: Text(
-                        "Chạm vùng chơi hoặc bấm NHẢY!" if self.WIDTH < 700 or ("renpy" in globals() and renpy.variant("touch")) else "Nhấn SPACE / ↑ hoặc Click vào đây để bắt đầu!",
+                        "Chạm vùng chơi hoặc bấm NHẢY!" if _is_t_lbl else "Nhấn SPACE / ↑ hoặc Click vào đây để bắt đầu!",
                         size=20, color=muted_col, bold=True, substitute=False,
                     ),
                 )

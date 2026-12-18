@@ -16,6 +16,17 @@ init -1 python:
             super(LockDialVisual, self).__init__()
             self.state = state
             self.size = 500
+            self._solids = {}
+
+        def _solid(self, col):
+            d = self._solids.get(col)
+            if d is None:
+                d = Solid(col)
+                self._solids[col] = d
+            return d
+
+        def visit(self):
+            return list(self._solids.values())
 
         def render(self, width, height, st, at):
             r = renpy.Render(self.size, self.size)
@@ -47,9 +58,9 @@ init -1 python:
                     col_zone = "#f2c96b"
                     col_center = "#fef08a"
 
-                r_track = renpy.render(Solid(col_track), norm_sz, norm_sz, st, at)
-                r_zone = renpy.render(Solid(col_zone), gold_sz, gold_sz, st, at)
-                r_center = renpy.render(Solid(col_center), gold_sz + 2, gold_sz + 2, st, at)
+                r_track = renpy.render(self._solid(col_track), norm_sz, norm_sz, st, at)
+                r_zone = renpy.render(self._solid(col_zone), gold_sz, gold_sz, st, at)
+                r_center = renpy.render(self._solid(col_center), gold_sz + 2, gold_sz + 2, st, at)
 
                 step_deg = 360.0 / float(n_ticks)
                 for k in range(n_ticks):
@@ -80,7 +91,7 @@ init -1 python:
                 hub_col = "#f87171"
             else:
                 hub_col = "#475569"
-            hub_r = renpy.render(Solid(hub_col), 28, 28, st, at)
+            hub_r = renpy.render(self._solid(hub_col), 28, 28, st, at)
             r.blit(hub_r, (cx - 14, cy - 14))
 
             # Kim xoay chạm đúng bán kính của vòng đang mở khóa
@@ -90,8 +101,8 @@ init -1 python:
 
             shaft_col = "#86efac" if self.state.won else "#e2e8f0"
             tip_col = "#68c28e" if self.state.won else ("#f87171" if now < self.state.flash_err_until else "#7cc5f8")
-            dot_shaft = renpy.render(Solid(shaft_col), 6, 6, st, at)
-            dot_tip = renpy.render(Solid(tip_col), 12, 12, st, at)
+            dot_shaft = renpy.render(self._solid(shaft_col), 6, 6, st, at)
+            dot_tip = renpy.render(self._solid(tip_col), 12, 12, st, at)
 
             n_steps = max(4, int((active_r - 22.0) / 6.0))
             for step in range(1, n_steps + 1):
@@ -169,6 +180,7 @@ init -1 python:
                 return None
             self.last_ui_pick = cur
             self.attempt_pick(now=cur)
+            renpy.restart_interaction()
             return None
 
         def attempt_pick(self, now=None):
@@ -224,7 +236,7 @@ screen lockpick_screen(st):
     else:
         key "K_SPACE" action Function(st.ui_attempt_pick)
         key "K_RETURN" action Function(st.ui_attempt_pick)
-    timer (0.033 if ("ux_is_mobile_web" in globals() and ux_is_mobile_web()) else 0.02) repeat True action Function(st.step_tick)
+    timer (0.033 if ("ux_is_mobile_web" in globals() and ux_is_mobile_web()) else 0.02) repeat True action Function(st.step_tick, _update_screens=False)
 
     add "#04070cd8"
 

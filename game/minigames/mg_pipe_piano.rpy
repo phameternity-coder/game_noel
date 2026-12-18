@@ -59,6 +59,9 @@ init python:
             self.pipe_w = pipe_w
             self.pipe_h = pipe_h
 
+        def visit(self):
+            return [PIPE_VISUAL_CACHE[(self.pipe_idx, s)] for s in range(-1, PIPE_GLOW_STEPS + 1)]
+
         def render(self, width, height, st, at):
             hit_ts = self.state.hit_times[self.pipe_idx]
             hovered = (self.state.hovered_idx == self.pipe_idx)
@@ -185,7 +188,8 @@ init python:
             self.demo_idx = 0
             self.wrong_flash_until = 0.0
             if song_id is None:
-                self.status_msg = __("Chế độ Tự do - bấm chuột hoặc phím 1 - 7 để gõ.")
+                _is_t_pp = ("renpy" in globals() and (renpy.variant("touch") or ("ux_is_mobile_or_tablet" in globals() and ux_is_mobile_or_tablet())))
+                self.status_msg = __("Chế độ Tự do - chạm trực tiếp vào các ống để gõ.") if _is_t_pp else __("Chế độ Tự do - bấm chuột hoặc phím 1 - 7 để gõ.")
             else:
                 song = self.current_song()
                 self.status_msg = __("Bài '{}': gõ theo mũi tên vàng ▼ hoặc bấm Nghe mẫu.").format(song["title"])
@@ -226,11 +230,15 @@ init python:
                 self.demo_playing = False
                 self.demo_idx = 0
                 self.status_msg = __("Hết đoạn mẫu - đến lượt bạn trổ tài!")
+                if hasattr(renpy, "restart_interaction"):
+                    renpy.restart_interaction()
                 return
             note, dur = song["seq"][self.demo_idx]
             self._play_pipe(note, now=now)
             self.demo_idx += 1
             self.next_demo_at = now + dur
+            if hasattr(renpy, "restart_interaction"):
+                renpy.restart_interaction()
 
         def _play_pipe(self, note_num, now=None):
             idx = note_num - 1
@@ -301,7 +309,7 @@ screen pipe_piano_screen():
         key "K_KP{}".format(idx) action _key_act
 
     if piano_state.demo_playing:
-        timer 0.03 repeat True action Function(piano_state.tick_demo)
+        timer (0.04 if ("ux_is_mobile_web" in globals() and ux_is_mobile_web()) else 0.03) repeat True action Function(piano_state.tick_demo, _update_screens=False)
 
     add Solid("#05080fd6")
 
@@ -317,8 +325,9 @@ screen pipe_piano_screen():
             spacing 12
             xalign 0.5
 
+            $ _is_t_pipe = renpy.variant("touch") or ux_is_mobile_or_tablet()
             text _("ĐÀN ỐNG NHỰA PHÒNG STEM") font FONT_DISPLAY_FALLBACK size 32 color "#f2c96b" xalign 0.5
-            text _("Gõ chuẩn các bản nhạc để luyện tai nghe hoặc chơi tự do (phím 1 - 7)") font FONT_HAND_FALLBACK size 22 color "#a8b2bd" xalign 0.5
+            text (_("Chạm từng ống theo mũi tên vàng để luyện hoặc chơi tự do") if _is_t_pipe else _("Gõ chuẩn các bản nhạc để luyện tai nghe hoặc chơi tự do (phím 1 - 7)")) font FONT_HAND_FALLBACK size 22 color "#a8b2bd" xalign 0.5 substitute False
 
             ## Thanh chọn bài + nút Nghe mẫu
             hbox:
@@ -328,6 +337,7 @@ screen pipe_piano_screen():
                     style "hud_btn_pill"
                     action Function(piano_state.select_song, None)
                     padding (16, 8)
+                    yminimum (46 if _is_t_pipe else 0)
                     text_size 20
                 for _sdef in PIPE_SONGS:
                     $ _sid = _sdef["id"]
@@ -338,6 +348,7 @@ screen pipe_piano_screen():
                         style "hud_btn_pill"
                         action Function(piano_state.select_song, _sid)
                         padding (16, 8)
+                        yminimum (46 if _is_t_pipe else 0)
                         text_size 20
                         text_color ("#f2c96b" if _is_cur else ("#68c28e" if _is_done else "#e6edf3"))
                         substitute False
@@ -347,6 +358,7 @@ screen pipe_piano_screen():
                             style "hud_btn_pill"
                             action Function(piano_state.stop_demo)
                             padding (16, 8)
+                            yminimum (46 if _is_t_pipe else 0)
                             text_size 20
                             text_color "#f87171"
                     else:
@@ -354,6 +366,7 @@ screen pipe_piano_screen():
                             style "hud_btn_pill"
                             action Function(piano_state.start_demo)
                             padding (16, 8)
+                            yminimum (46 if _is_t_pipe else 0)
                             text_size 20
                             text_color "#7cc5f8"
 
@@ -368,11 +381,14 @@ screen pipe_piano_screen():
                         spacing 6
                         hbox:
                             xfill True
-                            text __("Tiến độ: {}/{}").format(min(piano_state.step_idx, len(_cur_song["seq"])), len(_cur_song["seq"])) font FONT_MONO_FALLBACK size 16 color "#fde68a" substitute False
+                            text __("Tiến độ: {}/{}").format(min(piano_state.step_idx, len(_cur_song["seq"])), len(_cur_song["seq"])) font FONT_MONO_FALLBACK size 16 color "#fde68a" yalign 0.5 substitute False
                             textbutton _("Chơi lại"):
+                                style "hud_btn_pill"
                                 action Function(piano_state.select_song, _cur_song["id"])
+                                padding (14, 6)
+                                yminimum (44 if _is_t_pipe else 32)
                                 text_font FONT_MONO_BOLD
-                                text_size 15
+                                text_size 17
                                 text_color "#7cc5f8"
                                 xalign 1.0
                         hbox:

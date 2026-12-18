@@ -18,6 +18,17 @@ init -1 python:
             return True
         return cur_phase == "horror"
 
+    QUICK_MODAL_HIDE_SCREENS = (
+        "phone_screen", "inventory_screen", "achievements_screen",
+        "chrome_dino_browser_screen", "wipe_board_screen", "push_table_screen",
+        "lockpick_screen", "ghost_heartbeat_screen", "gate_keypad_screen",
+        "curse_quiz_screen", "pipe_piano_screen", "timing_bar_screen",
+        "decor_window_screen", "pin_poster_screen", "toolbox_pack_screen",
+        "toolbox_shelf_screen", "trash_sort_screen", "tree_ornaments_screen",
+        "ending_summary_screen", "giveaway_form_screen", "credits_screen",
+        "credits_replay_screen",
+    )
+
 
 screen say(who, what):
 
@@ -27,9 +38,12 @@ screen say(who, what):
     $ _fx = atmo_textbox_fx(phase, stress, hunger, who, what, game_minutes, persistent.reduce_motion, epilogue_calm_text)
     $ _narr_col = "#f0eadc" if phase in ("morning", "afternoon") else ("#dce3ee" if phase == "night" else "#f3d7da")
 
+    $ _tb_y = 714 if renpy.variant("small") else 780
+    $ _tb_bg = ui_textbox_folded_bg(phase, stress, persistent.reduce_motion) if _use_fold else ui_textbox_bg(phase, stress, persistent.reduce_motion)
+
     window at (ui_horror_tremble if _fx["tremble"] else ui_no_motion):
         id "window"
-        background (ui_textbox_folded_bg(phase, stress, persistent.reduce_motion) if _use_fold else ui_textbox_bg(phase, stress, persistent.reduce_motion))
+        background (Transform(_tb_bg, xysize=(1740, 262)) if renpy.variant("small") else _tb_bg)
 
         if who is not None:
 
@@ -58,19 +72,19 @@ screen say(who, what):
                 text what id "what" style "say_dialogue"
 
     if _fx["crack"]:
-        add "gui/custom/textbox_crack.png" xalign 0.5 ypos 780 at (ui_horror_tremble if _fx["tremble"] else ui_no_motion)
+        add "gui/custom/textbox_crack.png" xalign 0.5 ypos _tb_y at (ui_horror_tremble if _fx["tremble"] else ui_no_motion)
 
     if _fx["bleed"] == "b":
-        add "gui/custom/textbox_bleed_b.png" xalign 0.5 ypos 780 at (ui_horror_tremble if _fx["tremble"] else ui_no_motion)
+        add "gui/custom/textbox_bleed_b.png" xalign 0.5 ypos _tb_y at (ui_horror_tremble if _fx["tremble"] else ui_no_motion)
     elif _fx["bleed"] == "a":
-        add "gui/custom/textbox_bleed_a.png" xalign 0.5 ypos 780 at (ui_horror_tremble if _fx["tremble"] else ui_no_motion)
+        add "gui/custom/textbox_bleed_a.png" xalign 0.5 ypos _tb_y at (ui_horror_tremble if _fx["tremble"] else ui_no_motion)
 
     if not renpy.variant("small"):
         add SideImage() xalign 0.0 yalign 1.0
 
     key "c" action ShowMenu("history")
 
-    if not renpy.variant("touch"):
+    if not renpy.variant("touch") and not ux_is_mobile_or_tablet():
         text _("Click chuột hoặc bấm phím bất kỳ để tiếp") font FONT_MONO_FALLBACK size 19 color "#e6e1d6" outlines [(2, "#05070af2", 0, 0)] xpos 1824 xanchor 1.0 ypos 1026
 
 
@@ -99,7 +113,7 @@ style namebox:
     xsize gui.namebox_width
     ypos 10
     yanchor 1.0
-    ysize 58
+    yminimum 58
     background Frame("gui/custom/namebox_normal_f0.png", Borders(22, 12, 20, 12))
     padding (18, 6, 24, 6)
 
@@ -111,7 +125,7 @@ style say_label:
 
 style say_dialogue:
     properties gui.text_properties("dialogue")
-    xpos 48
+    xpos gui.dialogue_xpos
     xsize 1644
     ypos 32
     line_spacing 5
@@ -122,10 +136,14 @@ style say_dialogue:
 
 screen input(prompt):
     style_prefix "input"
+    $ _is_mobile_inp = renpy.variant("small") or renpy.variant("touch") or ux_is_mobile_or_tablet()
+    $ _inp_bg = ui_textbox_bg(phase, stress, persistent.reduce_motion)
 
     window:
         style "window"
-        background ui_textbox_bg(phase, stress, persistent.reduce_motion)
+        ypos (180 if _is_mobile_inp else 780)
+        ysize (262 if _is_mobile_inp else 238)
+        background (Transform(_inp_bg, xysize=(1740, 262)) if _is_mobile_inp else _inp_bg)
 
         vbox:
             xanchor 0.0
@@ -137,7 +155,7 @@ screen input(prompt):
             text prompt style "input_prompt"
             input id "input"
             add Solid("#f2c96b99") xsize 620 ysize 2
-            if renpy.variant("touch"):
+            if _is_mobile_inp:
                 text _("(Chạm vào ô bên trên để gõ tên)") font FONT_MONO_FALLBACK size 18 color "#94a3b8"
 
 style input_prompt is default
@@ -226,7 +244,8 @@ screen quick_menu():
 
     zorder 100
 
-    if quick_menu:
+    $ _hide_quick_modal = any(renpy.get_screen(_ms) for _ms in QUICK_MODAL_HIDE_SCREENS)
+    if quick_menu and not _hide_quick_modal:
 
         hbox:
             style_prefix "quick"

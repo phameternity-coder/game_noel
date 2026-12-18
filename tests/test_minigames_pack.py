@@ -565,3 +565,34 @@ class TestRenderSafety(unittest.TestCase):
         dino.press_jump()
         dino.render(dino.WIDTH, dino.HEIGHT, 0.2, 0.2)
         wipe.render(1120, 560, 0.2, 0.2)
+
+    def test_tree_ornaments_ui_undo_returns_none_and_non_int_guard(self):
+        tr = self.s.TreeOrnamentsState(seed=5)
+        self.assertTrue(tr.place_from_box(450, 140))
+        self.assertEqual(len(tr.placed), 1)
+        self.assertIsNone(tr.ui_undo_last())
+        self.assertEqual(len(tr.placed), 0)
+        self.assertEqual(self.s.calc_tree_ornaments_outcome({"id": "red"})[:2], (10, 0))
+
+    def test_flappy_solid_cache_bounded_across_pipes(self):
+        self._install_strict_renderer()
+        flappy = self.s.FlappyPointGame()
+        flappy.flap()
+        for i in range(1, 61):
+            flappy.render(flappy.WIDTH, flappy.HEIGHT, i * 0.04, i * 0.04)
+            if i % 15 == 0:
+                flappy.flap()
+        self.assertLessEqual(len(flappy._solids), 25)
+        self.assertIsNotNone(flappy._score_cache)
+
+    def test_dino_jump_clears_ducking_and_restarts_interaction(self):
+        restarts = [0]
+        self.s.renpy.restart_interaction = lambda: restarts.__setitem__(0, restarts[0] + 1)
+        dino = self.s.ChromeDinoGame()
+        dino.state = "running"
+        dino.on_ground = True
+        dino.set_duck(True)
+        self.assertTrue(dino.ducking)
+        dino.press_jump()
+        self.assertFalse(dino.ducking)
+        self.assertGreaterEqual(restarts[0], 1)

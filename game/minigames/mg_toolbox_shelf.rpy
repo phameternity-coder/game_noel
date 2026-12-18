@@ -53,6 +53,8 @@ init python:
             self.mouse = (0, 0)
             self.wrong_slot = None
             self.wrong_until = 0.0
+            self._touch = bool(renpy.variant("touch") or ("ux_is_mobile_or_tablet" in globals() and ux_is_mobile_or_tablet()))
+            self._drag_thresh = 24 if self._touch else 8
             self.slot_x0 = (TS_W - 3 * TS_SLOT_W - 2 * 56) // 2
             self.slot_y = 32
             font = getattr(store, "FONT_MONO_BOLD", None)
@@ -148,7 +150,7 @@ init python:
                 return None
             if ev.type == pygame.MOUSEMOTION:
                 self.mouse = (x, y)
-                if self.drag_box is not None and (abs(x - self.down_pos[0]) > 8 or abs(y - self.down_pos[1]) > 8):
+                if self.drag_box is not None and (abs(x - self.down_pos[0]) > self._drag_thresh or abs(y - self.down_pos[1]) > self._drag_thresh):
                     self.moved = True
                 if self.drag_box is not None:
                     renpy.redraw(self, 0)
@@ -188,7 +190,7 @@ screen toolbox_shelf_screen():
     zorder 95
     default board = ToolboxShelfBoard()
 
-    timer 0.1 repeat True action Function(toolbox_tick)
+    timer (0.25 if ("ux_is_mobile_web" in globals() and ux_is_mobile_web()) else 0.1) repeat True action Function(toolbox_tick)
     add Solid("#05080fd6")
 
     frame at (ui_modal_pop if not persistent.reduce_motion else ui_no_motion):

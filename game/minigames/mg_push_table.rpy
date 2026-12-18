@@ -72,12 +72,13 @@ screen push_table_screen(st):
             spacing 18
             xalign 0.5
 
+            $ _is_t_pt = renpy.variant("touch") or ux_is_mobile_or_tablet()
             if st.mode == "careful":
                 text _("Bưng bàn cẩn thận") font FONT_DISPLAY_FALLBACK size 34 color "#f2c96b" xalign 0.5
-                text _("Mỗi lần bưng cần nghỉ 1 giây cho vững. Bấm chuột vào nút BƯNG! (hoặc phím Space)") font FONT_HAND_FALLBACK size 25 color "#86efac" xalign 0.5
+                text (_("Mỗi lần bưng cần nghỉ 1 giây cho vững. Chạm vào nút BƯNG!") if _is_t_pt else _("Mỗi lần bưng cần nghỉ 1 giây cho vững. Bấm chuột vào nút BƯNG! (hoặc phím Space)")) font FONT_HAND_FALLBACK size 25 color "#86efac" xalign 0.5 substitute False
             else:
                 text _("Đẩy bàn mạnh bạo") font FONT_DISPLAY_FALLBACK size 34 color "#f2c96b" xalign 0.5
-                text _("Không cần nghỉ, cứ bấm chuột liên tục vào nút ĐẨY! (hoặc phím Space)") font FONT_HAND_FALLBACK size 25 color "#fca5a5" xalign 0.5
+                text (_("Không cần nghỉ, cứ chạm liên tục vào nút ĐẨY!") if _is_t_pt else _("Không cần nghỉ, cứ bấm chuột liên tục vào nút ĐẨY! (hoặc phím Space)")) font FONT_HAND_FALLBACK size 25 color "#fca5a5" xalign 0.5 substitute False
 
             frame:
                 style "hud_card"

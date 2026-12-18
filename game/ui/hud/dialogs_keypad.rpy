@@ -81,6 +81,10 @@ screen gate_keypad_screen():
 screen breathe_dialog_screen(line_text):
     modal True
     zorder 120
+    $ _is_touch_dlg = renpy.variant("touch") or ux_is_mobile_or_tablet()
+    $ _dlg_y = 714 if renpy.variant("small") else 780
+    $ _dlg_h = 262 if renpy.variant("small") else 238
+    $ _dlg_bg = ui_textbox_bg(phase, stress, persistent.reduce_motion)
 
     key "dismiss" action Hide("breathe_dialog_screen")
 
@@ -92,16 +96,22 @@ screen breathe_dialog_screen(line_text):
 
         window:
             style "window"
-            background ui_textbox_bg(phase, stress, persistent.reduce_motion)
+            ypos _dlg_y
+            ysize _dlg_h
+            background (Transform(_dlg_bg, xysize=(1740, _dlg_h)) if renpy.variant("small") else _dlg_bg)
 
             window:
                 style "namebox"
                 background Frame(ui_namebox_bg(phase, persistent.reduce_motion), Borders(22, 12, 20, 12))
                 text _("Bạn") style "say_label" color "#90e0ef"
 
-            text __(line_text) style "say_dialogue" substitute False
-
-            text _("(Click chuột hoặc bấm phím bất kỳ để tiếp tục)") font FONT_MONO_FALLBACK size 20 color "#a8b2bd" xpos 1684 xanchor 1.0 ypos 192
+            vbox:
+                xpos gui.dialogue_xpos
+                xsize 1612
+                ypos 28
+                spacing 10
+                text __(line_text) style "say_dialogue" xpos 0 ypos 0 substitute False
+                text (_("(Chạm màn hình để tiếp tục)") if _is_touch_dlg else _("(Click chuột hoặc bấm phím bất kỳ để tiếp tục)")) font FONT_MONO_FALLBACK size 20 color "#a8b2bd" xalign 1.0 substitute False
 
 
 screen mystery_bear_use_screen():
@@ -125,7 +135,7 @@ screen mystery_bear_use_screen():
             yalign 0.5
             add Transform(get_item_image_path("mystery_bear"), xysize=(440, 440), fit="contain") xalign 0.5
             text _("Gấu bông bí ẩn") font FONT_DISPLAY_FALLBACK size 34 color "#f2c96b" xalign 0.5
-            text _("(Click chuột để dừng phát)") font FONT_MONO_FALLBACK size 20 color "#a8b2bd" xalign 0.5
+            text (_("(Chạm màn hình để dừng phát)") if (renpy.variant("touch") or ux_is_mobile_or_tablet()) else _("(Click chuột để dừng phát)")) font FONT_MONO_FALLBACK size 20 color "#a8b2bd" xalign 0.5 substitute False
 
 
 screen stage_prompt_screen(prompt_fmt, choices, target_minutes):
@@ -181,6 +191,7 @@ screen hud_tutorial_screen():
     key "K_RETURN" action If(step_idx < 3, SetScreenVariable("step_idx", step_idx + 1), Return(True))
 
     python:
+        _is_t_tut = renpy.variant("touch") or ux_is_mobile_or_tablet()
         _tut_steps = [
             {
                 "rect": (14, 8, 390, 88),
@@ -199,20 +210,20 @@ screen hud_tutorial_screen():
                 "card_pos": (960, 166, 0.5, 0.0),
             },
             {
-                "rect": (1584, 6, 324, 96),
+                "rect": (1560, 6, 348, 102) if _is_t_tut else (1584, 6, 324, 96),
                 "title": __("3/4 - CÔNG CỤ HỖ TRỢ"),
                 "body": __("• Điện thoại: Mở Bản đồ, Ảnh và giải trí.\n• Balo: Xem vật phẩm hiện có và dùng thực phẩm.\n• Hít thở: Giảm 5% Căng thẳng (tốn 10 phút)."),
                 "arrow": "up",
-                "arrow_pos": (1746, 108),
-                "card_pos": (1890, 158, 1.0, 0.0),
+                "arrow_pos": (1740, 112) if _is_t_tut else (1746, 108),
+                "card_pos": (1890, 162 if _is_t_tut else 158, 1.0, 0.0),
             },
             {
-                "rect": (84, 1010, 980, 56),
+                "rect": (84, 982, 980, 74) if _is_t_tut else (84, 1010, 980, 56),
                 "title": __("4/4 - GHI CHÚ & PHÍM TẮT"),
-                "body": __("• Ghi chú (hoặc Esc -> Ghi chú): Thông tin những mẩu giấy bạn vô tình nhặt được.\n• Phím tắt: Click / bấm phím bất kỳ đọc tiếp, C mở Lịch sử, Tab để tua thoại, Esc mở Menu."),
+                "body": (__("• Ghi chú (hoặc Cài đặt -> Ghi chú): Thông tin những mẩu giấy bạn vô tình nhặt được.\n• Thao tác: Chạm màn hình để đọc tiếp, dùng thanh nút bên dưới để xem Lùi, Lịch sử, Tua hoặc Lưu game.") if _is_t_tut else __("• Ghi chú (hoặc Esc -> Ghi chú): Thông tin những mẩu giấy bạn vô tình nhặt được.\n• Phím tắt: Click / bấm phím bất kỳ đọc tiếp, C mở Lịch sử, Tab để tua thoại, Esc mở Menu.")),
                 "arrow": "down",
-                "arrow_pos": (900, 956),
-                "card_pos": (110, 948, 0.0, 1.0),
+                "arrow_pos": (900, 944) if _is_t_tut else (900, 956),
+                "card_pos": (110, 936 if _is_t_tut else 948, 0.0, 1.0),
             },
         ]
         _cur = _tut_steps[min(max(0, step_idx), 3)]
@@ -306,6 +317,7 @@ screen wipe_confirm_step1():
     zorder 160
 
     key "K_ESCAPE" action Hide("wipe_confirm_step1")
+    key "game_menu" action Hide("wipe_confirm_step1")
 
     add Solid("#05080fd8")
 
@@ -347,6 +359,7 @@ screen wipe_confirm_step2():
     default wait_secs = 5
 
     key "K_ESCAPE" action Hide("wipe_confirm_step2")
+    key "game_menu" action Hide("wipe_confirm_step2")
     timer 1.0 repeat True action If(wait_secs > 0, SetScreenVariable("wait_secs", wait_secs - 1), NullAction())
 
     add Solid("#180205eb")

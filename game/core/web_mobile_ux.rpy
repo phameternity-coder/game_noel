@@ -394,11 +394,11 @@ screen web_cookie_consent_screen():
 
 
 screen web_preferences_notice():
-    add Solid("#94a3b828") xsize 578 ysize 1
+    add Solid("#94a3b828") xsize 564 ysize 1
     if ux_is_mobile_web():
-        text _("Mobile (iOS / Android): Chạm màn hình để bật âm thanh và xoay ngang điện thoại. Trên Safari iPhone, bạn có thể ẩn thanh địa chỉ hoặc Thêm vào MH chính để xem rộng hơn.") font FONT_HAND_FALLBACK size 19 color "#86efac" xmaximum 578
+        text _("Mobile (iOS / Android): Chạm màn hình để bật âm thanh và xoay ngang điện thoại. Trên Safari iPhone, bạn có thể ẩn thanh địa chỉ hoặc Thêm vào MH chính để xem rộng hơn.") font FONT_HAND_FALLBACK size 19 color "#86efac" xmaximum 564
     else:
-        text _("Trên Web: Bấm vào màn hình để bật âm thanh, hoặc bật Toàn màn hình để chơi thoải mái hơn.") font FONT_HAND_FALLBACK size 19 color "#86efac" xmaximum 578
+        text _("Trên Web: Bấm vào màn hình để bật âm thanh, hoặc bật Toàn màn hình để chơi thoải mái hơn.") font FONT_HAND_FALLBACK size 19 color "#86efac" xmaximum 564
     hbox:
         spacing 12
         xfill True

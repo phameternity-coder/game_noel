@@ -205,6 +205,12 @@ init python:
     build.classify('game/audio/sfx/README.txt', None)
     build.classify('android.json', None)
     build.classify('**.keystore', None)
+    build.classify('save_dump.txt', None)
+    build.classify('log.txt', None)
+    build.classify('traceback.txt', None)
+    build.classify('errors.txt', None)
+    build.classify('progressive_download.txt', None)
+    build.classify('game_noel/**', None)
 
     ## To archive files, classify them as 'archive'.
 

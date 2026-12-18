@@ -5,6 +5,7 @@
 
 init python:
     import pygame
+    import time
 
     POSTER_CANVAS_W = 1140
     POSTER_CANVAS_H = 620
@@ -95,6 +96,14 @@ init python:
             return len(self.placed) == len(POSTER_DEFS)
 
     _POSTER_IMG_CACHE = {}
+    _POSTER_SOLID_CACHE = {}
+
+    def _poster_solid(col):
+        d = _POSTER_SOLID_CACHE.get(col)
+        if d is None:
+            d = Solid(col)
+            _POSTER_SOLID_CACHE[col] = d
+        return d
 
     def get_poster_image(pid, w, h):
         key = (pid, w, h)
@@ -105,27 +114,26 @@ init python:
 
     def _draw_tape_strips(rv, px, py, w, h, st, at):
         """Vẽ băng keo mờ trực tiếp ở 2 góc trên và mép dưới của poster (tọa độ chính xác tuyệt đối)."""
-        # Góc trên trái: dải băng dính chéo (-45 độ) vắt qua góc (px, py)
+        s1 = _poster_solid("#fef3c7cc")
+        s2 = _poster_solid("#fde68a88")
         for step in range(11):
             tx = px - 5 + step * 2
             ty = py + 15 - step * 2
-            rv.blit(renpy.render(Solid("#fef3c7cc"), 18, 4, st, at), (tx, ty))
-            rv.blit(renpy.render(Solid("#fde68a88"), 14, 2, st, at), (tx + 2, ty + 1))
-        # Góc trên phải: dải băng dính chéo (+45 độ) vắt qua góc (px + w, py)
+            rv.blit(renpy.render(s1, 18, 4, st, at), (tx, ty))
+            rv.blit(renpy.render(s2, 14, 2, st, at), (tx + 2, ty + 1))
         for step in range(11):
             tx = px + w - 13 - step * 2
             ty = py + 15 - step * 2
-            rv.blit(renpy.render(Solid("#fef3c7cc"), 18, 4, st, at), (tx, ty))
-            rv.blit(renpy.render(Solid("#fde68a88"), 14, 2, st, at), (tx + 2, ty + 1))
-        # Mép dưới chính giữa: băng dính ngang đè lên viền dưới (không bị tách rời)
+            rv.blit(renpy.render(s1, 18, 4, st, at), (tx, ty))
+            rv.blit(renpy.render(s2, 14, 2, st, at), (tx + 2, ty + 1))
         bx = px + (w - 38) // 2
         by = py + h - 7
-        rv.blit(renpy.render(Solid("#fef3c7cc"), 38, 10, st, at), (bx, by))
-        rv.blit(renpy.render(Solid("#fde68a88"), 34, 6, st, at), (bx + 2, by + 2))
+        rv.blit(renpy.render(s1, 38, 10, st, at), (bx, by))
+        rv.blit(renpy.render(s2, 34, 6, st, at), (bx + 2, by + 2))
 
     def draw_poster_at(rv, pid, px, py, w, h, mode, placed_view, st, at):
-        rv.blit(renpy.render(Solid("#04060a66"), w, h, st, at), (px + 3, py + 3))
-        rv.blit(renpy.render(Solid("#e2e8f0"), w, h, st, at), (px, py))
+        rv.blit(renpy.render(_poster_solid("#04060a66"), w, h, st, at), (px + 3, py + 3))
+        rv.blit(renpy.render(_poster_solid("#e2e8f0"), w, h, st, at), (px, py))
         img_disp = get_poster_image(pid, w - 4, h - 4)
         rv.blit(renpy.render(img_disp, w - 4, h - 4, st, at), (px + 2, py + 2))
         if placed_view and mode == "tape":
@@ -142,7 +150,11 @@ init python:
             self.drag_offset = (POSTER_W // 2, POSTER_H // 2)
             self.mouse = (0, 0)
             self.feedback_msg = ""
+            self._last_drag_redraw = 0.0
             self.tray_rects = self._build_tray_rects()
+
+        def visit(self):
+            return [self.board_bg] + list(_POSTER_IMG_CACHE.values()) + list(_POSTER_SOLID_CACHE.values())
 
         def _build_tray_rects(self):
             rects = {}
@@ -305,7 +317,13 @@ init python:
 
             if ev.type == pygame.MOUSEMOTION:
                 if self.drag_pid is not None or self.st_obj.selected is not None:
-                    renpy.redraw(self, 0)
+                    if "ux_is_mobile_web" in globals() and ux_is_mobile_web():
+                        now = time.monotonic()
+                        if now - self._last_drag_redraw >= 0.033:
+                            self._last_drag_redraw = now
+                            renpy.redraw(self, 0)
+                    else:
+                        renpy.redraw(self, 0)
                 return None
 
             if ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 3:
