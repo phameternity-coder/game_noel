@@ -423,32 +423,32 @@ init python:
     def small():
 
         ## Font sizes.
-        gui.text_size = 42
-        gui.name_text_size = 46
-        gui.notify_text_size = 32
-        gui.interface_text_size = 38
-        gui.button_text_size = 38
-        gui.label_text_size = 46
+        gui.text_size = 48
+        gui.name_text_size = 48
+        gui.notify_text_size = 34
+        gui.interface_text_size = 40
+        gui.button_text_size = 40
+        gui.label_text_size = 48
 
         ## Adjust the location of the textbox.
-        gui.textbox_height = 320
+        gui.textbox_height = 276
         gui.name_xpos = 48
-        gui.dialogue_xpos = 64
-        gui.dialogue_width = 1612
+        gui.dialogue_xpos = 60
+        gui.dialogue_width = 1680
 
         ## Change the size and spacing of various things.
         gui.slider_size = 54
 
-        gui.choice_button_width = 1680
-        gui.choice_button_text_size = 40
+        gui.choice_button_width = 1720
+        gui.choice_button_text_size = 42
 
         gui.navigation_spacing = 24
         gui.pref_button_spacing = 15
 
         gui.history_height = None
-        gui.history_text_width = 960
+        gui.history_text_width = 1040
 
-        gui.quick_button_text_size = 30
+        gui.quick_button_text_size = 27
 
         ## File button layout.
         gui.file_slot_cols = 2

@@ -28,6 +28,7 @@ screen phone_screen(initial_app=None):
     on "hide" action [SetScreenVariable("selected_photo_idx", None), SetScreenVariable("inspected_id", None), SetScreenVariable("map_top_tip", None), SetScreenVariable("nav_hover_tip", None)]
     $ _is_horror = (phase == "horror")
     $ _active_app = "map" if _is_horror else phone_open_app
+    $ _is_phone_touch = ux_is_phone_ui()
 
     key "K_ESCAPE" action If(_is_horror or _active_app == "home", Hide("phone_screen"), SetVariable("phone_open_app", "home"))
 
@@ -35,7 +36,8 @@ screen phone_screen(initial_app=None):
 
     if _active_app == "map":
         ## Điện thoại xoay ngang cho ứng dụng Bản đồ (tỷ lệ khớp khung dọc)
-        frame at (ui_modal_pop if not persistent.reduce_motion else ui_no_motion):
+        $ _map_zoom = 1.09 if _is_phone_touch else 1.0
+        frame at (ui_modal_zoom_pop(_map_zoom) if not persistent.reduce_motion else ui_static_zoom(_map_zoom)):
             background Frame("gui/custom/phone_chassis.png", Borders(24, 24, 24, 24))
             xalign 0.5
             yalign 0.5
@@ -69,8 +71,7 @@ screen phone_screen(initial_app=None):
 
     else:
         ## Điện thoại đứng (Dọc) cho Home, Ảnh, Trình duyệt, Flappy Point và Thông tin
-        $ _is_phone_touch = renpy.variant("touch") or ux_is_mobile_or_tablet()
-        $ _phone_zoom = 1.13 if _is_phone_touch else 1.0
+        $ _phone_zoom = 1.15 if _is_phone_touch else 1.0
         frame at (ui_modal_zoom_pop(_phone_zoom) if not persistent.reduce_motion else ui_static_zoom(_phone_zoom)):
             background Frame("gui/custom/phone_chassis.png", Borders(24, 24, 24, 24))
             xalign 0.5
@@ -110,14 +111,14 @@ screen phone_screen(initial_app=None):
                         hbox:
                             xfill True
                             ysize 24
-                            text "{}".format(format_game_time()) font FONT_MONO_BOLD size 14 color ("#ff8c99" if _is_horror else "#f3c969") yalign 0.5 substitute False
+                            text "{}".format(format_game_time()) font FONT_MONO_BOLD size (16 if _is_phone_touch else 14) color ("#ff8c99" if _is_horror else "#f3c969") yalign 0.5 substitute False
                             hbox:
                                 xalign 1.0
                                 yalign 0.5
                                 spacing 6
-                                text _carrier_txt font (FONT_MONO_BOLD if _carrier_uncanny else gui.interface_text_font) size 12 color ("#ff5c6a" if _carrier_uncanny else ("#ff8c99" if _is_horror else "#9aa6b5")) yalign 0.5 substitute False
+                                text _carrier_txt font (FONT_MONO_BOLD if _carrier_uncanny else gui.interface_text_font) size (14 if _is_phone_touch else 12) color ("#ff5c6a" if _carrier_uncanny else ("#ff8c99" if _is_horror else "#9aa6b5")) yalign 0.5 substitute False
                                 add _sig_img yalign 0.5
-                                text "{}%".format(_bat_pct) font FONT_MONO_BOLD size 11 color ("#ef4444" if _bat_pct <= 10 else ("#f2c96b" if _bat_pct <= 45 else "#86efac")) yalign 0.5 substitute False
+                                text "{}%".format(_bat_pct) font FONT_MONO_BOLD size (13 if _is_phone_touch else 11) color ("#ef4444" if _bat_pct <= 10 else ("#f2c96b" if _bat_pct <= 45 else "#86efac")) yalign 0.5 substitute False
                                 add _bat_img yalign 0.5
 
                         add Solid("#94a3b828", xysize=(432, 1))
@@ -197,6 +198,7 @@ screen phone_screen(initial_app=None):
 
 screen phone_home_grid():
     $ _is_horror = (phase == "horror")
+    $ _is_phone_home = ux_is_phone_ui()
     $ _dot_col = "#ef4444" if _is_horror else ("#60a5fa" if phase == "night" else "#f59e0b")
 
     fixed:
@@ -220,12 +222,12 @@ screen phone_home_grid():
                     hbox:
                         spacing 7
                         xalign 0.5
-                        text "●" font "DejaVuSans.ttf" size 10 color _dot_col yalign 0.5 substitute False
-                        text "{} ({})".format(get_loc_name(current_room), current_room) font gui.interface_text_font size 17 color "#e2e8f0" yalign 0.5 substitute False
+                        text "●" font "DejaVuSans.ttf" size (12 if _is_phone_home else 10) color _dot_col yalign 0.5 substitute False
+                        text "{} ({})".format(get_loc_name(current_room), current_room) font gui.interface_text_font size (20 if _is_phone_home else 17) color "#e2e8f0" yalign 0.5 substitute False
                     if _is_horror:
-                        text "[{}][{}][{}][{}]  ·  {}/4  ·  {}/8".format(gate_digits[0], gate_digits[1], gate_digits[2], gate_digits[3], count_mandatory_solved(), count_electives_solved()) font FONT_MONO_BOLD size 14 color "#ffe49e" xalign 0.5 substitute False
+                        text "[{}][{}][{}][{}]  ·  {}/4  ·  {}/8".format(gate_digits[0], gate_digits[1], gate_digits[2], gate_digits[3], count_mandatory_solved(), count_electives_solved()) font FONT_MONO_BOLD size (16 if _is_phone_home else 14) color "#ffe49e" xalign 0.5 substitute False
                     elif nav_target:
-                        text "★ {} ({})".format(get_loc_name(nav_target), nav_target) font gui.interface_text_font size 15 color "#7dd3fc" bold True xalign 0.5 substitute False
+                        text "★ {} ({})".format(get_loc_name(nav_target), nav_target) font gui.interface_text_font size (18 if _is_phone_home else 15) color "#7dd3fc" bold True xalign 0.5 substitute False
 
             null height 18
 
@@ -244,7 +246,7 @@ screen phone_home_grid():
                         spacing 8
                         xalign 0.5
                         add Transform("gui/custom/app_icon_gallery.png", xysize=(64, 64)) xalign 0.5
-                        text _("Ảnh") font FONT_HAND_FALLBACK size 19 color "#f5f1e8" xalign 0.5 text_align 0.5
+                        text _("Ảnh") font FONT_HAND_FALLBACK size (22 if _is_phone_home else 19) color "#f5f1e8" xalign 0.5 text_align 0.5
 
                 ## 2. Bản đồ
                 button:
@@ -256,7 +258,7 @@ screen phone_home_grid():
                         spacing 8
                         xalign 0.5
                         add Transform("gui/custom/app_icon_map.png", xysize=(64, 64)) xalign 0.5
-                        text _("Bản đồ") font FONT_HAND_FALLBACK size 19 color "#f5f1e8" xalign 0.5 text_align 0.5
+                        text _("Bản đồ") font FONT_HAND_FALLBACK size (22 if _is_phone_home else 19) color "#f5f1e8" xalign 0.5 text_align 0.5
 
                 ## 3. Trình duyệt
                 button:
@@ -268,7 +270,7 @@ screen phone_home_grid():
                         spacing 8
                         xalign 0.5
                         add Transform("gui/custom/app_icon_browser.png", xysize=(64, 64)) xalign 0.5
-                        text _("Trình duyệt") font FONT_HAND_FALLBACK size 19 color "#f5f1e8" xalign 0.5 text_align 0.5
+                        text _("Trình duyệt") font FONT_HAND_FALLBACK size (22 if _is_phone_home else 19) color "#f5f1e8" xalign 0.5 text_align 0.5
 
                 ## 4. Flappy Point
                 button:
@@ -280,7 +282,7 @@ screen phone_home_grid():
                         spacing 8
                         xalign 0.5
                         add Transform("gui/custom/app_icon_flappy.png", xysize=(64, 64)) xalign 0.5
-                        text "Flappy Point" font FONT_HAND_FALLBACK size 18 color "#f5f1e8" xalign 0.5 text_align 0.5 substitute False
+                        text "Flappy Point" font FONT_HAND_FALLBACK size (21 if _is_phone_home else 18) color "#f5f1e8" xalign 0.5 text_align 0.5 substitute False
 
                 ## 5. Hướng dẫn
                 button:
@@ -292,7 +294,7 @@ screen phone_home_grid():
                         spacing 8
                         xalign 0.5
                         add Transform("gui/custom/app_icon_info.png", xysize=(64, 64)) xalign 0.5
-                        text _("Hướng dẫn") font FONT_HAND_FALLBACK size 19 color "#cbd5e1" xalign 0.5 text_align 0.5
+                        text _("Hướng dẫn") font FONT_HAND_FALLBACK size (22 if _is_phone_home else 19) color "#cbd5e1" xalign 0.5 text_align 0.5
 
                 ## 6. Ô trống (giữ nguyên lưới 3x2)
                 fixed:
@@ -302,13 +304,14 @@ screen phone_home_grid():
 
 screen phone_app_info():
     $ _is_horror = (phase == "horror")
+    $ _is_phone_info = ux_is_phone_ui()
 
     vbox:
         spacing 14
         xfill True
         ypos 4
 
-        text _("HƯỚNG DẪN") font "fonts/Lora-Bold.ttf" size 22 color ("#ff8c99" if _is_horror else "#f3c969") bold True
+        text _("HƯỚNG DẪN") font "fonts/Lora-Bold.ttf" size (24 if _is_phone_info else 22) color ("#ff8c99" if _is_horror else "#f3c969") bold True
 
         frame:
             style ("hud_card_horror" if _is_horror else "hud_card")
@@ -317,7 +320,7 @@ screen phone_app_info():
             vbox:
                 spacing 14
                 xfill True
-                text _("• Bản đồ: Xem vị trí của bản thân và xem trạng thái của các phòng. Ấn chọn một phòng bất kì để được chỉ dẫn đến đó.") font FONT_HAND_FALLBACK size 20 color "#e2e8f0" line_spacing 4
-                text _("• Ghi chú: Trong menu, dùng để xem thông tin của những mẫu giấy thu thập được.") font FONT_HAND_FALLBACK size 20 color "#e2e8f0" line_spacing 4
-                text _("• Ảnh & Giải trí: Xem lại kỷ niệm hoặc chơi Flappy Point.") font FONT_HAND_FALLBACK size 20 color "#e2e8f0" line_spacing 4
-                text _("• Thanh điều hướng: Quay lại, về Trang chủ hoặc bấm Esc để cất điện thoại.") font FONT_HAND_FALLBACK size 20 color "#cbd5e1" line_spacing 4
+                text _("• Bản đồ: Xem vị trí của bản thân và xem trạng thái của các phòng. Ấn chọn một phòng bất kì để được chỉ dẫn đến đó.") font FONT_HAND_FALLBACK size (22 if _is_phone_info else 20) color "#e2e8f0" line_spacing 4
+                text _("• Ghi chú: Trong menu, dùng để xem thông tin của những mẫu giấy thu thập được.") font FONT_HAND_FALLBACK size (22 if _is_phone_info else 20) color "#e2e8f0" line_spacing 4
+                text _("• Ảnh & Giải trí: Xem lại kỷ niệm hoặc chơi Flappy Point.") font FONT_HAND_FALLBACK size (22 if _is_phone_info else 20) color "#e2e8f0" line_spacing 4
+                text _("• Thanh điều hướng: Quay lại, về Trang chủ hoặc bấm Esc để cất điện thoại.") font FONT_HAND_FALLBACK size (22 if _is_phone_info else 20) color "#cbd5e1" line_spacing 4

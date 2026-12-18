@@ -81,9 +81,9 @@ screen gate_keypad_screen():
 screen breathe_dialog_screen(line_text):
     modal True
     zorder 120
-    $ _is_touch_dlg = renpy.variant("touch") or ux_is_mobile_or_tablet()
-    $ _dlg_y = 714 if renpy.variant("small") else 780
-    $ _dlg_h = 262 if renpy.variant("small") else 238
+    $ _is_touch_dlg = ux_is_phone_ui()
+    $ _dlg_y = 700 if _is_touch_dlg else 780
+    $ _dlg_h = 276 if _is_touch_dlg else 238
     $ _dlg_bg = ui_textbox_bg(phase, stress, persistent.reduce_motion)
 
     key "dismiss" action Hide("breathe_dialog_screen")
@@ -98,7 +98,7 @@ screen breathe_dialog_screen(line_text):
             style "window"
             ypos _dlg_y
             ysize _dlg_h
-            background (Transform(_dlg_bg, xysize=(1740, _dlg_h)) if renpy.variant("small") else _dlg_bg)
+            background (Transform(_dlg_bg, xysize=(1800, _dlg_h)) if _is_touch_dlg else _dlg_bg)
 
             window:
                 style "namebox"
@@ -107,11 +107,11 @@ screen breathe_dialog_screen(line_text):
 
             vbox:
                 xpos gui.dialogue_xpos
-                xsize 1612
+                xsize (1680 if _is_touch_dlg else 1612)
                 ypos 28
                 spacing 10
                 text __(line_text) style "say_dialogue" xpos 0 ypos 0 substitute False
-                text (_("(Chạm màn hình để tiếp tục)") if _is_touch_dlg else _("(Click chuột hoặc bấm phím bất kỳ để tiếp tục)")) font FONT_MONO_FALLBACK size 20 color "#a8b2bd" xalign 1.0 substitute False
+                text (_("(Chạm màn hình để tiếp tục)") if _is_touch_dlg else _("(Click chuột hoặc bấm phím bất kỳ để tiếp tục)")) font FONT_MONO_FALLBACK size (24 if _is_touch_dlg else 20) color "#a8b2bd" xalign 1.0 substitute False
 
 
 screen mystery_bear_use_screen():
@@ -133,9 +133,10 @@ screen mystery_bear_use_screen():
             spacing 16
             xalign 0.5
             yalign 0.5
+            $ _is_phone_bear = ux_is_phone_ui()
             add Transform(get_item_image_path("mystery_bear"), xysize=(440, 440), fit="contain") xalign 0.5
-            text _("Gấu bông bí ẩn") font FONT_DISPLAY_FALLBACK size 34 color "#f2c96b" xalign 0.5
-            text (_("(Chạm màn hình để dừng phát)") if (renpy.variant("touch") or ux_is_mobile_or_tablet()) else _("(Click chuột để dừng phát)")) font FONT_MONO_FALLBACK size 20 color "#a8b2bd" xalign 0.5 substitute False
+            text _("Gấu bông bí ẩn") font FONT_DISPLAY_FALLBACK size (38 if _is_phone_bear else 34) color "#f2c96b" xalign 0.5
+            text (_("(Chạm màn hình để dừng phát)") if _is_phone_bear else _("(Click chuột để dừng phát)")) font FONT_MONO_FALLBACK size (24 if _is_phone_bear else 20) color "#a8b2bd" xalign 0.5 substitute False
 
 
 screen stage_prompt_screen(prompt_fmt, choices, target_minutes):

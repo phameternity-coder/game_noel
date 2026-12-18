@@ -38,12 +38,14 @@ screen say(who, what):
     $ _fx = atmo_textbox_fx(phase, stress, hunger, who, what, game_minutes, persistent.reduce_motion, epilogue_calm_text)
     $ _narr_col = "#f0eadc" if phase in ("morning", "afternoon") else ("#dce3ee" if phase == "night" else "#f3d7da")
 
-    $ _tb_y = 714 if renpy.variant("small") else 780
+    $ _is_phone_dlg = ux_is_phone_ui()
+    $ _tb_y = 700 if _is_phone_dlg else 780
+    $ _tb_h = 276 if _is_phone_dlg else 238
     $ _tb_bg = ui_textbox_folded_bg(phase, stress, persistent.reduce_motion) if _use_fold else ui_textbox_bg(phase, stress, persistent.reduce_motion)
 
     window at (ui_horror_tremble if _fx["tremble"] else ui_no_motion):
         id "window"
-        background (Transform(_tb_bg, xysize=(1740, 262)) if renpy.variant("small") else _tb_bg)
+        background (Transform(_tb_bg, xysize=(1800, _tb_h)) if _is_phone_dlg else _tb_bg)
 
         if who is not None:
 
@@ -79,12 +81,12 @@ screen say(who, what):
     elif _fx["bleed"] == "a":
         add "gui/custom/textbox_bleed_a.png" xalign 0.5 ypos _tb_y at (ui_horror_tremble if _fx["tremble"] else ui_no_motion)
 
-    if not renpy.variant("small"):
+    if not _is_phone_dlg:
         add SideImage() xalign 0.0 yalign 1.0
 
     key "c" action ShowMenu("history")
 
-    if not renpy.variant("touch") and not ux_is_mobile_or_tablet():
+    if not _is_phone_dlg:
         text _("Click chuột hoặc bấm phím bất kỳ để tiếp") font FONT_MONO_FALLBACK size 19 color "#e6e1d6" outlines [(2, "#05070af2", 0, 0)] xpos 1824 xanchor 1.0 ypos 1026
 
 
@@ -136,14 +138,14 @@ style say_dialogue:
 
 screen input(prompt):
     style_prefix "input"
-    $ _is_mobile_inp = renpy.variant("small") or renpy.variant("touch") or ux_is_mobile_or_tablet()
+    $ _is_mobile_inp = ux_is_phone_ui()
     $ _inp_bg = ui_textbox_bg(phase, stress, persistent.reduce_motion)
 
     window:
         style "window"
         ypos (180 if _is_mobile_inp else 780)
-        ysize (262 if _is_mobile_inp else 238)
-        background (Transform(_inp_bg, xysize=(1740, 262)) if _is_mobile_inp else _inp_bg)
+        ysize (276 if _is_mobile_inp else 238)
+        background (Transform(_inp_bg, xysize=(1800, 276)) if _is_mobile_inp else _inp_bg)
 
         vbox:
             xanchor 0.0

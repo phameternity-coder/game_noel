@@ -79,6 +79,17 @@ init -1 python:
     def ux_is_mobile_web():
         return _ux_is_web() and ux_is_mobile_or_tablet()
 
+    def ux_is_phone_ui():
+        """True chỉ trên điện thoại/tablet (Android/iOS hoặc mobile web), không ảnh hưởng PC."""
+        try:
+            if renpy.variant("pc"):
+                return False
+            if renpy.variant("small") or renpy.variant("touch"):
+                return True
+        except Exception:
+            pass
+        return bool(ux_is_mobile_or_tablet())
+
     def ux_can_fullscreen():
         """Trả về False trên Safari iOS/iPadOS vì Apple chặn Fullscreen trong iframe."""
         try:

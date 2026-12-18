@@ -16,7 +16,7 @@ screen quick_menu():
         frame:
             style "quick_menu_bar"
             hbox:
-                spacing 12
+                spacing 14
                 style_prefix "quick"
 
                 textbutton _("Lùi") action Rollback()
@@ -29,35 +29,73 @@ screen quick_menu():
                     style "quick_button"
                     action ShowMenu("notes_screen")
                     hbox:
-                        spacing 6
+                        spacing 7
                         yalign 0.5
                         text _("Ghi chú") style "quick_button_text" yalign 0.5
                         if lore_has_unread():
-                            add Solid("#ef4444", xysize=(9, 9)) yalign 0.5
+                            add Solid("#ef4444", xysize=(11, 11)) yalign 0.5
 
 
 style window:
     variant "small"
-    xsize 1740
+    xsize 1800
     xalign 0.5
-    ypos 714
-    ysize 262
+    ypos 700
+    ysize 276
+
+style window:
+    variant "touch"
+    xsize 1800
+    xalign 0.5
+    ypos 700
+    ysize 276
 
 style say_dialogue:
     variant "small"
-    xsize 1612
+    xpos 60
+    xsize 1680
+    ypos 28
+    size 48
+    line_spacing 5
+
+style say_dialogue:
+    variant "touch"
+    xpos 60
+    xsize 1680
+    ypos 28
+    size 48
+    line_spacing 5
+
+style say_label:
+    variant "touch"
+    size 46
+
+style choice_vbox:
+    variant "touch"
+    ypos 376
+    spacing 20
+
+style choice_button:
+    variant "touch"
+    xsize 1380
+    yminimum 82
+    padding (42, 18)
+
+style choice_button_text:
+    variant "touch"
+    size 42
 
 style quick_menu_bar:
     variant "touch"
-    xpos 96
-    ypos 990
-    padding (14, 7)
+    xpos 56
+    ypos 984
+    padding (18, 9)
     background Frame(Solid("#0b0e10e8"), Borders(12, 8, 12, 8))
 
 style quick_button:
     variant "touch"
-    padding (18, 9)
-    yminimum 46
+    padding (22, 10)
+    yminimum 52
     idle_background Frame("gui/custom/btn_sharp_idle.png", Borders(8, 6, 8, 6))
     hover_background Frame("gui/custom/btn_sharp_hover.png", Borders(8, 6, 8, 6))
     selected_background Frame("gui/custom/btn_sharp_hover.png", Borders(8, 6, 8, 6))
@@ -68,19 +106,69 @@ style quick_button:
 style quick_button_text:
     variant "touch"
     font FONT_MONO_BOLD
-    size 23
+    size 27
     color "#e6e1d6"
     hover_color "#ffe49e"
     selected_color "#f2c96b"
     insensitive_color "#64748b"
 
+style navigation_button:
+    variant "touch"
+    xsize 360
+    ysize 62
+
+style navigation_button_text:
+    variant "touch"
+    size 34
+
+style game_menu_sidebar:
+    variant "touch"
+    xpos 20
+    ypos 20
+    xsize 404
+    ysize 1040
+
+style game_menu_navigation_frame:
+    variant "touch"
+    xsize 434
+
 style game_menu_viewport:
     variant "small"
-    xsize 1280
+    xsize 1390
+
+style game_menu_viewport:
+    variant "touch"
+    xsize 1390
 
 style pref_vbox:
     variant "small"
-    xsize 280
+    xsize 264
+
+style pref_label_text:
+    variant "touch"
+    size 24
+
+style radio_button_text:
+    variant "touch"
+    size 32
+
+style check_button_text:
+    variant "touch"
+    size 32
+
+style slider_button_text:
+    variant "touch"
+    size 24
+
+style history_name_text:
+    variant "touch"
+    size 36
+
+style history_text:
+    variant "touch"
+    size 36
+    xsize 1040
+    min_width 1040
 
 style slider_vbox:
     variant "small"

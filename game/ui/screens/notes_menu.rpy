@@ -17,44 +17,45 @@ screen notes_screen():
     $ _notes_unread = len(_unotes - _snotes) > 0
     $ _threads_unread = len(_uthreads - _sthreads) > 0
     $ _owned_notes = [n for n in LORE_NOTES if n["id"] in _unotes]
+    $ _is_phone_notes = ux_is_phone_ui()
 
     use game_menu(_("Ghi chú")):
         vbox:
             spacing 16
-            xsize 1280
-            ysize 920
+            xsize (1380 if _is_phone_notes else 1280)
+            ysize (940 if _is_phone_notes else 920)
 
             ## Thanh 2 tab: Ghi chú / Hồ sơ (xếp sát nhau bên trái)
             hbox:
                 spacing 14
                 xalign 0.0
-                ysize 54
+                ysize (58 if _is_phone_notes else 54)
 
                 button:
                     style ("hud_btn_nav_target" if notes_tab == "notes" else "hud_btn_pill")
-                    xsize 320
-                    ysize 52
+                    xsize (340 if _is_phone_notes else 320)
+                    ysize (56 if _is_phone_notes else 52)
                     padding (18, 10)
                     action [SetScreenVariable("notes_tab", "notes")]
                     hbox:
                         spacing 10
                         xalign 0.5
                         yalign 0.5
-                        text "{} ({}/{})".format(__("Ghi chú"), _n_have, _n_tot) font FONT_MONO_BOLD size 19 color ("#ffe49e" if notes_tab == "notes" else "#cbd5e1") yalign 0.5 substitute False
+                        text "{} ({}/{})".format(__("Ghi chú"), _n_have, _n_tot) font FONT_MONO_BOLD size (22 if _is_phone_notes else 19) color ("#ffe49e" if notes_tab == "notes" else "#cbd5e1") yalign 0.5 substitute False
                         if _notes_unread:
                             add Solid("#ef4444", xysize=(10, 10)) yalign 0.5
 
                 button:
                     style ("hud_btn_nav_target" if notes_tab == "threads" else "hud_btn_pill")
-                    xsize 320
-                    ysize 52
+                    xsize (340 if _is_phone_notes else 320)
+                    ysize (56 if _is_phone_notes else 52)
                     padding (18, 10)
                     action [SetScreenVariable("notes_tab", "threads")]
                     hbox:
                         spacing 10
                         xalign 0.5
                         yalign 0.5
-                        text "{} ({}/{})".format(__("Hồ sơ"), _t_have, _t_tot) font FONT_MONO_BOLD size 19 color ("#ffe49e" if notes_tab == "threads" else "#cbd5e1") yalign 0.5 substitute False
+                        text "{} ({}/{})".format(__("Hồ sơ"), _t_have, _t_tot) font FONT_MONO_BOLD size (22 if _is_phone_notes else 19) color ("#ffe49e" if notes_tab == "threads" else "#cbd5e1") yalign 0.5 substitute False
                         if _threads_unread:
                             add Solid("#ef4444", xysize=(10, 10)) yalign 0.5
 
@@ -62,12 +63,12 @@ screen notes_screen():
             hbox:
                 spacing 22
                 xfill True
-                ysize 840
+                ysize (860 if _is_phone_notes else 840)
 
                 ## CỘT TRÁI: Danh sách mảnh ghi chú hoặc 4 hồ sơ
                 frame:
                     background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
-                    xsize 520
+                    xsize (540 if _is_phone_notes else 520)
                     yfill True
                     padding (16, 16)
 
@@ -77,8 +78,8 @@ screen notes_screen():
                                 spacing 10
                                 xalign 0.5
                                 yalign 0.5
-                                text _("Chưa có mẩu giấy nào được kẹp lại.") font FONT_HAND_FALLBACK size 24 color "#cbd5e1" xalign 0.5 text_align 0.5
-                                text _("Những mảnh ghi chú nhặt được trong trường sẽ tự lưu tại đây.") font FONT_HAND_FALLBACK size 20 color "#64748b" xalign 0.5 text_align 0.5
+                                text _("Chưa có mẩu giấy nào được kẹp lại.") font FONT_HAND_FALLBACK size (27 if _is_phone_notes else 24) color "#cbd5e1" xalign 0.5 text_align 0.5
+                                text _("Những mảnh ghi chú nhặt được trong trường sẽ tự lưu tại đây.") font FONT_HAND_FALLBACK size (23 if _is_phone_notes else 20) color "#64748b" xalign 0.5 text_align 0.5
                         else:
                             viewport:
                                 scrollbars "vertical"
@@ -113,14 +114,14 @@ screen notes_screen():
                                                         spacing 8
                                                         yalign 0.5
                                                         add Solid(_ccol, xysize=(9, 9)) yalign 0.5
-                                                        text __(nd["title"]) font FONT_HAND_FALLBACK size 22 color "#f7f4ee" bold True yalign 0.5 substitute False
+                                                        text __(nd["title"]) font FONT_HAND_FALLBACK size (25 if _is_phone_notes else 22) color "#f7f4ee" bold True yalign 0.5 substitute False
                                                     if _is_new:
                                                         add Solid("#ef4444", xysize=(9, 9)) xalign 1.0 yalign 0.5
-                                                text __(nd["source"]) font FONT_MONO_FALLBACK size 14 color "#94a3b8" xpos 17 substitute False
+                                                text __(nd["source"]) font FONT_MONO_FALLBACK size (17 if _is_phone_notes else 14) color "#94a3b8" xpos 17 substitute False
 
                                     if _n_have < _n_tot:
                                         null height 6
-                                        text __("Còn {} mẩu giấy thất lạc đâu đó trong trường...").format(_n_tot - _n_have) font FONT_HAND_FALLBACK size 18 color "#64748b" xalign 0.5 text_align 0.5 substitute False
+                                        text __("Còn {} mẩu giấy thất lạc đâu đó trong trường...").format(_n_tot - _n_have) font FONT_HAND_FALLBACK size (21 if _is_phone_notes else 18) color "#64748b" xalign 0.5 text_align 0.5 substitute False
 
                     else:
                         viewport:
@@ -154,11 +155,11 @@ screen notes_screen():
                                                 xfill True
                                                 hbox:
                                                     xfill True
-                                                    text __(td["code"]) font FONT_MONO_BOLD size 14 color "#86efac" yalign 0.5 substitute False
+                                                    text __(td["code"]) font FONT_MONO_BOLD size (17 if _is_phone_notes else 14) color "#86efac" yalign 0.5 substitute False
                                                     if _t_new:
                                                         add Solid("#ffe49e", xysize=(9, 9)) xalign 1.0 yalign 0.5
-                                                text __(td["title"]) font FONT_DISPLAY_FALLBACK size 23 color "#ffffff" substitute False
-                                                text __(td["subtitle"]) font FONT_HAND_FALLBACK size 19 color "#d1fae5" substitute False
+                                                text __(td["title"]) font FONT_DISPLAY_FALLBACK size (26 if _is_phone_notes else 23) color "#ffffff" substitute False
+                                                text __(td["subtitle"]) font FONT_HAND_FALLBACK size (22 if _is_phone_notes else 19) color "#d1fae5" substitute False
                                     else:
                                         frame:
                                             style "hud_card_locked"
@@ -169,13 +170,13 @@ screen notes_screen():
                                                 xfill True
                                                 hbox:
                                                     xfill True
-                                                    text __(td["code"]) font FONT_MONO_BOLD size 14 color "#64748b" yalign 0.5 substitute False
-                                                    text "{}/{}".format(_have_c, _need_c) font FONT_MONO_BOLD size 14 color "#94a3b8" xalign 1.0 yalign 0.5 substitute False
-                                                text _("Chưa đủ mảnh ghép...") font FONT_HAND_FALLBACK size 20 color "#64748b"
+                                                    text __(td["code"]) font FONT_MONO_BOLD size (17 if _is_phone_notes else 14) color "#64748b" yalign 0.5 substitute False
+                                                    text "{}/{}".format(_have_c, _need_c) font FONT_MONO_BOLD size (17 if _is_phone_notes else 14) color "#94a3b8" xalign 1.0 yalign 0.5 substitute False
+                                                text _("Chưa đủ mảnh ghép...") font FONT_HAND_FALLBACK size (23 if _is_phone_notes else 20) color "#64748b"
 
                 ## CỘT PHẢI: Chi tiết mẩu giấy hoặc hồ sơ
                 fixed:
-                    xsize 738
+                    xsize (818 if _is_phone_notes else 738)
                     yfill True
 
                     if notes_tab == "notes":
@@ -198,10 +199,10 @@ screen notes_screen():
                                         spacing 10
                                         yalign 0.5
                                         add Solid(_ccol, xysize=(10, 10)) yalign 0.5
-                                        text __(_nd["source"]) font FONT_MONO_FALLBACK size 16 color "#94a3b8" yalign 0.5 substitute False
+                                        text __(_nd["source"]) font FONT_MONO_FALLBACK size (19 if _is_phone_notes else 16) color "#94a3b8" yalign 0.5 substitute False
 
-                                    text __(_nd["title"]) font FONT_DISPLAY_FALLBACK size 30 color "#ffe49e" substitute False
-                                    add Solid("#f4efe624", xsize=680, ysize=1)
+                                    text __(_nd["title"]) font FONT_DISPLAY_FALLBACK size (34 if _is_phone_notes else 30) color "#ffe49e" substitute False
+                                    add Solid("#f4efe624", xsize=(760 if _is_phone_notes else 680), ysize=1)
 
                                     viewport:
                                         scrollbars "vertical"
@@ -211,7 +212,7 @@ screen notes_screen():
                                         vscrollbar_xsize 10
                                         xfill True
                                         yfill True
-                                        text __(_nd["text"]) font FONT_HAND_FALLBACK size 27 color "#f5f1e8" line_spacing 9 xmaximum 652 substitute False
+                                        text __(_nd["text"]) font FONT_HAND_FALLBACK size (31 if _is_phone_notes else 27) color "#f5f1e8" line_spacing 9 xmaximum (736 if _is_phone_notes else 652) substitute False
 
                             add Transform("gui/custom/tape_strip.png", xysize=(108, 22)) xalign 0.5 ypos -6
                         else:
@@ -224,7 +225,7 @@ screen notes_screen():
                                     spacing 12
                                     xalign 0.5
                                     yalign 0.5
-                                    text _("Chọn một mẩu ghi chú ở danh sách bên trái để đọc nội dung.") font FONT_HAND_FALLBACK size 25 color "#94a3b8" xalign 0.5 text_align 0.5
+                                    text _("Chọn một mẩu ghi chú ở danh sách bên trái để đọc nội dung.") font FONT_HAND_FALLBACK size (28 if _is_phone_notes else 25) color "#94a3b8" xalign 0.5 text_align 0.5
 
                     else:
                         if selected_thread_id is not None and selected_thread_id in _uthreads and selected_thread_id in LORE_THREAD_BY_ID:
@@ -243,11 +244,11 @@ screen notes_screen():
 
                                     hbox:
                                         xfill True
-                                        text __(_td["code"]) font FONT_MONO_BOLD size 16 color "#86efac" yalign 0.5 substitute False
-                                        text _("ĐÃ KHỚP") font FONT_MONO_BOLD size 15 color "#86efac" xalign 1.0 yalign 0.5
+                                        text __(_td["code"]) font FONT_MONO_BOLD size (19 if _is_phone_notes else 16) color "#86efac" yalign 0.5 substitute False
+                                        text _("ĐÃ KHỚP") font FONT_MONO_BOLD size (18 if _is_phone_notes else 15) color "#86efac" xalign 1.0 yalign 0.5
 
-                                    text __(_td["title"]) font FONT_DISPLAY_FALLBACK size 30 color "#ffe49e" substitute False
-                                    add Solid("#f4efe624", xsize=680, ysize=1)
+                                    text __(_td["title"]) font FONT_DISPLAY_FALLBACK size (34 if _is_phone_notes else 30) color "#ffe49e" substitute False
+                                    add Solid("#f4efe624", xsize=(760 if _is_phone_notes else 680), ysize=1)
 
                                     viewport:
                                         scrollbars "vertical"
@@ -260,15 +261,15 @@ screen notes_screen():
                                         vbox:
                                             spacing 16
                                             xfill True
-                                            text __(_td["summary"]) font FONT_HAND_FALLBACK size 26 color "#f5f1e8" line_spacing 9 xmaximum 652 substitute False
+                                            text __(_td["summary"]) font FONT_HAND_FALLBACK size (30 if _is_phone_notes else 26) color "#f5f1e8" line_spacing 9 xmaximum (736 if _is_phone_notes else 652) substitute False
 
                                             if "required_notes" in _td:
-                                                add Solid("#f4efe61c", xsize=660, ysize=1)
+                                                add Solid("#f4efe61c", xsize=(740 if _is_phone_notes else 660), ysize=1)
                                                 vbox:
                                                     spacing 6
                                                     for rnid in _td["required_notes"]:
                                                         if rnid in _unotes:
-                                                            text "· {}".format(__(LORE_NOTE_BY_ID[rnid]["title"])) font FONT_MONO_FALLBACK size 15 color "#86efac" substitute False
+                                                            text "· {}".format(__(LORE_NOTE_BY_ID[rnid]["title"])) font FONT_MONO_FALLBACK size (18 if _is_phone_notes else 15) color "#86efac" substitute False
 
                             add Transform("gui/custom/tape_strip.png", xysize=(108, 22)) xalign 0.5 ypos -6
                         else:
@@ -281,4 +282,4 @@ screen notes_screen():
                                     spacing 12
                                     xalign 0.5
                                     yalign 0.5
-                                    text _("Chọn một hồ sơ đã khớp ở danh sách bên trái để xem chi tiết.") font FONT_HAND_FALLBACK size 25 color "#94a3b8" xalign 0.5 text_align 0.5
+                                    text _("Chọn một hồ sơ đã khớp ở danh sách bên trái để xem chi tiết.") font FONT_HAND_FALLBACK size (28 if _is_phone_notes else 25) color "#94a3b8" xalign 0.5 text_align 0.5

@@ -93,4 +93,4 @@ style hud_circle_btn is button:
 
 style hud_circle_btn:
     variant "touch"
-    xysize (104, 86)
+    xysize (118, 94)

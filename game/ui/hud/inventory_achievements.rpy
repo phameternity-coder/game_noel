@@ -116,7 +116,11 @@ screen inventory_screen():
     zorder 100
     default selected_slot = None
     $ _is_horror = (phase == "horror")
+    $ _is_phone_inv = ux_is_phone_ui()
     $ _inv_bg = ui_panel_bg(phase, persistent.reduce_motion)
+    $ _inv_w = 1380 if _is_phone_inv else 1240
+    $ _inv_h = 910 if _is_phone_inv else 850
+    $ _slot_sz = 118 if _is_phone_inv else 112
 
     $ _slots = _ensure_inv_slots()
     $ _valid_relics = [k for k in HIDDEN_ITEM_LABELS if k in found_hidden_items]
@@ -139,8 +143,8 @@ screen inventory_screen():
         background Frame(_inv_bg, Borders(28, 28, 28, 28))
         xalign 0.5
         yalign 0.5
-        xsize 1240
-        ysize 850
+        xsize _inv_w
+        ysize _inv_h
         padding (36, 26)
 
         vbox:
@@ -154,19 +158,19 @@ screen inventory_screen():
                     spacing 12
                     yalign 0.5
                     add "gui/custom/icon_backpack.png" yalign 0.5
-                    text _("TÚI ĐỒ & NHU YẾU PHẨM") font FONT_DISPLAY_FALLBACK size 32 color ("#ff6b78" if _is_horror else "#f2c96b") yalign 0.5
+                    text _("TÚI ĐỒ & NHU YẾU PHẨM") font FONT_DISPLAY_FALLBACK size (35 if _is_phone_inv else 32) color ("#ff6b78" if _is_horror else "#f2c96b") yalign 0.5
                 textbutton _("Đóng (Esc)"):
                     style "hud_btn_pill"
                     action Hide("inventory_screen")
                     xalign 1.0
                     padding (24, 11)
-                    text_size 25
+                    text_size (27 if _is_phone_inv else 25)
 
-            add Solid("#f4efe624") xsize 1168 ysize 1
+            add Solid("#f4efe624") xsize (_inv_w - 72) ysize 1
 
             if _is_horror:
                 $ _inv_note = (__("Ghi chú góc giấy: Ngôi sao trên cây thông vẫn còn bám bụi.") if not cleaned_star else (__("Ghi chú góc giấy: Còn mảnh ký ức bị rơi ở hành lang cũ ({}/3).").format(len(found_hidden_items)) if len(found_hidden_items) < 3 else (__("Ghi chú góc giấy: Nhịp tim quá bình thản... màn sương chưa mở.") if stress <= 65 else __("Ghi chú góc giấy: Mọi mảnh ghép đã đủ - hãy quay về gốc cây thông."))))
-                text _inv_note font FONT_MONO_FALLBACK size 18 color "#ff8c99" substitute False
+                text _inv_note font FONT_MONO_FALLBACK size (21 if _is_phone_inv else 18) color "#ff8c99" substitute False
 
             hbox:
                 spacing 20
@@ -176,7 +180,7 @@ screen inventory_screen():
                 ## CỘT TRÁI: Lưới 12 ô hành trang kiểu Sandbox + 3 ô Kỷ vật bí ẩn
                 frame:
                     style "hud_card"
-                    xsize 548
+                    xsize (580 if _is_phone_inv else 548)
                     yfill True
                     padding (20, 16)
 
@@ -186,8 +190,8 @@ screen inventory_screen():
 
                         hbox:
                             xfill True
-                            text _("LƯỚI HÀNH TRANG") font FONT_MONO_BOLD size 15 kerning 1 color "#f2c96b" yalign 0.5
-                            text "{}/{} {}".format(len(_slots), INV_MAX_SLOTS, __("ô đang dùng")) font FONT_MONO_FALLBACK size 15 color ("#ff8c99" if len(_slots) >= INV_MAX_SLOTS else "#94a3b8") xalign 1.0 yalign 0.5 substitute False
+                            text _("LƯỚI HÀNH TRANG") font FONT_MONO_BOLD size (18 if _is_phone_inv else 15) kerning 1 color "#f2c96b" yalign 0.5
+                            text "{}/{} {}".format(len(_slots), INV_MAX_SLOTS, __("ô đang dùng")) font FONT_MONO_FALLBACK size (18 if _is_phone_inv else 15) color ("#ff8c99" if len(_slots) >= INV_MAX_SLOTS else "#94a3b8") xalign 1.0 yalign 0.5 substitute False
 
                         grid 4 3:
                             spacing 14
@@ -202,7 +206,7 @@ screen inventory_screen():
                                     $ _is_sel = (_sel_slot == slot_i)
                                     $ _idle_slot = "gui/custom/slot_selected.png" if _is_sel else ("gui/custom/slot_horror_idle.png" if _is_horror else "gui/custom/slot_idle.png")
                                     button:
-                                        xysize (112, 112)
+                                        xysize (_slot_sz, _slot_sz)
                                         padding (0, 0)
                                         alt __(ITEM_DEFS[_disp_iid]["name"])
                                         idle_background Frame(_idle_slot, Borders(8, 8, 8, 8))
@@ -212,25 +216,25 @@ screen inventory_screen():
                                         action SetScreenVariable("selected_slot", slot_i)
 
                                         fixed:
-                                            xysize (112, 112)
+                                            xysize (_slot_sz, _slot_sz)
                                             if renpy.loadable(_item_img):
                                                 add Transform(_item_img, xysize=(64, 64)) xalign 0.5 yalign 0.46
                                             else:
                                                 text "?" size 30 color "#8ecae6" bold True xalign 0.5 yalign 0.46 substitute False
-                                            text inv_slot_badge(_iid, _qty) font FONT_MONO_BOLD size 18 color ("#ffe49e" if _qty > 1 else "#cbd5e1") outlines [(2, "#05070af5", 0, 0)] xpos 100 xanchor 1.0 ypos 102 yanchor 1.0 substitute False
+                                            text inv_slot_badge(_iid, _qty) font FONT_MONO_BOLD size (21 if _is_phone_inv else 18) color ("#ffe49e" if _qty > 1 else "#cbd5e1") outlines [(2, "#05070af5", 0, 0)] xpos (_slot_sz - 12) xanchor 1.0 ypos (_slot_sz - 10) yanchor 1.0 substitute False
                                 else:
                                     frame:
-                                        xysize (112, 112)
+                                        xysize (_slot_sz, _slot_sz)
                                         padding (0, 0)
                                         background Frame("gui/custom/slot_empty.png", Borders(8, 8, 8, 8))
                                         null
 
-                        add Solid("#f4efe624") xsize 508 ysize 1
+                        add Solid("#f4efe624") xsize (540 if _is_phone_inv else 508) ysize 1
 
                         hbox:
                             xfill True
-                            text _("KỶ VẬT BÍ ẨN") font FONT_MONO_BOLD size 15 kerning 1 color "#f2c96b" yalign 0.5
-                            text "{}/3".format(len(found_hidden_items)) font FONT_MONO_BOLD size 15 color ("#86efac" if len(found_hidden_items) == 3 else "#94a3b8") xalign 1.0 yalign 0.5 substitute False
+                            text _("KỶ VẬT BÍ ẨN") font FONT_MONO_BOLD size (18 if _is_phone_inv else 15) kerning 1 color "#f2c96b" yalign 0.5
+                            text "{}/3".format(len(found_hidden_items)) font FONT_MONO_BOLD size (18 if _is_phone_inv else 15) color ("#86efac" if len(found_hidden_items) == 3 else "#94a3b8") xalign 1.0 yalign 0.5 substitute False
 
                         hbox:
                             spacing 16
@@ -241,7 +245,7 @@ screen inventory_screen():
                                 if _got:
                                     $ _rbadge, _rdesc = INV_RELIC_INFO.get(kid, ("[?]", ""))
                                     button:
-                                        xysize (112, 112)
+                                        xysize (_slot_sz, _slot_sz)
                                         padding (4, 4)
                                         alt __(klabel)
                                         idle_background Frame("gui/custom/slot_selected.png" if _is_rsel else "gui/custom/slot_relic_found.png", Borders(8, 8, 8, 8))
@@ -254,11 +258,11 @@ screen inventory_screen():
                                             spacing 4
                                             xalign 0.5
                                             yalign 0.5
-                                            text _rbadge font FONT_MONO_BOLD size 24 color "#86efac" xalign 0.5 substitute False
-                                            text _("Đã có") font FONT_HAND_FALLBACK size 15 color "#d1fae5" xalign 0.5
+                                            text _rbadge font FONT_MONO_BOLD size (26 if _is_phone_inv else 24) color "#86efac" xalign 0.5 substitute False
+                                            text _("Đã có") font FONT_HAND_FALLBACK size (18 if _is_phone_inv else 15) color "#d1fae5" xalign 0.5
                                 else:
                                     frame:
-                                        xysize (112, 112)
+                                        xysize (_slot_sz, _slot_sz)
                                         padding (4, 4)
                                         background Frame("gui/custom/slot_relic_locked.png", Borders(8, 8, 8, 8))
                                         text "?" font FONT_MONO_BOLD size 28 color "#64748b" xalign 0.5 yalign 0.5 substitute False
@@ -276,8 +280,8 @@ screen inventory_screen():
                             xalign 0.5
                             yalign 0.5
                             add "gui/custom/slot_empty.png" xalign 0.5
-                            text _("TÚI ĐỒ ĐANG TRỐNG") font FONT_DISPLAY_FALLBACK size 28 color "#e2e8f0" xalign 0.5
-                            text _("Hãy lục tìm ở các phòng mở cửa để kiếm nước uống, đồ ăn hoặc kỷ vật.") font FONT_HAND_FALLBACK size 23 color "#94a3b8" xalign 0.5 text_align 0.5
+                            text _("TÚI ĐỒ ĐANG TRỐNG") font FONT_DISPLAY_FALLBACK size (31 if _is_phone_inv else 28) color "#e2e8f0" xalign 0.5
+                            text _("Hãy lục tìm ở các phòng mở cửa để kiếm nước uống, đồ ăn hoặc kỷ vật.") font FONT_HAND_FALLBACK size (26 if _is_phone_inv else 23) color "#94a3b8" xalign 0.5 text_align 0.5
                     else:
                         $ _is_item = isinstance(_sel_slot, int)
                         if _is_item:
@@ -325,11 +329,11 @@ screen inventory_screen():
                                     frame:
                                         background "#121a24"
                                         padding (10, 3)
-                                        text __(_meta["cat"]) font FONT_MONO_BOLD size 14 color _meta["cat_col"] substitute False
-                                    text _sel_name font FONT_DISPLAY_FALLBACK size 29 color "#f7f4ee" substitute False
-                                    text _sel_detail font FONT_MONO_FALLBACK size 15 color ("#f2c96b" if _is_item else "#86efac") substitute False
+                                        text __(_meta["cat"]) font FONT_MONO_BOLD size (17 if _is_phone_inv else 14) color _meta["cat_col"] substitute False
+                                    text _sel_name font FONT_DISPLAY_FALLBACK size (33 if _is_phone_inv else 29) color "#f7f4ee" substitute False
+                                    text _sel_detail font FONT_MONO_FALLBACK size (18 if _is_phone_inv else 15) color ("#f2c96b" if _is_item else "#86efac") substitute False
 
-                            add Solid("#f4efe624", xsize=548, ysize=1)
+                            add Solid("#f4efe624", xsize=(656 if _is_phone_inv else 548), ysize=1)
 
                             hbox:
                                 spacing 8
@@ -337,36 +341,36 @@ screen inventory_screen():
                                     frame:
                                         background "#0d131c"
                                         padding (10, 6)
-                                        text __(c_txt) font FONT_MONO_BOLD size 14 color c_col substitute False
+                                        text __(c_txt) font FONT_MONO_BOLD size (17 if _is_phone_inv else 14) color c_col substitute False
 
                             frame:
                                 background "#080b10cc"
                                 padding (18, 16)
                                 xfill True
-                                ysize 190
-                                text _sel_desc font FONT_HAND_FALLBACK size 25 color "#e2e8f0" line_spacing 5 substitute False
+                                ysize (220 if _is_phone_inv else 190)
+                                text _sel_desc font FONT_HAND_FALLBACK size (29 if _is_phone_inv else 25) color "#e2e8f0" line_spacing 5 substitute False
 
                             if _is_item:
                                 $ _discard_lbl = _("Vứt 1 viên") if _sel_iid == "candy" else (_("Vứt 1 tờ") if _sel_iid == "cheat_sheet" else _("Vứt đi"))
                                 hbox:
                                     spacing 12
-                                    xsize 544
+                                    xsize (652 if _is_phone_inv else 544)
                                     yalign 1.0
                                     textbutton _("Sử dụng"):
                                         style "hud_btn_success"
                                         action Function(use_item, _sel_slot)
-                                        xsize 372
-                                        ysize 56
+                                        xsize (452 if _is_phone_inv else 372)
+                                        ysize (64 if _is_phone_inv else 56)
                                         padding (16, 10)
-                                        text_size 26
+                                        text_size (28 if _is_phone_inv else 26)
                                         text_xalign 0.5
                                     textbutton _discard_lbl:
                                         style "hud_btn_danger"
                                         action Function(discard_inv_slot, _sel_slot)
-                                        xsize 160
-                                        ysize 56
+                                        xsize (188 if _is_phone_inv else 160)
+                                        ysize (64 if _is_phone_inv else 56)
                                         padding (12, 10)
-                                        text_size 23
+                                        text_size (25 if _is_phone_inv else 23)
                                         text_xalign 0.5
                             else:
                                 frame:
@@ -374,16 +378,17 @@ screen inventory_screen():
                                     padding (14, 12)
                                     xfill True
                                     yalign 1.0
-                                    text _("Kỷ vật cốt truyện - Tự động lưu giữ trong hành trang") font FONT_MONO_FALLBACK size 16 color "#86efac" xalign 0.5
+                                    text _("Kỷ vật cốt truyện - Tự động lưu giữ trong hành trang") font FONT_MONO_FALLBACK size (19 if _is_phone_inv else 16) color "#86efac" xalign 0.5
 
 
 screen achievements_screen():
     tag menu
+    $ _is_phone_ach = ux_is_phone_ui()
 
     use game_menu(_("Thành tựu"), scroll="viewport"):
         vbox:
             spacing 16
-            xsize 1280
+            xsize (1380 if _is_phone_ach else 1280)
 
             $ _ach_done = len(persistent.achievements)
             $ _ach_total = len(ACHIEVEMENTS)
@@ -395,11 +400,11 @@ screen achievements_screen():
                     spacing 10
                     hbox:
                         xfill True
-                        text _("Tiến độ mở khóa") font FONT_DISPLAY_FALLBACK size 28 color "#f7f4ee" yalign 0.5
-                        text "{}/{}".format(_ach_done, _ach_total) font FONT_MONO_BOLD size 25 color "#f2c96b" xalign 1.0 yalign 0.5 substitute False
+                        text _("Tiến độ mở khóa") font FONT_DISPLAY_FALLBACK size (31 if _is_phone_ach else 28) color "#f7f4ee" yalign 0.5
+                        text "{}/{}".format(_ach_done, _ach_total) font FONT_MONO_BOLD size (27 if _is_phone_ach else 25) color "#f2c96b" xalign 1.0 yalign 0.5 substitute False
                     bar:
                         value StaticValue(_ach_done, max(1, _ach_total))
-                        xsize 1232
+                        xsize (1332 if _is_phone_ach else 1232)
                         ysize 24
                         left_bar Frame("gui/custom/hud_bar_hunger_ok.png", Borders(4, 2, 4, 2))
                         right_bar Frame("gui/custom/hud_bar_bg.png", Borders(4, 2, 4, 2))
@@ -418,7 +423,7 @@ screen achievements_screen():
                                 background ("#103c2a" if unlocked else "#1a2230")
                                 padding (12, 4)
                                 yalign 0.5
-                                text (__("MỞ KHÓA") if unlocked else __("CHƯA MỞ")) font FONT_MONO_BOLD size 16 color ("#86efac" if unlocked else "#64748b") substitute False
-                            text __(atitle) font FONT_DISPLAY_FALLBACK size 27 color ("#f7f4ee" if unlocked else "#a8b2bd") yalign 0.5 substitute False
+                                text (__("MỞ KHÓA") if unlocked else __("CHƯA MỞ")) font FONT_MONO_BOLD size (19 if _is_phone_ach else 16) color ("#86efac" if unlocked else "#64748b") substitute False
+                            text __(atitle) font FONT_DISPLAY_FALLBACK size (31 if _is_phone_ach else 27) color ("#f7f4ee" if unlocked else "#a8b2bd") yalign 0.5 substitute False
                         $ shown_desc = __(unlocked_desc) if unlocked else __(hint_desc)
-                        text shown_desc font FONT_HAND_FALLBACK size 26 color ("#d1fae5" if unlocked else "#64748b") substitute False
+                        text shown_desc font FONT_HAND_FALLBACK size (30 if _is_phone_ach else 26) color ("#d1fae5" if unlocked else "#64748b") substitute False

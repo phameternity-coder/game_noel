@@ -17,6 +17,7 @@ screen phone_app_map(inspected_id=None, map_top_tip=None):
     $ _insp = inspected_id if inspected_id else (nav_target if (nav_target and (nav_target in ROOMS or nav_target == "PGATE")) else (current_room if current_room in ROOMS else "R57"))
 
     $ _is_horror = (phase == "horror")
+    $ _is_phone_map = ux_is_phone_ui()
     $ _nav_info = get_nav_guidance(current_room, nav_target) if nav_target else None
     $ _path_dots = compute_path_dots(_nav_info["path"], 1200, 704, target_id=nav_target, step_px=18) if (_nav_info and _nav_info["path"]) else []
     $ _c_idle = "gui/custom/btn_tool_horror_idle.png" if _is_horror else "gui/custom/btn_tool_idle.png"
@@ -201,10 +202,10 @@ screen phone_app_map(inspected_id=None, map_top_tip=None):
                         xfill True
                         vbox:
                             spacing 4
-                            text _("VỊ TRÍ HIỆN TẠI") font FONT_MONO_BOLD size 14 color "#94a3b8"
-                            text "{}".format(get_loc_name(current_room)) font FONT_DISPLAY_FALLBACK size 23 color "#ffe49e" substitute False
+                            text _("VỊ TRÍ HIỆN TẠI") font FONT_MONO_BOLD size (17 if _is_phone_map else 14) color "#94a3b8"
+                            text "{}".format(get_loc_name(current_room)) font FONT_DISPLAY_FALLBACK size (25 if _is_phone_map else 23) color "#ffe49e" substitute False
                             if _is_horror:
-                                text "{}: [{}][{}][{}][{}]  ·  {}/4  ·  {}/8".format(__("Mã"), gate_digits[0], gate_digits[1], gate_digits[2], gate_digits[3], count_mandatory_solved(), count_electives_solved()) font FONT_MONO_BOLD size 15 color "#e6e1d6" substitute False
+                                text "{}: [{}][{}][{}][{}]  ·  {}/4  ·  {}/8".format(__("Mã"), gate_digits[0], gate_digits[1], gate_digits[2], gate_digits[3], count_mandatory_solved(), count_electives_solved()) font FONT_MONO_BOLD size (17 if _is_phone_map else 15) color "#e6e1d6" substitute False
 
                     $ _is_gate_sel = (_insp == "PGATE")
                     $ _ir = PLACES["PGATE"] if _is_gate_sel else ROOMS.get(_insp, {})
@@ -288,7 +289,7 @@ screen phone_app_map(inspected_id=None, map_top_tip=None):
                         vbox:
                             spacing 10
                             xfill True
-                            text _("CHÚ THÍCH BẢN ĐỒ") font FONT_MONO_BOLD size 16 color "#cbd5e1"
+                            text _("CHÚ THÍCH BẢN ĐỒ") font FONT_MONO_BOLD size (18 if _is_phone_map else 16) color "#cbd5e1"
                             grid 2 3:
                                 xfill True
                                 xspacing 12
@@ -303,6 +304,7 @@ screen phone_app_map(inspected_id=None, map_top_tip=None):
 
 screen pinned_map_phone_widget(pin_hover_rid=None):
     $ _is_horror = (phase == "horror")
+    $ _is_mini_touch = ux_is_phone_ui()
 
     $ _pnav = get_nav_guidance(current_room, nav_target) if nav_target else None
     $ _pdots = compute_path_dots(_pnav["path"], 440, 258, target_id=nav_target, step_px=10) if (_pnav and _pnav["path"]) else []
@@ -311,7 +313,7 @@ screen pinned_map_phone_widget(pin_hover_rid=None):
     frame:
         background Frame("gui/custom/phone_chassis.png", Borders(24, 24, 24, 24))
         xpos 22
-        ypos 98
+        ypos (112 if _is_mini_touch else 98)
         xsize 488
         ysize 292
         padding (12, 10)
@@ -345,7 +347,6 @@ screen pinned_map_phone_widget(pin_hover_rid=None):
                             add Solid("#38bdf8", xysize=(4, 4)) xpos dx ypos dy xanchor 0.5 yanchor 0.5
 
                         ## Nút Cổng Chính
-                        $ _is_mini_touch = renpy.variant("touch") or ux_is_mobile_or_tablet()
                         $ _mini_touch_pad = 4 if _is_mini_touch else 0
                         $ _gx, _gy = PLACES["PGATE"]["pos"]
                         $ _mgate_sz = 14 + _mini_touch_pad
@@ -392,36 +393,36 @@ screen pinned_map_phone_widget(pin_hover_rid=None):
     ## Cụm nút ngoài điện thoại (bên phải): Ẩn ở trên, Mở to ở dưới (+ Hủy khi đang dẫn đường)
     vbox:
         xpos 518
-        ypos 106
+        ypos (118 if _is_mini_touch else 106)
         spacing 8
 
         textbutton _("Ẩn"):
             style "hud_btn_pill"
             action SetVariable("map_pinned", False)
-            xsize 96
-            yminimum (46 if _is_mini_touch else 0)
-            padding ((12, 10) if _is_mini_touch else (12, 7))
-            text_size 16
+            xsize (112 if _is_mini_touch else 96)
+            yminimum (50 if _is_mini_touch else 0)
+            padding ((14, 11) if _is_mini_touch else (12, 7))
+            text_size (20 if _is_mini_touch else 16)
             text_xalign 0.5
             text_color "#fca5a5"
 
         textbutton _("Mở to"):
             style "hud_btn_pill"
             action [SetVariable("phone_open_app", "map"), Show("phone_screen")]
-            xsize 96
-            yminimum (46 if _is_mini_touch else 0)
-            padding ((12, 10) if _is_mini_touch else (12, 7))
-            text_size 16
+            xsize (112 if _is_mini_touch else 96)
+            yminimum (50 if _is_mini_touch else 0)
+            padding ((14, 11) if _is_mini_touch else (12, 7))
+            text_size (20 if _is_mini_touch else 16)
             text_xalign 0.5
 
         if nav_target:
             textbutton _("Hủy"):
                 style "hud_btn_danger"
                 action SetVariable("nav_target", None)
-                xsize 96
-                yminimum (46 if _is_mini_touch else 0)
-                padding ((12, 10) if _is_mini_touch else (12, 7))
-                text_size 16
+                xsize (112 if _is_mini_touch else 96)
+                yminimum (50 if _is_mini_touch else 0)
+                padding ((14, 11) if _is_mini_touch else (12, 7))
+                text_size (20 if _is_mini_touch else 16)
                 text_xalign 0.5
 
     ## Tên phòng 1 dòng bên dưới khung khi rê chuột (không làm xê dịch bản đồ bên trong)
@@ -429,6 +430,6 @@ screen pinned_map_phone_widget(pin_hover_rid=None):
         frame:
             style ("hud_panel_horror" if _is_horror else "hud_panel")
             xpos 22
-            ypos 396
+            ypos (410 if _is_mini_touch else 396)
             padding (12, 5)
-            text "{}".format(get_loc_name(pin_hover_rid)) font gui.interface_text_font size 15 color "#7dd3fc" bold True substitute False
+            text "{}".format(get_loc_name(pin_hover_rid)) font gui.interface_text_font size (18 if _is_mini_touch else 15) color "#7dd3fc" bold True substitute False
