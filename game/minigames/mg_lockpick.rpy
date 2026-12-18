@@ -17,6 +17,9 @@ init -1 python:
             self.state = state
             self.size = 500
             self._solids = {}
+            self._rings_key = None
+            self._rings_disp = None
+            self._low_perf = bool("ux_is_low_perf_device" in globals() and ux_is_low_perf_device())
 
         def _solid(self, col):
             d = self._solids.get(col)
@@ -25,62 +28,61 @@ init -1 python:
                 self._solids[col] = d
             return d
 
+        def _build_rings_displayable(self, visible_upto):
+            """Cache 4 vòng tĩnh thành 1 Flatten texture GPU duy nhất (giảm ~400 blits -> 1 blit/frame)."""
+            cx, cy = self.size // 2, self.size // 2
+            children = []
+            for p_idx in range(visible_upto + 1):
+                is_done = self.state.won or (p_idx < self.state.pin_idx)
+                rad_r = LOCKPICK_RADII[p_idx]
+                base_ticks = LOCKPICK_TICKS[p_idx]
+                n_ticks = max(44, int(base_ticks * 0.65)) if self._low_perf else base_ticks
+                norm_sz, gold_sz = LOCKPICK_TICK_SIZES[p_idx]
+                t_deg = self.state.target_degs[p_idx]
+                arc = LOCKPICK_ARCS[p_idx]
+                if is_done:
+                    col_track, col_zone, col_center = "#2b423855", "#68c28e58", "#86efac66"
+                    norm_sz = max(3, norm_sz - 1)
+                    gold_sz = max(5, gold_sz - 2)
+                else:
+                    col_track, col_zone, col_center = "#3b4c63", "#f2c96b", "#fef08a"
+                s_track = Solid(col_track, xysize=(norm_sz, norm_sz))
+                s_zone = Solid(col_zone, xysize=(gold_sz, gold_sz))
+                s_center = Solid(col_center, xysize=(gold_sz + 2, gold_sz + 2))
+                step_deg = 360.0 / float(n_ticks)
+                for k in range(n_ticks):
+                    deg = k * step_deg
+                    diff = abs(((deg - t_deg + 180.0) % 360.0) - 180.0)
+                    rad = math.radians(deg - 90.0)
+                    if diff <= (step_deg * 0.65):
+                        sz, tile = gold_sz + 2, s_center
+                    elif diff <= arc:
+                        sz, tile = gold_sz, s_zone
+                    else:
+                        sz, tile = norm_sz, s_track
+                    px = int(cx + rad_r * math.cos(rad) - (sz // 2))
+                    py = int(cy + rad_r * math.sin(rad) - (sz // 2))
+                    children.append(Transform(tile, xpos=px, ypos=py))
+            fixed_rings = Fixed(*children, xysize=(self.size, self.size))
+            return Flatten(fixed_rings) if "Flatten" in globals() else fixed_rings
+
         def visit(self):
-            return list(self._solids.values())
+            items = list(self._solids.values())
+            if self._rings_disp is not None:
+                items.append(self._rings_disp)
+            return items
 
         def render(self, width, height, st, at):
             r = renpy.Render(self.size, self.size)
             cx, cy = self.size // 2, self.size // 2
             now = time.monotonic()
 
-            if self.state.won:
-                visible_upto = 3
-            else:
-                visible_upto = min(self.state.pin_idx, 3)
-
-            # Vẽ các vòng đã qua (làm mờ) và vòng hiện tại (sáng rõ) bên trong
-            for p_idx in range(visible_upto + 1):
-                is_done = self.state.won or (p_idx < self.state.pin_idx)
-                rad_r = LOCKPICK_RADII[p_idx]
-                n_ticks = LOCKPICK_TICKS[p_idx]
-                norm_sz, gold_sz = LOCKPICK_TICK_SIZES[p_idx]
-                t_deg = self.state.target_degs[p_idx]
-                arc = LOCKPICK_ARCS[p_idx]
-
-                if is_done:
-                    col_track = "#2b423855"
-                    col_zone = "#68c28e58"
-                    col_center = "#86efac66"
-                    norm_sz = max(3, norm_sz - 1)
-                    gold_sz = max(5, gold_sz - 2)
-                else:
-                    col_track = "#3b4c63"
-                    col_zone = "#f2c96b"
-                    col_center = "#fef08a"
-
-                r_track = renpy.render(self._solid(col_track), norm_sz, norm_sz, st, at)
-                r_zone = renpy.render(self._solid(col_zone), gold_sz, gold_sz, st, at)
-                r_center = renpy.render(self._solid(col_center), gold_sz + 2, gold_sz + 2, st, at)
-
-                step_deg = 360.0 / float(n_ticks)
-                for k in range(n_ticks):
-                    deg = k * step_deg
-                    diff = abs(((deg - t_deg + 180.0) % 360.0) - 180.0)
-                    in_zone = diff <= arc
-                    is_core = diff <= (step_deg * 0.65)
-                    rad = math.radians(deg - 90.0)
-                    if is_core:
-                        sz = gold_sz + 2
-                        tile = r_center
-                    elif in_zone:
-                        sz = gold_sz
-                        tile = r_zone
-                    else:
-                        sz = norm_sz
-                        tile = r_track
-                    px = int(cx + rad_r * math.cos(rad) - (sz // 2))
-                    py = int(cy + rad_r * math.sin(rad) - (sz // 2))
-                    r.blit(tile, (px, py))
+            visible_upto = 3 if self.state.won else min(self.state.pin_idx, 3)
+            r_key = (visible_upto, self.state.pin_idx, tuple(self.state.target_degs), self.state.won)
+            if self._rings_key != r_key or self._rings_disp is None:
+                self._rings_key = r_key
+                self._rings_disp = self._build_rings_displayable(visible_upto)
+            r.blit(renpy.render(self._rings_disp, self.size, self.size, st, at), (0, 0))
 
             # Tâm trục ở giữa + trạng thái phản hồi
             if self.state.won:
@@ -227,6 +229,8 @@ screen lockpick_screen(st):
 
     default _lp_phase = getattr(store, "phase", "morning")
     $ _panel_bg = ui_panel_bg(_lp_phase, persistent.reduce_motion)
+    $ _is_p_lp = ux_is_phone_ui()
+    $ _lp_low = ("ux_is_low_perf_device" in globals() and ux_is_low_perf_device())
 
     key "K_ESCAPE" action Return(st.won)
     if not st.won:
@@ -236,24 +240,25 @@ screen lockpick_screen(st):
     else:
         key "K_SPACE" action Function(st.ui_attempt_pick)
         key "K_RETURN" action Function(st.ui_attempt_pick)
-    timer (0.033 if ("ux_is_mobile_web" in globals() and ux_is_mobile_web()) else 0.02) repeat True action Function(st.step_tick, _update_screens=False)
+    if not st.won and not st.failed:
+        timer (0.033 if _lp_low else 0.02) repeat True action Function(st.step_tick, _update_screens=False)
 
     add "#04070cd8"
 
-    frame at (ui_modal_pop if not persistent.reduce_motion else ui_no_motion):
+    frame at (ui_modal_pop if not ui_effective_reduce_motion(persistent.reduce_motion) else ui_no_motion):
         style "hud_panel"
         background Frame(_panel_bg, Borders(28, 28, 28, 28))
         xalign 0.5
         yalign 0.5
-        xsize 840
-        padding (34, 22)
+        xsize (1140 if _is_p_lp else 840)
+        padding ((36, 22) if _is_p_lp else (34, 22))
 
         vbox:
-            spacing 10
+            spacing (12 if _is_p_lp else 10)
             xalign 0.5
 
-            text _("PHÁ KHÓA PHÒNG BỘ MÔN") font FONT_DISPLAY_FALLBACK size 29 color "#f2c96b" xalign 0.5
-            text _("Vượt 4 vòng đồng tâm thu nhỏ dần  |  Trượt sẽ rớt lại 1 vòng") font FONT_HAND_FALLBACK size 20 color "#fca5a5" xalign 0.5
+            text _("PHÁ KHÓA PHÒNG BỘ MÔN") font FONT_DISPLAY_FALLBACK size (36 if _is_p_lp else 29) color "#f2c96b" xalign 0.5
+            text _("Vượt 4 vòng đồng tâm thu nhỏ dần  |  Trượt sẽ rớt lại 1 vòng") font FONT_HAND_FALLBACK size (26 if _is_p_lp else 20) color "#fca5a5" xalign 0.5
 
             ## Thanh 4 vòng khóa
             hbox:
@@ -263,17 +268,17 @@ screen lockpick_screen(st):
                     $ _p_done = st.won or (p_i < st.pin_idx)
                     $ _p_cur = (p_i == st.pin_idx and not st.won and not st.failed)
                     frame:
-                        xsize 128
+                        xsize (168 if _is_p_lp else 128)
                         padding (10, 7)
                         background ("#1e462f" if _p_done else ("#4a3811" if _p_cur else "#141c27"))
-                        text __("Vòng {}").format(p_i + 1) font FONT_MONO_BOLD size 17 color ("#86efac" if _p_done else ("#f2c96b" if _p_cur else "#64748b")) xalign 0.5 substitute False
+                        text __("Vòng {}").format(p_i + 1) font FONT_MONO_BOLD size (24 if _is_p_lp else 17) color ("#86efac" if _p_done else ("#f2c96b" if _p_cur else "#64748b")) xalign 0.5 substitute False
 
             hbox:
                 spacing 28
                 xalign 0.5
-                text __("Tốc độ: {:.0f} deg/s").format(st.current_speed()) font FONT_MONO_BOLD size 18 color "#7cc5f8" substitute False
-                text __("Dải vàng: ±{:.1f}°").format(st.current_arc()) font FONT_MONO_BOLD size 18 color "#f2c96b" substitute False
-                text __("Gãy que: {}/{}").format(st.misses, st.max_misses) font FONT_MONO_BOLD size 18 color ("#f87171" if st.misses > 0 else "#e6edf3") substitute False
+                text __("Tốc độ: {:.0f} deg/s").format(st.current_speed()) font FONT_MONO_BOLD size (24 if _is_p_lp else 18) color "#7cc5f8" substitute False
+                text __("Dải vàng: ±{:.1f}°").format(st.current_arc()) font FONT_MONO_BOLD size (24 if _is_p_lp else 18) color "#f2c96b" substitute False
+                text __("Gãy que: {}/{}").format(st.misses, st.max_misses) font FONT_MONO_BOLD size (24 if _is_p_lp else 18) color ("#f87171" if st.misses > 0 else "#e6edf3") substitute False
 
             button:
                 xalign 0.5
@@ -284,39 +289,41 @@ screen lockpick_screen(st):
                 action (Function(st.ui_attempt_pick) if (not st.won and not st.failed) else NullAction())
                 add st.get_widget() xalign 0.5 yalign 0.5
 
-            text st.status_msg font FONT_HAND_FALLBACK size 21 color ("#68c28e" if st.won else ("#f87171" if st.failed else "#e6edf3")) xalign 0.5 substitute False
+            text st.status_msg font FONT_HAND_FALLBACK size (27 if _is_p_lp else 21) color ("#68c28e" if st.won else ("#f87171" if st.failed else "#e6edf3")) xalign 0.5 substitute False
 
             hbox:
-                spacing 16
+                spacing 18
                 xalign 0.5
                 if st.won:
                     textbutton _("Đóng"):
                         style "hud_btn_finish"
                         action Return(True)
-                        padding (44, 14)
-                        text_size 24
+                        padding ((58, 18) if _is_p_lp else (44, 14))
+                        yminimum (78 if _is_p_lp else 56)
+                        text_size (32 if _is_p_lp else 24)
                 else:
                     if st.failed:
-                        textbutton _("Thử que khóa mới (R)"):
+                        textbutton (_("Thử que khóa mới") if _is_p_lp else _("Thử que khóa mới (R)")):
                             style "hud_btn_pill"
                             action Function(st.reset_game)
-                            padding (30, 14)
-                            text_size 23
+                            padding ((40, 18) if _is_p_lp else (30, 14))
+                            yminimum (78 if _is_p_lp else 56)
+                            text_size (30 if _is_p_lp else 23)
                             text_color "#f2c96b"
                     else:
-                        textbutton _("MỞ CHỐT! (Space)"):
+                        textbutton (_("MỞ CHỐT!") if _is_p_lp else _("MỞ CHỐT! (Space)")):
                             style "hud_btn_pill"
                             action Function(st.ui_attempt_pick)
-                            padding (46, 15)
-                            yminimum 62
-                            text_size 25
+                            padding ((68, 20) if _is_p_lp else (46, 15))
+                            yminimum (86 if _is_p_lp else 62)
+                            text_size (34 if _is_p_lp else 25)
                             text_color "#f2c96b"
                     textbutton _("Quay lại"):
                         style "hud_btn_pill"
                         action Return(False)
-                        padding (26, 14)
-                        yminimum 60
-                        text_size 22
+                        padding ((36, 18) if _is_p_lp else (26, 14))
+                        yminimum (80 if _is_p_lp else 60)
+                        text_size (28 if _is_p_lp else 22)
 
 
 label run_lockpick_minigame:

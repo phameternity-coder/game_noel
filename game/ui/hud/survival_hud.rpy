@@ -7,16 +7,18 @@ screen survival_hud():
     default pin_hover_rid = None
     $ _is_horror = (phase == "horror")
     $ _is_phone_hud = ux_is_phone_ui()
+    $ _hud_safe_x = ux_safe_inset_x()
+    $ _hud_rm = ui_effective_reduce_motion(persistent.reduce_motion)
     $ _hud_bg = ui_panel_bg(phase, persistent.reduce_motion)
     $ sync_hud_stress_sfx(stress >= 80)
     on "hide" action Function(sync_hud_stress_sfx, False)
 
-    if _is_horror and game_minutes >= 810 and not persistent.reduce_motion:
+    if _is_horror and game_minutes >= 810 and not _hud_rm:
         timer 1.0 repeat True action SetScreenVariable("_clock_tick", (_clock_tick + 1) % 36)
 
     ## Phủ vignette nét mực rìa màn hình trong pha kinh dị
     if _is_horror:
-        if (stress >= 75 or game_minutes >= 810) and not persistent.reduce_motion:
+        if (stress >= 75 or game_minutes >= 810) and not _hud_rm:
             add "gui/custom/vignette_sketch_horror.png" at horror_vignette_pulse
         else:
             add Transform("gui/custom/vignette_sketch_horror.png", alpha=0.68)
@@ -38,7 +40,7 @@ screen survival_hud():
     frame:
         style ("hud_panel_horror" if _is_horror else "hud_panel")
         background Frame(_hud_bg, Borders(28, 28, 28, 28))
-        xpos 22
+        xpos _hud_safe_x
         ypos 14
         xsize (456 if _is_phone_hud else 374)
         padding ((20, 13) if _is_phone_hud else (18, 11))
@@ -130,7 +132,7 @@ screen survival_hud():
     $ _hud_t_sz = 22 if _is_phone_hud else 17
 
     hbox:
-        xpos 1898
+        xpos (1920 - _hud_safe_x)
         xanchor 1.0
         ypos 14
         spacing 10

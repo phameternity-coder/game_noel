@@ -75,7 +75,8 @@ init python:
                     glow = (1.0 - p) ** 1.35
                     bounce_px = abs(math.sin((p * 2.5 + 0.1) * math.pi)) * ((1.0 - p) ** 1.2) * 16.0
                     bounce_y = int(round(bounce_px))
-                    renpy.redraw(self, 0)
+                    _step = (1.0 / 30.0) if ("ux_is_low_perf_device" in globals() and ux_is_low_perf_device()) else 0
+                    renpy.redraw(self, _step)
                 else:
                     self.state.hit_times[self.pipe_idx] = -1.0
 
@@ -452,24 +453,30 @@ screen pipe_piano_screen():
                             xalign 0.5
                             yalign 0.5
                             for idx, note_name in enumerate(_pipe_notes, start=1):
-                                fixed:
+                                button:
+                                    action Function(piano_state.trigger, idx)
+                                    hovered Function(piano_state.set_hover, idx, True)
+                                    unhovered Function(piano_state.set_hover, idx, False)
                                     xysize (96, 60)
+                                    padding (0, 0)
+                                    background None
+                                    hover_background Solid("#ffffff18")
                                     vbox:
                                         spacing 2
                                         xalign 0.5
                                         yalign 0.5
-                                        text note_name font FONT_MONO_BOLD size 21 color ("#f2c96b" if _exp_note == idx else "#fef3c7") xalign 0.5 substitute False
-                                        text "[{}]".format(idx) font FONT_MONO_FALLBACK size 15 color "#fde68a" xalign 0.5 substitute False
+                                        text note_name font FONT_MONO_BOLD size (24 if _is_t_pipe else 21) color ("#f2c96b" if _exp_note == idx else "#fef3c7") xalign 0.5 substitute False
+                                        text "[{}]".format(idx) font FONT_MONO_FALLBACK size (18 if _is_t_pipe else 15) color "#fde68a" xalign 0.5 substitute False
 
-            text piano_state.status_msg font FONT_HAND_FALLBACK size 22 color "#e6edf3" xalign 0.5 substitute False
+            text piano_state.status_msg font FONT_HAND_FALLBACK size (27 if _is_t_pipe else 22) color "#e6edf3" xalign 0.5 substitute False
 
             textbutton _("Quay lại"):
                 style "hud_btn_pill"
                 action Return()
                 xalign 0.5
-                padding (36, 12)
-                yminimum 52
-                text_size 25
+                padding ((48, 16) if _is_t_pipe else (36, 12))
+                yminimum (72 if _is_t_pipe else 52)
+                text_size (30 if _is_t_pipe else 25)
 
 
 label play_pipe_piano_minigame:

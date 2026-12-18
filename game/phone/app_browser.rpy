@@ -36,34 +36,34 @@ screen phone_app_browser():
 
                     frame:
                         background Solid(_pill_bg)
-                        xsize 326
-                        ysize 34
+                        xsize (302 if ux_is_phone_ui() else 326)
+                        ysize (40 if ux_is_phone_ui() else 34)
                         padding (10, 0)
                         yalign 0.5
                         hbox:
                             spacing 6
                             yalign 0.5
-                            text "⚠" size 15 color _sub yalign 0.5 substitute False
-                            text "quochocquynhon.edu.vn" size 15 color _fg yalign 0.5 substitute False
+                            text "⚠" size (17 if ux_is_phone_ui() else 15) color _sub yalign 0.5 substitute False
+                            text "quochocquynhon.edu.vn" size (17 if ux_is_phone_ui() else 15) color _fg yalign 0.5 substitute False
 
                     textbutton "↻":
                         action NullAction()
-                        xysize (36, 34)
+                        xysize ((48, 42) if ux_is_phone_ui() else (36, 34))
                         yalign 0.5
                         background Solid(_btn_bg)
                         hover_background Solid(_btn_hover)
-                        text_size 18
+                        text_size (22 if ux_is_phone_ui() else 18)
                         text_color _fg
                         text_xalign 0.5
                         text_yalign 0.5
 
                     textbutton "✕":
                         action SetVariable("phone_open_app", "home")
-                        xysize (36, 34)
+                        xysize ((48, 42) if ux_is_phone_ui() else (36, 34))
                         yalign 0.5
                         background Solid(_btn_bg)
                         hover_background Solid("#7f1d1d" if _is_horror else "#fecaca")
-                        text_size 16
+                        text_size (22 if ux_is_phone_ui() else 16)
                         text_color _fg
                         text_hover_color ("#fecaca" if _is_horror else "#b91c1c")
                         text_xalign 0.5

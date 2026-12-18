@@ -194,9 +194,14 @@ init python:
             self._solids = {}
             self._last_drag_redraw = 0.0
             self._touch = bool(renpy.variant("touch") or ("ux_is_mobile_or_tablet" in globals() and ux_is_mobile_or_tablet()))
-            # Vùng thùng sticker nằm bên phải (x: 920..1140)
             self.box_rect = (DECOR_BOX_X + 20, 168, DECOR_BOX_W - 40, 184)
-            self.reroll_rect = (DECOR_BOX_X + 20, 412, DECOR_BOX_W - 40, 54 if self._touch else 46)
+            self.reroll_rect = (DECOR_BOX_X + 20, 412, DECOR_BOX_W - 40, 56 if self._touch else 46)
+            self._t_hdr = Text(__("THÙNG STICKER"), font=FONT_MONO_BOLD, size=18, color="#f2c96b")
+            self._t_sub = Text(__("Chạm kính để dán ngay hoặc kéo từ thùng"), font=FONT_HAND_FALLBACK, size=20, color="#cbd5e1", text_align=0.5, xmaximum=DECOR_BOX_W - 28)
+            self._t_tag = Text("NOEL · STEM", font=FONT_MONO_BOLD, size=14, color="#6b3410")
+            self._t_full = Text(__("ĐÃ ĐẠT TỐI ĐA\n30 STICKER"), font=FONT_MONO_BOLD, size=15, color="#86efac", text_align=0.5)
+            self._t_reroll = Text(__("Bốc mẫu khác"), font=FONT_MONO_BOLD, size=16, color="#7dd3fc")
+            self._t_name_cache = None
 
         def _solid(self, col):
             d = self._solids.get(col)
@@ -246,13 +251,9 @@ init python:
             rv.blit(renpy.render(self._solid("#f2c96b55"), DECOR_BOX_W, 2, st, at), (DECOR_BOX_X, DECOR_CANVAS_H - 2))
             rv.blit(renpy.render(self._solid("#f2c96b55"), 2, DECOR_CANVAS_H, st, at), (DECOR_BOX_X, 0))
 
-            # Tiêu đề thùng sticker
-            hdr = Text(__("THÙNG STICKER"), font=FONT_MONO_BOLD, size=17, color="#f2c96b")
-            hr = renpy.render(hdr, DECOR_BOX_W - 20, 40, st, at)
+            hr = renpy.render(self._t_hdr, DECOR_BOX_W - 20, 40, st, at)
             rv.blit(hr, (DECOR_BOX_X + (DECOR_BOX_W - hr.width) // 2, 22))
-
-            sub = Text(__("Kéo thả hoặc chạm để dán lên 4 ô kính"), font=FONT_HAND_FALLBACK, size=20, color="#cbd5e1", text_align=0.5, xmaximum=DECOR_BOX_W - 28)
-            sr = renpy.render(sub, DECOR_BOX_W - 28, 70, st, at)
+            sr = renpy.render(self._t_sub, DECOR_BOX_W - 28, 70, st, at)
             rv.blit(sr, (DECOR_BOX_X + (DECOR_BOX_W - sr.width) // 2, 54))
 
             # Hộp bìa carton màu nâu nhìn thẳng mặt trước, nắp đang mở với 1 sticker nhô nửa trên
@@ -292,27 +293,24 @@ init python:
             lbl_y = body_y + 44
             rv.blit(renpy.render(self._solid("#5c2d0c"), lbl_w, lbl_h, st, at), (lbl_x, lbl_y))
             rv.blit(renpy.render(self._solid("#f5ead8"), lbl_w - 4, lbl_h - 4, st, at), (lbl_x + 2, lbl_y + 2))
-            box_tag = Text("NOEL · STEM", font=FONT_MONO_BOLD, size=14, color="#6b3410")
-            btr = renpy.render(box_tag, lbl_w - 8, lbl_h - 6, st, at)
+            btr = renpy.render(self._t_tag, lbl_w - 8, lbl_h - 6, st, at)
             rv.blit(btr, (lbl_x + (lbl_w - btr.width) // 2, lbl_y + (lbl_h - btr.height) // 2))
 
             if self.st_obj.is_full():
-                full_t = Text(__("ĐÃ ĐẠT TỐI ĐA\n30 STICKER"), font=FONT_MONO_BOLD, size=15, color="#86efac", text_align=0.5)
-                fr = renpy.render(full_t, bw - 12, 50, st, at)
+                fr = renpy.render(self._t_full, bw - 12, 50, st, at)
                 rv.blit(fr, (bx + (bw - fr.width) // 2, body_y + body_h + 14))
             else:
                 cur_sid = self.st_obj.next_sticker
-                sname = DECOR_STICKER_ART[cur_sid][0]
-                nt = Text(__(sname), font=FONT_HAND_FALLBACK, size=22, color="#ffe49e", text_align=0.5, xmaximum=DECOR_BOX_W - 24)
-                ntr = renpy.render(nt, DECOR_BOX_W - 24, 42, st, at)
+                if self._t_name_cache is None or self._t_name_cache[0] != cur_sid:
+                    sname = DECOR_STICKER_ART[cur_sid][0]
+                    self._t_name_cache = (cur_sid, Text(__(sname), font=FONT_HAND_FALLBACK, size=22, color="#ffe49e", text_align=0.5, xmaximum=DECOR_BOX_W - 24))
+                ntr = renpy.render(self._t_name_cache[1], DECOR_BOX_W - 24, 42, st, at)
                 rv.blit(ntr, (DECOR_BOX_X + (DECOR_BOX_W - ntr.width) // 2, body_y + body_h + 16))
 
-            # Nút đổi sticker ngẫu nhiên khác trong thùng
             rx, ry, rw, rh = self.reroll_rect
             rv.blit(renpy.render(self._solid("#334155"), rw, rh, st, at), (rx, ry))
             rv.blit(renpy.render(self._solid("#0f172a"), rw - 2, rh - 2, st, at), (rx + 1, ry + 1))
-            rt = Text(__("Bốc mẫu khác"), font=FONT_MONO_BOLD, size=15, color="#7dd3fc")
-            rr = renpy.render(rt, rw, rh, st, at)
+            rr = renpy.render(self._t_reroll, rw, rh, st, at)
             rv.blit(rr, (rx + (rw - rr.width) // 2, ry + (rh - rr.height) // 2))
 
             if self.feedback_msg:
@@ -340,35 +338,28 @@ init python:
 
         def event(self, ev, x, y, st):
             self.mouse = (int(x), int(y))
-
             if ev.type == pygame.MOUSEMOTION:
                 if self.drag_mode is not None or self.holding_from_box:
-                    if "ux_is_mobile_web" in globals() and ux_is_mobile_web():
+                    if ("ux_is_low_perf_device" in globals() and ux_is_low_perf_device()) or ("ux_is_mobile_web" in globals() and ux_is_mobile_web()):
                         now = time.monotonic()
                         if now - self._last_drag_redraw >= 0.033:
                             self._last_drag_redraw = now; renpy.redraw(self, 0)
                     else:
                         renpy.redraw(self, 0)
                 return None
-
             _grab_r = 36 if self._touch else 26
-            if ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 3:
+            if ev.type == pygame.MOUSEBUTTONDOWN and getattr(ev, "button", 0) == 3:
                 pidx = self.st_obj.find_placed_at(x, y, radius=_grab_r)
                 if pidx is not None:
-                    self.st_obj.remove_placed(pidx)
-                    self.feedback_msg = ""
-                    renpy.redraw(self, 0)
-                    renpy.restart_interaction()
+                    self.st_obj.remove_placed(pidx); self.feedback_msg = ""
+                    renpy.redraw(self, 0); renpy.restart_interaction()
                 return None
-
-            if ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1:
+            if ev.type == pygame.MOUSEBUTTONDOWN and getattr(ev, "button", 1) == 1:
                 self.feedback_msg = ""
                 if self._in_rect(x, y, self.reroll_rect) and not self.st_obj.is_full():
                     self.st_obj.next_sticker = self.st_obj._pick_random_sticker(exclude=self.st_obj.next_sticker)
-                    renpy.redraw(self, 0)
-                    renpy.restart_interaction()
+                    renpy.redraw(self, 0); renpy.restart_interaction()
                     return None
-
                 if self._in_rect(x, y, self.box_rect):
                     if self.st_obj.is_full():
                         self.feedback_msg = __("Đã đạt tối đa 30 sticker!")
@@ -376,48 +367,40 @@ init python:
                         self.drag_mode = "box"
                     renpy.redraw(self, 0)
                     return None
-
                 if self.holding_from_box:
                     if self.st_obj.place_from_box(x, y):
-                        self.holding_from_box = False
-                        renpy.redraw(self, 0)
-                        renpy.restart_interaction()
+                        self.holding_from_box = False; renpy.redraw(self, 0); renpy.restart_interaction()
                         return None
-                    elif x < DECOR_WIN_W:
-                        self.feedback_msg = __("Hãy dán đúng lên 4 ô kính cửa sổ!")
-                        renpy.redraw(self, 0)
+                    if x < DECOR_WIN_W:
+                        self.feedback_msg = __("Hãy dán đúng lên 4 ô kính cửa sổ!"); renpy.redraw(self, 0)
                         return None
-
                 pidx = self.st_obj.find_placed_at(x, y, radius=_grab_r)
                 if pidx is not None:
-                    self.drag_mode = ("placed", pidx)
-                    renpy.redraw(self, 0)
+                    self.drag_mode = ("placed", pidx); renpy.redraw(self, 0)
                     return None
+                if self._touch and not self.st_obj.is_full() and x < DECOR_WIN_W:
+                    if self.st_obj.place_from_box(x, y):
+                        renpy.redraw(self, 0); renpy.restart_interaction()
+                        return None
+                    self.feedback_msg = __("Hãy chạm đúng vào 4 ô kính cửa sổ!"); renpy.redraw(self, 0)
                 return None
-
-            if ev.type == pygame.MOUSEBUTTONUP and ev.button == 1:
+            if ev.type == pygame.MOUSEBUTTONUP and getattr(ev, "button", 1) == 1:
                 if self.drag_mode == "box":
                     self.drag_mode = None
                     if self._in_rect(x, y, self.box_rect):
                         self.holding_from_box = not self.holding_from_box
                     elif self.st_obj.place_from_box(x, y):
-                        self.holding_from_box = False
-                        renpy.restart_interaction()
+                        self.holding_from_box = False; renpy.restart_interaction()
                     elif x < DECOR_WIN_W:
                         self.feedback_msg = __("Hãy thả đúng lên 4 ô kính!")
                     renpy.redraw(self, 0)
                     return None
-
                 if isinstance(self.drag_mode, tuple) and self.drag_mode[0] == "placed":
-                    pidx = self.drag_mode[1]
-                    self.drag_mode = None
+                    pidx = self.drag_mode[1]; self.drag_mode = None
                     if not self.st_obj.move_placed(pidx, x, y) and x >= DECOR_BOX_X:
-                        # Kéo ngược về thùng để gỡ sticker đó ra
-                        self.st_obj.remove_placed(pidx)
-                        renpy.restart_interaction()
+                        self.st_obj.remove_placed(pidx); renpy.restart_interaction()
                     renpy.redraw(self, 0)
                     return None
-
             return None
 
 
@@ -429,54 +412,63 @@ screen decor_window_screen(side=1):
     default dw_canvas = DecorWindowCanvas(dw_state)
 
     $ _dw_cnt = len(dw_state.placed)
-    $ _dw_m, _dw_h, _dw_s, _dw_tier = calc_decor_window_outcome(_dw_cnt)
     $ _dw_ready = dw_state.can_finish()
     $ _dw_side_lbl = __("Góc trái (1/2)") if side == 1 else __("Góc phải (2/2)")
+    $ _is_p_dw = ux_is_phone_ui()
 
     add Solid("#05080fd8")
 
-    frame at (ui_modal_pop if not persistent.reduce_motion else ui_no_motion):
+    frame at (ui_modal_pop if not ui_effective_reduce_motion(persistent.reduce_motion) else ui_no_motion):
         style "hud_panel"
         background Frame(ui_panel_bg(getattr(store, "phase", "night"), persistent.reduce_motion), Borders(28, 28, 28, 28))
         xalign 0.5
         yalign 0.5
-        xsize 1216
-        padding (28, 22)
+        xsize (1340 if _is_p_dw else 1216)
+        padding (28, 20)
 
         vbox:
-            spacing 12
+            spacing 10
             xalign 0.5
 
             hbox:
                 xfill True
                 vbox:
                     spacing 2
-                    text "{}: {}".format(__("TRANG TRÍ CỬA SỔ PHÒNG STEM"), _dw_side_lbl) font FONT_DISPLAY_FALLBACK size 28 color "#f2c96b" substitute False
+                    text "{}: {}".format(__("TRANG TRÍ CỬA SỔ PHÒNG STEM"), _dw_side_lbl) font FONT_DISPLAY_FALLBACK size (32 if _is_p_dw else 28) color "#f2c96b" substitute False
                     if _dw_ready:
-                        text "{} {}/{} ({})".format(__("Đã dán:"), _dw_cnt, DECOR_MAX_STICKERS, __("Đủ điều kiện hoàn thành")) font FONT_MONO_FALLBACK size 15 color "#86efac" substitute False
+                        text "{} {}/{} ({})".format(__("Đã dán:"), _dw_cnt, DECOR_MAX_STICKERS, __("Đủ điều kiện hoàn thành")) font FONT_MONO_FALLBACK size (20 if _is_p_dw else 15) color "#86efac" substitute False
                     else:
-                        text "{} {}/{} ({})".format(__("Đã dán:"), _dw_cnt, DECOR_MIN_STICKERS, __("cần tối thiểu 5 sticker")) font FONT_MONO_FALLBACK size 15 color "#fde68a" substitute False
+                        text "{} {}/{} ({})".format(__("Đã dán:"), _dw_cnt, DECOR_MIN_STICKERS, __("cần tối thiểu 5 sticker")) font FONT_MONO_FALLBACK size (20 if _is_p_dw else 15) color "#fde68a" substitute False
                 hbox:
                     spacing 10
                     xalign 1.0
                     yalign 0.5
+                    textbutton _("Đổi mẫu"):
+                        style "hud_btn_pill"
+                        sensitive (not dw_state.is_full())
+                        action [SetField(dw_state, "next_sticker", dw_state._pick_random_sticker(exclude=dw_state.next_sticker)), Function(renpy.redraw, dw_canvas, 0)]
+                        padding ((18, 12) if _is_p_dw else (14, 10))
+                        yminimum (58 if _is_p_dw else 44)
+                        text_size (24 if _is_p_dw else 20)
                     textbutton _("Gỡ gần nhất"):
                         style "hud_btn_pill"
                         sensitive (_dw_cnt > 0)
                         action [Function(dw_state.ui_undo_last), Function(renpy.redraw, dw_canvas, 0)]
-                        padding (16, 10)
-                        text_size 21
+                        padding ((18, 12) if _is_p_dw else (16, 10))
+                        yminimum (58 if _is_p_dw else 44)
+                        text_size (24 if _is_p_dw else 21)
                     textbutton _("Hoàn thành"):
                         style "hud_btn_finish"
                         sensitive _dw_ready
                         action (Return(_dw_cnt) if _dw_ready else None)
-                        padding (26, 10)
-                        text_size 23
+                        padding ((28, 12) if _is_p_dw else (26, 10))
+                        yminimum (58 if _is_p_dw else 44)
+                        text_size (26 if _is_p_dw else 23)
 
             add dw_canvas xalign 0.5
 
-            $ _dw_tip = _("Mẹo: Kéo hoặc chạm thùng để dán lên 4 ô kính; kéo về thùng hoặc bấm 'Gỡ gần nhất' để gỡ.") if (renpy.variant("touch") or ux_is_mobile_or_tablet()) else _("Mẹo: Kéo sticker từ thùng dán lên 4 ô kính; kéo lại sticker trên kính để chỉnh vị trí, chuột phải hoặc kéo về thùng để gỡ.")
-            text _dw_tip font FONT_HAND_FALLBACK size 20 color "#94a3b8" xalign 0.5 substitute False
+            $ _dw_tip = _("Mẹo: Chạm thẳng lên 4 ô kính để dán ngay, hoặc kéo sticker; bấm 'Đổi mẫu' / 'Gỡ gần nhất' ở trên.") if _is_p_dw else _("Mẹo: Kéo sticker từ thùng dán lên 4 ô kính; kéo lại sticker trên kính để chỉnh vị trí, chuột phải hoặc kéo về thùng để gỡ.")
+            text _dw_tip font FONT_HAND_FALLBACK size (24 if _is_p_dw else 20) color "#94a3b8" xalign 0.5 substitute False
 
 
 label run_decor_window_minigame(side=1):

@@ -94,8 +94,8 @@ style quick_menu_bar:
 
 style quick_button:
     variant "touch"
-    padding (22, 10)
-    yminimum 52
+    padding (24, 12)
+    yminimum 58
     idle_background Frame("gui/custom/btn_sharp_idle.png", Borders(8, 6, 8, 6))
     hover_background Frame("gui/custom/btn_sharp_hover.png", Borders(8, 6, 8, 6))
     selected_background Frame("gui/custom/btn_sharp_hover.png", Borders(8, 6, 8, 6))
@@ -106,7 +106,7 @@ style quick_button:
 style quick_button_text:
     variant "touch"
     font FONT_MONO_BOLD
-    size 27
+    size 29
     color "#e6e1d6"
     hover_color "#ffe49e"
     selected_color "#f2c96b"
@@ -156,9 +156,31 @@ style check_button_text:
     variant "touch"
     size 32
 
+style slider_button:
+    variant "touch"
+    padding (22, 12)
+    yminimum 58
+
 style slider_button_text:
     variant "touch"
-    size 24
+    size 26
+
+style slider_step_button:
+    variant "touch"
+    xysize (68, 58)
+
+style slider_step_button_text:
+    variant "touch"
+    size 32
+
+style pref_preset_button:
+    variant "touch"
+    padding (20, 12)
+    yminimum 56
+
+style pref_preset_button_text:
+    variant "touch"
+    size 26
 
 style history_name_text:
     variant "touch"

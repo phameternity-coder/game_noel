@@ -155,3 +155,57 @@ class TestWebMobileUx(unittest.TestCase):
         ns_web_pc["_ux_run_js_int"] = lambda code, default=0: 1 if "fullscreenEnabled" in code else 0
         self.assertTrue(ns_web_pc["ux_can_fullscreen"]())
         self.assertFalse(ns_web_pc["ux_is_mobile_web"]())
+
+    def test_early_mobile_variants_normalization_covers_6_5_inch_android_and_browsers(self):
+        mv_rpy = ROOT / "game" / "core" / "00_mobile_variants.rpy"
+        ns = {
+            "renpy": types.SimpleNamespace(android=False, ios=False, emscripten=False, variant=lambda v: False),
+            "config": types.SimpleNamespace(variants=["large", "pc"]),
+            "persistent": types.SimpleNamespace(low_perf_mode="auto"),
+        }
+        for block in _extract_init_python_blocks(mv_rpy):
+            exec(block, ns)
+        norm = ns["_normalize_mobile_variants"]
+
+        # 6.7" Android phone (Ren'Py SDK wrongly tagged tablet/medium instead of small!)
+        v_apk = norm(["medium", "tablet", "touch", "android", "mobile"], is_android=True, diag_inches=6.7, min_side_inches=2.9)
+        self.assertIn("small", v_apk)
+        self.assertIn("phone", v_apk)
+        self.assertIn("touch", v_apk)
+
+        # 10.5" Android tablet stays medium/tablet without forcing small
+        v_tab = norm(["medium", "tablet", "touch", "android", "mobile"], is_android=True, diag_inches=10.5, min_side_inches=6.2)
+        self.assertNotIn("small", v_tab)
+        self.assertIn("touch", v_tab)
+
+        # Non-Chrome Android browser on Web (SamsungBrowser/Firefox/Opera/CocCoc)
+        v_web = norm(["large", "web"], is_web=True, web_is_mobile=True, web_is_touch=True, web_min_css_side=390)
+        self.assertIn("small", v_web)
+        self.assertIn("touch", v_web)
+        self.assertIn("mobile", v_web)
+
+        # Desktop PC remains completely untouched
+        v_pc = norm(["large", "pc"], is_android=False, is_ios=False, is_web=False)
+        self.assertEqual(v_pc, ["large", "pc"])
+
+    def test_low_perf_mode_toggle_and_auto_detection(self):
+        mv_rpy = ROOT / "game" / "core" / "00_mobile_variants.rpy"
+        pers = types.SimpleNamespace(low_perf_mode="auto")
+        ns = {
+            "renpy": types.SimpleNamespace(android=False, ios=False, emscripten=False, variant=lambda v: v in ("web", "mobile", "touch")),
+            "config": types.SimpleNamespace(variants=["web", "mobile", "touch"]),
+            "persistent": pers,
+            "ux_is_mobile_or_tablet": lambda: True,
+        }
+        for block in _extract_init_python_blocks(mv_rpy):
+            exec(block, ns)
+        self.assertTrue(ns["ux_is_low_perf_device"]())
+        ns["ux_cycle_low_perf_mode"]()
+        self.assertEqual(pers.low_perf_mode, "on")
+        self.assertTrue(ns["ux_is_low_perf_device"]())
+        ns["ux_cycle_low_perf_mode"]()
+        self.assertEqual(pers.low_perf_mode, "off")
+        self.assertFalse(ns["ux_is_low_perf_device"]())
+        ns["ux_cycle_low_perf_mode"]()
+        self.assertEqual(pers.low_perf_mode, "auto")
+

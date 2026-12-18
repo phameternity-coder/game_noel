@@ -51,6 +51,7 @@ default persistent.seen_threads = set()
 default persistent.giveaway_pending = None
 default persistent.rotate_hint_seen = False
 default persistent.web_cookie_consent = None
+default persistent.low_perf_mode = "auto"
 
 ## Trạng thái điện thoại & dẫn đường bản đồ
 default phone_open_app = "home"

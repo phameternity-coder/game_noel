@@ -363,6 +363,24 @@ init python:
                     self.drag_offset = (ox, oy)
                     renpy.redraw(self, 0)
                     return None
+
+                # Trên cảm ứng: chạm thẳng lên bảng gỗ sẽ tự lấy poster chưa dán tiếp theo để ghim
+                _is_t_pp = renpy.variant("touch") or ("ux_is_mobile_or_tablet" in globals() and ux_is_mobile_or_tablet())
+                if _is_t_pp and self._in_board_area(x, y):
+                    next_pid = None
+                    for pid, _, _, _ in POSTER_DEFS:
+                        if pid not in self.st_obj.placed:
+                            next_pid = pid
+                            break
+                    if next_pid is not None:
+                        self.drag_offset = (POSTER_W // 2, POSTER_H // 2)
+                        cbx, cby = self._candidate_board_pos(x, y, next_pid)
+                        if self.st_obj.place(next_pid, cbx, cby):
+                            renpy.redraw(self, 0)
+                            renpy.restart_interaction()
+                            return None
+                        self.feedback_msg = __("Không dán đè lên huy hiệu hoặc poster khác!")
+                        renpy.redraw(self, 0)
                 return None
 
             if ev.type == pygame.MOUSEBUTTONUP and ev.button == 1:
@@ -395,15 +413,16 @@ screen pin_poster_screen(mode="careful"):
 
     $ _pp_cnt = len(pp_state.placed)
     $ _pp_ready = pp_state.done()
+    $ _is_p_pp = ux_is_phone_ui()
 
     add Solid("#05080fd8")
 
-    frame at (ui_modal_pop if not persistent.reduce_motion else ui_no_motion):
+    frame at (ui_modal_pop if not ui_effective_reduce_motion(persistent.reduce_motion) else ui_no_motion):
         style "hud_panel"
         background Frame(ui_panel_bg(getattr(store, "phase", "night"), persistent.reduce_motion), Borders(28, 28, 28, 28))
         xalign 0.5
         yalign 0.5
-        xsize 1216
+        xsize (1340 if _is_p_pp else 1216)
         padding (28, 20)
 
         vbox:
@@ -414,8 +433,8 @@ screen pin_poster_screen(mode="careful"):
                 xfill True
                 vbox:
                     spacing 2
-                    text _("DÁN POSTER LÊN BẢNG GỖ PHÒNG STEM") font FONT_DISPLAY_FALLBACK size 28 color "#f2c96b"
-                    text "{} {}/3 poster".format(__("Đã dán:"), _pp_cnt) font FONT_MONO_FALLBACK size 15 color ("#86efac" if _pp_ready else "#fde68a") substitute False
+                    text _("DÁN POSTER LÊN BẢNG GỖ PHÒNG STEM") font FONT_DISPLAY_FALLBACK size (32 if _is_p_pp else 28) color "#f2c96b"
+                    text "{} {}/3 poster".format(__("Đã dán:"), _pp_cnt) font FONT_MONO_FALLBACK size (20 if _is_p_pp else 15) color ("#86efac" if _pp_ready else "#fde68a") substitute False
                 hbox:
                     spacing 10
                     xalign 1.0
@@ -424,14 +443,16 @@ screen pin_poster_screen(mode="careful"):
                         style "hud_btn_pill"
                         sensitive (_pp_cnt > 0)
                         action [Function(pp_state.ui_undo_last), Function(renpy.redraw, pp_canvas, 0)]
-                        padding (16, 10)
-                        text_size 21
+                        padding ((20, 12) if _is_p_pp else (16, 10))
+                        yminimum (58 if _is_p_pp else 44)
+                        text_size (24 if _is_p_pp else 21)
                     textbutton _("Hoàn thành"):
                         style "hud_btn_finish"
                         sensitive _pp_ready
                         action (Return(True) if _pp_ready else None)
-                        padding (26, 10)
-                        text_size 23
+                        padding ((28, 12) if _is_p_pp else (26, 10))
+                        yminimum (58 if _is_p_pp else 44)
+                        text_size (26 if _is_p_pp else 23)
 
             add pp_canvas xalign 0.5
 

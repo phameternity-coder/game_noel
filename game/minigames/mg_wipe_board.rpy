@@ -66,13 +66,16 @@ init python:
             self.pos = None         # vị trí khăn (None = chuột ngoài bảng)
             self.last = None        # vị trí lau lần trước (để nối đường kéo)
             self.pressing = False
-            r = WIPE_RANGE[self.mode]
-            self.half_w = WIPE_TOWEL_W * r / 2.0
-            self.half_h = WIPE_TOWEL_H * r / 2.0
-            self.towel_outer = Solid("#1d4ed8aa", xysize=(WIPE_TOWEL_W, WIPE_TOWEL_H))
-            self.towel_inner = Solid("#93c5fdd0", xysize=(int(WIPE_TOWEL_W * r), int(WIPE_TOWEL_H * r)))
-            self._last_motion_redraw = 0.0
             self._touch = bool(renpy.variant("touch") or ("ux_is_mobile_or_tablet" in globals() and ux_is_mobile_or_tablet()))
+            r = WIPE_RANGE[self.mode]
+            touch_boost = 1.15 if self._touch else 1.0
+            self.half_w = WIPE_TOWEL_W * r * touch_boost / 2.0
+            self.half_h = WIPE_TOWEL_H * r * touch_boost / 2.0
+            self.towel_outer = Solid("#1d4ed8aa", xysize=(WIPE_TOWEL_W, WIPE_TOWEL_H))
+            self.towel_inner = Solid("#93c5fdd0", xysize=(int(self.half_w * 2), int(self.half_h * 2)))
+            self._last_motion_redraw = 0.0
+            self._last_pct_ui = -1
+            self._last_ui_sync = 0.0
 
         def render(self, width, height, st, at):
             rv = renpy.Render(WIPE_IMG_W, WIPE_IMG_H)
@@ -122,27 +125,35 @@ init python:
                 self.last = (x, y)
             elif not inside:
                 self.last = None
-            if force_redraw or not ("ux_is_mobile_web" in globals() and ux_is_mobile_web()):
+            now = time.monotonic()
+            pct = int(self.grid.progress() * 100)
+            if pct != self._last_pct_ui and (force_redraw or now - self._last_ui_sync >= 0.14):
+                self._last_pct_ui = pct
+                self._last_ui_sync = now
+                renpy.restart_interaction()
+            _low_wb = ("ux_is_low_perf_device" in globals() and ux_is_low_perf_device()) or ("ux_is_mobile_web" in globals() and ux_is_mobile_web())
+            if force_redraw or not _low_wb:
                 renpy.redraw(self, 0)
-            else:
-                now = time.monotonic()
-                if now - self._last_motion_redraw >= 0.033:
-                    self._last_motion_redraw = now
-                    renpy.redraw(self, 0)
+            elif now - self._last_motion_redraw >= 0.033:
+                self._last_motion_redraw = now
+                renpy.redraw(self, 0)
 
         def event(self, ev, x, y, st):
             inside = (0 <= x < WIPE_IMG_W and 0 <= y < WIPE_IMG_H)
-            if ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1 and inside:
+            near = (-48 <= x < WIPE_IMG_W + 48 and -48 <= y < WIPE_IMG_H + 48)
+            if ev.type == pygame.MOUSEBUTTONDOWN and getattr(ev, "button", 1) == 1 and near:
                 self.pressing = True
                 self.last = None
                 self._move(x, y, force_redraw=True)
-            elif ev.type == pygame.MOUSEBUTTONUP and ev.button == 1:
+            elif ev.type == pygame.MOUSEBUTTONUP and getattr(ev, "button", 1) == 1:
                 self.pressing = False
                 self.last = None
                 if self._touch:
                     self.pos = None
                     renpy.redraw(self, 0)
             elif ev.type == pygame.MOUSEMOTION:
+                if not self.pressing and inside and getattr(ev, "buttons", (0,)) and ev.buttons[0]:
+                    self.pressing = True
                 self._move(x, y)
             if self.grid.progress() >= WIPE_GOAL:
                 return True     # kết thúc call_screen
@@ -152,7 +163,6 @@ init python:
             return [self.dirty, self.clean, self.towel_outer, self.towel_inner]
 
     def wipe_tick():
-        # Chạy 10 lần/giây để % tiến độ được vẽ lại
         return None
 
 
@@ -160,30 +170,28 @@ screen wipe_board_screen(mode):
     modal True
     zorder 95
     default board = WipeBoard(mode)
-
-    timer (0.2 if ("ux_is_mobile_web" in globals() and ux_is_mobile_web()) else 0.1) repeat True action Function(wipe_tick)
+    $ _is_t_wb = ux_is_phone_ui() or renpy.variant("touch")
 
     add Solid("#05080fd6")
 
-    frame at (ui_modal_pop if not persistent.reduce_motion else ui_no_motion):
+    frame at (ui_modal_pop if not ui_effective_reduce_motion(persistent.reduce_motion) else ui_no_motion):
         style "hud_panel"
         background Frame(ui_panel_bg(getattr(store, "phase", "morning"), persistent.reduce_motion), Borders(28, 28, 28, 28))
         xalign 0.5
         yalign 0.5
-        xsize 1250
-        padding (44, 30)
+        xsize (1340 if _is_t_wb else 1250)
+        padding ((44, 28) if _is_t_wb else (44, 30))
 
         vbox:
             spacing 14
             xalign 0.5
 
-            $ _is_t_wb = renpy.variant("touch") or ux_is_mobile_or_tablet()
             if mode == "careful":
-                text _("Lau bảng bằng khăn đã giặt sạch") font FONT_DISPLAY_FALLBACK size 34 color "#f2c96b" xalign 0.5
-                text (_("Chạm và kéo khăn trên bảng: lau đến đâu sạch đến đó!") if _is_t_wb else _("Giữ chuột trái và kéo khăn: lau đến đâu sạch đến đó!")) font FONT_HAND_FALLBACK size 25 color "#86efac" xalign 0.5 substitute False
+                text _("Lau bảng bằng khăn đã giặt sạch") font FONT_DISPLAY_FALLBACK size (40 if _is_t_wb else 34) color "#f2c96b" xalign 0.5
+                text (_("Chạm và kéo khăn trên bảng: lau đến đâu sạch đến đó!") if _is_t_wb else _("Giữ chuột trái và kéo khăn: lau đến đâu sạch đến đó!")) font FONT_HAND_FALLBACK size (30 if _is_t_wb else 25) color "#86efac" xalign 0.5 substitute False
             else:
-                text _("Lau bảng bằng khăn còn dính phấn") font FONT_DISPLAY_FALLBACK size 34 color "#f2c96b" xalign 0.5
-                text (_("Khăn chỉ nhúng qua loa nên chỉ lau được vùng sáng ở giữa khăn. Chạm và kéo để lau!") if _is_t_wb else _("Khăn chỉ nhúng qua loa nên chỉ lau được vùng sáng ở giữa khăn. Giữ chuột trái và kéo!")) font FONT_HAND_FALLBACK size 25 color "#fca5a5" xalign 0.5 substitute False
+                text _("Lau bảng bằng khăn còn dính phấn") font FONT_DISPLAY_FALLBACK size (40 if _is_t_wb else 34) color "#f2c96b" xalign 0.5
+                text (_("Khăn chỉ nhúng qua loa nên chỉ lau được vùng sáng ở giữa khăn. Chạm và kéo để lau!") if _is_t_wb else _("Khăn chỉ nhúng qua loa nên chỉ lau được vùng sáng ở giữa khăn. Giữ chuột trái và kéo!")) font FONT_HAND_FALLBACK size (29 if _is_t_wb else 25) color "#fca5a5" xalign 0.5 text_align 0.5 substitute False
 
             frame:
                 style "hud_card_locked"
@@ -193,21 +201,21 @@ screen wipe_board_screen(mode):
 
             $ pct = int(board.grid.progress() * 100)
             $ goal_pct = int(WIPE_GOAL * 100)
-            $ bar_w = 600
+            $ bar_w = 720 if _is_t_wb else 600
             $ fill_w = max(1, min(bar_w - 4, int((bar_w - 4) * board.grid.progress() / WIPE_GOAL)))
 
             fixed:
                 xsize bar_w
-                ysize 18
+                ysize (22 if _is_t_wb else 18)
                 xalign 0.5
-                add Frame("gui/custom/hud_bar_bg.png", Borders(4, 2, 4, 2)) xysize (bar_w, 18)
-                add Solid("#4ade80", xysize=(fill_w, 12)) xpos 2 ypos 3
+                add Frame("gui/custom/hud_bar_bg.png", Borders(4, 2, 4, 2)) xysize (bar_w, 22 if _is_t_wb else 18)
+                add Solid("#4ade80", xysize=(fill_w, 16 if _is_t_wb else 12)) xpos 2 ypos 3
 
             frame:
                 style "hud_card"
-                padding (20, 8)
+                padding (24, 10)
                 xalign 0.5
-                text "{}: {}% ({} {}%)".format(__("Đã lau"), pct, __("cần"), goal_pct) font FONT_MONO_BOLD size 22 color "#f7f4ee" substitute False
+                text "{}: {}% ({} {}%)".format(__("Đã lau"), pct, __("cần"), goal_pct) font FONT_MONO_BOLD size (27 if _is_t_wb else 22) color "#f7f4ee" substitute False
 
 
 label run_wipe_board_minigame(mode="careful"):

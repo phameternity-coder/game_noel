@@ -254,24 +254,24 @@ screen trash_sort_screen():
     default st = TrashSortState()
     default hover_bin = None
     default bin_vis = {k: CutawayTrashBinVisual(wc, fc, hc, False) for k, _, _, wc, fc, hc in TRASH_BINS}
-    $ _is_t_ts = renpy.variant("touch") or ux_is_mobile_or_tablet()
+    $ _is_t_ts = ux_is_phone_ui() or renpy.variant("touch")
 
     add Solid("#05080fd6")
 
-    frame at (ui_modal_pop if not persistent.reduce_motion else ui_no_motion):
+    frame at (ui_modal_pop if not ui_effective_reduce_motion(persistent.reduce_motion) else ui_no_motion):
         style "hud_panel"
         background Frame(ui_panel_bg(getattr(store, "phase", "morning"), persistent.reduce_motion), Borders(28, 28, 28, 28))
         xalign 0.5
         yalign 0.5
-        xsize 1240
-        padding (36, 26)
+        xsize (1380 if _is_t_ts else 1240)
+        padding (36, 24)
 
         vbox:
             spacing 14
             xalign 0.5
 
-            text _("PHÂN LOẠI RÁC TẠI KHU DÃY C") font FONT_DISPLAY_FALLBACK size 31 color "#f2c96b" xalign 0.5
-            text _("Chọn món rác rồi bấm vào thùng đúng loại. Bấm món trong thùng để lấy ra lại nếu nhầm!") font FONT_HAND_FALLBACK size 21 color "#cbd5e1" xalign 0.5
+            text _("PHÂN LOẠI RÁC TẠI KHU DÃY C") font FONT_DISPLAY_FALLBACK size (37 if _is_t_ts else 31) color "#f2c96b" xalign 0.5
+            text _("Chọn món rác rồi bấm vào thùng đúng loại. Bấm món trong thùng để lấy ra lại nếu nhầm!") font FONT_HAND_FALLBACK size (27 if _is_t_ts else 21) color "#cbd5e1" xalign 0.5
 
             hbox:
                 spacing 18
@@ -334,14 +334,14 @@ screen trash_sort_screen():
                                     xalign 0.5
                                     yalign 0.5
                                     add get_trash_icon(_iname, 4) xalign 0.5
-                                    text __(_iname) font FONT_HAND_FALLBACK size 20 color ("#ffe49e" if _is_sel else "#f7f4ee") xalign 0.5 text_align 0.5 xmaximum 164 substitute False
+                                    text __(_iname) font FONT_HAND_FALLBACK size (24 if _is_t_ts else 20) color ("#ffe49e" if _is_sel else "#f7f4ee") xalign 0.5 text_align 0.5 xmaximum 172 substitute False
                         else:
                             frame:
                                 background "#0a0f1866"
                                 xsize 182
                                 ysize 102
                                 padding (8, 8)
-                                text _("Đã vào thùng") font FONT_MONO_FALLBACK size 13 color "#475569" xalign 0.5 yalign 0.5
+                                text _("Đã vào thùng") font FONT_MONO_FALLBACK size (18 if _is_t_ts else 13) color "#475569" xalign 0.5 yalign 0.5
 
                 ## 3 thùng rác mặt cắt hình thang cân bỏ đáy lớn (\_/)
                 hbox:
@@ -382,8 +382,8 @@ screen trash_sort_screen():
                                         for b_idx, b_item in _bin_items:
                                             button:
                                                 style "hud_btn_pill"
-                                                xsize 108
-                                                ysize 64
+                                                xsize (136 if _is_t_ts else 108)
+                                                ysize (74 if _is_t_ts else 64)
                                                 padding (5, 4)
                                                 hovered SetScreenVariable("hover_bin", kind)
                                                 unhovered SetScreenVariable("hover_bin", None)
@@ -393,9 +393,9 @@ screen trash_sort_screen():
                                                     xalign 0.5
                                                     yalign 0.5
                                                     add get_trash_icon(b_item[0], 3) xalign 0.5
-                                                    text __(b_item[0]) font FONT_HAND_FALLBACK size 14 color "#f8fafc" xalign 0.5 text_align 0.5 xmaximum 98 substitute False
+                                                    text __(b_item[0]) font FONT_HAND_FALLBACK size (19 if _is_t_ts else 14) color "#f8fafc" xalign 0.5 text_align 0.5 xmaximum (124 if _is_t_ts else 98) substitute False
                                 else:
-                                    text (_("+ Thả vào đây") if st.selected is not None else _("(Trống)")) font FONT_HAND_FALLBACK size 18 color ("#ffe49e" if _bin_hl else "#94a3b8aa") xalign 0.5 yalign 0.5 substitute False
+                                    text (_("+ Thả vào đây") if st.selected is not None else _("(Trống)")) font FONT_HAND_FALLBACK size (24 if _is_t_ts else 18) color ("#ffe49e" if _bin_hl else "#94a3b8aa") xalign 0.5 yalign 0.5 substitute False
 
                             ## Biển nhãn dưới đáy thùng
                             frame:
@@ -409,9 +409,9 @@ screen trash_sort_screen():
                                         spacing 8
                                         xalign 0.5
                                         add Solid(w_col, xysize=(10, 10)) yalign 0.5
-                                        text __(title) font FONT_MONO_BOLD size 21 color h_col yalign 0.5 substitute False
-                                        text "({})".format(len(_bin_items)) font FONT_MONO_BOLD size 17 color "#f2c96b" yalign 0.5 substitute False
-                                    text __(desc) font FONT_HAND_FALLBACK size 17 color "#cbd5e1" xalign 0.5 text_align 0.5 substitute False
+                                        text __(title) font FONT_MONO_BOLD size (25 if _is_t_ts else 21) color h_col yalign 0.5 substitute False
+                                        text "({})".format(len(_bin_items)) font FONT_MONO_BOLD size (21 if _is_t_ts else 17) color "#f2c96b" yalign 0.5 substitute False
+                                    text __(desc) font FONT_HAND_FALLBACK size (22 if _is_t_ts else 17) color "#cbd5e1" xalign 0.5 text_align 0.5 substitute False
 
                 ## Nút xác nhận chỉ cho bấm khi đã xếp đủ 6/6 món
                 textbutton (_("XÁC NHẬN PHÂN LOẠI") if st.done() else _("Xếp đủ {}/{} món để xác nhận").format(st.placed_count(), len(st.items))):
@@ -420,10 +420,10 @@ screen trash_sort_screen():
                     action Function(st.submit)
                     substitute False
                     xalign 0.5
-                    padding (44, 13)
-                    yminimum 54
+                    padding ((56, 16) if _is_t_ts else (44, 13))
+                    yminimum (76 if _is_t_ts else 54)
                     text_font FONT_MONO_BOLD
-                    text_size 21
+                    text_size (28 if _is_t_ts else 21)
 
 
 ## Trả về True nếu phân loại đúng hết, False nếu có sai. Story đọc kết quả qua _return.

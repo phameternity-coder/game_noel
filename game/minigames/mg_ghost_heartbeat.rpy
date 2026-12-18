@@ -254,8 +254,10 @@ init -1 python:
             self.w, self.h = 1920, 1080
             self._solids = {}
             self._prog_cache = None
+            self._fb_cache = None
             self._touch = bool(renpy.variant("touch") or ("ux_is_mobile_or_tablet" in globals() and ux_is_mobile_or_tablet()))
-            self._redraw_step = (1.0 / 30.0) if ("ux_is_mobile_web" in globals() and ux_is_mobile_web()) else 0
+            self._low_perf = bool("ux_is_low_perf_device" in globals() and ux_is_low_perf_device())
+            self._redraw_step = (1.0 / 30.0) if (self._low_perf or ("ux_is_mobile_web" in globals() and ux_is_mobile_web())) else 0
             self.ghost_disp = get_sprite_displayable("ghost", "crying", "??? (Khóc)", "#94a3b8") if "get_sprite_displayable" in globals() else Solid("#94a3b844", xysize=(500, 700))
             self.heart_ok = self._img("gui/custom/hb_heart_center.png", "#fef3c7", (270, 250))
             self.heart_err = self._img("gui/custom/hb_heart_center_err.png", "#ef4444", (270, 250))
@@ -300,10 +302,14 @@ init -1 python:
             if ev.type == pygame.MOUSEBUTTONDOWN and getattr(ev, "button", None) == 1:
                 self.state.ui_press("left" if x < 960 else "right")
                 raise renpy.IgnoreEvent()
+            if hasattr(pygame, "FINGERDOWN") and ev.type == pygame.FINGERDOWN:
+                fx = float(getattr(ev, "x", 0.5))
+                self.state.ui_press("left" if fx < 0.5 else "right")
+                raise renpy.IgnoreEvent()
             return None
 
         def _img(self, rel_path, fb_hex, size):
-            return rel_path if renpy.loadable(rel_path) else Solid(fb_hex, xysize=size)
+            return (renpy.displayable(rel_path) if hasattr(renpy, "displayable") else Image(rel_path)) if renpy.loadable(rel_path) else Solid(fb_hex, xysize=size)
 
         def _render_top_hud(self, r, st, at):
             bar_w = 680 if self.state.has_earplugs else 470
@@ -385,20 +391,24 @@ init -1 python:
                 fp = age_f / 0.52
                 fy = 684 - int(34.0 * (1.0 - (1.0 - fp) ** 2.0))
                 fa = max(0.0, min(1.0, 1.0 - max(0.0, (fp - 0.35) / 0.65)))
-                fb_r = renpy.render(Transform(Text(self.state.last_feedback, font=FONT_MONO_BOLD, size=30, color=self.state.last_feedback_col, substitute=False), alpha=fa), 420, 60, st, at)
+                f_key = (self.state.last_feedback, self.state.last_feedback_col)
+                if self._fb_cache is None or self._fb_cache[0] != f_key:
+                    self._fb_cache = (f_key, Text(f_key[0], font=FONT_MONO_BOLD, size=32, color=f_key[1], substitute=False))
+                fb_r = renpy.render(Transform(self._fb_cache[1], alpha=fa), 420, 60, st, at)
                 r.blit(fb_r, (960 - int(fb_r.get_size()[0] // 2), fy))
 
         def render(self, width, height, st, at):
             self.state.step_tick()
             now_t = self.state.elapsed
-            reduce_motion = bool(getattr(persistent, "reduce_motion", False))
+            reduce_motion = bool(getattr(persistent, "reduce_motion", False)) or self._low_perf
             age_m = now_t - self.state.miss_shake_born
             r = renpy.Render(self.w, self.h)
 
-            cam_z = 1.05 + 0.035 * self.state.smooth_vig
-            cam_x, cam_y = 0, 0
-            if not reduce_motion:
-                cam_z += 0.012 * math.sin(now_t * 1.4)
+            if reduce_motion:
+                r.blit(renpy.render(self.bg_disp, 1920, 1080, st, at), (0, 0))
+                r.blit(renpy.render(self._solid("#04010350"), 1920, 1080, st, at), (0, 0))
+            else:
+                cam_z = 1.05 + 0.035 * self.state.smooth_vig + 0.012 * math.sin(now_t * 1.4)
                 age_p = now_t - self.state.hit_pulse_born
                 if 0.0 <= age_p < 0.28:
                     cam_z += 0.014 * (1.0 - age_p / 0.28)
@@ -408,12 +418,10 @@ init -1 python:
                     dec = math.exp(-age_m * 7.5)
                     cam_x += int(round(dec * math.sin(age_m * 58.0) * 26.0))
                     cam_y += int(round(dec * math.cos(age_m * 47.0) * 14.0))
-            bg_r = renpy.render(Transform(self.bg_disp, zoom=cam_z), 1920, 1080, st, at)
-            r.blit(bg_r, (960 + cam_x - int(bg_r.get_size()[0] // 2), 540 + cam_y - int(bg_r.get_size()[1] // 2)))
-
-            flicker = 0.26 + 0.05 * self.state.misses + (0.05 * math.sin(now_t * 3.7) + 0.03 * max(0.0, math.sin(now_t * 23.0)) if not reduce_motion else 0.0)
-            r.blit(renpy.render(Transform(Solid("#040103", xysize=(1920, 1080)), alpha=min(0.55, flicker)), 1920, 1080, st, at), (0, 0))
-            if not reduce_motion:
+                bg_r = renpy.render(Transform(self.bg_disp, zoom=cam_z), 1920, 1080, st, at)
+                r.blit(bg_r, (960 + cam_x - int(bg_r.get_size()[0] // 2), 540 + cam_y - int(bg_r.get_size()[1] // 2)))
+                flicker = 0.26 + 0.05 * self.state.misses + 0.05 * math.sin(now_t * 3.7) + 0.03 * max(0.0, math.sin(now_t * 23.0))
+                r.blit(renpy.render(Transform(self._solid("#040103"), alpha=min(0.55, flicker)), 1920, 1080, st, at), (0, 0))
                 for mx0, my0, mspd, mamp, msz in self.mote_seeds:
                     mr = renpy.render(Transform(self.mote_img, zoom=msz, alpha=0.55), 24, 24, st, at)
                     r.blit(mr, (int(mx0 + math.sin(now_t * mamp + my0) * 22.0), int((my0 - now_t * mspd) % 1080)))
@@ -421,39 +429,24 @@ init -1 python:
             gx, gy = self.state.ghost_offset(reduce_motion)
             gr = renpy.render(Transform(self.ghost_disp, zoom=max(0.1, self.state.smooth_zoom)), 1920, 1080, st, at)
             r.blit(gr, (960 + gx - int(gr.get_size()[0] // 2), 500 + gy - int(gr.get_size()[1] // 2)))
-
             sv = max(0.0, min(2.0, self.state.smooth_vig))
-            lo = min(1, int(math.floor(sv)))
-            hi = min(2, lo + 1)
-            frac = max(0.0, min(1.0, sv - lo))
+            lo, frac = min(1, int(math.floor(sv))), max(0.0, min(1.0, sv - min(1, int(math.floor(sv)))))
             r.blit(renpy.render(Transform(self.vigs[lo], xysize=(1920, 1080), alpha=max(0.1, 1.0 - frac * 0.45)), 1920, 1080, st, at), (0, 0))
-            if frac > 0.02:
-                r.blit(renpy.render(Transform(self.vigs[hi], xysize=(1920, 1080), alpha=frac), 1920, 1080, st, at), (0, 0))
-
+            if frac > 0.02 and not self._low_perf:
+                r.blit(renpy.render(Transform(self.vigs[min(2, lo + 1)], xysize=(1920, 1080), alpha=frac), 1920, 1080, st, at), (0, 0))
             if 0.0 <= age_m < 0.36:
-                ma = ((1.0 - age_m / 0.36) ** 2.0) * 0.34
-                r.blit(renpy.render(Transform(Solid("#991b1b", xysize=(1920, 1080)), alpha=ma), 1920, 1080, st, at), (0, 0))
-
-            for wave_start, is_err, g_ok, g_err in (
-                (self.state.left_wave_start, self.state.left_flash_err, self.glow_l, self.glow_err_l),
-                (self.state.right_wave_start, self.state.right_flash_err, self.glow_r, self.glow_err_r),
-            ):
+                r.blit(renpy.render(Transform(self._solid("#991b1b"), alpha=((1.0 - age_m / 0.36) ** 2.0) * 0.34), 1920, 1080, st, at), (0, 0))
+            for wave_start, is_err, g_ok, g_err in ((self.state.left_wave_start, self.state.left_flash_err, self.glow_l, self.glow_err_l), (self.state.right_wave_start, self.state.right_flash_err, self.glow_r, self.glow_err_r)):
                 age_w = now_t - wave_start
                 if 0.0 <= age_w < 0.42:
-                    aw = ((1.0 - age_w / 0.42) ** 2.0) * 0.88
-                    r.blit(renpy.render(Transform(g_err if is_err else g_ok, xysize=(1920, 1080), alpha=aw), 1920, 1080, st, at), (0, 0))
-
+                    r.blit(renpy.render(Transform(g_err if is_err else g_ok, xysize=(1920, 1080), alpha=((1.0 - age_w / 0.42) ** 2.0) * 0.88), 1920, 1080, st, at), (0, 0))
             self._render_top_hud(r, st, at)
-
             ia = self.state.intro_alpha()
             if ia > 0.02:
                 iy = 460 - int((1.0 - ia) * 18.0)
                 r.blit(renpy.render(Transform(self.panel_intro, alpha=ia), 860, 152, st, at), (530, iy))
                 kw = 176 if self._touch else 64
-                gap = 28
-                kx_l = 960 - gap // 2 - kw
-                kx_r = 960 + gap // 2
-                ky = iy + 26
+                kx_l, kx_r, ky = 946 - kw, 974, iy + 26
                 for kx, ktxt in ((kx_l, self.txt_kl), (kx_r, self.txt_kr)):
                     r.blit(renpy.render(Transform(self._solid("#140f16"), xysize=(kw, 48), alpha=ia), kw, 48, st, at), (kx, ky))
                     r.blit(renpy.render(Transform(self._solid("#f2c96baa"), xysize=(kw, 2), alpha=ia), kw, 2, st, at), (kx, ky))
@@ -462,14 +455,12 @@ init -1 python:
                     r.blit(kr, (kx + (kw - int(kr.get_size()[0])) // 2, ky + (48 - int(kr.get_size()[1])) // 2))
                 r.blit(renpy.render(Transform(self._solid("#f4efe644"), xysize=(2, 34), alpha=ia), 2, 34, st, at), (959, ky + 7))
                 if not self._touch:
-                    rad = renpy.render(Transform(self.txt_ad, alpha=ia), 140, 36, st, at)
-                    r.blit(rad, (kx_r + kw + 18, ky + 13))
+                    r.blit(renpy.render(Transform(self.txt_ad, alpha=ia), 140, 36, st, at), (kx_r + kw + 18, ky + 13))
                 r2 = renpy.render(Transform(self.txt_i2, alpha=ia), 800, 44, st, at)
                 r.blit(r2, (960 - int(r2.get_size()[0] // 2), iy + 92))
             self._render_heart_stage(r, now_t, reduce_motion, st, at)
-            if self.state.ready_to_close():
-                if hasattr(renpy, "end_interaction"):
-                    renpy.end_interaction(self.state.summary())
+            if self.state.ready_to_close() and hasattr(renpy, "end_interaction"):
+                renpy.end_interaction(self.state.summary())
             else:
                 renpy.redraw(self, self._redraw_step)
             return r
@@ -477,10 +468,20 @@ init -1 python:
 screen ghost_heartbeat_screen(st):
     modal True
     zorder 120
+    $ _hb_touch = renpy.variant("touch") or ux_is_phone_ui()
     key ["K_LEFT", "K_a"] action Function(st.ui_press, "left")
     key ["K_RIGHT", "K_d"] action Function(st.ui_press, "right")
     timer 0.05 repeat True action Function(st.ui_check_close, _update_screens=False)
     add st.get_widget()
+    if _hb_touch:
+        textbutton _("← TRÁI"):
+            style "hud_btn_pill"
+            xpos 46 ypos 918 xysize (310, 118) text_size 34 text_color "#ffe49e" text_xalign 0.5 text_yalign 0.5
+            action Function(st.ui_press, "left")
+        textbutton _("PHẢI →"):
+            style "hud_btn_pill"
+            xpos 1564 ypos 918 xysize (310, 118) text_size 34 text_color "#ffe49e" text_xalign 0.5 text_yalign 0.5
+            action Function(st.ui_press, "right")
 
 label run_ghost_heartbeat_minigame(enc_num=1, cur_stress=0):
     $ _hb_had_hud = renpy.get_screen("survival_hud") is not None

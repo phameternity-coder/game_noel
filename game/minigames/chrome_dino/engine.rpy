@@ -22,7 +22,7 @@ init python:
             self.DINO_X = int(dino_x)
             self.best_session_score = 0
             self._dcache = {}
-            self._redraw_step = (1.0 / 30.0) if ("ux_is_mobile_web" in globals() and ux_is_mobile_web()) else 0
+            self._redraw_step = (1.0 / 30.0) if (("ux_is_low_perf_device" in globals() and ux_is_low_perf_device()) or ("ux_is_mobile_web" in globals() and ux_is_mobile_web())) else 0
             self.reset(start_immediately=False)
 
         @staticmethod
@@ -357,7 +357,7 @@ init python:
             return r
 
         def event(self, ev, x, y, st):
-            if ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1:
+            if ev.type == pygame.MOUSEBUTTONDOWN and getattr(ev, "button", 1) == 1:
                 if 0 <= x <= self.WIDTH and 0 <= y <= self.HEIGHT:
                     self.press_jump()
                     raise renpy.IgnoreEvent()

@@ -46,7 +46,7 @@ init python:
             self._dcache = {}
             self._solids = {}
             self._score_cache = None
-            self._redraw_step = (1.0 / 30.0) if ("ux_is_mobile_web" in globals() and ux_is_mobile_web()) else 0
+            self._redraw_step = (1.0 / 30.0) if (("ux_is_low_perf_device" in globals() and ux_is_low_perf_device()) or ("ux_is_mobile_web" in globals() and ux_is_mobile_web())) else 0
             self.reset(start_immediately=False)
 
         def _solid(self, col):

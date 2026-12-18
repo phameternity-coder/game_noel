@@ -21,13 +21,14 @@ init -1 python:
 screen pref_volume_row(label_text, mixer_name, pref_key, sample_chan=None, sample_snd=None):
     $ _vol_pct = int(round(_preferences.get_volume(mixer_name) * 100))
     $ _vol_cur = _preferences.get_volume(mixer_name)
+    $ _pf_m = ux_is_phone_ui()
     vbox:
         spacing 6
         xfill True
         hbox:
             xfill True
             label label_text yalign 0.5
-            text "{}%".format(_vol_pct) font FONT_MONO_BOLD size 19 color "#e6e1d6" xalign 1.0 yalign 0.5 substitute False
+            text "{}%".format(_vol_pct) font FONT_MONO_BOLD size (25 if _pf_m else 19) color "#e6e1d6" xalign 1.0 yalign 0.5 substitute False
         hbox:
             spacing 10
             xfill True
@@ -36,7 +37,7 @@ screen pref_volume_row(label_text, mixer_name, pref_key, sample_chan=None, sampl
                 action SetMixer(mixer_name, max(0.0, round(_vol_cur - 0.1, 2)))
             bar:
                 value Preference(pref_key)
-                xsize (320 if sample_snd else 440)
+                xsize ((260 if _pf_m else 320) if sample_snd else (390 if _pf_m else 440))
                 yalign 0.5
             textbutton "+":
                 style "slider_step_button"
@@ -48,6 +49,7 @@ screen pref_volume_row(label_text, mixer_name, pref_key, sample_chan=None, sampl
 screen preferences():
     tag menu
     default wipe_btn_hov = False
+    $ _pf_mob = ux_is_phone_ui()
     use game_menu(_("Cài đặt"), scroll="viewport"):
 
         hbox:
@@ -130,7 +132,13 @@ screen preferences():
                             style_prefix "check"
                             label _("Hiệu ứng & Trải nghiệm")
                             textbutton _("Giảm hiệu ứng nhấp nháy") action ToggleField(persistent, "reduce_motion")
-                            text _("Bật mục này nếu bạn thấy chữ rung hoặc chớp sáng khó đọc.") font FONT_HAND_FALLBACK size 21 color "#94a3b8" xmaximum 564
+                            text _("Bật mục này nếu bạn thấy chữ rung hoặc chớp sáng khó đọc.") font FONT_HAND_FALLBACK size (25 if _pf_mob else 21) color "#94a3b8" xmaximum 564
+                            hbox:
+                                spacing 10
+                                xfill True
+                                yalign 0.5
+                                text _("Chế độ mượt (máy yếu):") font FONT_MONO_BOLD size (22 if _pf_mob else 16) color "#f2c96b" yalign 0.5
+                                textbutton ux_low_perf_label() style "pref_preset_button" xalign 1.0 action Function(ux_cycle_low_perf_mode) substitute False
 
             ## Cột phải: Tốc độ chữ, Âm lượng & Xóa dữ liệu
             vbox:
@@ -150,7 +158,7 @@ screen preferences():
                             label _("Tốc độ chữ") yalign 0.5
                             $ _cps_val = int(getattr(_preferences, "text_cps", 45))
                             $ _cps_txt = __("Hiện ngay") if _cps_val == 0 else "{} {}".format(_cps_val, __("chữ/s"))
-                            text _cps_txt font FONT_MONO_BOLD size 19 color "#e6e1d6" xalign 1.0 yalign 0.5 substitute False
+                            text _cps_txt font FONT_MONO_BOLD size (25 if _pf_mob else 19) color "#e6e1d6" xalign 1.0 yalign 0.5 substitute False
                         hbox:
                             spacing 10
                             xfill True
@@ -163,14 +171,14 @@ screen preferences():
                                 action Function(_ux_step_text_cps, 25)
                         hbox:
                             xfill True
-                            text _("Chậm") font FONT_MONO_FALLBACK size 15 color "#94a3b8"
-                            text _("Nhanh (hết cỡ = hiện ngay)") font FONT_MONO_FALLBACK size 15 color "#94a3b8" xalign 1.0
+                            text _("Chậm") font FONT_MONO_FALLBACK size (21 if _pf_mob else 15) color "#94a3b8"
+                            text _("Nhanh (hết cỡ = hiện ngay)") font FONT_MONO_FALLBACK size (21 if _pf_mob else 15) color "#94a3b8" xalign 1.0
 
                         null height 8
                         hbox:
                             xfill True
                             label _("Thời gian tự chuyển") yalign 0.5
-                            text "{:.0f}s".format(float(getattr(_preferences, "afm_time", 15.0))) font FONT_MONO_BOLD size 19 color "#e6e1d6" xalign 1.0 yalign 0.5 substitute False
+                            text "{:.0f}s".format(float(getattr(_preferences, "afm_time", 15.0))) font FONT_MONO_BOLD size (25 if _pf_mob else 19) color "#e6e1d6" xalign 1.0 yalign 0.5 substitute False
                         hbox:
                             spacing 10
                             xfill True
@@ -183,8 +191,8 @@ screen preferences():
                                 action Function(_ux_step_afm, 3.0)
                         hbox:
                             xfill True
-                            text _("Chờ ít (nhanh)") font FONT_MONO_FALLBACK size 15 color "#94a3b8"
-                            text _("Chờ lâu (chậm)") font FONT_MONO_FALLBACK size 15 color "#94a3b8" xalign 1.0
+                            text _("Chờ ít (nhanh)") font FONT_MONO_FALLBACK size (21 if _pf_mob else 15) color "#94a3b8"
+                            text _("Chờ lâu (chậm)") font FONT_MONO_FALLBACK size (21 if _pf_mob else 15) color "#94a3b8" xalign 1.0
 
                 frame:
                     background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
@@ -445,17 +453,12 @@ screen history():
                         text ee_history_margin_note(persistent.achievements, phase, stress) font FONT_MONO_FALLBACK size 20 color "#94a3b8" substitute False
 
 
-## This determines what tags are allowed to be displayed on the history screen.
-
 define gui.history_allow_tags = { "alt", "noalt", "rt", "rb", "art", "b", "i", "u", "s", "color", "shk", "imp", "redacted" }
 
-
 style history_window is empty
-
 style history_name is gui_label
 style history_name_text is gui_label_text
 style history_text is gui_text
-
 style history_label is gui_label
 style history_label_text is gui_label_text
 

@@ -147,10 +147,11 @@ init -1 python:
             return self.home(pid)
 
         def hit(self, x, y):
+            pad = 12 if self._touch else 0
             for pid in self.puz.ids:
                 ox, oy = self.origin(pid)
                 for (cx, cy) in self.puz.cells[pid]:
-                    if ox + cx * TB_CELL <= x < ox + (cx + 1) * TB_CELL and oy + cy * TB_CELL <= y < oy + (cy + 1) * TB_CELL:
+                    if ox + cx * TB_CELL - pad <= x < ox + (cx + 1) * TB_CELL + pad and oy + cy * TB_CELL - pad <= y < oy + (cy + 1) * TB_CELL + pad:
                         return pid
             return None
 
@@ -242,6 +243,7 @@ init -1 python:
             self.selected = None
             self.drag = None
             renpy.redraw(self, 0)
+            renpy.restart_interaction()
             return None
 
         def event(self, ev, x, y, st):
@@ -253,7 +255,7 @@ init -1 python:
                     self.moved = True
                 if self.drag is not None or self.selected is not None:
                     renpy.redraw(self, 0)
-            elif ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1:
+            elif ev.type == pygame.MOUSEBUTTONDOWN and getattr(ev, "button", 1) == 1:
                 self.mouse = (x, y)
                 self.down_pos = (x, y)
                 self.moved = False
@@ -265,24 +267,34 @@ init -1 python:
                     self.drag = pid
                     self.off = (x - ox, y - oy)
                     renpy.redraw(self, 0)
+                    if self.drag_prev_pos is not None:
+                        renpy.restart_interaction()
                 elif self.selected is not None and self._mouse_in_box():
-                    self._try_place_selected(x, y)
+                    if self._try_place_selected(x, y):
+                        renpy.restart_interaction()
                     renpy.redraw(self, 0)
-            elif ev.type == pygame.MOUSEBUTTONUP and ev.button == 1 and self.drag is not None:
+            elif ev.type == pygame.MOUSEBUTTONUP and getattr(ev, "button", 1) == 1 and self.drag is not None:
                 self.mouse = (x, y)
                 pid = self.drag
+                changed = False
                 if self.moved:
                     gx, gy = self._snap_grid(pid)
                     if self.puz.fits(pid, gx, gy):
                         self.puz.place(pid, gx, gy)
+                        changed = True
+                    elif self.drag_prev_pos is not None:
+                        changed = True
                     self.selected = None
                 else:
                     if self.drag_prev_pos is not None:
-                        self.selected = None
+                        self.selected = pid
+                        changed = True
                     else:
                         self.selected = None if self.selected == pid else pid
                 self.drag = None
                 renpy.redraw(self, 0)
+                if changed:
+                    renpy.restart_interaction()
             return None
 
     def toolbox_tick():
@@ -293,24 +305,24 @@ screen toolbox_pack_screen(n):
     modal True
     zorder 95
     default board = ToolboxPackBoard(n)
+    $ _is_p_tb = ux_is_phone_ui()
 
-    timer (0.25 if ("ux_is_mobile_web" in globals() and ux_is_mobile_web()) else 0.1) repeat True action Function(toolbox_tick)
     add Solid("#05080fd6")
 
-    frame at (ui_modal_pop if not persistent.reduce_motion else ui_no_motion):
+    frame at (ui_modal_pop if not ui_effective_reduce_motion(persistent.reduce_motion) else ui_no_motion):
         style "hud_panel"
         background Frame(ui_panel_bg(getattr(store, "phase", "morning"), persistent.reduce_motion), Borders(28, 28, 28, 28))
         xalign 0.5
         yalign 0.5
-        xsize 1240
-        padding (40, 26)
+        xsize (1340 if _is_p_tb else 1240)
+        padding ((42, 26) if _is_p_tb else (40, 26))
 
         vbox:
             spacing 10
             xalign 0.5
 
-            text "{} {}/3".format(__("Xếp đồ vào hộp"), n) font FONT_DISPLAY_FALLBACK size 32 color "#f2c96b" xalign 0.5 substitute False
-            text _("Kéo-thả hoặc chạm chọn linh kiện rồi chạm vào hộp để xếp vừa khít.") font FONT_HAND_FALLBACK size 23 color "#86efac" xalign 0.5
+            text "{} {}/3".format(__("Xếp đồ vào hộp"), n) font FONT_DISPLAY_FALLBACK size (38 if _is_p_tb else 32) color "#f2c96b" xalign 0.5 substitute False
+            text _("Kéo-thả hoặc chạm chọn linh kiện rồi chạm vào hộp để xếp vừa khít.") font FONT_HAND_FALLBACK size (28 if _is_p_tb else 23) color "#86efac" xalign 0.5
 
             hbox:
                 spacing 20
@@ -318,8 +330,8 @@ screen toolbox_pack_screen(n):
                 for pid in board.puz.ids:
                     hbox:
                         spacing 7
-                        add Solid(TOOLBOX_PARTS[pid][1], xysize=(18, 18)) yalign 0.5
-                        text __(TOOLBOX_PARTS[pid][0]) font FONT_MONO_BOLD size 18 color "#f7f4ee" yalign 0.5 substitute False
+                        add Solid(TOOLBOX_PARTS[pid][1], xysize=(20, 20)) yalign 0.5
+                        text __(TOOLBOX_PARTS[pid][0]) font FONT_MONO_BOLD size (22 if _is_p_tb else 18) color "#f7f4ee" yalign 0.5 substitute False
 
             frame:
                 style "hud_card_locked"
@@ -331,25 +343,26 @@ screen toolbox_pack_screen(n):
                 spacing 16
                 xalign 0.5
                 if board.puz.done():
-                    text _("Hộp đã đầy gọn gàng!") font FONT_HAND_FALLBACK size 26 color "#86efac" yalign 0.5
+                    text _("Hộp đã đầy gọn gàng!") font FONT_HAND_FALLBACK size (32 if _is_p_tb else 26) color "#86efac" yalign 0.5
                     textbutton (_("TIẾP TỤC") if n == 3 else _("HỘP TIẾP THEO")):
                         style "hud_btn_finish"
                         action Return(True)
-                        padding (48, 12)
-                        yminimum 54
+                        padding ((60, 16) if _is_p_tb else (48, 12))
+                        yminimum (74 if _is_p_tb else 54)
                         text_font FONT_MONO_BOLD
-                        text_size 24
+                        text_size (30 if _is_p_tb else 24)
                 else:
                     frame:
                         style "hud_card"
-                        padding (20, 8)
+                        padding (22, 10)
                         yalign 0.5
-                        text "{}: {}/{}".format(__("Đã xếp"), board.puz.filled(), board.puz.total()) font FONT_MONO_BOLD size 21 color "#f7f4ee" substitute False
+                        text "{}: {}/{}".format(__("Đã xếp"), board.puz.filled(), board.puz.total()) font FONT_MONO_BOLD size (26 if _is_p_tb else 21) color "#f7f4ee" substitute False
                     textbutton _("Xếp lại từ đầu"):
                         style "hud_btn_pill"
                         action Function(board.reset_board)
-                        padding (22, 9)
-                        text_size 20
+                        padding ((30, 14) if _is_p_tb else (22, 9))
+                        yminimum (66 if _is_p_tb else 44)
+                        text_size (26 if _is_p_tb else 20)
 
 
 label run_toolbox_pack_minigame(n=1):

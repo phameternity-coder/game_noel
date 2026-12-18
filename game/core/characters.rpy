@@ -3,6 +3,8 @@
 init -1 python:
     renpy.music.register_channel("textbleep", mixer="sfx", loop=True)
 
+    _BLEEP_PATH_CACHE = {}
+
     def _make_bleep_cb(bleep_name):
         def _cb(event, interact=True, **kwargs):
             if event in ("slow_done", "end"):
@@ -11,7 +13,9 @@ init -1 python:
             if not interact or event != "show":
                 return
             if preferences.text_cps > 0 and not renpy.is_skipping():
-                path = resolve_asset("audio/sfx/textbleep/{}".format(bleep_name), AUDIO_EXTS)
+                if bleep_name not in _BLEEP_PATH_CACHE:
+                    _BLEEP_PATH_CACHE[bleep_name] = resolve_asset("audio/sfx/textbleep/{}".format(bleep_name), AUDIO_EXTS)
+                path = _BLEEP_PATH_CACHE[bleep_name]
                 if path:
                     renpy.music.play(path, channel="textbleep", loop=True)
         return _cb

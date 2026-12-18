@@ -46,7 +46,7 @@ init python:
             super(TimingBarVisual, self).__init__()
             self.st_obj = st_obj
             self._solids = {}
-            self._redraw_step = (1.0 / 30.0) if ("ux_is_mobile_web" in globals() and ux_is_mobile_web()) else 0
+            self._redraw_step = (1.0 / 30.0) if (("ux_is_low_perf_device" in globals() and ux_is_low_perf_device()) or ("ux_is_mobile_web" in globals() and ux_is_mobile_web())) else 0
 
         def _solid(self, col):
             d = self._solids.get(col)
@@ -79,25 +79,25 @@ screen timing_bar_screen(title, step_num, total_steps, speed, green_half, yellow
     zorder 95
     default t_state = TimingBarState(speed, green_half, yellow_half)
     default t_vis = TimingBarVisual(t_state)
-    $ _is_t_tm = renpy.variant("touch") or ux_is_mobile_or_tablet()
+    $ _is_t_tm = ux_is_phone_ui() or renpy.variant("touch")
 
     key "K_SPACE" action Return(t_state.eval_hit())
 
     add Solid("#05080fd6")
 
-    frame at (ui_modal_pop if not persistent.reduce_motion else ui_no_motion):
+    frame at (ui_modal_pop if not ui_effective_reduce_motion(persistent.reduce_motion) else ui_no_motion):
         style "hud_panel"
         background Frame(ui_panel_bg(getattr(store, "phase", "morning"), persistent.reduce_motion), Borders(28, 28, 28, 28))
         xalign 0.5
         yalign 0.5
-        xsize 1060
-        padding (44, 34)
+        xsize (1340 if _is_t_tm else 1060)
+        padding ((48, 36) if _is_t_tm else (44, 34))
 
         vbox:
             spacing 18
             xalign 0.5
 
-            text __(title) font FONT_DISPLAY_FALLBACK size 34 color "#f2c96b" xalign 0.5 substitute False
+            text __(title) font FONT_DISPLAY_FALLBACK size (42 if _is_t_tm else 34) color "#f2c96b" xalign 0.5 substitute False
 
             ## Hàng chỉ báo bước & số lỗi đỏ
             hbox:
@@ -105,54 +105,55 @@ screen timing_bar_screen(title, step_num, total_steps, speed, green_half, yellow
                 xalign 0.5
                 frame:
                     style "hud_card"
-                    padding (18, 9)
+                    padding (20, 10)
                     yalign 0.5
-                    text "{} {}/{}".format(__("Bước"), step_num, total_steps) font FONT_MONO_BOLD size 19 color "#f7f4ee" substitute False
+                    text "{} {}/{}".format(__("Bước"), step_num, total_steps) font FONT_MONO_BOLD size (26 if _is_t_tm else 19) color "#f7f4ee" substitute False
 
                 frame:
                     style "hud_card"
-                    padding (18, 9)
+                    padding (20, 10)
                     yalign 0.5
                     hbox:
                         spacing 8
-                        text _("Lỗi đỏ:") font FONT_MONO_BOLD size 18 color "#d5dde5" yalign 0.5
+                        text _("Lỗi đỏ:") font FONT_MONO_BOLD size (25 if _is_t_tm else 18) color "#d5dde5" yalign 0.5
                         for f_i in range(3):
-                            add Solid("#ef4444" if f_i < fails else "#334155", xysize=(20, 14)) yalign 0.5
-                        text "{}/3".format(fails) font FONT_MONO_BOLD size 18 color ("#ff8c99" if fails > 0 else "#a8b2bd") yalign 0.5 substitute False
+                            add Solid("#ef4444" if f_i < fails else "#334155", xysize=(24, 16)) yalign 0.5
+                        text "{}/3".format(fails) font FONT_MONO_BOLD size (25 if _is_t_tm else 18) color ("#ff8c99" if fails > 0 else "#a8b2bd") yalign 0.5 substitute False
 
-            text (_("Canh vạch sáng vào vùng XANH LÁ ở giữa rồi chạm nút CHỐT!") if _is_t_tm else _("Canh vạch sáng vào vùng XANH LÁ ở giữa rồi bấm chuột vào nút CHỐT! (hoặc phím Space)")) font FONT_HAND_FALLBACK size 25 color "#86efac" xalign 0.5 substitute False
+            text (_("Chạm trực tiếp vào thanh hoặc nút CHỐT! khi vạch sáng vào vùng XANH LÁ") if _is_t_tm else _("Canh vạch sáng vào vùng XANH LÁ ở giữa rồi bấm chuột vào nút CHỐT! (hoặc phím Space)")) font FONT_HAND_FALLBACK size (31 if _is_t_tm else 25) color "#86efac" xalign 0.5 text_align 0.5 substitute False
 
-            ## Thanh Timing rộng 900px bọc viền tối
-            frame:
+            ## Thanh Timing rộng 900px bọc viền tối (chạm thẳng vào thanh cũng chốt được)
+            button:
                 style "hud_card_locked"
                 xalign 0.5
-                padding (12, 10)
+                padding (16, 16)
+                action Return(t_state.eval_hit())
                 add t_vis
 
             hbox:
-                spacing 18
+                spacing 16
                 xalign 0.5
                 frame:
                     style "hud_card"
-                    padding (16, 9)
-                    text _("■ Xanh: Hoàn thành") font FONT_HAND_FALLBACK size 24 color "#86efac"
+                    padding (16, 10)
+                    text _("■ Xanh: Hoàn thành") font FONT_HAND_FALLBACK size (28 if _is_t_tm else 24) color "#86efac"
                 frame:
                     style "hud_card"
-                    padding (16, 9)
-                    text _("■ Vàng: Lệch nhẹ (Thử lại)") font FONT_HAND_FALLBACK size 24 color "#f2c96b"
+                    padding (16, 10)
+                    text _("■ Vàng: Lệch nhẹ (Thử lại)") font FONT_HAND_FALLBACK size (28 if _is_t_tm else 24) color "#f2c96b"
                 frame:
                     style "hud_card"
-                    padding (16, 9)
-                    text _("■ Đỏ: Trượt (+10% Căng thẳng)") font FONT_HAND_FALLBACK size 24 color "#ff8c99"
+                    padding (16, 10)
+                    text _("■ Đỏ: Trượt (+10% Căng thẳng)") font FONT_HAND_FALLBACK size (28 if _is_t_tm else 24) color "#ff8c99"
 
             textbutton (_("CHỐT!") if _is_t_tm else _("CHỐT! (Phím Space)")):
                 style "hud_btn_success"
                 action Return(t_state.eval_hit())
                 xalign 0.5
-                padding (56, 18)
-                yminimum 64
+                padding ((92, 22) if _is_t_tm else (56, 18))
+                yminimum (94 if _is_t_tm else 64)
                 text_font FONT_MONO_BOLD
-                text_size 26
+                text_size (36 if _is_t_tm else 26)
 
 label run_tree_timing_minigame(mode="tree"):
     if mode == "tree":

@@ -308,6 +308,65 @@ translate english strings:
     old "Ở Menu chính chọn Tải game (hoặc trong lúc chơi mở Menu -> Tải game), chọn trang 1-9, A hoặc Q rồi bấm vào ô muốn chơi tiếp."
     new "From the Main Menu choose Load (or in-game Menu -> Load), pick page 1-9, A, or Q, then click a slot to resume."
 
+    # --- Low-Perf Mode & Mobile Touch Controls ---
+    old "Chế độ mượt (máy yếu):"
+    new "Smooth mode (low-end):"
+
+    old "Luôn bật"
+    new "Always on"
+
+    old "Tắt"
+    new "Off"
+
+    old "Tự động (Đang bật)"
+    new "Auto (Active)"
+
+    old "Tự động (Chuẩn)"
+    new "Auto (Standard)"
+
+    old "← TRÁI"
+    new "← LEFT"
+
+    old "PHẢI →"
+    new "RIGHT →"
+
+    old "Đổi mẫu"
+    new "Swap item"
+
+    old "Thử que khóa mới"
+    new "New lockpick"
+
+    old "MỞ CHỐT!"
+    new "PICK!"
+
+    old "Chạm trực tiếp vào thanh hoặc nút CHỐT! khi vạch sáng vào vùng XANH LÁ"
+    new "Tap the bar or LOCK! button when the marker hits the GREEN zone"
+
+    old "Mỗi lần bưng cần nghỉ 1 giây cho vững. Chạm vào bàn hoặc nút BƯNG!"
+    new "Rest 1 second between lifts to stay steady. Tap the desk or LIFT!"
+
+    old "Không cần nghỉ, cứ chạm liên tục vào bàn hoặc nút ĐẨY!"
+    new "No rest needed, keep tapping the desk or PUSH!"
+
+    old "Chạm kính để dán ngay hoặc kéo từ thùng"
+    new "Tap glass to stick now or drag from box"
+
+    old "Hãy chạm đúng vào 4 ô kính cửa sổ!"
+    new "Tap directly inside the 4 window glass panes!"
+
+    old "Mẹo: Chạm thẳng lên 4 ô kính để dán ngay, hoặc kéo sticker; bấm 'Đổi mẫu' / 'Gỡ gần nhất' ở trên."
+    new "Tip: Tap directly on the 4 window panes to stick, or drag; use 'Swap item' / 'Undo' above."
+
+    old "Chạm tán cây để treo ngay hoặc kéo từ thùng"
+    new "Tap the tree to hang now or drag from box"
+
+    old "Hãy chạm lên phần tán lá cây thông!"
+    new "Tap directly on the green Christmas tree branches!"
+
+    old "Mẹo: Chạm thẳng lên tán lá để treo ngay, hoặc kéo từ thùng; bấm 'Đổi mẫu' / 'Gỡ gần nhất' ở trên."
+    new "Tip: Tap directly on the tree branches to hang, or drag; use 'Swap item' / 'Undo' above."
+
+
     old "6. Xóa ô & Bản Web"
     new "6. Delete & Web Saves"
 

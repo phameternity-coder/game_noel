@@ -119,18 +119,20 @@ init python:
             return rv
 
         def _hit_box(self, x, y):
+            pad = 16 if self._touch else 0
             for b in (1, 2, 3):
                 if self.puz.placed[b] is not None:
                     continue
                 bx, by = self.box_origin(b)
-                if bx <= x < bx + TS_BOX_W and by <= y < by + TS_BOX_H:
+                if bx - pad <= x < bx + TS_BOX_W + pad and by - pad <= y < by + TS_BOX_H + pad:
                     return b
             return None
 
         def _hit_slot(self, cx, cy):
+            pad = 16 if self._touch else 0
             for i in range(3):
                 sx, sy, sw, sh = self.slot_rect(i)
-                if sx <= cx < sx + sw and sy <= cy < sy + sh:
+                if sx - pad <= cx < sx + sw + pad and sy - pad <= cy < sy + sh + pad:
                     return i
             return None
 
@@ -144,6 +146,7 @@ init python:
                 self.status_detail = (b, self.puz.labels[slot_i])
                 self.wrong_slot = slot_i
                 self.wrong_until = time.monotonic() + 0.85
+            renpy.restart_interaction()
 
         def event(self, ev, x, y, st):
             if self.puz.done():
@@ -154,7 +157,7 @@ init python:
                     self.moved = True
                 if self.drag_box is not None:
                     renpy.redraw(self, 0)
-            elif ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1:
+            elif ev.type == pygame.MOUSEBUTTONDOWN and getattr(ev, "button", 1) == 1:
                 self.mouse = (x, y)
                 self.down_pos = (x, y)
                 self.moved = False
@@ -170,7 +173,7 @@ init python:
                     if si is not None:
                         self._try_drop_into_slot(self.selected_box, si)
                         renpy.redraw(self, 0)
-            elif ev.type == pygame.MOUSEBUTTONUP and ev.button == 1 and self.drag_box is not None:
+            elif ev.type == pygame.MOUSEBUTTONUP and getattr(ev, "button", 1) == 1 and self.drag_box is not None:
                 self.mouse = (x, y)
                 b = self.drag_box
                 if self.moved:
@@ -189,24 +192,24 @@ screen toolbox_shelf_screen():
     modal True
     zorder 95
     default board = ToolboxShelfBoard()
+    $ _is_p_ts = ux_is_phone_ui()
 
-    timer (0.25 if ("ux_is_mobile_web" in globals() and ux_is_mobile_web()) else 0.1) repeat True action Function(toolbox_tick)
     add Solid("#05080fd6")
 
-    frame at (ui_modal_pop if not persistent.reduce_motion else ui_no_motion):
+    frame at (ui_modal_pop if not ui_effective_reduce_motion(persistent.reduce_motion) else ui_no_motion):
         style "hud_panel"
         background Frame(ui_panel_bg(getattr(store, "phase", "morning"), persistent.reduce_motion), Borders(28, 28, 28, 28))
         xalign 0.5
         yalign 0.5
-        xsize 1240
-        padding (40, 26)
+        xsize (1340 if _is_p_ts else 1240)
+        padding ((42, 26) if _is_p_ts else (40, 26))
 
         vbox:
             spacing 12
             xalign 0.5
 
-            text _("Xếp 3 hộp dụng cụ lên kệ tủ") font FONT_DISPLAY_FALLBACK size 32 color "#f2c96b" xalign 0.5
-            text _("Kéo-thả hoặc chạm chọn từng hộp (1, 2, 3) đặt vào đúng ngăn đánh số tương ứng.") font FONT_HAND_FALLBACK size 23 color "#86efac" xalign 0.5
+            text _("Xếp 3 hộp dụng cụ lên kệ tủ") font FONT_DISPLAY_FALLBACK size (38 if _is_p_ts else 32) color "#f2c96b" xalign 0.5
+            text _("Kéo-thả hoặc chạm chọn từng hộp (1, 2, 3) đặt vào đúng ngăn đánh số tương ứng.") font FONT_HAND_FALLBACK size (28 if _is_p_ts else 23) color "#86efac" xalign 0.5
 
             frame:
                 style "hud_card_locked"
@@ -215,20 +218,20 @@ screen toolbox_shelf_screen():
                 add board
 
             if board.puz.done():
-                text _("Tuyệt vời! Cả 3 hộp dụng cụ đã gọn gàng trên kệ!") font FONT_HAND_FALLBACK size 27 color "#86efac" xalign 0.5
+                text _("Tuyệt vời! Cả 3 hộp dụng cụ đã gọn gàng trên kệ!") font FONT_HAND_FALLBACK size (32 if _is_p_ts else 27) color "#86efac" xalign 0.5
                 textbutton _("HOÀN TẤT"):
                     style "hud_btn_finish"
                     action Return(True)
                     xalign 0.5
-                    padding (54, 13)
-                    yminimum 56
+                    padding ((68, 18) if _is_p_ts else (54, 13))
+                    yminimum (78 if _is_p_ts else 56)
                     text_font FONT_MONO_BOLD
-                    text_size 25
+                    text_size (32 if _is_p_ts else 25)
             elif board.status == "wrong":
                 $ _wb, _ws = board.status_detail
-                text __("Không thả được! Hộp {} phải vào Ngăn {}, không phải Ngăn {}!").format(_wb, _wb, _ws) font FONT_HAND_FALLBACK size 25 color "#fca5a5" xalign 0.5 substitute False
+                text __("Không thả được! Hộp {} phải vào Ngăn {}, không phải Ngăn {}!").format(_wb, _wb, _ws) font FONT_HAND_FALLBACK size (29 if _is_p_ts else 25) color "#fca5a5" xalign 0.5 substitute False
             else:
-                text "{}: {}/3".format(__("Đã xếp lên kệ"), board.puz.placed_count()) font FONT_MONO_BOLD size 22 color "#cbd5e1" xalign 0.5 substitute False
+                text "{}: {}/3".format(__("Đã xếp lên kệ"), board.puz.placed_count()) font FONT_MONO_BOLD size (27 if _is_p_ts else 22) color "#cbd5e1" xalign 0.5 substitute False
 
 
 label run_toolbox_shelf_minigame:

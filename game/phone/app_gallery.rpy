@@ -38,11 +38,12 @@ screen phone_app_gallery(selected_photo_idx=None):
         yfill True
 
         ## Thanh tiêu đề App Ảnh
+        $ _gal_m = ux_is_phone_ui()
         hbox:
             xfill True
-            ysize 36
-            text _("THƯ VIỆN ẢNH") font "fonts/Lora-Bold.ttf" size 21 color ("#ff8c99" if phase == "horror" else "#f3c969") bold True yalign 0.5
-            text "{} {}".format(_total_photos, __("ảnh")) size 13 color "#94a3b8" xalign 1.0 yalign 0.5 substitute False
+            ysize (42 if _gal_m else 36)
+            text _("THƯ VIỆN ẢNH") font "fonts/Lora-Bold.ttf" size (24 if _gal_m else 21) color ("#ff8c99" if phase == "horror" else "#f3c969") bold True yalign 0.5
+            text "{} {}".format(_total_photos, __("ảnh")) size (18 if _gal_m else 13) color "#94a3b8" xalign 1.0 yalign 0.5 substitute False
 
         ## Lưới xem trước ảnh vuông 3 cột (hỗ trợ lăn chuột trên PC & vuốt kéo mượt trên điện thoại)
         viewport:
@@ -127,35 +128,37 @@ screen phone_gallery_viewer():
                 text __(_p["caption"]) font FONT_HAND_FALLBACK size 21 color "#ffcbd1" text_align 0.5 substitute False
 
         ## Thanh trên: số thứ tự & nút đóng
+        $ _gv_m = ux_is_phone_ui()
         hbox:
-            xsize 1848
+            xsize (1816 if _gv_m else 1848)
             xalign 0.5
             ypos 24
 
-            text "{} / {}".format(_idx + 1, _total_photos) font FONT_MONO_BOLD size 18 color "#f8fafc" yalign 0.5 substitute False
+            text "{} / {}".format(_idx + 1, _total_photos) font FONT_MONO_BOLD size (28 if _gv_m else 18) color "#f8fafc" yalign 0.5 substitute False
 
             textbutton _("✕ Đóng"):
                 style "hud_btn_pill"
                 action [SetVariable("gallery_view_idx", None), Hide("phone_gallery_viewer")]
                 xalign 1.0
                 yalign 0.5
-                padding (18, 10)
-                text_size 16
+                padding ((30, 14) if _gv_m else (18, 10))
+                yminimum (68 if _gv_m else 0)
+                text_size (28 if _gv_m else 16)
 
         ## Nút chuyển trái / phải giữa các ảnh kề nhau
         if _total_photos > 1:
-            $ _nav_arrow_sz = (92, 148) if renpy.variant("touch") else (68, 116)
+            $ _nav_arrow_sz = (116, 176) if _gv_m else (68, 116)
             textbutton "‹":
                 action [If(_photos[_prev_idx]["id"] == "midnight_0000", Function(unlock_lore_note, "n16_photo00")), SetVariable("gallery_view_idx", _prev_idx)]
                 xalign 0.0
                 yalign 0.5
-                xoffset 28
+                xoffset (38 if _gv_m else 28)
                 xysize _nav_arrow_sz
                 background Solid("#0f172ab3")
                 hover_background Solid("#1e293be6")
                 hover_sound "audio/sfx/hover.ogg"
                 activate_sound "audio/sfx/click.ogg"
-                text_size 44
+                text_size (56 if _gv_m else 44)
                 text_color "#f8fafc"
                 text_xalign 0.5
                 text_yalign 0.5
@@ -164,29 +167,31 @@ screen phone_gallery_viewer():
                 action [If(_photos[_next_idx]["id"] == "midnight_0000", Function(unlock_lore_note, "n16_photo00")), SetVariable("gallery_view_idx", _next_idx)]
                 xalign 1.0
                 yalign 0.5
-                xoffset -28
+                xoffset (-38 if _gv_m else -28)
                 xysize _nav_arrow_sz
                 background Solid("#0f172ab3")
                 hover_background Solid("#1e293be6")
                 hover_sound "audio/sfx/hover.ogg"
                 activate_sound "audio/sfx/click.ogg"
-                text_size 44
+                text_size (56 if _gv_m else 44)
                 text_color "#f8fafc"
                 text_xalign 0.5
                 text_yalign 0.5
 
             hbox:
-                spacing 16
+                spacing 20
                 xalign 0.5
                 yalign 1.0
                 yoffset -26
                 textbutton _("← Ảnh trước"):
                     style "hud_btn_pill"
                     action [If(_photos[_prev_idx]["id"] == "midnight_0000", Function(unlock_lore_note, "n16_photo00")), SetVariable("gallery_view_idx", _prev_idx)]
-                    padding (20, 10)
-                    text_size 15
+                    padding ((32, 14) if _gv_m else (20, 10))
+                    yminimum (66 if _gv_m else 0)
+                    text_size (26 if _gv_m else 15)
                 textbutton _("Ảnh sau →"):
                     style "hud_btn_pill"
                     action [If(_photos[_next_idx]["id"] == "midnight_0000", Function(unlock_lore_note, "n16_photo00")), SetVariable("gallery_view_idx", _next_idx)]
-                    padding (20, 10)
-                    text_size 15
+                    padding ((32, 14) if _gv_m else (20, 10))
+                    yminimum (66 if _gv_m else 0)
+                    text_size (26 if _gv_m else 15)

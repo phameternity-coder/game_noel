@@ -12,6 +12,13 @@ init -1 python:
     _WEB_COOKIE_DECLINED_SESSION = False
     _WEB_COOKIE_BOOTSTRAPPED = False
     _WEB_SAVE_HOOKED = False
+    _UX_CACHE_MOBILE = None
+    _UX_CACHE_CAN_FS = None
+
+    def _ux_reset_runtime_caches():
+        global _UX_CACHE_MOBILE, _UX_CACHE_CAN_FS
+        _UX_CACHE_MOBILE = None
+        _UX_CACHE_CAN_FS = None
 
     def _ux_persistent():
         return globals().get("persistent", None)
@@ -52,7 +59,8 @@ init -1 python:
             return False
 
     def ux_is_mobile_or_tablet():
-        """Nhận diện điện thoại và máy tính bảng (Android APK, iOS, iPad, Android Web/Tablet)."""
+        """Nhận diện điện thoại và máy tính bảng (Android APK, iOS, iPad, Android Web/Tablet). Cache 1 lần mỗi phiên."""
+        global _UX_CACHE_MOBILE
         try:
             if getattr(renpy, "android", False) or getattr(renpy, "ios", False):
                 return True
@@ -62,29 +70,32 @@ init -1 python:
         except Exception:
             pass
         if _ux_is_web():
-            # Phát hiện cả iPadOS 13+ (gửi User-Agent macOS nhưng có cảm ứng coarse pointer)
+            if _UX_CACHE_MOBILE is not None:
+                return _UX_CACHE_MOBILE
+            # Phát hiện cả iPadOS 13+ và các trình duyệt Android (Samsung, Firefox, Opera, UC, CocCoc, Miui...)
             js = (
                 "(function(){"
                 "try{"
                 "var ua=navigator.userAgent||'';"
-                "if(/Android|iPhone|iPad|iPod|Mobile|Tablet|Silk/i.test(ua)) return 1;"
+                "if(/Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|SamsungBrowser|OPR\\/|Opera|UCBrowser|CocCoc|MiuiBrowser|VivoBrowser|HeyTapBrowser|HuaweiBrowser|Quark/i.test(ua)) return 1;"
                 "if((navigator.maxTouchPoints||0)>0 && window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return 1;"
                 "}catch(e){}"
                 "return 0;"
                 "})()"
             )
-            return _ux_run_js_int(js, 0) == 1
+            _UX_CACHE_MOBILE = (_ux_run_js_int(js, 0) == 1)
+            return _UX_CACHE_MOBILE
         return False
 
     def ux_is_mobile_web():
         return _ux_is_web() and ux_is_mobile_or_tablet()
 
     def ux_is_phone_ui():
-        """True chỉ trên điện thoại/tablet (Android/iOS hoặc mobile web), không ảnh hưởng PC."""
+        """True trên điện thoại/tablet (Android/iOS hoặc mobile web), không ảnh hưởng PC."""
         try:
             if renpy.variant("pc"):
                 return False
-            if renpy.variant("small") or renpy.variant("touch"):
+            if renpy.variant("small") or renpy.variant("touch") or renpy.variant("mobile"):
                 return True
         except Exception:
             pass
@@ -92,6 +103,7 @@ init -1 python:
 
     def ux_can_fullscreen():
         """Trả về False trên Safari iOS/iPadOS vì Apple chặn Fullscreen trong iframe."""
+        global _UX_CACHE_CAN_FS
         try:
             if renpy.variant("pc"):
                 return True
@@ -99,6 +111,8 @@ init -1 python:
             pass
         if not _ux_is_web():
             return False
+        if _UX_CACHE_CAN_FS is not None:
+            return _UX_CACHE_CAN_FS
         js = (
             "(function(){"
             "try{"
@@ -110,7 +124,8 @@ init -1 python:
             "return 0;"
             "})()"
         )
-        return _ux_run_js_int(js, 0) == 1
+        _UX_CACHE_CAN_FS = (_ux_run_js_int(js, 0) == 1)
+        return _UX_CACHE_CAN_FS
 
     def ux_should_show_rotate_hint():
         """Chỉ hiện 1 lần duy nhất (5s) trên APK và Web điện thoại/máy tính bảng."""
@@ -362,28 +377,29 @@ init -1 python:
 
 screen web_cookie_consent_screen():
     zorder 240
+    $ _ck_mob = ux_is_phone_ui()
 
     frame:
         background Frame("gui/custom/card_surface.png", Borders(14, 14, 14, 14))
         xalign 0.5
-        ypos 22
-        xsize 940
-        padding (20, 12)
+        ypos (18 if _ck_mob else 22)
+        xsize (1460 if _ck_mob else 940)
+        padding ((28, 18) if _ck_mob else (20, 12))
 
         hbox:
-            spacing 16
+            spacing (22 if _ck_mob else 16)
             xfill True
             yalign 0.5
 
             vbox:
-                spacing 2
-                xmaximum 630
+                spacing (6 if _ck_mob else 2)
+                xmaximum (940 if _ck_mob else 630)
                 yalign 0.5
-                text _("Cho phép dùng Cookie để lưu tiến trình game?") font FONT_MONO_BOLD size 18 color "#f2c96b"
-                text _("Giúp giữ lại cài đặt, thành tựu, ghi chú và mã Giveaway khi đóng trình duyệt.") font FONT_HAND_FALLBACK size 19 color "#e6e1d6"
+                text _("Cho phép dùng Cookie để lưu tiến trình game?") font FONT_MONO_BOLD size (28 if _ck_mob else 18) color "#f2c96b"
+                text _("Giúp giữ lại cài đặt, thành tựu, ghi chú và mã Giveaway khi đóng trình duyệt.") font FONT_HAND_FALLBACK size (29 if _ck_mob else 19) color "#e6e1d6"
 
             hbox:
-                spacing 10
+                spacing (14 if _ck_mob else 10)
                 xalign 1.0
                 yalign 0.5
 
@@ -391,31 +407,36 @@ screen web_cookie_consent_screen():
                     style "main_menu_sfx_button"
                     background Solid("#f2c96b")
                     hover_background Solid("#ffe49e")
-                    padding (18, 9)
+                    padding ((28, 16) if _ck_mob else (18, 9))
+                    yminimum (68 if _ck_mob else 0)
                     action Function(web_cookie_accept)
-                    text _("Đồng ý") font FONT_MONO_BOLD size 17 color "#0b111c"
+                    text _("Đồng ý") font FONT_MONO_BOLD size (26 if _ck_mob else 17) color "#0b111c"
 
                 button:
                     style "main_menu_sfx_button"
                     background Frame("gui/custom/btn_sharp_idle.png", Borders(10, 8, 10, 8))
                     hover_background Frame("gui/custom/btn_sharp_hover.png", Borders(10, 8, 10, 8))
-                    padding (16, 9)
+                    padding ((24, 16) if _ck_mob else (16, 9))
+                    yminimum (68 if _ck_mob else 0)
                     action Function(web_cookie_decline)
-                    text _("Không lưu") font FONT_MONO_BOLD size 17 color "#e6e1d6"
+                    text _("Không lưu") font FONT_MONO_BOLD size (26 if _ck_mob else 17) color "#e6e1d6"
 
 
 screen web_preferences_notice():
-    add Solid("#94a3b828") xsize 564 ysize 1
+    $ _wp_mob = ux_is_phone_ui()
+    add Solid("#94a3b828") xsize (590 if _wp_mob else 564) ysize 1
     if ux_is_mobile_web():
-        text _("Mobile (iOS / Android): Chạm màn hình để bật âm thanh và xoay ngang điện thoại. Trên Safari iPhone, bạn có thể ẩn thanh địa chỉ hoặc Thêm vào MH chính để xem rộng hơn.") font FONT_HAND_FALLBACK size 19 color "#86efac" xmaximum 564
+        text _("Mobile (iOS / Android): Chạm màn hình để bật âm thanh và xoay ngang điện thoại. Trên Safari iPhone, bạn có thể ẩn thanh địa chỉ hoặc Thêm vào MH chính để xem rộng hơn.") font FONT_HAND_FALLBACK size (25 if _wp_mob else 19) color "#86efac" xmaximum (590 if _wp_mob else 564)
     else:
-        text _("Trên Web: Bấm vào màn hình để bật âm thanh, hoặc bật Toàn màn hình để chơi thoải mái hơn.") font FONT_HAND_FALLBACK size 19 color "#86efac" xmaximum 564
+        text _("Trên Web: Bấm vào màn hình để bật âm thanh, hoặc bật Toàn màn hình để chơi thoải mái hơn.") font FONT_HAND_FALLBACK size (25 if _wp_mob else 19) color "#86efac" xmaximum (590 if _wp_mob else 564)
     hbox:
         spacing 12
         xfill True
         yalign 0.5
-        text _("Cookie lưu tiến trình:") font FONT_MONO_BOLD size 15 color "#f2c96b" yalign 0.5
+        text _("Cookie lưu tiến trình:") font FONT_MONO_BOLD size (23 if _wp_mob else 15) color "#f2c96b" yalign 0.5
         textbutton (_("Đang bật") if persistent.web_cookie_consent is True else _("Đang tắt")):
             style "pref_preset_button"
             xalign 1.0
+            yminimum (56 if _wp_mob else 0)
+            text_size (24 if _wp_mob else 16)
             action Function(web_cookie_toggle)

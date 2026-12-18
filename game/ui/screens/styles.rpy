@@ -8,53 +8,69 @@ init -1 python:
     def ui_is_horror(cur_phase):
         return cur_phase == "horror"
 
+    def ui_effective_reduce_motion(reduce_motion=None):
+        rm = bool(getattr(persistent, "reduce_motion", False)) if reduce_motion is None else bool(reduce_motion)
+        if rm:
+            return True
+        fn = globals().get("ux_is_low_perf_device", None)
+        if callable(fn):
+            try:
+                return bool(fn())
+            except Exception:
+                return False
+        return False
+
     def ui_is_boil_active(cur_phase, reduce_motion):
-        return (not reduce_motion) and cur_phase in ("night", "horror")
+        return (not ui_effective_reduce_motion(reduce_motion)) and cur_phase in ("night", "horror")
 
     def ui_textbox_bg(cur_phase, cur_stress, reduce_motion):
+        rm = ui_effective_reduce_motion(reduce_motion)
         if cur_phase == "horror":
-            if reduce_motion:
+            if rm:
                 return "gui/custom/textbox_horror_f0.png"
             if cur_stress >= 75:
                 return "ui_textbox_panic_boil"
             return "ui_textbox_horror_boil"
-        if cur_phase == "night" and not reduce_motion:
+        if cur_phase == "night" and not rm:
             return "ui_textbox_night_boil"
         return "gui/custom/textbox_normal_f0.png"
 
     def ui_textbox_folded_bg(cur_phase, cur_stress, reduce_motion):
+        rm = ui_effective_reduce_motion(reduce_motion)
         if cur_phase == "horror":
-            if reduce_motion:
+            if rm:
                 return "gui/custom/textbox_folded_horror_f0.png"
             if cur_stress >= 75:
                 return "ui_textbox_folded_panic_boil"
             return "ui_textbox_folded_horror_boil"
-        if cur_phase == "night" and not reduce_motion:
+        if cur_phase == "night" and not rm:
             return "ui_textbox_folded_night_boil"
         return "gui/custom/textbox_folded_f0.png"
 
     def ui_namebox_bg(cur_phase, reduce_motion):
+        rm = ui_effective_reduce_motion(reduce_motion)
         if cur_phase == "horror":
-            return "gui/custom/namebox_horror_f0.png" if reduce_motion else "ui_namebox_horror_boil"
-        if cur_phase == "night" and not reduce_motion:
+            return "gui/custom/namebox_horror_f0.png" if rm else "ui_namebox_horror_boil"
+        if cur_phase == "night" and not rm:
             return "ui_namebox_night_boil"
         return "gui/custom/namebox_normal_f0.png"
 
     def ui_panel_bg(cur_phase, reduce_motion):
+        rm = ui_effective_reduce_motion(reduce_motion)
         if cur_phase == "horror":
-            return Frame("gui/custom/panel_horror_f0.png", Borders(28, 28, 28, 28)) if reduce_motion else "ui_panel_horror_boil"
-        if cur_phase == "night" and not reduce_motion:
+            return Frame("gui/custom/panel_horror_f0.png", Borders(28, 28, 28, 28)) if rm else "ui_panel_horror_boil"
+        if cur_phase == "night" and not rm:
             return "ui_panel_night_boil"
         return Frame("gui/custom/panel_sketch_f0.png", Borders(28, 28, 28, 28))
 
     def ui_hand_cursor(is_red, reduce_motion, cur_phase="morning"):
-        boil = (not reduce_motion) and (is_red or cur_phase in ("night", "horror"))
+        boil = (not ui_effective_reduce_motion(reduce_motion)) and (is_red or cur_phase in ("night", "horror"))
         if is_red:
             return "ui_hand_red_boil" if boil else "gui/custom/cursor_hand_red_f0.png"
         return "ui_hand_white_boil" if boil else "gui/custom/cursor_hand_white_f0.png"
 
     def ui_chalk_rule(is_red, reduce_motion, cur_phase="morning"):
-        boil = (not reduce_motion) and (is_red or cur_phase in ("night", "horror"))
+        boil = (not ui_effective_reduce_motion(reduce_motion)) and (is_red or cur_phase in ("night", "horror"))
         if is_red:
             return "ui_rule_red_boil" if boil else "gui/custom/chalk_rule_red_f0.png"
         return "ui_rule_gold_boil" if boil else "gui/custom/chalk_rule_gold_f0.png"

@@ -140,6 +140,8 @@ screen atmosphere_overlay():
     zorder 5
     $ _skip_motes = persistent.reduce_motion or getattr(renpy, "mobile", False) or (
         "ux_is_mobile_web" in globals() and ux_is_mobile_web()
+    ) or (
+        "ux_is_low_perf_device" in globals() and ux_is_low_perf_device()
     ) or any(
         renpy.get_screen(_ms)
         for _ms in ("chrome_dino_browser_screen", "phone_screen", "wipe_board_screen", "lockpick_screen", "ghost_heartbeat_screen", "credits_screen", "credits_replay_screen")
