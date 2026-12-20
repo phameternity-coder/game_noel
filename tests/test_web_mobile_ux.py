@@ -209,3 +209,112 @@ class TestWebMobileUx(unittest.TestCase):
         ns["ux_cycle_low_perf_mode"]()
         self.assertEqual(pers.low_perf_mode, "auto")
 
+    def test_dual_localstorage_and_cookie_writes_and_reads(self):
+        ns = _load_ux_namespace(variants={"web"})
+        ns["web_cookie_accept"]()
+        joined = "\n".join(ns["_js_calls"])
+        self.assertIn("qhqn_noel_p_v1", joined)
+        self.assertIn("localStorage.setItem", joined)
+        self.assertIn("qhqn_noel_p=", joined)
+
+    def test_simple_save_helper_summary_mirror_and_restore(self):
+        import tempfile
+
+        save_rpy = ROOT / "game" / "core" / "save_simple.rpy"
+        with tempfile.TemporaryDirectory() as tmpdir:
+            ls_mem = {}
+            saved_slots = {}
+            notifs = []
+
+            class FakeRenpy:
+                def variant(self, name):
+                    return name == "web"
+
+                def save(self, slot, extra_info=""):
+                    p = Path(tmpdir) / f"{slot}-LT1.save"
+                    p.write_bytes(b"FAKE_SAVE_BYTES_" + slot.encode("utf-8"))
+                    saved_slots[slot] = extra_info
+
+                def can_load(self, slot):
+                    return (Path(tmpdir) / f"{slot}-LT1.save").exists()
+
+                def newest_slot(self, regexp=None):
+                    return "quick-1" if self.can_load("quick-1") else None
+
+                def slot_mtime(self, slot):
+                    return 1700000000
+
+                def slot_json(self, slot):
+                    return {"_save_name": saved_slots.get(slot, "")}
+
+                def unlink_save(self, slot):
+                    p = Path(tmpdir) / f"{slot}-LT1.save"
+                    if p.exists():
+                        p.unlink()
+
+                def scan_saved_games(self):
+                    pass
+
+                def restart_interaction(self):
+                    pass
+
+                def notify(self, msg):
+                    notifs.append(msg)
+
+            def fake_run_js(code):
+                import re
+
+                if "localStorage.setItem(" in code:
+                    m = re.search(r'setItem\("([^"]+)",("(?:[^"\\]|\\.)*")\)', code)
+                    if m:
+                        import json as _j
+                        ls_mem[m.group(1)] = _j.loads(m.group(2))
+                if "localStorage.removeItem(" in code:
+                    ls_mem.pop("qhqn_noel_save_v1", None)
+                return True
+
+            def fake_run_js_str(code, default=""):
+                return ls_mem.get("qhqn_noel_save_v1", default)
+
+            ns = {
+                "renpy": FakeRenpy(),
+                "store": types.SimpleNamespace(current_room="PT14", save_name=""),
+                "config": types.SimpleNamespace(savedir=tmpdir),
+                "format_game_time": lambda: "17:30",
+                "get_phase_label": lambda: "Chiều",
+                "get_loc_name": lambda r: "Phòng STEM",
+                "_t": lambda s: s,
+                "_ux_run_js": fake_run_js,
+                "_ux_run_js_str": fake_run_js_str,
+                "FileLoad": lambda slot, confirm=True: ("load", slot, confirm),
+                "NullAction": lambda: ("null",),
+            }
+            for blk in _extract_init_python_blocks(save_rpy):
+                exec(compile(blk, str(save_rpy), "exec"), ns)
+
+            ns["ux_quick_save_now"]()
+            self.assertEqual(ns["ux_build_save_summary"](), "17:30 - Chiều - Phòng STEM")
+            self.assertTrue(ns["ux_has_any_save"]())
+            self.assertIn("qhqn_noel_save_v1", ls_mem)
+
+            # Simulate browser wiping IDBFS file while localStorage survives
+            (Path(tmpdir) / "quick-1-LT1.save").unlink()
+            self.assertFalse(ns["ux_slot_exists"]("quick-1"))
+            ns["_UX_SAVE_RESTORED"] = False
+            self.assertTrue(ns["ux_restore_web_save_if_needed"]())
+            self.assertTrue(ns["ux_slot_exists"]("quick-1"))
+
+            # Delete removes both file and mirror
+            ns["ux_delete_save_slot"]("quick-1")
+            self.assertFalse(ns["ux_slot_exists"]("quick-1"))
+            self.assertNotIn("qhqn_noel_save_v1", ls_mem)
+
+    def test_patch_web_build_has_dynamic_dpr_and_syncfs_hooks(self):
+        src = (ROOT / "tools" / "patch_web_build.py").read_text(encoding="utf-8")
+        self.assertIn("computeSmartDpr", src)
+        self.assertIn("__qhqnSyncFs", src)
+        self.assertIn("visibilitychange", src)
+        self.assertIn("pagehide", src)
+        self.assertIn("targetW = isLowEnd ? 960 : 1280", src)
+
+

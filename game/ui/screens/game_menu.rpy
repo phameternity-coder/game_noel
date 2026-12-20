@@ -242,107 +242,191 @@ screen load():
 
 screen file_slots(title):
 
-    default page_name_value = FilePageNameInputValue(pattern=_("Trang {}"), auto=_("Lưu tự động"), quick=_("Lưu nhanh"))
+    $ _fs_mob = ux_is_phone_ui()
+    $ _is_save_mode = (CurrentScreenName() == "save")
+    $ _row_w = 1320 if _fs_mob else 1280
+    $ _latest_slot = ux_latest_save_slot()
 
-    use game_menu(title):
+    use game_menu(title, scroll="viewport", spacing=(18 if _fs_mob else 14)):
 
-        fixed:
+        vbox:
+            spacing (18 if _fs_mob else 14)
+            xsize _row_w
 
-            ## This ensures the input will get the enter event before any of the
-            ## buttons do.
-            order_reverse True
-
-            ## The page name, which can be edited by clicking on a button.
-            button:
-                style "page_label"
-
-                key_events True
-                xalign 0.5
-                ypos 8
-                action page_name_value.Toggle()
-
-                input:
-                    style "page_label_text"
-                    value page_name_value
-
-            ## The grid of file slots.
-            grid gui.file_slot_cols gui.file_slot_rows:
-                style_prefix "slot"
-
-                xalign 0.5
-                yalign 0.48
-
-                spacing 22
-
-                for i in range(gui.file_slot_cols * gui.file_slot_rows):
-
-                    $ slot = i + 1
-
-                    button:
-                        action FileAction(slot)
-                        padding (15, 15, 15, 14)
-
-                        has vbox
-                        spacing 2
-
-                        fixed:
-                            xsize 384
-                            ysize 216
-                            xalign 0.5
-                            add FileScreenshot(slot) xalign 0.5 yalign 0.5
-                            add "gui/custom/tape_strip.png" xalign 0.5 ypos -8
-
-                        null height 1
-
-                        text FileTime(slot, format=_("{#file_time}%d/%m/%Y, %H:%M"), empty=_("Ô trống")):
-                            style "slot_time_text"
-
-                        text FileSaveName(slot):
-                            style "slot_name_text"
-
-                        key "save_delete" action FileDelete(slot)
-
-            ## Buttons to access other pages.
-            vbox:
-                style_prefix "page"
-
-                xalign 0.5
-                yalign 0.96
-                spacing 10
+            ## Thẻ đầu: Lưu nhanh 1 chạm (màn Lưu) hoặc Tiếp tục mới nhất (màn Tải)
+            frame:
+                background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
+                padding ((28, 22) if _fs_mob else (24, 18))
+                xsize _row_w
 
                 hbox:
-                    xalign 0.5
+                    spacing 20
+                    xfill True
+                    yalign 0.5
 
-                    spacing 8
+                    vbox:
+                        spacing 6
+                        xmaximum (780 if _fs_mob else 820)
+                        yalign 0.5
+                        if _is_save_mode:
+                            text _("Lưu nhanh tiến trình hiện tại") font FONT_DISPLAY_FALLBACK size (32 if _fs_mob else 26) color "#f2c96b"
+                            if ux_slot_exists("quick-1"):
+                                text "{}: {} · {}".format(__("Bản lưu nhanh"), ux_slot_time_text("quick-1"), ux_slot_desc_text("quick-1")) font FONT_HAND_FALLBACK size (25 if _fs_mob else 21) color "#e6e1d6" substitute False
+                            else:
+                                text _("Chạm nút bên phải để lưu ngay vào Bản lưu nhanh.") font FONT_HAND_FALLBACK size (25 if _fs_mob else 21) color "#cbd5e1"
+                        else:
+                            text _("Chơi tiếp từ bản lưu mới nhất") font FONT_DISPLAY_FALLBACK size (32 if _fs_mob else 26) color "#f2c96b"
+                            if _latest_slot:
+                                text "{} · {}".format(ux_slot_time_text(_latest_slot), ux_slot_desc_text(_latest_slot)) font FONT_HAND_FALLBACK size (25 if _fs_mob else 21) color "#e6e1d6" substitute False
+                            else:
+                                text _("Chưa có bản lưu nào.") font FONT_HAND_FALLBACK size (25 if _fs_mob else 21) color "#94a3b8"
 
-                    textbutton _("<") action FilePagePrevious()
-                    key "save_page_prev" action FilePagePrevious()
+                    if _is_save_mode:
+                        button:
+                            style "main_menu_sfx_button"
+                            xalign 1.0
+                            yalign 0.5
+                            xsize (340 if _fs_mob else 280)
+                            yminimum (78 if _fs_mob else 62)
+                            padding (22, 12)
+                            background Solid("#f2c96b")
+                            hover_background Solid("#ffe49e")
+                            action Function(ux_quick_save_now)
+                            text _("Lưu nhanh ngay") font FONT_MONO_BOLD size (25 if _fs_mob else 20) color "#0b111c" xalign 0.5 yalign 0.5
+                    elif _latest_slot:
+                        button:
+                            style "main_menu_sfx_button"
+                            xalign 1.0
+                            yalign 0.5
+                            xsize (340 if _fs_mob else 280)
+                            yminimum (78 if _fs_mob else 62)
+                            padding (22, 12)
+                            background Solid("#f2c96b")
+                            hover_background Solid("#ffe49e")
+                            action ux_continue_latest_action()
+                            text _("Tiếp tục chơi") font FONT_MONO_BOLD size (25 if _fs_mob else 20) color "#0b111c" xalign 0.5 yalign 0.5
 
-                    if config.has_autosave:
-                        textbutton _("{#auto_page}A") action FilePage("auto")
+            ## 4 ô lưu thủ công rộng rãi, dễ bấm trên điện thoại & PC
+            for _snum in SIMPLE_MANUAL_SLOTS:
+                $ _sid = "1-{}".format(_snum)
+                $ _s_exists = ux_slot_exists(_sid)
+                frame:
+                    background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
+                    padding ((22, 18) if _fs_mob else (20, 14))
+                    xsize _row_w
+                    yminimum (166 if _fs_mob else 148)
 
-                    if config.has_quicksave:
-                        textbutton _("{#quick_page}Q") action FilePage("quick")
+                    hbox:
+                        spacing (24 if _fs_mob else 20)
+                        xfill True
+                        yalign 0.5
 
-                    ## range(1, 10) gives the numbers from 1 to 9.
-                    for page in range(1, 10):
-                        textbutton "[page]" action FilePage(page)
+                        frame:
+                            background Solid("#090d14")
+                            padding (4, 4)
+                            xysize (232, 134)
+                            yalign 0.5
+                            if _s_exists:
+                                add FileScreenshot(_sid) xysize (224, 126) align (0.5, 0.5)
+                            else:
+                                text _("TRỐNG") font FONT_MONO_BOLD size 22 color "#475569" align (0.5, 0.5)
 
-                    textbutton _(">") action FilePageNext()
-                    key "save_page_next" action FilePageNext()
+                        vbox:
+                            spacing 6
+                            xmaximum (680 if _fs_mob else 690)
+                            yalign 0.5
+                            text _("Ô {}").format(_snum) font FONT_DISPLAY_FALLBACK size (31 if _fs_mob else 26) color ("#f2c96b" if _s_exists else "#94a3b8") substitute False
+                            text ux_slot_time_text(_sid) font FONT_MONO_FALLBACK size (24 if _fs_mob else 19) color ("#e6e1d6" if _s_exists else "#64748b") substitute False
+                            text ux_slot_desc_text(_sid) font FONT_HAND_FALLBACK size (26 if _fs_mob else 22) color ("#ffe49e" if _s_exists else "#64748b") substitute False
 
-                if config.has_sync:
-                    if CurrentScreenName() == "save":
-                        textbutton _("Đồng bộ lên"):
-                            action UploadSync()
-                            xalign 0.5
-                    else:
-                        textbutton _("Đồng bộ về"):
-                            action DownloadSync()
-                            xalign 0.5
-                $ _save_footer = ee_save_footer_note(phase, stress)
-                if _save_footer:
-                    text _save_footer font FONT_MONO_FALLBACK size 18 color "#ff8c99" xalign 0.5 substitute False
+                        hbox:
+                            spacing 12
+                            xalign 1.0
+                            yalign 0.5
+                            if _is_save_mode:
+                                textbutton _("Lưu"):
+                                    xsize (176 if _fs_mob else 146)
+                                    yminimum (72 if _fs_mob else 56)
+                                    padding (18, 10)
+                                    idle_background Frame("gui/custom/btn_sharp_idle.png", Borders(10, 8, 10, 8))
+                                    hover_background Frame("gui/custom/btn_sharp_hover.png", Borders(10, 8, 10, 8))
+                                    text_font FONT_MONO_BOLD
+                                    text_size (26 if _fs_mob else 21)
+                                    text_color "#f2c96b"
+                                    text_hover_color "#ffe49e"
+                                    text_xalign 0.5
+                                    action Function(ux_save_manual_slot, _snum)
+                            else:
+                                textbutton _("Tải"):
+                                    xsize (176 if _fs_mob else 146)
+                                    yminimum (72 if _fs_mob else 56)
+                                    padding (18, 10)
+                                    sensitive _s_exists
+                                    idle_background Frame("gui/custom/btn_sharp_idle.png", Borders(10, 8, 10, 8))
+                                    hover_background Frame("gui/custom/btn_sharp_hover.png", Borders(10, 8, 10, 8))
+                                    insensitive_background Frame(Transform("gui/custom/btn_sharp_idle.png", alpha=0.35), Borders(10, 8, 10, 8))
+                                    text_font FONT_MONO_BOLD
+                                    text_size (26 if _fs_mob else 21)
+                                    text_color "#f2c96b"
+                                    text_hover_color "#ffe49e"
+                                    text_insensitive_color "#64748b"
+                                    text_xalign 0.5
+                                    action FileLoad(_sid, confirm=(not main_menu))
+
+                            if _s_exists:
+                                textbutton _("Xóa"):
+                                    xsize (128 if _fs_mob else 110)
+                                    yminimum (72 if _fs_mob else 56)
+                                    padding (14, 10)
+                                    idle_background Frame("gui/custom/card_horror.png", Borders(10, 8, 10, 8))
+                                    hover_background Frame("gui/custom/btn_danger_hover.png", Borders(10, 8, 10, 8))
+                                    text_font FONT_MONO_BOLD
+                                    text_size (24 if _fs_mob else 19)
+                                    text_color "#ff9aa6"
+                                    text_hover_color "#ffffff"
+                                    text_xalign 0.5
+                                    action Confirm(_("Xóa bản lưu ở Ô {}?").format(_snum), Function(ux_delete_save_slot, _sid))
+
+            ## Bản lưu nhanh & Bản lưu tự động trực tiếp trên màn Tải (không cần tìm trang A/Q)
+            if not _is_save_mode and (ux_slot_exists("quick-1") or ux_slot_exists("auto-1")):
+                vbox:
+                    spacing 10
+                    xsize _row_w
+                    text _("Lưu nhanh & Tự động") font FONT_MONO_BOLD size (24 if _fs_mob else 19) color "#94a3b8"
+                    for _sp_id, _sp_lbl in (("quick-1", __("Bản lưu nhanh")), ("auto-1", __("Bản lưu tự động"))):
+                        if ux_slot_exists(_sp_id):
+                            frame:
+                                background Frame("gui/custom/card_surface.png", Borders(14, 14, 14, 14))
+                                padding (22, 14)
+                                xsize _row_w
+                                hbox:
+                                    spacing 20
+                                    xfill True
+                                    yalign 0.5
+                                    vbox:
+                                        spacing 4
+                                        xmaximum 900
+                                        text _sp_lbl font FONT_DISPLAY_FALLBACK size (27 if _fs_mob else 23) color "#93c5fd" substitute False
+                                        text "{} · {}".format(ux_slot_time_text(_sp_id), ux_slot_desc_text(_sp_id)) font FONT_HAND_FALLBACK size (24 if _fs_mob else 20) color "#e6e1d6" substitute False
+                                    textbutton _("Tải"):
+                                        xalign 1.0
+                                        yalign 0.5
+                                        xsize (176 if _fs_mob else 146)
+                                        yminimum (68 if _fs_mob else 52)
+                                        idle_background Frame("gui/custom/btn_sharp_idle.png", Borders(10, 8, 10, 8))
+                                        hover_background Frame("gui/custom/btn_sharp_hover.png", Borders(10, 8, 10, 8))
+                                        text_font FONT_MONO_BOLD
+                                        text_size (25 if _fs_mob else 20)
+                                        text_color "#f2c96b"
+                                        text_xalign 0.5
+                                        action FileLoad(_sp_id, confirm=(not main_menu))
+
+            if renpy.variant("web"):
+                text _("Trên Web (itch.io): Bản lưu được giữ trong bộ nhớ trình duyệt hiện tại. Nên dùng cùng 1 trình duyệt và tránh tab ẩn danh.") font FONT_HAND_FALLBACK size (23 if _fs_mob else 18) color "#94a3b8" xalign 0.5 text_align 0.5
+
+            $ _save_footer = ee_save_footer_note(phase, stress)
+            if _save_footer:
+                text _save_footer font FONT_MONO_FALLBACK size (22 if _fs_mob else 18) color "#ff8c99" xalign 0.5 substitute False
 
 
 style page_label is gui_label

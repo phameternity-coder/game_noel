@@ -7,6 +7,7 @@ init -1 python:
     import urllib.parse
 
     WEB_COOKIE_NAME = "qhqn_noel_p"
+    WEB_LS_PERSISTENT_KEY = "qhqn_noel_p_v1"
     WEB_COOKIE_MAX_BYTES = 1024
     _ROTATE_HINT_SHOWN_SESSION = False
     _WEB_COOKIE_DECLINED_SESSION = False
@@ -203,8 +204,13 @@ init -1 python:
     def web_cookie_read_raw():
         if not _ux_is_web():
             return ""
+        ls_key = json.dumps(WEB_LS_PERSISTENT_KEY)
         js = (
             "(function(){"
+            "try{"
+            "var ls=window.localStorage.getItem(" + ls_key + ");"
+            "if(ls) return ls;"
+            "}catch(e){}"
             "try{"
             "var parts=(document.cookie||'').split(';');"
             "for(var i=0;i<parts.length;i++){"
@@ -223,8 +229,10 @@ init -1 python:
         if len(encoded_value.encode("ascii")) > WEB_COOKIE_MAX_BYTES:
             return False
         val_js = json.dumps(encoded_value)
+        ls_key = json.dumps(WEB_LS_PERSISTENT_KEY)
         js = (
             "(function(){"
+            "try{window.localStorage.setItem(" + ls_key + "," + val_js + ");}catch(e){}"
             "try{"
             "var sec=(location.protocol==='https:')?'; SameSite=None; Secure':'; SameSite=Lax';"
             "document.cookie='" + WEB_COOKIE_NAME + "='+" + val_js + "+'; max-age=31536000; path=/'+sec;"
@@ -236,8 +244,10 @@ init -1 python:
     def web_cookie_clear():
         if not _ux_is_web():
             return False
+        ls_key = json.dumps(WEB_LS_PERSISTENT_KEY)
         js = (
             "(function(){"
+            "try{window.localStorage.removeItem(" + ls_key + ");}catch(e){}"
             "try{"
             "var sec=(location.protocol==='https:')?'; SameSite=None; Secure':'; SameSite=Lax';"
             "document.cookie='" + WEB_COOKIE_NAME + "=; max-age=0; path=/'+sec;"
@@ -365,8 +375,11 @@ init -1 python:
             renpy.save_persistent = _wrapped_save_persistent
 
     def ux_on_main_menu_show():
-        """Gọi khi vào Màn hình chính: khôi phục cookie nhẹ (Web), hiện gợi ý xoay ngang (Mobile/Tablet) & hộp cookie (Web)."""
+        """Gọi khi vào Màn hình chính: khôi phục cookie/localStorage nhẹ (Web), gợi ý xoay ngang & hộp cookie."""
         _web_bootstrap_and_hook()
+        fn_restore = globals().get("ux_restore_web_save_if_needed", None)
+        if callable(fn_restore):
+            fn_restore()
         if ux_should_show_rotate_hint() and hasattr(renpy, "show_screen"):
             if not renpy.get_screen("rotate_landscape_hint_screen"):
                 renpy.show_screen("rotate_landscape_hint_screen")
@@ -381,22 +394,22 @@ screen web_cookie_consent_screen():
 
     frame:
         background Frame("gui/custom/card_surface.png", Borders(14, 14, 14, 14))
-        xalign 0.5
-        ypos (18 if _ck_mob else 22)
-        xsize (1460 if _ck_mob else 940)
-        padding ((28, 18) if _ck_mob else (20, 12))
+        xpos (36 if _ck_mob else 490)
+        ypos (16 if _ck_mob else 22)
+        xsize (1440 if _ck_mob else 940)
+        padding ((28, 20) if _ck_mob else (20, 12))
 
         hbox:
-            spacing (22 if _ck_mob else 16)
+            spacing (24 if _ck_mob else 16)
             xfill True
             yalign 0.5
 
             vbox:
                 spacing (6 if _ck_mob else 2)
-                xmaximum (940 if _ck_mob else 630)
+                xmaximum (920 if _ck_mob else 630)
                 yalign 0.5
-                text _("Cho phép dùng Cookie để lưu tiến trình game?") font FONT_MONO_BOLD size (28 if _ck_mob else 18) color "#f2c96b"
-                text _("Giúp giữ lại cài đặt, thành tựu, ghi chú và mã Giveaway khi đóng trình duyệt.") font FONT_HAND_FALLBACK size (29 if _ck_mob else 19) color "#e6e1d6"
+                text _("Cho phép dùng Cookie để lưu tiến trình game?") font FONT_MONO_BOLD size (32 if _ck_mob else 18) color "#f2c96b"
+                text _("Giúp giữ lại cài đặt, thành tựu, ghi chú và mã Giveaway khi đóng trình duyệt.") font FONT_HAND_FALLBACK size (30 if _ck_mob else 19) color "#e6e1d6"
 
             hbox:
                 spacing (14 if _ck_mob else 10)
@@ -407,19 +420,19 @@ screen web_cookie_consent_screen():
                     style "main_menu_sfx_button"
                     background Solid("#f2c96b")
                     hover_background Solid("#ffe49e")
-                    padding ((28, 16) if _ck_mob else (18, 9))
-                    yminimum (68 if _ck_mob else 0)
+                    padding ((30, 16) if _ck_mob else (18, 9))
+                    yminimum (74 if _ck_mob else 0)
                     action Function(web_cookie_accept)
-                    text _("Đồng ý") font FONT_MONO_BOLD size (26 if _ck_mob else 17) color "#0b111c"
+                    text _("Đồng ý") font FONT_MONO_BOLD size (28 if _ck_mob else 17) color "#0b111c"
 
                 button:
                     style "main_menu_sfx_button"
                     background Frame("gui/custom/btn_sharp_idle.png", Borders(10, 8, 10, 8))
                     hover_background Frame("gui/custom/btn_sharp_hover.png", Borders(10, 8, 10, 8))
-                    padding ((24, 16) if _ck_mob else (16, 9))
-                    yminimum (68 if _ck_mob else 0)
+                    padding ((26, 16) if _ck_mob else (16, 9))
+                    yminimum (74 if _ck_mob else 0)
                     action Function(web_cookie_decline)
-                    text _("Không lưu") font FONT_MONO_BOLD size (26 if _ck_mob else 17) color "#e6e1d6"
+                    text _("Không lưu") font FONT_MONO_BOLD size (28 if _ck_mob else 17) color "#e6e1d6"
 
 
 screen web_preferences_notice():

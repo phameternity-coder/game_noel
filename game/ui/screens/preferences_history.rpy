@@ -37,7 +37,7 @@ screen pref_volume_row(label_text, mixer_name, pref_key, sample_chan=None, sampl
                 action SetMixer(mixer_name, max(0.0, round(_vol_cur - 0.1, 2)))
             bar:
                 value Preference(pref_key)
-                xsize ((260 if _pf_m else 320) if sample_snd else (390 if _pf_m else 440))
+                xsize ((760 if _pf_m else 320) if sample_snd else (900 if _pf_m else 440))
                 yalign 0.5
             textbutton "+":
                 style "slider_step_button"
@@ -50,191 +50,180 @@ screen preferences():
     tag menu
     default wipe_btn_hov = False
     $ _pf_mob = ux_is_phone_ui()
-    use game_menu(_("Cài đặt"), scroll="viewport"):
+    $ _pf_col_w = 1320 if _pf_mob else 616
+    $ _pf_r_w = 1320 if _pf_mob else 636
+    $ _pf_bar_w = 960 if _pf_mob else 460
+    use game_menu(_("Cài đặt"), scroll="viewport", spacing=(18 if _pf_mob else 0)):
 
-        hbox:
-            spacing 20
-            xsize 1272
+        vbox:
+            spacing 18
+            xsize (1320 if _pf_mob else 1272)
 
-            ## Cột trái: Hiển thị, Ngôn ngữ, Tua nhanh & Hiệu ứng
+            ## Màn hình PC giữ 2 cột; Mobile dùng 1 cột dọc rộng rãi không cắt chữ
+            if not _pf_mob:
+                hbox:
+                    spacing 20
+                    xsize 1272
+                    use pref_left_column(_pf_mob, _pf_col_w)
+                    use pref_right_column(_pf_mob, _pf_r_w, _pf_bar_w, wipe_btn_hov)
+            else:
+                use pref_left_column(_pf_mob, _pf_col_w)
+                use pref_right_column(_pf_mob, _pf_r_w, _pf_bar_w, wipe_btn_hov)
+
+
+screen pref_left_column(_pf_mob, _col_w):
+    vbox:
+        spacing 20
+        xsize _col_w
+
+        frame:
+            background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
+            padding (26, 22)
+            xsize _col_w
             vbox:
-                spacing 20
-                xsize 616
-
-                frame:
-                    background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
-                    padding (26, 22)
-                    xsize 616
+                spacing 12
+                hbox:
+                    spacing (48 if _pf_mob else 24)
+                    if ux_can_fullscreen():
+                        vbox:
+                            style_prefix "radio"
+                            label _("Hiển thị")
+                            textbutton _("Cửa sổ") action Preference("display", "window")
+                            textbutton _("Toàn màn hình") action Preference("display", "fullscreen")
                     vbox:
+                        style_prefix "radio"
+                        label _("Ngôn ngữ / Language")
+                        textbutton "Tiếng Việt" action Language(None)
+                        textbutton "English" action Language("english")
+                if renpy.variant("web"):
+                    use web_preferences_notice()
+                elif renpy.variant("pc") and not _preferences.fullscreen:
+                    $ _wm = ux_get_window_metrics()
+                    add Solid("#94a3b828") xsize 564 ysize 1
+                    vbox:
+                        spacing 6
+                        hbox:
+                            xfill True
+                            text _("Cỡ cửa sổ:") font FONT_MONO_BOLD size 15 color "#f2c96b" yalign 0.5
+                            text "{}×{} ({})".format(_wm["w"], _wm["h"], _wm["ratio_label"]) font FONT_MONO_FALLBACK size 15 color "#e6e1d6" xalign 1.0 yalign 0.5 substitute False
+                        hbox:
+                            spacing 8
+                            textbutton _("Vừa màn hình") style "pref_preset_button" action Function(ux_fit_window_to_screen)
+                            textbutton "1600×900" style "pref_preset_button" action Function(ux_set_window_preset, 1600, 900)
+                            textbutton "1280×720" style "pref_preset_button" action Function(ux_set_window_preset, 1280, 720)
+                            textbutton "960×540" style "pref_preset_button" action Function(ux_set_window_preset, 960, 540)
+                        if _wm["is_wide_mismatch"]:
+                            text _("Tỷ lệ cửa sổ đang khác 16:9 - bấm 'Vừa màn hình' để vừa khung đẹp nhất.") font FONT_HAND_FALLBACK size 19 color "#ffe49e" xmaximum 564
+                else:
+                    text _("Bạn có thể đổi ngôn ngữ bất cứ lúc nào.") font FONT_HAND_FALLBACK size (26 if _pf_mob else 21) color "#94a3b8" xmaximum (_col_w - 52)
+
+        $ _left_min_h = 0 if _pf_mob else ((420 if _wm["is_wide_mismatch"] else 444) if (renpy.variant("pc") and not _preferences.fullscreen) else 498)
+        frame:
+            background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
+            padding (26, 22)
+            xsize _col_w
+            yminimum _left_min_h
+            vbox:
+                spacing 14
+                vbox:
+                    style_prefix "check"
+                    label _("Tua nhanh")
+                    textbutton _("Chữ chưa đọc") action Preference("skip", "toggle")
+                    textbutton _("Sau lựa chọn") action Preference("after choices", "toggle")
+                    textbutton _("Hiệu ứng chuyển cảnh") action InvertSelected(Preference("transitions", "toggle"))
+                add Solid("#94a3b828") xsize (_col_w - 52) ysize 1
+                vbox:
+                    style_prefix "check"
+                    label _("Hiệu ứng & Trải nghiệm")
+                    textbutton _("Giảm hiệu ứng nhấp nháy") action ToggleField(persistent, "reduce_motion")
+                    text _("Bật mục này nếu bạn thấy chữ rung hoặc chớp sáng khó đọc.") font FONT_HAND_FALLBACK size (26 if _pf_mob else 21) color "#94a3b8" xmaximum (_col_w - 52)
+                    hbox:
                         spacing 12
-                        hbox:
-                            spacing 24
-                            if ux_can_fullscreen():
-                                vbox:
-                                    style_prefix "radio"
-                                    label _("Hiển thị")
-                                    textbutton _("Cửa sổ") action Preference("display", "window")
-                                    textbutton _("Toàn màn hình") action Preference("display", "fullscreen")
+                        xfill True
+                        yalign 0.5
+                        text _("Chế độ mượt (máy yếu):") font FONT_MONO_BOLD size (28 if _pf_mob else 16) color "#f2c96b" yalign 0.5
+                        textbutton ux_low_perf_label() style "pref_preset_button" xalign 1.0 action Function(ux_cycle_low_perf_mode) substitute False
 
-                            vbox:
-                                style_prefix "radio"
-                                label _("Ngôn ngữ / Language")
-                                textbutton "Tiếng Việt" action Language(None)
-                                textbutton "English" action Language("english")
-                        if renpy.variant("web"):
-                            use web_preferences_notice()
-                        elif renpy.variant("pc") and not _preferences.fullscreen:
-                            $ _wm = ux_get_window_metrics()
-                            add Solid("#94a3b828") xsize 564 ysize 1
-                            vbox:
-                                spacing 6
-                                hbox:
-                                    xfill True
-                                    text _("Cỡ cửa sổ:") font FONT_MONO_BOLD size 15 color "#f2c96b" yalign 0.5
-                                    text "{}×{} ({})".format(_wm["w"], _wm["h"], _wm["ratio_label"]) font FONT_MONO_FALLBACK size 15 color "#e6e1d6" xalign 1.0 yalign 0.5 substitute False
-                                hbox:
-                                    spacing 8
-                                    textbutton _("Vừa màn hình"):
-                                        style "pref_preset_button"
-                                        action Function(ux_fit_window_to_screen)
-                                    textbutton "1600×900":
-                                        style "pref_preset_button"
-                                        action Function(ux_set_window_preset, 1600, 900)
-                                    textbutton "1280×720":
-                                        style "pref_preset_button"
-                                        action Function(ux_set_window_preset, 1280, 720)
-                                    textbutton "960×540":
-                                        style "pref_preset_button"
-                                        action Function(ux_set_window_preset, 960, 540)
-                                if _wm["is_wide_mismatch"]:
-                                    text _("Tỷ lệ cửa sổ đang khác 16:9 - bấm 'Vừa màn hình' để vừa khung đẹp nhất.") font FONT_HAND_FALLBACK size 19 color "#ffe49e" xmaximum 564
-                        else:
-                            text _("Bạn có thể đổi ngôn ngữ bất cứ lúc nào.") font FONT_HAND_FALLBACK size 21 color "#94a3b8" xmaximum 564
 
-                $ _left_min_h = (420 if _wm["is_wide_mismatch"] else 444) if (renpy.variant("pc") and not _preferences.fullscreen) else 498
-                frame:
-                    background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
-                    padding (26, 22)
-                    xsize 616
-                    yminimum _left_min_h
-                    vbox:
-                        spacing 14
-                        vbox:
-                            style_prefix "check"
-                            label _("Tua nhanh")
-                            textbutton _("Chữ chưa đọc") action Preference("skip", "toggle")
-                            textbutton _("Sau lựa chọn") action Preference("after choices", "toggle")
-                            textbutton _("Hiệu ứng chuyển cảnh") action InvertSelected(Preference("transitions", "toggle"))
+screen pref_right_column(_pf_mob, _r_w, _bar_w, wipe_btn_hov):
+    vbox:
+        style_prefix "slider"
+        spacing 20
+        xsize _r_w
 
-                        add Solid("#94a3b828") xsize 564 ysize 1
-
-                        vbox:
-                            style_prefix "check"
-                            label _("Hiệu ứng & Trải nghiệm")
-                            textbutton _("Giảm hiệu ứng nhấp nháy") action ToggleField(persistent, "reduce_motion")
-                            text _("Bật mục này nếu bạn thấy chữ rung hoặc chớp sáng khó đọc.") font FONT_HAND_FALLBACK size (25 if _pf_mob else 21) color "#94a3b8" xmaximum 564
-                            hbox:
-                                spacing 10
-                                xfill True
-                                yalign 0.5
-                                text _("Chế độ mượt (máy yếu):") font FONT_MONO_BOLD size (22 if _pf_mob else 16) color "#f2c96b" yalign 0.5
-                                textbutton ux_low_perf_label() style "pref_preset_button" xalign 1.0 action Function(ux_cycle_low_perf_mode) substitute False
-
-            ## Cột phải: Tốc độ chữ, Âm lượng & Xóa dữ liệu
+        frame:
+            background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
+            padding (28, 22)
+            xfill True
             vbox:
-                style_prefix "slider"
-                spacing 20
-                xsize 636
-
-                frame:
-                    background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
-                    padding (28, 22)
+                spacing 10
+                hbox:
                     xfill True
-                    vbox:
-                        spacing 8
-
-                        hbox:
-                            xfill True
-                            label _("Tốc độ chữ") yalign 0.5
-                            $ _cps_val = int(getattr(_preferences, "text_cps", 45))
-                            $ _cps_txt = __("Hiện ngay") if _cps_val == 0 else "{} {}".format(_cps_val, __("chữ/s"))
-                            text _cps_txt font FONT_MONO_BOLD size (25 if _pf_mob else 19) color "#e6e1d6" xalign 1.0 yalign 0.5 substitute False
-                        hbox:
-                            spacing 10
-                            xfill True
-                            textbutton "−":
-                                style "slider_step_button"
-                                action Function(_ux_step_text_cps, -25)
-                            bar value Preference("text speed") yalign 0.5
-                            textbutton "+":
-                                style "slider_step_button"
-                                action Function(_ux_step_text_cps, 25)
-                        hbox:
-                            xfill True
-                            text _("Chậm") font FONT_MONO_FALLBACK size (21 if _pf_mob else 15) color "#94a3b8"
-                            text _("Nhanh (hết cỡ = hiện ngay)") font FONT_MONO_FALLBACK size (21 if _pf_mob else 15) color "#94a3b8" xalign 1.0
-
-                        null height 8
-                        hbox:
-                            xfill True
-                            label _("Thời gian tự chuyển") yalign 0.5
-                            text "{:.0f}s".format(float(getattr(_preferences, "afm_time", 15.0))) font FONT_MONO_BOLD size (25 if _pf_mob else 19) color "#e6e1d6" xalign 1.0 yalign 0.5 substitute False
-                        hbox:
-                            spacing 10
-                            xfill True
-                            textbutton "−":
-                                style "slider_step_button"
-                                action Function(_ux_step_afm, -3.0)
-                            bar value Preference("auto-forward time") yalign 0.5
-                            textbutton "+":
-                                style "slider_step_button"
-                                action Function(_ux_step_afm, 3.0)
-                        hbox:
-                            xfill True
-                            text _("Chờ ít (nhanh)") font FONT_MONO_FALLBACK size (21 if _pf_mob else 15) color "#94a3b8"
-                            text _("Chờ lâu (chậm)") font FONT_MONO_FALLBACK size (21 if _pf_mob else 15) color "#94a3b8" xalign 1.0
-
-                frame:
-                    background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
-                    padding (28, 22)
+                    label _("Tốc độ chữ") yalign 0.5
+                    $ _cps_val = int(getattr(_preferences, "text_cps", 45))
+                    $ _cps_txt = __("Hiện ngay") if _cps_val == 0 else "{} {}".format(_cps_val, __("chữ/s"))
+                    text _cps_txt font FONT_MONO_BOLD size (27 if _pf_mob else 19) color "#e6e1d6" xalign 1.0 yalign 0.5 substitute False
+                hbox:
+                    spacing 10
                     xfill True
-                    vbox:
-                        spacing 10
-
-                        if config.has_music:
-                            use pref_volume_row(_("Âm lượng nhạc nền"), "music", "music volume")
-
-                        if config.has_sound:
-                            use pref_volume_row(_("Âm lượng hiệu ứng"), "sfx", "sound volume", "sound", config.sample_sound)
-
-                        if config.has_voice:
-                            use pref_volume_row(_("Âm lượng giọng nói"), "voice", "voice volume", "voice", config.sample_voice)
-
-                        if config.has_music or config.has_sound or config.has_voice:
-                            null height 6
-                            textbutton _("Tắt toàn bộ âm"):
-                                action Preference("all mute", "toggle")
-                                style "mute_all_button"
-
-                button at (ui_danger_hover_shake if (wipe_btn_hov and not persistent.reduce_motion) else ui_no_motion):
+                    textbutton "−" style "slider_step_button" action Function(_ux_step_text_cps, -25)
+                    bar value Preference("text speed") xsize _bar_w yalign 0.5
+                    textbutton "+" style "slider_step_button" action Function(_ux_step_text_cps, 25)
+                hbox:
                     xfill True
-                    padding (24, 16)
-                    idle_background Frame("gui/custom/card_horror.png", Borders(16, 16, 16, 16))
-                    hover_background Frame("gui/custom/btn_danger_hover.png", Borders(12, 8, 12, 8))
-                    hovered SetScreenVariable("wipe_btn_hov", True)
-                    unhovered SetScreenVariable("wipe_btn_hov", False)
-                    hover_sound "audio/sfx/hover.ogg"
-                    activate_sound "audio/sfx/click.ogg"
-                    action Show("wipe_confirm_step1")
-                    vbox:
-                        spacing 4
-                        xalign 0.5
-                        hbox:
-                            spacing 10
-                            xalign 0.5
-                            text "⚠" font "DejaVuSans.ttf" size 22 color ("#fef08a" if wipe_btn_hov else "#ff6b78") yalign 0.5 substitute False
-                            text _("XÓA DỮ LIỆU & CHƠI LẠI TỪ ĐẦU") font FONT_MONO_BOLD size 19 color ("#ffffff" if wipe_btn_hov else "#ffcbd1") yalign 0.5
-                        text _("Cảnh báo: Xóa toàn bộ file lưu, thành tựu, ghi chú và kỷ lục.") font FONT_HAND_FALLBACK size 19 color ("#ffe4e6" if wipe_btn_hov else "#94a3b8") xalign 0.5 text_align 0.5
+                    text _("Chậm") font FONT_MONO_FALLBACK size (23 if _pf_mob else 15) color "#94a3b8"
+                    text _("Nhanh (hết cỡ = hiện ngay)") font FONT_MONO_FALLBACK size (23 if _pf_mob else 15) color "#94a3b8" xalign 1.0
+                null height 8
+                hbox:
+                    xfill True
+                    label _("Thời gian tự chuyển") yalign 0.5
+                    text "{:.0f}s".format(float(getattr(_preferences, "afm_time", 15.0))) font FONT_MONO_BOLD size (27 if _pf_mob else 19) color "#e6e1d6" xalign 1.0 yalign 0.5 substitute False
+                hbox:
+                    spacing 10
+                    xfill True
+                    textbutton "−" style "slider_step_button" action Function(_ux_step_afm, -3.0)
+                    bar value Preference("auto-forward time") xsize _bar_w yalign 0.5
+                    textbutton "+" style "slider_step_button" action Function(_ux_step_afm, 3.0)
+                hbox:
+                    xfill True
+                    text _("Chờ ít (nhanh)") font FONT_MONO_FALLBACK size (23 if _pf_mob else 15) color "#94a3b8"
+                    text _("Chờ lâu (chậm)") font FONT_MONO_FALLBACK size (23 if _pf_mob else 15) color "#94a3b8" xalign 1.0
+
+        frame:
+            background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
+            padding (28, 22)
+            xfill True
+            vbox:
+                spacing 12
+                if config.has_music:
+                    use pref_volume_row(_("Âm lượng nhạc nền"), "music", "music volume")
+                if config.has_sound:
+                    use pref_volume_row(_("Âm lượng hiệu ứng"), "sfx", "sound volume", "sound", config.sample_sound)
+                if config.has_voice:
+                    use pref_volume_row(_("Âm lượng giọng nói"), "voice", "voice volume", "voice", config.sample_voice)
+                if config.has_music or config.has_sound or config.has_voice:
+                    null height 6
+                    textbutton _("Tắt toàn bộ âm"):
+                        action Preference("all mute", "toggle")
+                        style "mute_all_button"
+
+        button at (ui_danger_hover_shake if (wipe_btn_hov and not persistent.reduce_motion) else ui_no_motion):
+            xfill True
+            padding (24, 18)
+            idle_background Frame("gui/custom/card_horror.png", Borders(16, 16, 16, 16))
+            hover_background Frame("gui/custom/btn_danger_hover.png", Borders(12, 8, 12, 8))
+            hover_sound "audio/sfx/hover.ogg"
+            activate_sound "audio/sfx/click.ogg"
+            action Show("wipe_confirm_step1")
+            vbox:
+                spacing 4
+                xalign 0.5
+                hbox:
+                    spacing 10
+                    xalign 0.5
+                    text "⚠" font "DejaVuSans.ttf" size (26 if _pf_mob else 22) color "#ff6b78" yalign 0.5 substitute False
+                    text _("XÓA DỮ LIỆU & CHƠI LẠI TỪ ĐẦU") font FONT_MONO_BOLD size (25 if _pf_mob else 19) color "#ffcbd1" yalign 0.5
+                text _("Cảnh báo: Xóa toàn bộ file lưu, thành tựu, ghi chú và kỷ lục.") font FONT_HAND_FALLBACK size (23 if _pf_mob else 19) color "#94a3b8" xalign 0.5 text_align 0.5
 
 
 style pref_label is gui_label

@@ -375,3 +375,70 @@ translate english strings:
 
     old "• Lưu & Tải: Dùng nút Lưu dưới hộp thoại hoặc Menu -> Lưu / Tải (trang A: tự động, trang Q: lưu nhanh, xem kỹ ở mục Hướng dẫn)."
     new "• Save & Load: Use Save under the dialogue box or Menu -> Save / Load (page A: autosave, page Q: quicksave; see Help for details)."
+
+    # --- Simple Save/Load & Web Persistence ---
+    old "Tiếp tục chơi"
+    new "Continue"
+
+    old "Bắt đầu mới"
+    new "New Game"
+
+    old "Lưu/Tải"
+    new "Save/Load"
+
+    old "Lưu nhanh tiến trình hiện tại"
+    new "Quick save current progress"
+
+    old "Chơi tiếp từ bản lưu mới nhất"
+    new "Continue from latest save"
+
+    old "Chạm nút bên phải để lưu ngay vào Bản lưu nhanh."
+    new "Tap the button on the right to save immediately."
+
+    old "Chưa có bản lưu nào."
+    new "No saves yet."
+
+    old "Lưu nhanh ngay"
+    new "Quick Save Now"
+
+    old "Ô {}"
+    new "Slot {}"
+
+    old "TRỐNG"
+    new "EMPTY"
+
+    old "Đã lưu"
+    new "Saved"
+
+    old "Chưa có dữ liệu"
+    new "No data"
+
+    old "Tải"
+    new "Load"
+
+    old "Xóa bản lưu ở Ô {}?"
+    new "Delete save in Slot {}?"
+
+    old "Lưu nhanh & Tự động"
+    new "Quick & Auto Saves"
+
+    old "Bản lưu nhanh"
+    new "Quick Save"
+
+    old "Bản lưu tự động"
+    new "Auto Save"
+
+    old "Đã lưu nhanh tiến trình!"
+    new "Progress quick-saved!"
+
+    old "Đã lưu vào Ô {}!"
+    new "Saved to Slot {}!"
+
+    old "Đã xóa bản lưu."
+    new "Save deleted."
+
+    old "Đang chơi"
+    new "Playing"
+
+    old "Trên Web (itch.io): Bản lưu được giữ trong bộ nhớ trình duyệt hiện tại. Nên dùng cùng 1 trình duyệt và tránh tab ẩn danh."
+    new "Web (itch.io): Saves are kept in your current browser. Use the same browser and avoid private browsing."

@@ -57,7 +57,7 @@ screen survival_hud():
                     padding (0, 0)
                     xsize (84 if _is_phone_hud else 68)
                     yalign 0.5
-                    text "STRESS" font FONT_MONO_BOLD size (19 if _is_phone_hud else 15) bold True color ("#ff8c99" if stress >= 80 else "#f7f4ee") outlines [(1, "#05070b", 0, 0)] yalign 0.5 substitute False
+                    text "STRESS" font FONT_MONO_BOLD size (22 if _is_phone_hud else 15) bold True color ("#ff8c99" if stress >= 80 else "#f7f4ee") outlines [(1, "#05070b", 0, 0)] yalign 0.5 substitute False
 
                 $ _stress_bar = "gui/custom/hud_bar_stress_high.png" if stress >= 80 else ("gui/custom/hud_bar_stress_mid.png" if stress >= 65 else "gui/custom/hud_bar_stress_low.png")
                 bar:
@@ -83,7 +83,7 @@ screen survival_hud():
                     padding (0, 0)
                     xsize (84 if _is_phone_hud else 68)
                     yalign 0.5
-                    text "HUNGER" font FONT_MONO_BOLD size (19 if _is_phone_hud else 15) bold True color ("#ff8c99" if hunger <= 25 else "#f7f4ee") outlines [(1, "#05070b", 0, 0)] yalign 0.5 substitute False
+                    text "HUNGER" font FONT_MONO_BOLD size (22 if _is_phone_hud else 15) bold True color ("#ff8c99" if hunger <= 25 else "#f7f4ee") outlines [(1, "#05070b", 0, 0)] yalign 0.5 substitute False
 
                 $ _hunger_bar = "gui/custom/hud_bar_hunger_low.png" if hunger <= 25 else ("gui/custom/hud_bar_hunger_mid.png" if hunger <= 45 else "gui/custom/hud_bar_hunger_ok.png")
                 bar:
@@ -129,7 +129,7 @@ screen survival_hud():
     ## Phải: 3 nút vuông có nhãn chữ rõ ràng (Điện thoại / Balo / Hít thở)
     $ _c_idle = "gui/custom/btn_tool_horror_idle.png" if _is_horror else "gui/custom/btn_tool_idle.png"
     $ _c_hover = "gui/custom/btn_tool_horror_hover.png" if _is_horror else "gui/custom/btn_tool_hover.png"
-    $ _hud_t_sz = 22 if _is_phone_hud else 17
+    $ _hud_t_sz = 24 if _is_phone_hud else 17
 
     hbox:
         xpos (1920 - _hud_safe_x)

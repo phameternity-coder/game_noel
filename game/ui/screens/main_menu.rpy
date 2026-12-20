@@ -99,10 +99,16 @@ screen main_menu():
     $ _hand_disp = ui_hand_cursor(_unlocked_hidden, _rm)
     $ _notes_unread = lore_has_unread()
     $ _is_phone_mm = ux_is_phone_ui()
-    $ _mm_w = 520 if _is_phone_mm else 460
-    $ _mm_items = [("01", _("Bắt đầu chơi"), Start(), True), ("02", _("Tải game"), ShowMenu("load"), False), ("03", _("Thành tựu"), ShowMenu("achievements_screen"), False), ("04", _("Ghi chú"), ShowMenu("notes_screen"), False), ("05", _("Cài đặt"), ShowMenu("preferences"), False)]
-    if renpy.variant("pc"):
-        $ _mm_items.append(("06", _("Thoát"), Quit(confirm=False), False))
+    $ _has_save_mm = ux_has_any_save()
+    $ _mm_w = 560 if _is_phone_mm else 460
+    if _has_save_mm:
+        $ _mm_items = [("01", _("Tiếp tục chơi"), ux_continue_latest_action(), True), ("02", _("Bắt đầu mới"), Start(), False), ("03", _("Tải game"), ShowMenu("load"), False), ("04", _("Thành tựu"), ShowMenu("achievements_screen"), False), ("05", _("Ghi chú"), ShowMenu("notes_screen"), False), ("06", _("Cài đặt"), ShowMenu("preferences"), False)]
+        if renpy.variant("pc"):
+            $ _mm_items.append(("07", _("Thoát"), Quit(confirm=False), False))
+    else:
+        $ _mm_items = [("01", _("Bắt đầu chơi"), Start(), True), ("02", _("Tải game"), ShowMenu("load"), False), ("03", _("Thành tựu"), ShowMenu("achievements_screen"), False), ("04", _("Ghi chú"), ShowMenu("notes_screen"), False), ("05", _("Cài đặt"), ShowMenu("preferences"), False)]
+        if renpy.variant("pc"):
+            $ _mm_items.append(("06", _("Thoát"), Quit(confirm=False), False))
 
     add gui.main_menu_background
 
@@ -135,9 +141,9 @@ screen main_menu():
 
             for _code, _label, _act, _is_primary in _mm_items:
                 $ _is_hov = (mm_hover == _code)
-                $ _btn_h = (76 if _is_primary else 66) if _is_phone_mm else (68 if _is_primary else 58)
-                $ _lbl_sz = (46 if _is_primary else 40) if _is_phone_mm else (40 if _is_primary else 35)
-                $ _rule_w = max(120, min(380 if _is_phone_mm else 340, int(len(_label) * (22 if _is_primary else 18)) + 16))
+                $ _btn_h = (80 if _is_primary else 70) if _is_phone_mm else (68 if _is_primary else 58)
+                $ _lbl_sz = (50 if _is_primary else 44) if _is_phone_mm else (40 if _is_primary else 35)
+                $ _rule_w = max(120, min(420 if _is_phone_mm else 340, int(len(_label) * (22 if _is_primary else 18)) + 16))
                 button:
                     style "main_menu_typographic_btn"
                     action _act
@@ -199,12 +205,12 @@ screen main_menu():
             action ShowMenu("about")
             hovered SetScreenVariable("menu_hover_info", True)
             unhovered SetScreenVariable("menu_hover_info", False)
-            padding ((10, 8) if _is_phone_mm else (4, 6))
+            padding ((16, 12) if _is_phone_mm else (4, 6))
             at (ui_no_motion if _rm else (ui_mm_sub_hover if menu_hover_info else ui_mm_sub_idle))
             hbox:
                 spacing 9
-                add "gui/custom/icon_info.png" zoom (0.95 if _is_phone_mm else 0.82) yalign 0.5
-                text _("Thông tin") font FONT_HAND_FALLBACK size (27 if _is_phone_mm else 23) color (_title_accent if menu_hover_info else "#ede7dc") outlines [(1, "#05070ae6", 0, 0)] yalign 0.5
+                add "gui/custom/icon_info.png" zoom (1.08 if _is_phone_mm else 0.82) yalign 0.5
+                text _("Thông tin") font FONT_HAND_FALLBACK size (34 if _is_phone_mm else 23) color (_title_accent if menu_hover_info else "#ede7dc") outlines [(1, "#05070ae6", 0, 0)] yalign 0.5
 
         if _credit_replay_mode is not None:
             button:
@@ -213,7 +219,7 @@ screen main_menu():
                 action ShowMenu("credits_replay_screen", mode=_credit_replay_mode)
                 hovered SetScreenVariable("menu_hover_credits", True)
                 unhovered SetScreenVariable("menu_hover_credits", False)
-                padding ((10, 8) if _is_phone_mm else (4, 6))
+                padding ((16, 12) if _is_phone_mm else (4, 6))
                 at (ui_no_motion if _rm else (ui_mm_sub_hover if menu_hover_credits else ui_mm_sub_idle))
                 hbox:
                     spacing 9
@@ -228,7 +234,7 @@ screen main_menu():
                         add Solid(_cr_ico_col, xysize=(14, 2)) xpos 7 ypos 10
                         add Solid("#ede7dc", xysize=(10, 2)) xpos 9 ypos 14
                         add Solid("#ede7dc", xysize=(14, 2)) xpos 7 ypos 18
-                    text _("Credits") font FONT_HAND_FALLBACK size (27 if _is_phone_mm else 23) color (_title_accent if menu_hover_credits else "#ede7dc") outlines [(1, "#05070ae6", 0, 0)] yalign 0.5
+                    text _("Credits") font FONT_HAND_FALLBACK size (34 if _is_phone_mm else 23) color (_title_accent if menu_hover_credits else "#ede7dc") outlines [(1, "#05070ae6", 0, 0)] yalign 0.5
 
         button:
             style "main_menu_sfx_button"
@@ -236,52 +242,52 @@ screen main_menu():
             action ShowMenu("help")
             hovered SetScreenVariable("menu_hover_help", True)
             unhovered SetScreenVariable("menu_hover_help", False)
-            padding ((10, 8) if _is_phone_mm else (4, 6))
+            padding ((16, 12) if _is_phone_mm else (4, 6))
             at (ui_no_motion if _rm else (ui_mm_sub_hover if menu_hover_help else ui_mm_sub_idle))
             hbox:
                 spacing 9
-                add "gui/custom/icon_help.png" zoom (0.95 if _is_phone_mm else 0.82) yalign 0.5
-                text _("Hướng dẫn") font FONT_HAND_FALLBACK size (27 if _is_phone_mm else 23) color (_title_accent if menu_hover_help else "#ede7dc") outlines [(1, "#05070ae6", 0, 0)] yalign 0.5
+                add "gui/custom/icon_help.png" zoom (1.08 if _is_phone_mm else 0.82) yalign 0.5
+                text _("Hướng dẫn") font FONT_HAND_FALLBACK size (34 if _is_phone_mm else 23) color (_title_accent if menu_hover_help else "#ede7dc") outlines [(1, "#05070ae6", 0, 0)] yalign 0.5
 
         if giveaway_has_pending_unsent():
             button:
                 style "main_menu_sfx_button"
                 alt _("Gửi lại Giveaway")
                 action [Function(giveaway_load_pending_for_retry), Show("giveaway_form_screen")]
-                padding ((10, 8) if _is_phone_mm else (8, 6))
-                text _("★ Gửi Giveaway") font FONT_HAND_FALLBACK size (27 if _is_phone_mm else 23) color "#86efac" outlines [(1, "#05070ae6", 0, 0)] yalign 0.5
+                padding ((16, 12) if _is_phone_mm else (8, 6))
+                text _("★ Gửi Giveaway") font FONT_HAND_FALLBACK size (34 if _is_phone_mm else 23) color "#86efac" outlines [(1, "#05070ae6", 0, 0)] yalign 0.5
 
     ## Công tắc ngôn ngữ VN | EN dạng hộp dossier 0px góc trên phải
     frame:
         background Frame("gui/custom/btn_sharp_idle.png", Borders(12, 8, 12, 8))
         xalign 0.98
         ypos 26
-        ysize (56 if _is_phone_mm else 48)
-        padding ((16, 8) if _is_phone_mm else (14, 6))
+        ysize (66 if _is_phone_mm else 48)
+        padding ((18, 8) if _is_phone_mm else (14, 6))
         hbox:
             spacing 8
             yalign 0.5
-            add "gui/custom/icon_globe.png" zoom (0.98 if _is_phone_mm else 0.86) yalign 0.5
+            add "gui/custom/icon_globe.png" zoom (1.08 if _is_phone_mm else 0.86) yalign 0.5
             textbutton "VN":
                 style "main_menu_sfx_button"
                 action Language(None)
-                padding ((10, 4) if _is_phone_mm else (8, 2))
+                padding ((12, 6) if _is_phone_mm else (8, 2))
                 hover_background Solid("#f2c96b22")
                 selected_background Solid("#f2c96b33")
                 text_font FONT_MONO_BOLD
-                text_size (22 if _is_phone_mm else 18)
+                text_size (28 if _is_phone_mm else 18)
                 text_color "#ede7dc"
                 text_hover_color _title_accent
                 text_selected_color _title_accent
-            text "|" font FONT_MONO_FALLBACK size (20 if _is_phone_mm else 17) color "#b6afa2" yalign 0.5 substitute False
+            text "|" font FONT_MONO_FALLBACK size (26 if _is_phone_mm else 17) color "#b6afa2" yalign 0.5 substitute False
             textbutton "EN":
                 style "main_menu_sfx_button"
                 action Language("english")
-                padding ((10, 4) if _is_phone_mm else (8, 2))
+                padding ((12, 6) if _is_phone_mm else (8, 2))
                 hover_background Solid("#f2c96b22")
                 selected_background Solid("#f2c96b33")
                 text_font FONT_MONO_BOLD
-                text_size (22 if _is_phone_mm else 18)
+                text_size (28 if _is_phone_mm else 18)
                 text_color "#ede7dc"
                 text_hover_color _title_accent
                 text_selected_color _title_accent

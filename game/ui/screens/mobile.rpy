@@ -16,14 +16,15 @@ screen quick_menu():
         frame:
             style "quick_menu_bar"
             hbox:
-                spacing 14
+                spacing 10
                 style_prefix "quick"
 
                 textbutton _("Lùi") action Rollback()
                 textbutton _("Lịch sử") action ShowMenu("history")
                 textbutton _("Tua") action Skip() alternate Skip(fast=True, confirm=True)
                 textbutton _("Tự động") action Preference("auto-forward", "toggle")
-                textbutton _("Lưu") action ShowMenu("save")
+                textbutton _("Lưu nhanh") action Function(ux_quick_save_now)
+                textbutton _("Lưu/Tải") action ShowMenu("save")
                 textbutton _("Cài đặt") action ShowMenu("preferences")
                 button:
                     style "quick_button"
@@ -94,8 +95,8 @@ style quick_menu_bar:
 
 style quick_button:
     variant "touch"
-    padding (24, 12)
-    yminimum 58
+    padding (18, 12)
+    yminimum 62
     idle_background Frame("gui/custom/btn_sharp_idle.png", Borders(8, 6, 8, 6))
     hover_background Frame("gui/custom/btn_sharp_hover.png", Borders(8, 6, 8, 6))
     selected_background Frame("gui/custom/btn_sharp_hover.png", Borders(8, 6, 8, 6))
@@ -106,7 +107,7 @@ style quick_button:
 style quick_button_text:
     variant "touch"
     font FONT_MONO_BOLD
-    size 29
+    size 27
     color "#e6e1d6"
     hover_color "#ffe49e"
     selected_color "#f2c96b"
@@ -146,41 +147,49 @@ style pref_vbox:
 
 style pref_label_text:
     variant "touch"
-    size 24
+    size 30
+
+style radio_button:
+    variant "touch"
+    yminimum 62
 
 style radio_button_text:
     variant "touch"
-    size 32
+    size 36
+
+style check_button:
+    variant "touch"
+    yminimum 62
 
 style check_button_text:
     variant "touch"
-    size 32
+    size 36
 
 style slider_button:
     variant "touch"
-    padding (22, 12)
-    yminimum 58
+    padding (24, 12)
+    yminimum 62
 
 style slider_button_text:
     variant "touch"
-    size 26
+    size 28
 
 style slider_step_button:
     variant "touch"
-    xysize (68, 58)
+    xysize (74, 62)
 
 style slider_step_button_text:
     variant "touch"
-    size 32
+    size 34
 
 style pref_preset_button:
     variant "touch"
-    padding (20, 12)
-    yminimum 56
+    padding (22, 12)
+    yminimum 64
 
 style pref_preset_button_text:
     variant "touch"
-    size 26
+    size 28
 
 style history_name_text:
     variant "touch"

@@ -188,18 +188,55 @@ EARLY_PERF_SCRIPT = """  <script id="qhqn-mobile-early-shim">
       var isLowEnd = (mem > 0 && mem <= 4) || (cores > 0 && cores <= 4) ||
         /Firefox|SamsungBrowser|OPR\\/|UCBrowser|CocCoc|MiuiBrowser|VivoBrowser|HeyTapBrowser|iPhone OS 1[0-5]/i.test(ua);
 
-      // 3. Adaptive Retina DPR cap: <= 1.0 on low-end/old/non-Chrome mobile, <= 1.25 on newer mobile
-      if (isMob && typeof window.devicePixelRatio === 'number') {
-        var cap = isLowEnd ? 1.0 : 1.25;
-        if (window.devicePixelRatio > cap) {
-          try {
-            Object.defineProperty(window, 'devicePixelRatio', {
-              get: function() { return cap; },
-              configurable: true
-            });
-          } catch (e) {}
+      // 3. Dynamic viewport-aware Retina DPR cap (fixes blur on iPhone 14 Safari w/ address+tab bar)
+      var rawDpr = (typeof window.devicePixelRatio === 'number' && window.devicePixelRatio > 0) ? window.devicePixelRatio : 1;
+      function computeSmartDpr() {
+        try {
+          var vv = window.visualViewport;
+          var vw = Math.max(240, vv ? vv.width : (window.innerWidth || 1280));
+          var vh = Math.max(160, vv ? vv.height : (window.innerHeight || 720));
+          var gameW = Math.max(240, Math.min(vw, vh * (16 / 9)));
+          var targetW = isLowEnd ? 960 : 1280;
+          var maxDpr = isLowEnd ? 1.75 : 2.5;
+          var dpr = Math.max(1.0, Math.min(rawDpr, maxDpr, targetW / gameW));
+          return Math.round(dpr * 100) / 100;
+        } catch (e) {
+          return Math.min(rawDpr, isLowEnd ? 1.5 : 2.0);
         }
       }
+      window.__qhqnEffectiveDpr = computeSmartDpr;
+      if (isMob && typeof window.devicePixelRatio === 'number') {
+        try {
+          Object.defineProperty(window, 'devicePixelRatio', {
+            get: function() { return computeSmartDpr(); },
+            configurable: true
+          });
+        } catch (e) {}
+      }
+
+      // 3b. Safe IDBFS flush hook for iOS Safari / itch.io iframe (pagehide + visibilitychange)
+      var _qhqnSyncInFlight = false;
+      window.__qhqnSyncFs = function() {
+        try {
+          if (_qhqnSyncInFlight) return;
+          if (typeof FS !== 'undefined' && FS && typeof FS.syncfs === 'function') {
+            _qhqnSyncInFlight = true;
+            FS.syncfs(false, function() {
+              _qhqnSyncInFlight = false;
+            });
+          }
+        } catch (e) {
+          _qhqnSyncInFlight = false;
+        }
+      };
+      document.addEventListener('visibilitychange', function() {
+        if (document.visibilityState === 'hidden') {
+          window.__qhqnSyncFs();
+        }
+      });
+      window.addEventListener('pagehide', function() {
+        window.__qhqnSyncFs();
+      });
 
       // 4. Disable heavy WebGL MSAA on mobile GPUs to cut fillrate lag across Safari/Firefox/Samsung/old Android
       if (isMob && typeof HTMLCanvasElement !== 'undefined') {

@@ -11,7 +11,7 @@
   - `README.md`, `pytest.ini`, `project.json`: Project readme, pytest config (`pythonpath = game`), and Ren'Py launcher metadata.
   - `tools/generate_ui_assets.py`: Pillow 4x-supersampled generator for "WHITE CHALK / BLACK SPACE" (`0px` OMORI x Dossier) assets in `game/gui/`.
   - `tools/optimize_assets.py`: Lossless/lossy optimizer & decoder verifier for WebP/JPEG/PNG (`oxipng`) and OGG (`ffmpeg`/`ffprobe`).
-  - `tools/patch_web_build.py`: Idempotent Web HTML5 post-processor (multi-aspect `100dvh`/`visualViewport`/safe-area CSS, portrait hint bar, adaptive DPR `<= 1.0`/`1.25` + WebGL `antialias: false`, Safari/old-iOS `AudioContext`/`createStereoPanner` polyfill, touch-safe `#overlayDiv` forwarding, OMORI `#inputDiv`, `web-presplash.jpg`).
+  - `tools/patch_web_build.py`: Idempotent Web HTML5 post-processor (multi-aspect `100dvh`/`visualViewport`/safe-area CSS, portrait hint bar, dynamic viewport-aware DPR + WebGL `antialias: false`, `visibilitychange`/`pagehide` IDBFS flush hook `__qhqnSyncFs`, Safari/old-iOS `AudioContext`/`createStereoPanner` polyfill, touch-safe `#overlayDiv` forwarding, OMORI `#inputDiv`, `web-presplash.jpg`).
   - `tests/`: Automated suite (`test_advance_time.py`, `test_atmosphere.py`, `test_easter_eggs.py`, `test_gameplay_logic.py`, `test_giveaway.py`, `test_lore_notes.py`, `test_minigames_pack.py`, `test_project_integrity.py`, `test_web_mobile_ux.py`).
 - **`game/` Root & `core/`:**
   - `script.rpy`: Entrypoint only (`label start`, `label check_vital_jump`). Never place long scenes here.
@@ -22,7 +22,8 @@
   - `core/atmosphere.rpy`: (`init -1`) `CHAR_PALETTE`, `atmo_speaker_style`, `atmo_textbox_fx`, custom text tags (`shk`, `imp`, `redacted`), `screen atmosphere_overlay` (auto-skips `SnowBlossom` on mobile/low-perf/modals).
   - `core/characters.rpy`: (`init -1`) `Character(...)` defs (`ai_do` Zalgo name with `DejaVuSans.ttf`, italic `narrator`), cached textbleep callbacks, `[Z]`/`[X]` dismiss keymap, dynamic sprites/CGs.
   - `core/display_adaptive.rpy`: (`init -1`) Multi-aspect desktop windowing & taskbar-safe fitting (`ux_compute_fit_window`).
-  - `core/web_mobile_ux.rpy`: (`init -1`) Session-cached platform probes (`ux_is_mobile_or_tablet`, `ux_is_mobile_web`, `ux_is_phone_ui`, `ux_can_fullscreen`), 5s rotate hint, compact (`< 1 KB`) Web cookie backup (`qhqn_noel_p`).
+  - `core/web_mobile_ux.rpy`: (`init -1`) Session-cached platform probes (`ux_is_mobile_or_tablet`, `ux_is_mobile_web`, `ux_is_phone_ui`, `ux_can_fullscreen`), 5s rotate hint, compact (`< 1 KB`) dual `localStorage`+`cookie` Web persistence (`qhqn_noel_p_v1` / `qhqn_noel_p`).
+  - `core/save_simple.rpy`: (`init -1`) Simplified 4-slot + quick/auto Save/Load manager (`ux_quick_save_now`, `ux_save_manual_slot`, `ux_delete_save_slot`, `ux_continue_latest_action`) and 3-layer Web save mirroring (`IDBFS` + `localStorage` `qhqn_noel_save_v1` + `__qhqnSyncFs` flush) for cross-origin itch.io iframes.
   - `core/giveaway.rpy`: (`init -1`) Cross-platform Hidden Ending giveaway form, offline pending queue & Apps Script submission.
   - `core/easter_eggs.rpy`: (`init -1`) Marginalia, uncanny phone carrier, map whispers, 7-ending hints, `06:45` clock flicker & non-saved `_EE_PEEK` corner-fold state.
   - `core/lore_data.rpy` (`init -2`) & `core/lore_engine.rpy` (`init -1`): 18 persistent fragments (`LORE_NOTES`) & 4 auto-synthesizing case threads (`LORE_THREADS`).
