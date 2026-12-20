@@ -102,7 +102,7 @@ init -1 python:
 
         def _redraw(self):
             if self.visual_widget is not None:
-                renpy.redraw(self.visual_widget, 0)
+                renpy.redraw(self.visual_widget, getattr(self.visual_widget, "_redraw_step", 0))
 
         def _check_win(self):
             if not self.finished and all(b["state"] != "pending" for b in self.beats):

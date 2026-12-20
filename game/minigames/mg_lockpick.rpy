@@ -122,6 +122,7 @@ init -1 python:
             self.max_misses = max_misses
             self.rng = random.Random(seed)
             self.dial_widget = None
+            self._redraw_step = (1.0 / 30.0) if (("ux_is_low_perf_device" in globals() and ux_is_low_perf_device()) or ("ux_is_mobile_web" in globals() and ux_is_mobile_web())) else 0
             self.reset_game(now=time.monotonic())
 
         def get_widget(self):
@@ -173,7 +174,7 @@ init -1 python:
                 self.next_reverse_at = cur + self.rng.uniform(1.05, 1.95)
             self.needle_deg = (self.needle_deg + self.direction * self.current_speed() * dt) % 360.0
             if self.dial_widget is not None:
-                renpy.redraw(self.dial_widget, 0)
+                renpy.redraw(self.dial_widget, self._redraw_step)
 
         def ui_attempt_pick(self):
             """Wrapper cho Ren'Py Function(): chống double-fire và luôn trả None để không thoát màn hình sớm."""
@@ -219,7 +220,7 @@ init -1 python:
                 self.next_reverse_at = cur + self.rng.uniform(1.0, 1.85)
                 self.status_msg = __("Trượt chốt! Rớt lại vòng {} ({}/{} lỗi).").format(self.pin_idx + 1, self.misses, self.max_misses)
             if self.dial_widget is not None:
-                renpy.redraw(self.dial_widget, 0)
+                renpy.redraw(self.dial_widget, self._redraw_step)
             return False
 
 

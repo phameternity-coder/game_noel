@@ -110,6 +110,9 @@ init python:
         def is_night_mode(self):
             return (self.score // 700) % 2 == 1
 
+        def commit_exit(self):
+            return max(self.best_session_score, self.score)
+
         def _dino_dims(self):
             if self.ducking and self.on_ground and self.state != "dead":
                 return 78, 42

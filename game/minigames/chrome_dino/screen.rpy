@@ -19,7 +19,7 @@ screen chrome_dino_browser_screen():
     key "K_s" action Function(dino_game.set_duck, True)
     key "keyup_K_DOWN" action Function(dino_game.set_duck, False)
     key "keyup_K_s" action Function(dino_game.set_duck, False)
-    key "K_ESCAPE" action Return(max(dino_game.best_session_score, dino_game.score))
+    key "K_ESCAPE" action Function(dino_game.commit_exit)
 
     add Solid("#020617cc")
 
@@ -62,7 +62,7 @@ screen chrome_dino_browser_screen():
                                 add DINO_SPRITE_CACHE[("day", "favicon")][0] yalign 0.5
                                 text _("Không có kết nối Internet") size 18 color "#202124" yalign 0.5
                                 textbutton "×":
-                                    action Return(max(dino_game.best_session_score, dino_game.score))
+                                    action Function(dino_game.commit_exit)
                                     xalign 1.0
                                     yalign 0.5
                                     padding ((14, 8) if _is_dino_touch else (8, 2))
@@ -105,7 +105,7 @@ screen chrome_dino_browser_screen():
                             text_xalign 0.5
                             text_yalign 0.5
                         textbutton "✕":
-                            action Return(max(dino_game.best_session_score, dino_game.score))
+                            action Function(dino_game.commit_exit)
                             xysize (62, 44)
                             background None
                             hover_background Solid("#e81123")
@@ -128,7 +128,7 @@ screen chrome_dino_browser_screen():
                     xfill True
 
                     textbutton "←":
-                        action Return(max(dino_game.best_session_score, dino_game.score))
+                        action Function(dino_game.commit_exit)
                         xysize (40, 38)
                         background None
                         hover_background Solid("#f1f3f4")
@@ -167,7 +167,7 @@ screen chrome_dino_browser_screen():
                             text _(" (Không có kết nối Internet)") size 16 color "#80868b" yalign 0.5
 
                     textbutton _("Thoát trình duyệt"):
-                        action Return(max(dino_game.best_session_score, dino_game.score))
+                        action Function(dino_game.commit_exit)
                         xsize (192 if _is_dino_touch else 176)
                         ysize (46 if _is_dino_touch else 40)
                         padding (10, 0)
