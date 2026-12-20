@@ -481,6 +481,15 @@ class TestQuizAndMinigames(unittest.TestCase):
         self.assertEqual(self.s._step_timing_cursor(0.99, 1, 0.05), (1.0, -1))
         self.assertEqual(self.s._step_timing_cursor(0.01, -1, 0.05), (0.0, 1))
 
+        tb = self.s.TimingBarState(0.02, 0.08, 0.2)
+        tb.pos = 0.5
+        self.assertEqual(tb.commit_hit(now=tb.last_tick), "green")
+        tb.pos = 0.62
+        self.assertEqual(tb.commit_hit(now=tb.last_tick), "yellow")
+        tb_src = (ROOT / "game" / "minigames" / "mg_star_timing.rpy").read_text(encoding="utf-8")
+        self.assertNotIn("Return(t_state.eval_hit())", tb_src)
+        self.assertIn("Function(t_state.commit_hit)", tb_src)
+
         rough = self.s.PushTableState("rough")
         for _ in range(10):
             self.assertTrue(rough.press())

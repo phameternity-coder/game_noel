@@ -38,6 +38,10 @@ init python:
         def eval_hit(self):
             return _eval_timing_hit(self.pos, self.green_half, self.yellow_half)
 
+        def commit_hit(self, now=None):
+            self.step(now=now)
+            return self.eval_hit()
+
     class TimingBarVisual(getattr(renpy, "Displayable", object)):
         TRACK_W = 900
         TRACK_H = 76
@@ -81,7 +85,7 @@ screen timing_bar_screen(title, step_num, total_steps, speed, green_half, yellow
     default t_vis = TimingBarVisual(t_state)
     $ _is_t_tm = ux_is_phone_ui() or renpy.variant("touch")
 
-    key "K_SPACE" action Return(t_state.eval_hit())
+    key "K_SPACE" action Function(t_state.commit_hit)
 
     add Solid("#05080fd6")
 
@@ -127,7 +131,7 @@ screen timing_bar_screen(title, step_num, total_steps, speed, green_half, yellow
                 style "hud_card_locked"
                 xalign 0.5
                 padding (16, 16)
-                action Return(t_state.eval_hit())
+                action Function(t_state.commit_hit)
                 add t_vis
 
             hbox:
@@ -148,7 +152,7 @@ screen timing_bar_screen(title, step_num, total_steps, speed, green_half, yellow
 
             textbutton (_("CHỐT!") if _is_t_tm else _("CHỐT! (Phím Space)")):
                 style "hud_btn_success"
-                action Return(t_state.eval_hit())
+                action Function(t_state.commit_hit)
                 xalign 0.5
                 padding ((92, 22) if _is_t_tm else (56, 18))
                 yminimum (94 if _is_t_tm else 64)
