@@ -188,39 +188,51 @@ EARLY_PERF_SCRIPT = """  <script id="qhqn-mobile-early-shim">
       var isLowEnd = (mem > 0 && mem <= 4) || (cores > 0 && cores <= 4) ||
         /Firefox|SamsungBrowser|OPR\\/|UCBrowser|CocCoc|MiuiBrowser|VivoBrowser|HeyTapBrowser|iPhone OS 1[0-5]/i.test(ua);
 
-      // 3. Dynamic viewport-aware Retina DPR cap (fixes blur on iPhone 14 Safari w/ address+tab bar)
+      // 3. Pixel-budgeted cached DPR (prevents 2110x700 WebGL explosion on iPhone 14 Safari)
       var rawDpr = (typeof window.devicePixelRatio === 'number' && window.devicePixelRatio > 0) ? window.devicePixelRatio : 1;
-      function computeSmartDpr() {
-        try {
-          var vv = window.visualViewport;
-          var vw = Math.max(240, vv ? vv.width : (window.innerWidth || 1280));
-          var vh = Math.max(160, vv ? vv.height : (window.innerHeight || 720));
-          var gameW = Math.max(240, Math.min(vw, vh * (16 / 9)));
-          var targetW = isLowEnd ? 960 : 1280;
-          var maxDpr = isLowEnd ? 1.75 : 2.5;
-          var dpr = Math.max(1.0, Math.min(rawDpr, maxDpr, targetW / gameW));
-          return Math.round(dpr * 100) / 100;
-        } catch (e) {
-          return Math.min(rawDpr, isLowEnd ? 1.5 : 2.0);
+      var cachedDpr = 1.0;
+      var lastVw = 0;
+      var lastVh = 0;
+      function recomputeDpr(vw, vh) {
+        if (isLowEnd) {
+          cachedDpr = 1.0;
+          return cachedDpr;
         }
+        try {
+          var maxPx = 550000;
+          var byPx = Math.sqrt(maxPx / Math.max(1, vw * vh));
+          var dpr = Math.max(1.0, Math.min(rawDpr, 1.5, byPx));
+          cachedDpr = Math.round(dpr * 100) / 100;
+        } catch (e) {
+          cachedDpr = 1.0;
+        }
+        return cachedDpr;
       }
-      window.__qhqnEffectiveDpr = computeSmartDpr;
+      recomputeDpr(
+        (window.visualViewport && window.visualViewport.width) || window.innerWidth || 1280,
+        (window.visualViewport && window.visualViewport.height) || window.innerHeight || 720
+      );
+      window.__qhqnEffectiveDpr = function() { return cachedDpr; };
       if (isMob && typeof window.devicePixelRatio === 'number') {
         try {
           Object.defineProperty(window, 'devicePixelRatio', {
-            get: function() { return computeSmartDpr(); },
+            get: function() { return cachedDpr; },
             configurable: true
           });
         } catch (e) {}
       }
 
-      // 3b. Safe IDBFS flush hook for iOS Safari / itch.io iframe (pagehide + visibilitychange)
+      // 3b. Debounced IDBFS flush + non-blocking native JS save mirror (never freezes frames)
       var _qhqnSyncInFlight = false;
-      window.__qhqnSyncFs = function() {
+      var _qhqnLastSyncAt = 0;
+      window.__qhqnSyncFs = function(force) {
         try {
           if (_qhqnSyncInFlight) return;
+          var now = Date.now();
+          if (!force && (now - _qhqnLastSyncAt) < 2000) return;
           if (typeof FS !== 'undefined' && FS && typeof FS.syncfs === 'function') {
             _qhqnSyncInFlight = true;
+            _qhqnLastSyncAt = now;
             FS.syncfs(false, function() {
               _qhqnSyncInFlight = false;
             });
@@ -229,13 +241,58 @@ EARLY_PERF_SCRIPT = """  <script id="qhqn-mobile-early-shim">
           _qhqnSyncInFlight = false;
         }
       };
+      window.__qhqnMirrorSave = function(filePath, slotId) {
+        setTimeout(function() {
+          try {
+            if (typeof FS === 'undefined' || !FS || !filePath || !slotId) return;
+            var bytes = FS.readFile(filePath);
+            if (!bytes || !bytes.length || bytes.length > 524288) {
+              window.__qhqnSyncFs(true);
+              return;
+            }
+            var parts = [];
+            var step = 32768;
+            for (var i = 0; i < bytes.length; i += step) {
+              parts.push(String.fromCharCode.apply(null, bytes.subarray(i, Math.min(i + step, bytes.length))));
+            }
+            var payload = JSON.stringify({ slot: String(slotId), b64: btoa(parts.join('')) });
+            try { window.localStorage.setItem('qhqn_noel_save_v1', payload); } catch (e) {}
+            window.__qhqnSyncFs(true);
+          } catch (e) {
+            window.__qhqnSyncFs(true);
+          }
+        }, 60);
+      };
+      window.__qhqnRestoreSave = function(saveDir) {
+        try {
+          if (typeof FS === 'undefined' || !FS || !saveDir) return 0;
+          var raw = window.localStorage.getItem('qhqn_noel_save_v1');
+          if (!raw) return 0;
+          var d = JSON.parse(raw);
+          if (!d || !d.slot || !d.b64) return 0;
+          var target = saveDir.replace(/\\/$/, '') + '/' + d.slot + '-LT1.save';
+          try {
+            var st = FS.stat(target);
+            if (st && st.size > 0) return 0;
+          } catch (e) {}
+          var bin = atob(d.b64);
+          if (!bin.length || bin.length > 524288) return 0;
+          var out = new Uint8Array(bin.length);
+          for (var j = 0; j < bin.length; j++) out[j] = bin.charCodeAt(j);
+          FS.writeFile(target, out);
+          window.__qhqnSyncFs(true);
+          return 1;
+        } catch (e) {
+          return 0;
+        }
+      };
       document.addEventListener('visibilitychange', function() {
         if (document.visibilityState === 'hidden') {
-          window.__qhqnSyncFs();
+          window.__qhqnSyncFs(true);
         }
       });
       window.addEventListener('pagehide', function() {
-        window.__qhqnSyncFs();
+        window.__qhqnSyncFs(true);
       });
 
       // 4. Disable heavy WebGL MSAA on mobile GPUs to cut fillrate lag across Safari/Firefox/Samsung/old Android
@@ -276,6 +333,11 @@ EARLY_PERF_SCRIPT = """  <script id="qhqn-mobile-early-shim">
             var vv = window.visualViewport;
             var vw = vv ? Math.round(vv.width) : window.innerWidth;
             var vh = vv ? Math.round(vv.height) : window.innerHeight;
+            var changed = (vw !== lastVw || vh !== lastVh);
+            if (!changed) return false;
+            lastVw = vw;
+            lastVh = vh;
+            recomputeDpr(vw, vh);
             document.documentElement.style.height = vh + 'px';
             document.body.style.height = vh + 'px';
             var canvas = document.getElementById('canvas');
@@ -292,17 +354,19 @@ EARLY_PERF_SCRIPT = """  <script id="qhqn-mobile-early-shim">
               var showPortrait = isMob && !dismissedPortrait && vh > vw && vw <= 640;
               tipBar.style.display = showPortrait ? 'flex' : 'none';
             }
-          } catch (e) {}
+            return true;
+          } catch (e) {
+            return false;
+          }
         }
 
         var resizeTimer = null;
         function scheduleSync() {
-          syncViewport();
+          if (!syncViewport()) return;
           if (resizeTimer) clearTimeout(resizeTimer);
           resizeTimer = setTimeout(function() {
-            syncViewport();
             try { window.dispatchEvent(new Event('resize')); } catch (e) {}
-          }, 120);
+          }, 150);
         }
 
         syncViewport();

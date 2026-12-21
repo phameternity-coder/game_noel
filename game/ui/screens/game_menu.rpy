@@ -241,6 +241,7 @@ screen load():
 
 
 screen file_slots(title):
+    on "show" action Function(ux_refresh_save_cache, True)
 
     $ _fs_mob = ux_is_phone_ui()
     $ _is_save_mode = (CurrentScreenName() == "save")
@@ -292,7 +293,7 @@ screen file_slots(title):
                             background Solid("#f2c96b")
                             hover_background Solid("#ffe49e")
                             action Function(ux_quick_save_now)
-                            text _("Lưu nhanh ngay") font FONT_MONO_BOLD size (25 if _fs_mob else 20) color "#0b111c" xalign 0.5 yalign 0.5
+                            text _("Lưu nhanh ngay") font FONT_MONO_BOLD size (28 if _fs_mob else 20) color "#0b111c" xalign 0.5 yalign 0.5
                     elif _latest_slot:
                         button:
                             style "main_menu_sfx_button"
@@ -304,7 +305,7 @@ screen file_slots(title):
                             background Solid("#f2c96b")
                             hover_background Solid("#ffe49e")
                             action ux_continue_latest_action()
-                            text _("Tiếp tục chơi") font FONT_MONO_BOLD size (25 if _fs_mob else 20) color "#0b111c" xalign 0.5 yalign 0.5
+                            text _("Tiếp tục chơi") font FONT_MONO_BOLD size (28 if _fs_mob else 20) color "#0b111c" xalign 0.5 yalign 0.5
 
             ## 4 ô lưu thủ công rộng rãi, dễ bấm trên điện thoại & PC
             for _snum in SIMPLE_MANUAL_SLOTS:
@@ -335,9 +336,9 @@ screen file_slots(title):
                             spacing 6
                             xmaximum (680 if _fs_mob else 690)
                             yalign 0.5
-                            text _("Ô {}").format(_snum) font FONT_DISPLAY_FALLBACK size (31 if _fs_mob else 26) color ("#f2c96b" if _s_exists else "#94a3b8") substitute False
-                            text ux_slot_time_text(_sid) font FONT_MONO_FALLBACK size (24 if _fs_mob else 19) color ("#e6e1d6" if _s_exists else "#64748b") substitute False
-                            text ux_slot_desc_text(_sid) font FONT_HAND_FALLBACK size (26 if _fs_mob else 22) color ("#ffe49e" if _s_exists else "#64748b") substitute False
+                            text _("Ô {}").format(_snum) font FONT_DISPLAY_FALLBACK size (34 if _fs_mob else 26) color ("#f2c96b" if _s_exists else "#94a3b8") substitute False
+                            text ux_slot_time_text(_sid) font FONT_MONO_FALLBACK size (28 if _fs_mob else 19) color ("#e6e1d6" if _s_exists else "#64748b") substitute False
+                            text ux_slot_desc_text(_sid) font FONT_HAND_FALLBACK size (28 if _fs_mob else 22) color ("#ffe49e" if _s_exists else "#64748b") substitute False
 
                         hbox:
                             spacing 12
@@ -351,7 +352,7 @@ screen file_slots(title):
                                     idle_background Frame("gui/custom/btn_sharp_idle.png", Borders(10, 8, 10, 8))
                                     hover_background Frame("gui/custom/btn_sharp_hover.png", Borders(10, 8, 10, 8))
                                     text_font FONT_MONO_BOLD
-                                    text_size (26 if _fs_mob else 21)
+                                    text_size (28 if _fs_mob else 21)
                                     text_color "#f2c96b"
                                     text_hover_color "#ffe49e"
                                     text_xalign 0.5
@@ -366,7 +367,7 @@ screen file_slots(title):
                                     hover_background Frame("gui/custom/btn_sharp_hover.png", Borders(10, 8, 10, 8))
                                     insensitive_background Frame(Transform("gui/custom/btn_sharp_idle.png", alpha=0.35), Borders(10, 8, 10, 8))
                                     text_font FONT_MONO_BOLD
-                                    text_size (26 if _fs_mob else 21)
+                                    text_size (28 if _fs_mob else 21)
                                     text_color "#f2c96b"
                                     text_hover_color "#ffe49e"
                                     text_insensitive_color "#64748b"

@@ -299,6 +299,7 @@ class TestWebMobileUx(unittest.TestCase):
 
             # Simulate browser wiping IDBFS file while localStorage survives
             (Path(tmpdir) / "quick-1-LT1.save").unlink()
+            ns["ux_refresh_save_cache"](force=True)
             self.assertFalse(ns["ux_slot_exists"]("quick-1"))
             ns["_UX_SAVE_RESTORED"] = False
             self.assertTrue(ns["ux_restore_web_save_if_needed"]())
@@ -311,10 +312,12 @@ class TestWebMobileUx(unittest.TestCase):
 
     def test_patch_web_build_has_dynamic_dpr_and_syncfs_hooks(self):
         src = (ROOT / "tools" / "patch_web_build.py").read_text(encoding="utf-8")
-        self.assertIn("computeSmartDpr", src)
+        self.assertIn("recomputeDpr", src)
+        self.assertIn("maxPx = 550000", src)
         self.assertIn("__qhqnSyncFs", src)
+        self.assertIn("__qhqnMirrorSave", src)
+        self.assertIn("__qhqnRestoreSave", src)
         self.assertIn("visibilitychange", src)
         self.assertIn("pagehide", src)
-        self.assertIn("targetW = isLowEnd ? 960 : 1280", src)
 
 

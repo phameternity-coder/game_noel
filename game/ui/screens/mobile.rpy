@@ -55,21 +55,21 @@ style say_dialogue:
     variant "small"
     xpos 60
     xsize 1680
-    ypos 28
-    size 48
-    line_spacing 5
+    ypos 24
+    size 54
+    line_spacing 4
 
 style say_dialogue:
     variant "touch"
     xpos 60
     xsize 1680
-    ypos 28
-    size 48
-    line_spacing 5
+    ypos 24
+    size 54
+    line_spacing 4
 
 style say_label:
     variant "touch"
-    size 46
+    size 48
 
 style choice_vbox:
     variant "touch"
@@ -78,25 +78,25 @@ style choice_vbox:
 
 style choice_button:
     variant "touch"
-    xsize 1380
-    yminimum 82
+    xsize 1420
+    yminimum 88
     padding (42, 18)
 
 style choice_button_text:
     variant "touch"
-    size 42
+    size 46
 
 style quick_menu_bar:
     variant "touch"
-    xpos 56
-    ypos 984
-    padding (18, 9)
+    xpos 48
+    ypos 980
+    padding (16, 8)
     background Frame(Solid("#0b0e10e8"), Borders(12, 8, 12, 8))
 
 style quick_button:
     variant "touch"
-    padding (18, 12)
-    yminimum 62
+    padding (16, 12)
+    yminimum 66
     idle_background Frame("gui/custom/btn_sharp_idle.png", Borders(8, 6, 8, 6))
     hover_background Frame("gui/custom/btn_sharp_hover.png", Borders(8, 6, 8, 6))
     selected_background Frame("gui/custom/btn_sharp_hover.png", Borders(8, 6, 8, 6))
@@ -107,7 +107,7 @@ style quick_button:
 style quick_button_text:
     variant "touch"
     font FONT_MONO_BOLD
-    size 27
+    size 30
     color "#e6e1d6"
     hover_color "#ffe49e"
     selected_color "#f2c96b"
@@ -115,12 +115,12 @@ style quick_button_text:
 
 style navigation_button:
     variant "touch"
-    xsize 360
-    ysize 62
+    xsize 368
+    ysize 66
 
 style navigation_button_text:
     variant "touch"
-    size 34
+    size 38
 
 style game_menu_sidebar:
     variant "touch"

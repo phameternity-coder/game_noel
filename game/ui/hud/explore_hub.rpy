@@ -11,15 +11,15 @@ screen room_explore_hub(loc_id, roam_target=None):
     $ _here_rooms = ldata.get("rooms", []) if is_place else []
     $ _show_bottom = (not is_place) or bool(_here_rooms) or (loc_id == "PGATE") or (roam_target is not None)
     $ _is_phone_hub = ux_is_phone_ui()
-    $ _hub_w = 516 if _is_phone_hub else 410
-    $ _hub_x = 1382 if _is_phone_hub else 1488
+    $ _hub_w = 532 if _is_phone_hub else 410
+    $ _hub_x = 1366 if _is_phone_hub else 1488
     $ _hub_top_y = 122 if _is_phone_hub else 142
     $ _top_h = (412 if _show_bottom else 840) if _is_phone_hub else (390 if _show_bottom else 798)
     $ _hub_bot_h = 418 if _is_phone_hub else 396
-    $ _hub_btn_sz = 30 if _is_phone_hub else 23
-    $ _hub_btn_min_h = 64 if _is_phone_hub else 48
+    $ _hub_btn_sz = 34 if _is_phone_hub else 23
+    $ _hub_btn_min_h = 68 if _is_phone_hub else 48
     $ _hub_btn_pad = (16, 12) if _is_phone_hub else (14, 11)
-    $ _hub_hdr_sz = 21 if _is_phone_hub else 15
+    $ _hub_hdr_sz = 24 if _is_phone_hub else 15
     $ _is_horror = (phase == "horror")
     $ _hub_bg = ui_panel_bg(phase, persistent.reduce_motion)
     $ _nav = get_nav_guidance(loc_id, nav_target) if nav_target else None
@@ -39,7 +39,7 @@ screen room_explore_hub(loc_id, roam_target=None):
             xfill True
             yfill True
 
-            text "{}".format(ldata["name"]) font FONT_DISPLAY_FALLBACK size (30 if _is_phone_hub else 23) color ("#ff6b78" if _is_horror else "#f2c96b") substitute False
+            text "{}".format(ldata["name"]) font FONT_DISPLAY_FALLBACK size (32 if _is_phone_hub else 23) color ("#ff6b78" if _is_horror else "#f2c96b") substitute False
 
             if _is_horror:
                 frame:
