@@ -1,6 +1,4 @@
-## ============================================================================
 ## PROGRESSIVE ATMOSPHERE, CHARACTER PALETTE Evolution & HORROR TEXTBOX FX
-## ============================================================================
 ## Pure deterministic helpers (unit-testable without Ren'Py) + overlay & text tags.
 
 init -1 python:

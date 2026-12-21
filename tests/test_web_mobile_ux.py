@@ -320,4 +320,15 @@ class TestWebMobileUx(unittest.TestCase):
         self.assertIn("visibilitychange", src)
         self.assertIn("pagehide", src)
 
+    def test_web_mobile_runtime_guards_b3_b4_b5_b6(self):
+        chars = (ROOT / "game" / "core" / "characters.rpy").read_text(encoding="utf-8")
+        self.assertIn("ux_is_mobile_web", chars)
+        dlg = (ROOT / "game" / "ui" / "screens" / "dialogue.rpy").read_text(encoding="utf-8")
+        self.assertIn("ui_effective_reduce_motion", dlg)
+        styles = (ROOT / "game" / "ui" / "screens" / "styles.rpy").read_text(encoding="utf-8")
+        self.assertIn("ux_is_mobile_web", styles)
+        opts = (ROOT / "game" / "options.rpy").read_text(encoding="utf-8")
+        self.assertIn("config.framerate = 30", opts)
+        self.assertIn("config.window_show_transition = None", opts)
+
 

@@ -89,7 +89,6 @@ label handle_stage_overtime(stage_name, left_tasks, next_phase=None):
     return
 
 
-
 label stage_transition_choice(stage_desc, next_time_str, target_minutes, next_phase=None):
     call check_vital_jump from _call_check_vital_jump_11
     if game_minutes >= 420:

@@ -1,6 +1,4 @@
-## ============================================================================
 ## GIVEAWAY GOOGLE SHEET SUBMISSION (HIDDEN ENDING - EXE / APK / WEB / OFFLINE)
-## ============================================================================
 
 default giveaway_run_code = ""
 default giveaway_submitted = False

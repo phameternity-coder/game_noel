@@ -12,6 +12,13 @@ init -1 python:
         rm = bool(getattr(persistent, "reduce_motion", False)) if reduce_motion is None else bool(reduce_motion)
         if rm:
             return True
+        fn_mw = globals().get("ux_is_mobile_web", None)
+        if callable(fn_mw):
+            try:
+                if fn_mw():
+                    return True
+            except Exception:
+                pass
         fn = globals().get("ux_is_low_perf_device", None)
         if callable(fn):
             try:

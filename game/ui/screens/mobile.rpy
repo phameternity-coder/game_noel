@@ -210,9 +210,7 @@ style slider_slider:
     xsize 460
 
 
-## ============================================================================
 ## 5-SECOND ROTATE-TO-LANDSCAPE HINT (ANDROID APK + WEB IOS/ANDROID/IPAD/TABLET)
-## ============================================================================
 
 transform ux_rotate_device_anim:
     anchor (0.5, 0.5)

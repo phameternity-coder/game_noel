@@ -1,6 +1,4 @@
-## ============================================================================
 ## LORE FRAGMENTS & SYNTHESIS THREADS (A + C + subtle D)
-## ============================================================================
 ## Data-driven schema (`act` / `chapter_hook` ready for future expansions / Part 2).
 
 init -2 python:

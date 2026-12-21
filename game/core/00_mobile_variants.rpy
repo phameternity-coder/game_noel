@@ -1,8 +1,6 @@
-## ============================================================================
 ## EARLY MOBILE VARIANT NORMALIZATION (runs before gui.rpy init -2)
 ## Ensures 6.1"-6.9" Android phones (APK) and non-Chrome Android/iOS browsers
 ## (Web) always receive "touch", "small", and "mobile" variants cleanly.
-## ============================================================================
 
 init -999 python:
     import math
@@ -133,9 +131,7 @@ init -999 python:
 
     _apply_early_mobile_variants()
 
-    ## ========================================================================
     ## SHARED DEVICE & PERFORMANCE PROFILE CONTRACT (used by all isolated modules)
-    ## ========================================================================
     _UX_CACHE_LOW_PERF_HW = None
 
     def _ux_reset_device_profile_cache():

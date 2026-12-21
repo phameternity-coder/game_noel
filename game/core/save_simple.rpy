@@ -1,7 +1,5 @@
-## ============================================================================
 ## SIMPLE SAVE/LOAD & 3-LAYER WEB PERSISTENCE (IDBFS + localStorage + cookie)
 ## O(1) cached metadata - zero per-frame FS scans & zero autosave stalls.
-## ============================================================================
 
 init -1 python:
     import base64

@@ -62,7 +62,7 @@ screen say(who, what):
                     else:
                         text who id "who" style "say_label" color _spk["name_color"] yalign 0.5
 
-        if (stress >= 75 or hunger <= 25) and not persistent.reduce_motion and not epilogue_calm_text:
+        if (stress >= 75 or hunger <= 25) and not ui_effective_reduce_motion(persistent.reduce_motion) and not epilogue_calm_text:
             if who is None:
                 text what id "what" style "say_dialogue" color _narr_col at vital_text_distort
             else:

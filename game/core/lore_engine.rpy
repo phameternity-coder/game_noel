@@ -1,6 +1,4 @@
-## ============================================================================
 ## LORE FRAGMENT ENGINE (Persistent Unlock, Synthesis & Unread State)
-## ============================================================================
 ## Pure deterministic logic - safe both in live Ren'Py and pure-Python pytest.
 
 init -1 python:

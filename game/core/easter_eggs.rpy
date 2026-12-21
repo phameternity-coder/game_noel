@@ -1,6 +1,4 @@
-## ============================================================================
 ## EASTER EGGS & UNCANNY MICRO-DETAILS (OMORI x BLACK SPACE)
-## ============================================================================
 ## Pure, deterministic helpers - safe both in live Ren'Py and unit tests.
 
 init -1 python:

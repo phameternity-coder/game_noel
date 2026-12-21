@@ -12,6 +12,9 @@ init -1 python:
                 return
             if not interact or event != "show":
                 return
+            fn_mw = globals().get("ux_is_mobile_web", None)
+            if callable(fn_mw) and fn_mw():
+                return
             if preferences.text_cps > 0 and not renpy.is_skipping():
                 if bleep_name not in _BLEEP_PATH_CACHE:
                     _BLEEP_PATH_CACHE[bleep_name] = resolve_asset("audio/sfx/textbleep/{}".format(bleep_name), AUDIO_EXTS)
