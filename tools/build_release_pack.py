@@ -137,8 +137,10 @@ def build_web_and_apk():
         )
         print(f"WEB_OK: {web_zip.stat().st_size/1024/1024:.2f} MB", flush=True)
 
-        # Signed Android universal APK
+        # Signed Android universal APK (rapt/project/local.properties reads key.store from REPO)
+        repo_ks = REPO / "android.keystore"
         shutil.copy2(KEYSTORE_BAK, STAGE_DIR / "android.keystore")
+        shutil.copy2(KEYSTORE_BAK, repo_ks)
         android_json = {
             "expansion": False,
             "google_play_key": None,
@@ -185,6 +187,9 @@ def build_web_and_apk():
         subprocess.run([str(APKSIGNER), "verify", "--print-certs", str(final_apk)], check=True, env=env, stdout=subprocess.DEVNULL)
         print(f"APK_OK: {final_apk.stat().st_size/1024/1024:.2f} MB", flush=True)
     finally:
+        repo_ks = REPO / "android.keystore"
+        if repo_ks.exists():
+            repo_ks.unlink()
         if STAGE_DIR.exists():
             shutil.rmtree(STAGE_DIR)
 
