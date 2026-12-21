@@ -295,10 +295,20 @@ init -1 python:
         tr = globals().get("_t", lambda s: s)
         summary = ux_build_save_summary()
         store.save_name = summary
+        if hasattr(renpy, "take_screenshot"):
+            try:
+                renpy.take_screenshot()
+            except Exception:
+                pass
         try:
             renpy.save("quick-1", extra_info=summary)
         except TypeError:
             renpy.save("quick-1")
+        if hasattr(renpy, "scan_saved_games"):
+            try:
+                renpy.scan_saved_games()
+            except Exception:
+                pass
         ux_refresh_save_cache(force=True)
         ux_flush_web_storage("quick-1")
         if hasattr(renpy, "restart_interaction"):
@@ -316,6 +326,11 @@ init -1 python:
             renpy.save(slot_id, extra_info=summary)
         except TypeError:
             renpy.save(slot_id)
+        if hasattr(renpy, "scan_saved_games"):
+            try:
+                renpy.scan_saved_games()
+            except Exception:
+                pass
         ux_refresh_save_cache(force=True)
         ux_flush_web_storage(slot_id)
         if hasattr(renpy, "restart_interaction"):
@@ -351,7 +366,7 @@ init -1 python:
         if not slot_id:
             return NullAction()
         in_mm = bool(globals().get("main_menu", False))
-        return FileLoad(slot_id, confirm=(not in_mm))
+        return FileLoad(slot_id, confirm=(not in_mm), slot=True)
 
     def _ux_install_save_hook():
         global _UX_SAVE_WRAPPED

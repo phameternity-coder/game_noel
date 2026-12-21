@@ -443,13 +443,6 @@ screen decor_window_screen(side=1):
                     spacing 10
                     xalign 1.0
                     yalign 0.5
-                    textbutton _("Đổi mẫu"):
-                        style "hud_btn_pill"
-                        sensitive (not dw_state.is_full())
-                        action [SetField(dw_state, "next_sticker", dw_state._pick_random_sticker(exclude=dw_state.next_sticker)), Function(renpy.redraw, dw_canvas, 0)]
-                        padding ((18, 12) if _is_p_dw else (14, 10))
-                        yminimum (58 if _is_p_dw else 44)
-                        text_size (24 if _is_p_dw else 20)
                     textbutton _("Gỡ gần nhất"):
                         style "hud_btn_pill"
                         sensitive (_dw_cnt > 0)
@@ -467,7 +460,7 @@ screen decor_window_screen(side=1):
 
             add dw_canvas xalign 0.5
 
-            $ _dw_tip = _("Mẹo: Chạm thẳng lên 4 ô kính để dán ngay, hoặc kéo sticker; bấm 'Đổi mẫu' / 'Gỡ gần nhất' ở trên.") if _is_p_dw else _("Mẹo: Kéo sticker từ thùng dán lên 4 ô kính; kéo lại sticker trên kính để chỉnh vị trí, chuột phải hoặc kéo về thùng để gỡ.")
+            $ _dw_tip = _("Mẹo: Chạm thẳng lên 4 ô kính để dán ngay, hoặc kéo sticker; bấm 'Bốc mẫu khác' dưới thùng để đổi mẫu.") if _is_p_dw else _("Mẹo: Kéo sticker từ thùng dán lên 4 ô kính; kéo lại sticker trên kính để chỉnh vị trí, chuột phải hoặc kéo về thùng để gỡ.")
             text _dw_tip font FONT_HAND_FALLBACK size (24 if _is_p_dw else 20) color "#94a3b8" xalign 0.5 substitute False
 
 

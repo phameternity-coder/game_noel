@@ -286,7 +286,7 @@ class TestWebMobileUx(unittest.TestCase):
                 "_t": lambda s: s,
                 "_ux_run_js": fake_run_js,
                 "_ux_run_js_str": fake_run_js_str,
-                "FileLoad": lambda slot, confirm=True: ("load", slot, confirm),
+                "FileLoad": lambda slot_name, confirm=True, slot=False: ("load", slot_name, confirm, slot),
                 "NullAction": lambda: ("null",),
             }
             for blk in _extract_init_python_blocks(save_rpy):
@@ -296,6 +296,11 @@ class TestWebMobileUx(unittest.TestCase):
             self.assertEqual(ns["ux_build_save_summary"](), "17:30 - Chiều - Phòng STEM")
             self.assertTrue(ns["ux_has_any_save"]())
             self.assertIn("qhqn_noel_save_v1", ls_mem)
+            # ux_continue_latest_action MUST pass slot=True so Ren'Py does not prepend page prefix!
+            act = ns["ux_continue_latest_action"]()
+            self.assertEqual(act[0], "load")
+            self.assertEqual(act[1], "quick-1")
+            self.assertTrue(act[3], "FileLoad must be called with slot=True")
 
             # Simulate browser wiping IDBFS file while localStorage survives
             (Path(tmpdir) / "quick-1-LT1.save").unlink()
@@ -332,5 +337,30 @@ class TestWebMobileUx(unittest.TestCase):
         self.assertIn("config.framerate = 30", opts)
         self.assertIn("config.window_show_transition = None", opts)
         self.assertNotIn("config.gl_powersave", opts)
+
+    def test_save_load_slot_true_and_merged_continue_menu(self):
+        import re
+
+        for path in (
+            ROOT / "game" / "core" / "save_simple.rpy",
+            ROOT / "game" / "ui" / "screens" / "game_menu.rpy",
+        ):
+            src = path.read_text(encoding="utf-8")
+            for m in re.finditer(r"\b(FileLoad|FileScreenshot)\(([^\n]+)", src):
+                call = m.group(0)
+                self.assertIn("slot=True", call, f"{path.name} missing slot=True in {call}")
+
+        mm = (ROOT / "game" / "ui" / "screens" / "main_menu.rpy").read_text(encoding="utf-8")
+        self.assertNotIn("Tải game", mm)
+        self.assertIn("Tiếp tục chơi", mm)
+
+        gm = (ROOT / "game" / "ui" / "screens" / "game_menu.rpy").read_text(encoding="utf-8")
+        self.assertIn('use file_slots(_("Tiếp tục chơi"))', gm)
+        self.assertLessEqual(len(gm.splitlines()), 500)
+
+        for mg_name in ("mg_decor_window.rpy", "mg_tree_ornaments.rpy"):
+            mg_src = (ROOT / "game" / "minigames" / mg_name).read_text(encoding="utf-8")
+            self.assertNotIn('textbutton _("Đổi mẫu"):', mg_src)
+            self.assertIn("Bốc mẫu khác", mg_src)
 
 

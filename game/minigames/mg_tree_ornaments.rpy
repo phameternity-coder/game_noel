@@ -456,13 +456,6 @@ screen tree_ornaments_screen():
                     spacing 10
                     xalign 1.0
                     yalign 0.5
-                    textbutton _("Đổi mẫu"):
-                        style "hud_btn_pill"
-                        sensitive (not to_state.is_full())
-                        action [SetField(to_state, "next_item", to_state._pick_random_item(exclude=to_state.next_item)), Function(renpy.redraw, to_canvas, 0)]
-                        padding ((18, 12) if _is_p_to else (14, 10))
-                        yminimum (58 if _is_p_to else 44)
-                        text_size (24 if _is_p_to else 20)
                     textbutton _("Gỡ gần nhất"):
                         style "hud_btn_pill"
                         sensitive (_to_cnt > 0)
@@ -480,7 +473,7 @@ screen tree_ornaments_screen():
 
             add to_canvas xalign 0.5
 
-            $ _to_tip = _("Mẹo: Chạm thẳng lên tán lá để treo ngay, hoặc kéo từ thùng; bấm 'Đổi mẫu' / 'Gỡ gần nhất' ở trên.") if _is_p_to else _("Mẹo: Kéo quả châu/chuông từ thùng treo lên tán cây; kéo lại để chỉnh vị trí, chuột phải hoặc kéo về thùng để gỡ.")
+            $ _to_tip = _("Mẹo: Chạm thẳng lên tán lá để treo ngay, hoặc kéo từ thùng; bấm 'Bốc mẫu khác' dưới thùng để đổi mẫu.") if _is_p_to else _("Mẹo: Kéo quả châu/chuông từ thùng treo lên tán cây; kéo lại để chỉnh vị trí, chuột phải hoặc kéo về thùng để gỡ.")
             text _to_tip font FONT_HAND_FALLBACK size (24 if _is_p_to else 20) color "#94a3b8" xalign 0.5 substitute False
 
 

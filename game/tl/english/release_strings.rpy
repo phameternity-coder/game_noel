@@ -354,8 +354,8 @@ translate english strings:
     old "Hãy chạm đúng vào 4 ô kính cửa sổ!"
     new "Tap directly inside the 4 window glass panes!"
 
-    old "Mẹo: Chạm thẳng lên 4 ô kính để dán ngay, hoặc kéo sticker; bấm 'Đổi mẫu' / 'Gỡ gần nhất' ở trên."
-    new "Tip: Tap directly on the 4 window panes to stick, or drag; use 'Swap item' / 'Undo' above."
+    old "Mẹo: Chạm thẳng lên 4 ô kính để dán ngay, hoặc kéo sticker; bấm 'Bốc mẫu khác' dưới thùng để đổi mẫu."
+    new "Tip: Tap directly on the 4 window panes to stick, or drag; tap 'Draw another' below the box to swap."
 
     old "Chạm tán cây để treo ngay hoặc kéo từ thùng"
     new "Tap the tree to hang now or drag from box"
@@ -363,8 +363,8 @@ translate english strings:
     old "Hãy chạm lên phần tán lá cây thông!"
     new "Tap directly on the green Christmas tree branches!"
 
-    old "Mẹo: Chạm thẳng lên tán lá để treo ngay, hoặc kéo từ thùng; bấm 'Đổi mẫu' / 'Gỡ gần nhất' ở trên."
-    new "Tip: Tap directly on the tree branches to hang, or drag; use 'Swap item' / 'Undo' above."
+    old "Mẹo: Chạm thẳng lên tán lá để treo ngay, hoặc kéo từ thùng; bấm 'Bốc mẫu khác' dưới thùng để đổi mẫu."
+    new "Tip: Tap directly on the tree branches to hang, or drag; tap 'Draw another' below the box to swap."
 
 
     old "6. Xóa ô & Bản Web"

@@ -151,7 +151,7 @@ def build_web_and_apk():
             "include_sqlite": False,
             "layout": None,
             "name": "Cây thông, kỳ thi và Giáng sinh",
-            "numeric_version": "109",
+            "numeric_version": "110",
             "orientation": "sensorLandscape",
             "package": "org.qhqn.stem.caythonggiangsinh",
             "permissions": ["VIBRATE", "INTERNET"],

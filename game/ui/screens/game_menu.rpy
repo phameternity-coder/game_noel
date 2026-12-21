@@ -237,7 +237,7 @@ screen load():
 
     tag menu
 
-    use file_slots(_("Tải game"))
+    use file_slots(_("Tiếp tục chơi"))
 
 
 screen file_slots(title):
@@ -328,7 +328,7 @@ screen file_slots(title):
                             xysize (232, 134)
                             yalign 0.5
                             if _s_exists:
-                                add FileScreenshot(_sid) xysize (224, 126) align (0.5, 0.5)
+                                add FileScreenshot(_sid, slot=True) xysize (224, 126) align (0.5, 0.5)
                             else:
                                 text _("TRỐNG") font FONT_MONO_BOLD size 22 color "#475569" align (0.5, 0.5)
 
@@ -372,7 +372,7 @@ screen file_slots(title):
                                     text_hover_color "#ffe49e"
                                     text_insensitive_color "#64748b"
                                     text_xalign 0.5
-                                    action FileLoad(_sid, confirm=(not main_menu))
+                                    action FileLoad(_sid, confirm=(not main_menu), slot=True)
 
                             if _s_exists:
                                 textbutton _("Xóa"):
@@ -420,7 +420,7 @@ screen file_slots(title):
                                         text_size (25 if _fs_mob else 20)
                                         text_color "#f2c96b"
                                         text_xalign 0.5
-                                        action FileLoad(_sp_id, confirm=(not main_menu))
+                                        action FileLoad(_sp_id, confirm=(not main_menu), slot=True)
 
             if renpy.variant("web"):
                 text _("Trên Web (itch.io): Bản lưu được giữ trong bộ nhớ trình duyệt hiện tại. Nên dùng cùng 1 trình duyệt và tránh tab ẩn danh.") font FONT_HAND_FALLBACK size (23 if _fs_mob else 18) color "#94a3b8" xalign 0.5 text_align 0.5

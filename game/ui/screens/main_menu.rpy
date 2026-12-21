@@ -18,7 +18,7 @@ screen navigation(from_main_menu=False):
 
             textbutton _("Lưu game") action ShowMenu("save")
 
-            textbutton _("Tải game") action ShowMenu("load")
+            textbutton _("Tiếp tục chơi") action ShowMenu("load")
 
             textbutton _("Cài đặt") action ShowMenu("preferences")
 
@@ -102,11 +102,11 @@ screen main_menu():
     $ _has_save_mm = ux_has_any_save()
     $ _mm_w = 560 if _is_phone_mm else 460
     if _has_save_mm:
-        $ _mm_items = [("01", _("Tiếp tục chơi"), ux_continue_latest_action(), True), ("02", _("Bắt đầu mới"), Start(), False), ("03", _("Tải game"), ShowMenu("load"), False), ("04", _("Thành tựu"), ShowMenu("achievements_screen"), False), ("05", _("Ghi chú"), ShowMenu("notes_screen"), False), ("06", _("Cài đặt"), ShowMenu("preferences"), False)]
+        $ _mm_items = [("01", _("Tiếp tục chơi"), ShowMenu("load"), True), ("02", _("Bắt đầu mới"), Start(), False), ("03", _("Thành tựu"), ShowMenu("achievements_screen"), False), ("04", _("Ghi chú"), ShowMenu("notes_screen"), False), ("05", _("Cài đặt"), ShowMenu("preferences"), False)]
         if renpy.variant("pc"):
-            $ _mm_items.append(("07", _("Thoát"), Quit(confirm=False), False))
+            $ _mm_items.append(("06", _("Thoát"), Quit(confirm=False), False))
     else:
-        $ _mm_items = [("01", _("Bắt đầu chơi"), Start(), True), ("02", _("Tải game"), ShowMenu("load"), False), ("03", _("Thành tựu"), ShowMenu("achievements_screen"), False), ("04", _("Ghi chú"), ShowMenu("notes_screen"), False), ("05", _("Cài đặt"), ShowMenu("preferences"), False)]
+        $ _mm_items = [("01", _("Bắt đầu chơi"), Start(), True), ("02", _("Tiếp tục chơi"), ShowMenu("load"), False), ("03", _("Thành tựu"), ShowMenu("achievements_screen"), False), ("04", _("Ghi chú"), ShowMenu("notes_screen"), False), ("05", _("Cài đặt"), ShowMenu("preferences"), False)]
         if renpy.variant("pc"):
             $ _mm_items.append(("06", _("Thoát"), Quit(confirm=False), False))
 
