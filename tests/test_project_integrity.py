@@ -237,6 +237,12 @@ class TestCodeRulesCompliance(unittest.TestCase):
                     self.assertNotIn("[[", line, f"Thừa `[[` khi đã có substitute False ở {rpy_path.name}:{idx}")
                     self.assertNotIn("%%", line, f"Thừa `%%` khi đã có substitute False ở {rpy_path.name}:{idx}")
 
+    def test_no_global_helper_shadowing(self):
+        bad_re = re.compile(r"^\s*(?:for\s+(_t|add_time|change_stress|change_hunger)\s+in\b|\$\s*(_t|add_time|change_stress|change_hunger)\s*=)", re.MULTILINE)
+        for p in self.rpy_files:
+            m = bad_re.search(p.read_text(encoding="utf-8"))
+            self.assertIsNone(m, f"Global helper shadowed in {p.name}: {m.group(0) if m else ''}")
+
     def test_audio_references_exist(self):
         audio_exts = (".ogg", ".mp3", ".wav", ".opus")
         allowed_missing_sfx = {"crying"}

@@ -14,7 +14,7 @@ init python:
     WIPE_CELL = 14          # lưới ô vuông 14px để theo dõi vùng đã lau (80x40 ô)
     WIPE_TOWEL_W = 154      # kích thước khăn hiển thị
     WIPE_TOWEL_H = 98
-    WIPE_GOAL = 0.90        # lau sạch 90% bảng là hoàn thành
+    WIPE_GOAL = 1.0         # lau sạch 100% bảng mới hoàn thành
     WIPE_RANGE = {"careful": 1.0, "rough": 0.5}   # tỉ lệ phạm vi lau so với khăn
 
     class WipeGrid(object):
@@ -73,6 +73,7 @@ init python:
             self.half_h = WIPE_TOWEL_H * r * touch_boost / 2.0
             self.towel_outer = Solid("#1d4ed8aa", xysize=(WIPE_TOWEL_W, WIPE_TOWEL_H))
             self.towel_inner = Solid("#93c5fdd0", xysize=(int(self.half_w * 2), int(self.half_h * 2)))
+            self.hint_cell = Solid("#f2c96bcc", xysize=(WIPE_CELL, WIPE_CELL))
             self._last_motion_redraw = 0.0
             self._last_pct_ui = -1
             self._last_ui_sync = 0.0
@@ -102,6 +103,17 @@ init python:
                         rv.blit(clean_r.subsurface((x0, y0, w0, h0)), (x0, y0))
                     else:
                         c += 1
+
+            # Gợi ý nhẹ các ô phấn còn sót khi đạt >= 96% để lau đủ 100% dễ dàng hơn
+            if 0.96 <= self.grid.progress() < 1.0:
+                hc_r = renpy.render(self.hint_cell, cell, cell, st, at)
+                for r in range(self.grid.rows):
+                    row = self.grid.cells[r]
+                    if 0 not in row:
+                        continue
+                    for c in range(self.grid.cols):
+                        if not row[c]:
+                            rv.blit(hc_r, (c * cell, r * cell))
 
             # Cái khăn: viền ngoài là cả tấm khăn, ô sáng ở giữa là vùng thật sự lau được
             if self.pos is not None:
@@ -160,7 +172,7 @@ init python:
             return None
 
         def visit(self):
-            return [self.dirty, self.clean, self.towel_outer, self.towel_inner]
+            return [self.dirty, self.clean, self.towel_outer, self.towel_inner, self.hint_cell]
 
     def wipe_tick():
         return None

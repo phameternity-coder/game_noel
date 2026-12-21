@@ -59,16 +59,26 @@ label duty_stage1_loop:
             "Bưng bàn cẩn thận (30 phút)":
                 mc "Bưng từng bộ bàn ghế gọn vào sát tường thôi, nhẹ tay kẻo xước sàn."
                 call run_push_table_minigame("careful") from _call_run_push_table_minigame
+                $ _pt_res = _return if isinstance(_return, dict) else {}
                 $ add_time(30, passive_hunger=False)
                 $ change_hunger(-10)
-                mc "Phù... hơi nặng nhưng không làm trầy sàn nhà."
+                if _pt_res.get("perfect"):
+                    mc "Phù... êm ru không làm sóng sánh giọt nước nào! Ơ, dưới chân bàn có viên kẹo ai làm rơi này."
+                    $ add_item("candy", 1)
+                else:
+                    mc "Phù... hơi nặng nhưng cuối cùng cũng không làm trầy sàn nhà."
             "Đẩy bàn mạnh bạo cho nhanh (15 phút)":
                 mc "Thôi kệ, đẩy thẳng một mạch cho lẹ còn làm việc khác!"
                 call run_push_table_minigame("rough") from _call_run_push_table_minigame_1
+                $ _pt_res = _return if isinstance(_return, dict) else {}
                 $ add_time(15, passive_hunger=False)
                 $ change_hunger(-5)
                 $ change_stress(10)
-                mc "Két-! Tiếng chân bàn rít lên khiến mình hơi giật mình."
+                if _pt_res.get("screeches", 0) > 0:
+                    $ change_stress(5)
+                    mc "KÉT-! Tiếng chân bàn rít vang cả hành lang... Khoan, hình như phòng kế bên vừa có tiếng gõ đáp lại?"
+                else:
+                    mc "Đẩy nhanh mà cũng gọn gàng phết, không làm ồn lắm."
         $ renpy.notify(__("Hoàn thành việc đẩy bàn"))
         $ duty_done.add("push_tables")
         call check_vital_jump from _call_check_vital_jump_15
@@ -91,7 +101,8 @@ label duty_stage1_loop:
                 mc "Giặt sạch khăn rồi, giờ lên bảng lau kỹ từng góc thôi."
                 call run_wipe_board_minigame("careful") from _call_run_wipe_board_minigame
                 $ add_time(10, passive_hunger=False)
-                mc "Khăn sạch nên lau bảng rất nhanh (tốn thêm 10 phút)."
+                $ change_stress(-5)
+                mc "Lau sạch bong 100%%! Ở góc bảng thoáng hiện nét phấn cũ của khóa trước mờ mờ... đầu óc cũng nhẹ hơn."
 
             "Nhúng nước qua loa rồi vắt lên luôn (5 phút)":
                 $ add_time(5, passive_hunger=False)
@@ -104,7 +115,7 @@ label duty_stage1_loop:
                 call run_wipe_board_minigame("rough") from _call_run_wipe_board_minigame_1
                 $ add_time(15, passive_hunger=False)
                 $ change_stress(10)
-                mc "Khăn còn dính phấn nên lau mãi mới xong (+15 phút, +10%% Stress)."
+                mc "Khăn còn dính phấn nên lau mãi mới đủ 100%%... Vệt nước loang trông thoáng giống hình bàn tay ghê (+15 phút, +10%% Stress)."
         $ renpy.notify(__("Hoàn thành việc lau bảng"))
         if "n02_lights" not in lore_unlocked_notes_set():
             "Kẹt dưới máng phấn có một trang vở xé góc, nét mực xanh đã nhạt."

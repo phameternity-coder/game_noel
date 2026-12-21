@@ -491,14 +491,29 @@ class TestQuizAndMinigames(unittest.TestCase):
         self.assertIn("Function(t_state.commit_hit)", tb_src)
 
         rough = self.s.PushTableState("rough")
-        for _ in range(10):
-            self.assertTrue(rough.press())
+        self.assertTrue(rough.move(0, -1, now=1.0))    # (2,2)->(2,1)
+        self.assertTrue(rough.move(-1, 0, now=1.1))    # push (1,1) -> (0,1)
+        self.assertTrue(rough.move(1, 0, now=1.2))     # (1,1)->(2,1)
+        self.assertTrue(rough.move(1, 0, now=1.3))     # rapid push (3,1) -> (5,1), screech
+        self.assertGreaterEqual(rough.screeches, 1)
+        self.assertTrue(rough.move(-1, 0, now=3.0))    # (3,1)->(2,1)
+        self.assertTrue(rough.move(0, 1, now=3.2))     # (2,1)->(2,2)
+        self.assertTrue(rough.move(1, 0, now=3.8))     # push (3,2) -> (5,2)
         self.assertTrue(rough.done())
 
         careful = self.s.PushTableState("careful")
-        self.assertTrue(careful.press())
-        self.assertFalse(careful.ready())
-        self.assertFalse(careful.press())
+        self.assertTrue(careful.move(0, -1, now=1.0))
+        self.assertTrue(careful.move(-1, 0, now=2.0))  # (1,1)->(0,1)
+        self.assertTrue(careful.move(1, 0, now=2.5))
+        self.assertTrue(careful.move(1, 0, now=3.5))   # (3,1)->(4,1)
+        self.assertTrue(careful.move(1, 0, now=4.5))   # (4,1)->(5,1)
+        self.assertTrue(careful.move(-1, 0, now=5.0))
+        self.assertTrue(careful.move(-1, 0, now=5.5))
+        self.assertTrue(careful.move(0, 1, now=6.0))
+        self.assertTrue(careful.move(1, 0, now=7.0))   # (3,2)->(4,2)
+        self.assertTrue(careful.move(1, 0, now=8.0))   # (4,2)->(5,2)
+        self.assertTrue(careful.done())
+        self.assertTrue(careful.result_dict()["perfect"])
 
 
 class TestAssetResolutionAndStemBg(unittest.TestCase):

@@ -69,8 +69,8 @@ label handle_stage_overtime(stage_name, left_tasks, next_phase=None):
         scene black with dissolve
         $ renpy.pause(3.0, hard=False)
         python:
-            for _t in left_tasks:
-                duty_done.add(_t)
+            for _left_task in left_tasks:
+                duty_done.add(_left_task)
             add_time(_add_m, passive_hunger=False)
             change_stress(_add_s, silent=True)
             change_hunger(-_sub_h, silent=True)

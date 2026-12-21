@@ -267,14 +267,24 @@ screen chrome_dino_browser_screen():
 
 label play_chrome_dino_minigame:
     $ _dino_best_run = renpy.call_screen("chrome_dino_browser_screen")
-    if _dino_best_run >= 500:
-        $ change_stress(-20)
-        $ add_time(30, passive_hunger=False)
-        mc "Chơi Chrome Dino đạt tận [_dino_best_run] điểm! Đầu óc tỉnh táo hẳn ra luôn."
-    elif _dino_best_run > 0:
+    if _dino_best_run >= 200:
         $ change_stress(-10)
+        $ add_time(20, passive_hunger=False)
+        if dino_tilted:
+            mc "Đạt tận [_dino_best_run] điểm! Phục thù thành công cú vấp xương rồng ban nãy rồi!"
+        else:
+            mc "Chơi Chrome Dino đạt tận [_dino_best_run] điểm! Kỷ lục phòng STEM là đây chứ đâu, đầu óc tỉnh hẳn ra."
+        $ dino_record_hit = True
+        $ dino_tilted = False
+    elif _dino_best_run >= 50:
+        $ change_stress(-5)
         $ add_time(15, passive_hunger=False)
         mc "Làm vài ván Chrome Dino được [_dino_best_run] điểm, giải tỏa căng thẳng cũng ổn áp phết!"
+    elif _dino_best_run > 0:
+        $ change_stress(5)
+        $ add_time(10, passive_hunger=False)
+        $ dino_tilted = True
+        mc "Vừa chạy được [_dino_best_run] điểm đã vấp ngay cây xương rồng đầu tiên... hơi cay cú rồi đó."
     else:
         mc "Mở trình duyệt Chrome ngó qua con khủng long mất mạng chút rồi quay lại làm tiếp."
     call check_vital_jump from _call_check_vital_jump_3

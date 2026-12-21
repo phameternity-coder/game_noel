@@ -89,52 +89,21 @@ init python:
             r.blit(frame_r, (0, -bounce_y))
             return r
 
-    PIPE_SONGS = [
-        {
-            "id": "jingle",
-            "title": "Jingle Bells",
-            "seq": [
-                (3, 0.26), (3, 0.26), (3, 0.46),
-                (3, 0.26), (3, 0.26), (3, 0.46),
-                (3, 0.26), (5, 0.26), (1, 0.32), (2, 0.22), (3, 0.54),
-            ],
-        },
-        {
-            "id": "rickroll",
-            "title": "Rickroll PVC",
-            "seq": [
-                (1, 0.20), (2, 0.20), (4, 0.20), (2, 0.20),
-                (6, 0.34), (6, 0.34), (5, 0.48),
-                (1, 0.20), (2, 0.20), (4, 0.20), (2, 0.20),
-                (5, 0.34), (5, 0.34), (4, 0.48),
-            ],
-        },
-        {
-            "id": "coffin",
-            "title": "Coffin Dance",
-            "seq": [
-                (4, 0.22), (6, 0.22), (5, 0.22), (3, 0.22),
-                (2, 0.22), (2, 0.22), (5, 0.28),
-                (4, 0.22), (3, 0.22), (1, 0.22), (2, 0.38),
-            ],
-        },
-    ]
-
     PIPE_NOTE_LABELS = ["ĐỒ", "RÊ", "MI", "PHA", "SOL", "LA", "SI"]
 
-    def get_pipe_song_def(song_id):
-        for item in PIPE_SONGS:
-            if item["id"] == song_id:
-                return item
-        return None
-
     def grant_pipe_song_reward(song_id):
+        song_def = get_pipe_song_def(song_id)
+        song_title = song_def["title"] if song_def else song_id
+        if song_def and is_pipe_meme_song(song_id):
+            quip = song_def.get("quip") or __("Bạn đã gõ xong bản meme {}!").format(song_title)
+            if hasattr(renpy, "notify"):
+                renpy.notify(quip)
+            return False, quip
+
         done_set = getattr(store, "pipe_songs_done", None)
         if done_set is None:
             done_set = set()
             store.pipe_songs_done = done_set
-        song_def = get_pipe_song_def(song_id)
-        song_title = song_def["title"] if song_def else song_id
         if song_id in done_set:
             return False, __("Bạn đã hoàn thành bài {} rồi - cứ gõ thoải mái nhé!").format(song_title)
 
@@ -299,6 +268,7 @@ screen pipe_piano_screen():
     key "K_ESCAPE" action Return()
 
     default piano_state = PipePianoState()
+    default song_tab = "main"
     $ _pipe_notes = PIPE_NOTE_LABELS
     $ _cur_song = piano_state.current_song()
     $ _exp_note = piano_state.expected_note()
@@ -330,46 +300,78 @@ screen pipe_piano_screen():
             text _("ĐÀN ỐNG NHỰA PHÒNG STEM") font FONT_DISPLAY_FALLBACK size 32 color "#f2c96b" xalign 0.5
             text (_("Chạm từng ống theo mũi tên vàng để luyện hoặc chơi tự do") if _is_t_pipe else _("Gõ chuẩn các bản nhạc để luyện tai nghe hoặc chơi tự do (phím 1 - 7)")) font FONT_HAND_FALLBACK size 22 color "#a8b2bd" xalign 0.5 substitute False
 
-            ## Thanh chọn bài + nút Nghe mẫu
+            ## Tab chọn nhóm bài: Bài chính (3) / Meme Tự do (10) / Gõ tự do + Nghe mẫu
             hbox:
                 spacing 10
                 xalign 0.5
-                textbutton (__("Tự do") if piano_state.active_song_id is not None else __("★ Tự do")):
+                textbutton _("Bài chính (3)"):
+                    style "hud_btn_pill"
+                    action SetScreenVariable("song_tab", "main")
+                    padding (16, 7)
+                    text_size 19
+                    text_color ("#f2c96b" if song_tab == "main" else "#cbd5e1")
+                textbutton _("Meme Tự do (10)"):
+                    style "hud_btn_pill"
+                    action SetScreenVariable("song_tab", "meme")
+                    padding (16, 7)
+                    text_size 19
+                    text_color ("#f2c96b" if song_tab == "meme" else "#cbd5e1")
+                textbutton (__("Gõ tự do") if piano_state.active_song_id is not None else __("★ Gõ tự do")):
                     style "hud_btn_pill"
                     action Function(piano_state.select_song, None)
-                    padding (16, 8)
-                    yminimum (46 if _is_t_pipe else 0)
-                    text_size 20
-                for _sdef in PIPE_SONGS:
-                    $ _sid = _sdef["id"]
-                    $ _is_cur = (piano_state.active_song_id == _sid)
-                    $ _is_done = (_sid in _done_songs)
-                    $ _lbl = ("✓ " if _is_done else "") + _sdef["title"]
-                    textbutton _lbl:
-                        style "hud_btn_pill"
-                        action Function(piano_state.select_song, _sid)
-                        padding (16, 8)
-                        yminimum (46 if _is_t_pipe else 0)
-                        text_size 20
-                        text_color ("#f2c96b" if _is_cur else ("#68c28e" if _is_done else "#e6edf3"))
-                        substitute False
+                    padding (16, 7)
+                    text_size 19
                 if _cur_song is not None:
                     if piano_state.demo_playing:
                         textbutton _("Dừng mẫu"):
                             style "hud_btn_pill"
                             action Function(piano_state.stop_demo)
-                            padding (16, 8)
-                            yminimum (46 if _is_t_pipe else 0)
-                            text_size 20
+                            padding (16, 7)
+                            text_size 19
                             text_color "#f87171"
                     else:
                         textbutton _("> Nghe mẫu"):
                             style "hud_btn_pill"
                             action Function(piano_state.start_demo)
-                            padding (16, 8)
-                            yminimum (46 if _is_t_pipe else 0)
-                            text_size 20
+                            padding (16, 7)
+                            text_size 19
                             text_color "#7cc5f8"
+
+            if song_tab == "main":
+                hbox:
+                    spacing 10
+                    xalign 0.5
+                    for _sdef in PIPE_SONGS:
+                        $ _sid = _sdef["id"]
+                        $ _is_cur = (piano_state.active_song_id == _sid)
+                        $ _is_done = (_sid in _done_songs)
+                        $ _lbl = ("✓ " if _is_done else "") + _sdef["title"]
+                        textbutton _lbl:
+                            style "hud_btn_pill"
+                            action Function(piano_state.select_song, _sid)
+                            padding (14, 7)
+                            yminimum (46 if _is_t_pipe else 0)
+                            text_size 19
+                            text_color ("#f2c96b" if _is_cur else ("#68c28e" if _is_done else "#e6edf3"))
+                            substitute False
+            else:
+                vpgrid:
+                    cols 5
+                    spacing 6
+                    xalign 0.5
+                    for _mdef in PIPE_MEME_SONGS:
+                        $ _msid = _mdef["id"]
+                        $ _mis_cur = (piano_state.active_song_id == _msid)
+                        textbutton _mdef["title"]:
+                            style "hud_btn_pill"
+                            action Function(piano_state.select_song, _msid)
+                            padding (10, 6)
+                            xsize 186
+                            yminimum (44 if _is_t_pipe else 36)
+                            text_size 15
+                            text_xalign 0.5
+                            text_color ("#f2c96b" if _mis_cur else "#e6edf3")
+                            substitute False
 
             ## Dải gợi ý nốt của bài đang chọn
             if _cur_song is not None:

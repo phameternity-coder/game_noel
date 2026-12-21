@@ -39,6 +39,8 @@ default duty_done = set()
 default ghost_encounters = 0
 default lore_flags = set()
 default pipe_songs_done = set()
+default dino_tilted = False
+default dino_record_hit = False
 
 default persistent.achievements = set()
 default persistent.reduce_motion = False

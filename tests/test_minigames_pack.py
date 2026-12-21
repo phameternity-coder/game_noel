@@ -25,6 +25,7 @@ def _build_minigame_runtime():
     ns.setdefault("FONT_MONO_BOLD", "JetBrainsMono-Bold.ttf")
 
     mg_files = [
+        GAME_DIR / "minigames" / "mg_pipe_songs.rpy",
         GAME_DIR / "minigames" / "mg_pipe_piano.rpy",
         GAME_DIR / "minigames" / "mg_lockpick.rpy",
         GAME_DIR / "minigames" / "mg_trash_sort.rpy",
@@ -77,7 +78,7 @@ class TestPipePianoV2(unittest.TestCase):
             t += 0.1
         self.assertEqual(self.s.inventory, {})
 
-        for sid in ("rickroll", "coffin"):
+        for sid in ("rickroll", "yi_jian_mei"):
             st.select_song(sid)
             for n, _ in st.current_song()["seq"]:
                 st.trigger(n, now=t)
@@ -86,10 +87,17 @@ class TestPipePianoV2(unittest.TestCase):
             self.assertEqual(self.s.inventory, {})
 
         self.assertIn("pipe_virtuoso", self.s.persistent.achievements)
+        # Meme free-play songs (10 songs) grant no achievement/stat reward
+        self.assertEqual(len(self.s.PIPE_MEME_SONGS), 10)
+        st.select_song("do_toc_2")
+        for n, _ in st.current_song()["seq"]:
+            st.trigger(n, now=t)
+            t += 0.1
+        self.assertNotIn("do_toc_2", self.s.pipe_songs_done)
 
     def test_demo_playback_ticks_and_cancels_on_user_input(self):
         st = self.s.PipePianoState()
-        st.select_song("coffin")
+        st.select_song("yi_jian_mei")
         st.start_demo(now=10.0)
         self.assertTrue(st.demo_playing)
         self.assertEqual(st.demo_idx, 1)
@@ -553,7 +561,7 @@ class TestRenderSafety(unittest.TestCase):
         wipe.render(1120, 560, 0.1, 0.1)
         self.assertGreater(len(flappy.visit()), 0)
         self.assertGreater(len(dino.visit()), 0)
-        self.assertEqual(len(wipe.visit()), 4)
+        self.assertEqual(len(wipe.visit()), 5)
 
         # Gia lap Ren'Py kill() cuoi frame
         for rr in issued:
