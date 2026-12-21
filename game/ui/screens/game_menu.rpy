@@ -356,7 +356,7 @@ screen file_slots(title):
                                     text_color "#f2c96b"
                                     text_hover_color "#ffe49e"
                                     text_xalign 0.5
-                                    action Function(ux_save_manual_slot, _snum)
+                                    action (Confirm(_("Ghi đè bản lưu hiện có ở Ô {}?").format(_snum), Function(ux_save_manual_slot, _snum)) if _s_exists else Function(ux_save_manual_slot, _snum))
                             else:
                                 textbutton _("Tải"):
                                     xsize (176 if _fs_mob else 146)

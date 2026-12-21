@@ -442,3 +442,6 @@ translate english strings:
 
     old "Trên Web (itch.io): Bản lưu được giữ trong bộ nhớ trình duyệt hiện tại. Nên dùng cùng 1 trình duyệt và tránh tab ẩn danh."
     new "Web (itch.io): Saves are kept in your current browser. Use the same browser and avoid private browsing."
+
+    old "Ghi đè bản lưu hiện có ở Ô {}?"
+    new "Overwrite the existing save in Slot {}?"

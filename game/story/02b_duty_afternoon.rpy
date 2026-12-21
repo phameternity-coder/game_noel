@@ -64,7 +64,7 @@ label duty_stage1_loop:
                 $ change_hunger(-10)
                 if _pt_res.get("perfect"):
                     mc "Phù... êm ru không làm sóng sánh giọt nước nào! Ơ, dưới chân bàn có viên kẹo ai làm rơi này."
-                    $ add_item("candy", 1)
+                    $ give_item("candy", 1)
                 else:
                     mc "Phù... hơi nặng nhưng cuối cùng cũng không làm trầy sàn nhà."
             "Đẩy bàn mạnh bạo cho nhanh (15 phút)":
