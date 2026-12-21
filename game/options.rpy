@@ -168,7 +168,6 @@ init python:
         config.framerate = 30
         config.window_show_transition = None
         config.window_hide_transition = None
-        config.gl_powersave = True
 
     ## The following functions take file patterns. File patterns are case-
     ## insensitive, and matched against the path relative to the base directory,

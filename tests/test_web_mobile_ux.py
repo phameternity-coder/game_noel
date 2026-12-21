@@ -313,7 +313,8 @@ class TestWebMobileUx(unittest.TestCase):
     def test_patch_web_build_has_dynamic_dpr_and_syncfs_hooks(self):
         src = (ROOT / "tools" / "patch_web_build.py").read_text(encoding="utf-8")
         self.assertIn("recomputeDpr", src)
-        self.assertIn("maxPx = 550000", src)
+        self.assertIn("maxPx = 750000", src)
+        self.assertIn("isIOS", src)
         self.assertIn("__qhqnSyncFs", src)
         self.assertIn("__qhqnMirrorSave", src)
         self.assertIn("__qhqnRestoreSave", src)
@@ -330,5 +331,6 @@ class TestWebMobileUx(unittest.TestCase):
         opts = (ROOT / "game" / "options.rpy").read_text(encoding="utf-8")
         self.assertIn("config.framerate = 30", opts)
         self.assertIn("config.window_show_transition = None", opts)
+        self.assertNotIn("config.gl_powersave", opts)
 
 

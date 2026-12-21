@@ -185,7 +185,8 @@ EARLY_PERF_SCRIPT = """  <script id="qhqn-mobile-early-shim">
         ((navigator.maxTouchPoints || 0) > 0 && window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
       var mem = Number(navigator.deviceMemory || 0);
       var cores = Number(navigator.hardwareConcurrency || 0);
-      var isLowEnd = (mem > 0 && mem <= 4) || (cores > 0 && cores <= 4) ||
+      var isIOS = /iPhone|iPad|iPod/i.test(ua) || ((navigator.maxTouchPoints || 0) > 0 && /Macintosh/i.test(ua));
+      var isLowEnd = (!isIOS && ((mem > 0 && mem <= 4) || (cores > 0 && cores <= 4))) ||
         /Firefox|SamsungBrowser|OPR\\/|UCBrowser|CocCoc|MiuiBrowser|VivoBrowser|HeyTapBrowser|iPhone OS 1[0-5]/i.test(ua);
 
       // 3. Pixel-budgeted cached DPR (prevents 2110x700 WebGL explosion on iPhone 14 Safari)
@@ -199,7 +200,7 @@ EARLY_PERF_SCRIPT = """  <script id="qhqn-mobile-early-shim">
           return cachedDpr;
         }
         try {
-          var maxPx = 550000;
+          var maxPx = 750000;
           var byPx = Math.sqrt(maxPx / Math.max(1, vw * vh));
           var dpr = Math.max(1.0, Math.min(rawDpr, 1.5, byPx));
           cachedDpr = Math.round(dpr * 100) / 100;
