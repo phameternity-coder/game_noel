@@ -116,6 +116,50 @@ init -1 python:
             gtime,
         )
 
+    def _win_set_clipboard_unicode(text):
+        """Ghi chuỗi Unicode (tiếng Việt) trực tiếp vào Clipboard Windows qua Win32 API."""
+        import ctypes
+        CF_UNICODETEXT = 13
+        GMEM_MOVEABLE = 0x0002
+        u32 = ctypes.windll.user32
+        k32 = ctypes.windll.kernel32
+        k32.GlobalAlloc.argtypes = [ctypes.c_uint, ctypes.c_size_t]
+        k32.GlobalAlloc.restype = ctypes.c_void_p
+        k32.GlobalLock.argtypes = [ctypes.c_void_p]
+        k32.GlobalLock.restype = ctypes.c_void_p
+        k32.GlobalUnlock.argtypes = [ctypes.c_void_p]
+        k32.GlobalFree.argtypes = [ctypes.c_void_p]
+        u32.OpenClipboard.argtypes = [ctypes.c_void_p]
+        u32.SetClipboardData.argtypes = [ctypes.c_uint, ctypes.c_void_p]
+        u32.SetClipboardData.restype = ctypes.c_void_p
+
+        data = (str(text) + "\x00").encode("utf-16-le")
+        if not u32.OpenClipboard(None):
+            return False
+        hmem = None
+        try:
+            u32.EmptyClipboard()
+            hmem = k32.GlobalAlloc(GMEM_MOVEABLE, len(data))
+            if not hmem:
+                return False
+            ptr = k32.GlobalLock(hmem)
+            if not ptr:
+                k32.GlobalFree(hmem)
+                hmem = None
+                return False
+            ctypes.memmove(ptr, data, len(data))
+            k32.GlobalUnlock(hmem)
+            if not u32.SetClipboardData(CF_UNICODETEXT, hmem):
+                k32.GlobalFree(hmem)
+                hmem = None
+                return False
+            hmem = None  # Windows đã sở hữu bộ nhớ này
+            return True
+        finally:
+            if hmem:
+                k32.GlobalFree(hmem)
+            u32.CloseClipboard()
+
     def giveaway_copy_receipt():
         text = giveaway_format_receipt_text()
         copied = False
@@ -135,14 +179,21 @@ init -1 python:
             except Exception:
                 copied = False
         else:
-            try:
-                import pygame
-                if not pygame.scrap.get_init():
-                    pygame.scrap.init()
-                pygame.scrap.put(pygame.SCRAP_TEXT, text.encode("utf-8"))
-                copied = True
-            except Exception:
-                copied = False
+            import sys
+            if sys.platform == "win32":
+                try:
+                    copied = _win_set_clipboard_unicode(text)
+                except Exception:
+                    copied = False
+            if not copied:
+                try:
+                    import pygame
+                    if not pygame.scrap.get_init():
+                        pygame.scrap.init()
+                    pygame.scrap.put(pygame.SCRAP_TEXT, text.encode("utf-8"))
+                    copied = True
+                except Exception:
+                    copied = False
         store.giveaway_error = ""
         if copied:
             store.giveaway_status = _t("Đã sao chép Mã xác nhận & thông tin vào bộ nhớ tạm!")
@@ -150,6 +201,11 @@ init -1 python:
             store.giveaway_status = _t("Hãy chụp ảnh màn hình kèm Mã xác nhận bên trên để gửi BTC.")
         renpy.restart_interaction()
         return copied
+
+    def giveaway_copy_receipt_ui():
+        """Wrapper cho nút bấm Ren'Py: luôn trả None để không đóng màn hình Giveaway sớm."""
+        giveaway_copy_receipt()
+        return None
 
     def giveaway_web_prompt_field(attr_name, prompt_label):
         if not (hasattr(renpy, "variant") and renpy.variant("web")):
@@ -197,7 +253,7 @@ init -1 python:
         return _giveaway_parse_response(raw)
 
     def _giveaway_apply_result(data=None, failed=False):
-        if not failed and isinstance(data, dict) and data.get("ok"):
+        if not failed and hasattr(data, "get") and data.get("ok"):
             store.giveaway_submitted = True
             store.giveaway_status = _t("Đã gửi thông tin thành công! Chúc mừng bạn nhận vé Giveaway.")
             store.giveaway_error = ""
@@ -307,6 +363,8 @@ screen giveaway_form_screen():
                     text _("MÃ XÁC NHẬN LƯỢT CHƠI:") font FONT_MONO_BOLD size 15 color "#a8b2bd" yalign 0.5
                     text giveaway_run_code font FONT_MONO_BOLD size 20 color "#86efac" xalign 1.0 yalign 0.5 substitute False
 
+            text _("Lưu ý: Hãy chụp màn hình hoặc bấm \"Sao chép mã\" để giữ lại mã xác nhận nhé!") font FONT_HAND_FALLBACK size 19 color "#ffe49e"
+
             vbox:
                 spacing 8
                 xfill True
@@ -408,7 +466,7 @@ screen giveaway_form_screen():
 
                 textbutton _("Sao chép mã"):
                     style "hud_btn_pill"
-                    action Function(giveaway_copy_receipt)
+                    action Function(giveaway_copy_receipt_ui)
                     xsize 190
                     ysize 58
                     text_size 22

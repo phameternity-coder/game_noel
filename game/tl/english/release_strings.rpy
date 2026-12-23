@@ -445,3 +445,6 @@ translate english strings:
 
     old "Ghi đè bản lưu hiện có ở Ô {}?"
     new "Overwrite the existing save in Slot {}?"
+
+    old "Lưu ý: Hãy chụp màn hình hoặc bấm \"Sao chép mã\" để giữ lại mã xác nhận nhé!"
+    new "Note: Take a screenshot or click \"Copy Code\" to save your confirmation code!"
