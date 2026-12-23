@@ -448,8 +448,8 @@ init -1 python:
 
         if item["time"] > 0:
             add_time(item["time"], passive_hunger=False)
+        if store.pending_ending is not None: renpy.hide_screen("inventory_screen")
         renpy.restart_interaction()
-
     def breathe_deep():
         add_time(10, passive_hunger=False)
         change_stress(-5)

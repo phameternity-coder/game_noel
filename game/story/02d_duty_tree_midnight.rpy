@@ -76,7 +76,8 @@ label build_christmas_tree_sequence:
     mc "Giờ chỉ còn gắn ngôi sao vàng lên đỉnh cây thông là hoàn thành!"
     $ play_sfx_safe("foot_step")
     if not persistent.reduce_motion:
-        scene expression get_room_bg("R57_before") at blackout_blink
+        scene black
+        show expression get_room_bg("R57_before") as bg_blackout at blackout_blink
     else:
         scene black with dissolve
         scene expression get_room_bg("R57_before") with dissolve

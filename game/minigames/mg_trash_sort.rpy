@@ -411,7 +411,6 @@ screen trash_sort_screen():
                                         add Solid(w_col, xysize=(10, 10)) yalign 0.5
                                         text __(title) font FONT_MONO_BOLD size (25 if _is_t_ts else 21) color h_col yalign 0.5 substitute False
                                         text "({})".format(len(_bin_items)) font FONT_MONO_BOLD size (21 if _is_t_ts else 17) color "#f2c96b" yalign 0.5 substitute False
-                                    text __(desc) font FONT_HAND_FALLBACK size (22 if _is_t_ts else 17) color "#cbd5e1" xalign 0.5 text_align 0.5 substitute False
 
                 ## Nút xác nhận chỉ cho bấm khi đã xếp đủ 6/6 món
                 textbutton (_("XÁC NHẬN PHÂN LOẠI") if st.done() else _("Xếp đủ {}/{} món để xác nhận").format(st.placed_count(), len(st.items))):

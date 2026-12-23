@@ -5,7 +5,7 @@ label maybe_trigger_phone_call:
         $ play_sfx_loop_safe("ringtone")
         menu:
             "Điện thoại bất ngờ đổ chuông vang dội trong phòng STEM tối om!"
-            "Bắt máy nghe bạn nói chuyện (20 phút, +10%% Stress)":
+            "Bắt máy nghe bạn nói chuyện":
                 $ stop_sfx_safe()
                 ban "He-lô cu, đang làm gì đó"
                 mc "Đang trực nhật trong phòng chớ làm gì?! Thế gọi tao làm gì đấy?"

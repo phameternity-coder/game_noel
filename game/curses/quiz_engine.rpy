@@ -279,6 +279,81 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
                 text _("- Hết -  Thí sinh không được dùng tài liệu.") font "fonts/Lora-Italic.ttf" size (22 if _qp else 16) color "#64748b" xalign 0.5
 
 
+screen curse_quiz_done_screen(subject_id, total_q, time_left):
+    modal True
+    zorder 90
+    $ _qp = ux_is_phone_ui()
+    $ _q_paper_w = 1520 if _qp else 960
+    $ _q_line_w = 1420 if _qp else 868
+    $ _mm, _ss = max(0, time_left) // 60, max(0, time_left) % 60
+    $ _done_idle = Frame(Composite((48, 48), (0, 0), Solid("#22c55e", xysize=(48, 48)), (3, 3), Solid("#0d1f18", xysize=(42, 42))), Borders(6, 6, 6, 6))
+    $ _done_hover = Frame(Composite((48, 48), (0, 0), Solid("#86efac", xysize=(48, 48)), (3, 3), Solid("#14532d", xysize=(42, 42))), Borders(6, 6, 6, 6))
+    key "K_RETURN" action Return(True)
+    key "K_SPACE" action Return(True)
+    key "K_ESCAPE" action Return(True)
+    add Solid("#04070ee6")
+    frame at (ui_modal_pop if not ui_effective_reduce_motion(persistent.reduce_motion) else ui_no_motion):
+        background Solid("#02061799")
+        align (0.5, 0.5)
+        padding (6, 6)
+        frame:
+            background Frame("gui/custom/exam_paper_bg.png", Borders(24, 24, 24, 24))
+            xsize _q_paper_w
+            yminimum (720 if _qp else 640)
+            padding ((48, 32) if _qp else (46, 32))
+            vbox:
+                spacing 16
+                xfill True
+                hbox:
+                    xfill True
+                    vbox:
+                        spacing 3
+                        text _("TRƯỜNG THPT QUỐC HỌC") font "fonts/Lora-Bold.ttf" size (22 if _qp else 16) color "#475569" bold True
+                        text _("ĐỀ KIỂM TRA HỌC KỲ I") font "fonts/Lora-Bold.ttf" size (27 if _qp else 20) color "#1e3a8a" bold True
+                    vbox:
+                        spacing 3
+                        xalign 1.0
+                        text "{}: {}".format(__("MÔN"), __(SUBJECT_META[subject_id]["name"]).upper()) font "fonts/Lora-Bold.ttf" size (33 if _qp else 26) color "#991b1b" bold True xalign 1.0 substitute False
+                        text "{}: {}   |   {}: 2412".format(__("Thí sinh"), player_name, __("Mã đề")) font "fonts/Lora-Regular.ttf" size (23 if _qp else 17) color "#475569" xalign 1.0 substitute False
+                add Solid("#1e3a8a") xsize _q_line_w ysize 2
+                null height (30 if _qp else 24)
+                frame:
+                    background "#15803d"
+                    padding (6, 0, 0, 0)
+                    xfill True
+                    frame:
+                        background "#e8f7ee"
+                        padding (32, 34)
+                        xfill True
+                        vbox:
+                            spacing 12
+                            xalign 0.5
+                            text _("ĐÃ LÀM XONG BÀI KIỂM TRA") font FONT_DISPLAY_FALLBACK size (38 if _qp else 30) color "#14532d" xalign 0.5
+                            text "{} {}/{} {}.".format(__("Bạn đã trả lời xong"), total_q, total_q, __("câu hỏi")) font FONT_LORA_FALLBACK size (29 if _qp else 23) color "#1e293b" xalign 0.5 substitute False
+                            if subject_id != "stem_tutorial":
+                                text "{}: {:02d}:{:02d}".format(__("Thời gian còn lại"), _mm, _ss) font FONT_MONO_BOLD size (24 if _qp else 19) color "#15803d" xalign 0.5 substitute False
+                            text _("Bấm nút \"Xong rồi\" viền xanh bên ngoài tờ đề để nộp bài.") font FONT_LORA_FALLBACK size (26 if _qp else 20) color "#475569" xalign 0.5 text_align 0.5
+                null height (36 if _qp else 28)
+                add Solid("#cbd5e1") xsize _q_line_w ysize 1
+                text _("- Hết -  Thí sinh đã hoàn tất bài làm.") font "fonts/Lora-Italic.ttf" size (22 if _qp else 16) color "#64748b" xalign 0.5
+    button:
+        xpos (1736 if _qp else 1476)
+        yalign 0.5
+        xsize (168 if _qp else 224)
+        ysize (92 if _qp else 78)
+        padding (14, 12)
+        idle_background _done_idle
+        hover_background _done_hover
+        hover_sound "audio/sfx/hover.ogg"
+        activate_sound "audio/sfx/click.ogg"
+        action Return(True)
+        hbox:
+            spacing 8
+            align (0.5, 0.5)
+            text "✓" font "DejaVuSans.ttf" size (26 if _qp else 24) color "#86efac" yalign 0.5 substitute False
+            text _("Xong rồi") font FONT_MONO_BOLD size (24 if _qp else 22) color "#e2fced" yalign 0.5
+
+
 label run_curse_quiz(subject_id):
     python:
         import random
@@ -353,6 +428,9 @@ label run_curse_quiz(subject_id):
                     $ _q_idx += 1
 
     $ stop_sfx_safe(0.15, channel="sfx_loop")
+
+    if not _aborted and not _timed_out and _q_idx >= _total_q:
+        $ renpy.call_screen("curse_quiz_done_screen", subject_id=subject_id, total_q=_total_q, time_left=_q_time)
 
     if _aborted:
         $ change_stress(10)
