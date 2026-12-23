@@ -128,7 +128,7 @@ label duty_stage2_loop:
             "Cố nhón chân với tới (5 phút, -10%% Hunger)":
                 $ add_time(5, passive_hunger=True)
                 $ change_hunger(-10)
-                mc "Không với tới nổi! Phải bắc ghế lên lấy thôi (+10 phút, -5%% Hunger)."
+                mc "Không với tới nổi! Phải bắc ghế lên lấy thôi."
                 $ add_time(10, passive_hunger=True)
                 $ change_hunger(-5)
             "Bắc ghế chắc chắn rồi lấy xuống (10 phút, -5%% Hunger)":
@@ -153,7 +153,7 @@ label duty_stage2_loop:
         $ change_stress(10)
         $ change_hunger(-5)
         $ duty_done.add(_s2_act)
-        mc "Leo ghế căng từng dây kim tuyến lên tường góc này mỏi tay thật sự (+20 phút, +10%% Stress, -5%% Hunger)."
+        mc "Leo ghế căng từng dây kim tuyến lên tường góc này mỏi tay thật sự."
         call check_vital_jump from _call_check_vital_jump_22
         call maybe_trigger_phone_call from _call_maybe_trigger_phone_call
 
@@ -171,7 +171,7 @@ label duty_stage2_loop:
                 $ add_time(3, passive_hunger=True)
         $ duty_done.add("pin_poster")
         scene expression get_room_bg("R57") with dissolve
-        mc "Ghim xong poster lên bảng và tô điểm lại góc này rồi, nhìn phòng có không khí Giáng sinh hẳn!"
+        mc "Dán xong 3 tấm poster rồi! Nhìn góc này ra dáng Giáng sinh hẳn."
         call check_vital_jump from _call_check_vital_jump_23
 
     jump duty_stage2_loop

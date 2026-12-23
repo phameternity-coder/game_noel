@@ -470,8 +470,8 @@ translate english strings:
     old "Bấm mũi tên Trái / Phải khi nửa tim khớp vào giữa (hỗ trợ chạm nửa màn hình)"
     new "Press Left / Right Arrow when a half-heart aligns at center (split-screen tap also works)"
 
-    old "Mình giữ được nhịp thở đều đặn... Bóng người ấy lướt qua mà không hề phát hiện ra (+3 phút, +0%% Stress)!"
-    new "I kept my breathing steady... The figure drifted past without noticing me (+3 min, +0%% Stress)!"
+    old "May quá... Nó đi qua mà không để ý tới mình rồi..."
+    new "Phew... It walked right past without noticing me..."
 
     old "Tim đập loạn lên vài nhịp... May quá, bóng người ấy cuối cùng cũng bỏ đi (+3 phút, +[_hb_stress]%% Stress)."
     new "My heart skipped a few beats... Thankfully, the figure moved on (+3 min, +[_hb_stress]%% Stress)."

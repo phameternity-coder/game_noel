@@ -15,10 +15,10 @@ label night_explore_start:
 
     mc "Điện thoại của mình... nó tự chuyển thành bản đồ trường Quốc Học! Các phòng học đều bị bôi đen hết rồi."
     mc "Trên bàn STEM có một tờ đề cương nháp phát sáng mờ ảo kìa."
-    mc "Không biết sao nhưng trực giác mách bảo mình phải giải nó!"
+    mc "Không hiểu sao... nhưng cảm giác mình bắt buộc phải làm thử cái đề này."
 
     call run_curse_quiz("stem_tutorial") from _call_run_curse_quiz
-    mc "Hiểu rồi, mình cần phải giải những môn học kiêm lời nguyền để có thể thoát khỏi nơi này!!!"
+    mc "Hiểu rồi... Muốn thoát khỏi đây thì phải giải hết mấy cái đề bị nguyền này nhỉ...?"
 
 label night_explore_loop:
     call check_vital_jump from _call_check_vital_jump_29
@@ -156,7 +156,7 @@ label maybe_ghost_encounter:
                 $ add_time(3, passive_hunger=False)
                 $ unlock_achievement("steady_heart")
                 show ghost crying at center
-                mc "Mình giữ được nhịp thở đều đặn... Bóng người ấy lướt qua mà không hề phát hiện ra (+3 phút, +0%% Stress)!"
+                mc "May quá... Nó đi qua mà không để ý tới mình rồi..."
                 hide ghost crying with dissolve
             else:
                 $ add_time(3, passive_hunger=False)
@@ -256,7 +256,8 @@ label handle_room_loot(room_id):
         $ unlock_lore_note("n12_acid")
     elif room_id == "R36":
         mc "Trên kệ Phòng Kho có một mẩu giấy gấp gọn. Mở ra đọc: \"Nếu bạn đang đọc những dòng này thì bạn đang công nhận rằng tôi rất đẹp trai\"..."
-        mc "Trời đất ơi... Bạn vo cục tờ giấy lại rồi vứt thẳng vào góc phòng."
+        mc "Trời đất ơi..."
+        "Bạn vo cục tờ giấy lại rồi vứt thẳng vào góc phòng."
     elif room_id == "R56":
         $ give_item("mushroom", 2)
         mc "Gần chậu mẫu vật Phòng Thí nghiệm Sinh mọc lên 2 cây nấm phát sáng kỳ quái."

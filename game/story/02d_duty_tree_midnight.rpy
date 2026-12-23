@@ -6,7 +6,7 @@ label duty_stage3_intro:
     scene expression get_room_bg("R57") with dissolve
     $ sync_location_bgm()
     $ change_stress(10)
-    mc "Cũng khuya rồi, mí mắt bắt đầu sụp xuống (+10%% Stress buồn ngủ). Chỉ còn bước dựng cây thông Noel và gắn ngôi sao thôi!"
+    mc "Khuya rồi, buồn ngủ ríu cả mắt... Cố dựng nốt cây thông với gắn ngôi sao nữa là xong!"
 
 label duty_stage3_loop:
     call check_vital_jump from _call_check_vital_jump_24
@@ -58,7 +58,7 @@ label build_christmas_tree_sequence:
 
     ## 1. Lắp chân đế & 3 phần thân cây thông qua Minigame Timing
     $ add_time(10, passive_hunger=False)
-    mc "Lắp xong chân đế 4 chân trên tấm thảm (10 phút). Giờ đến phần tỉa và lắp thân cây thông!"
+    mc "Lắp xong cái chân đế rồi. Giờ ghép thân cây thông lên thôi!"
     call run_tree_timing_minigame("tree") from _call_run_tree_timing_minigame
 
     if game_minutes >= 420:
@@ -83,7 +83,7 @@ label build_christmas_tree_sequence:
 
     mc "Á?! Đèn phòng cứ tắt rồi bật... Úi, lỡ làm rơi ngôi sao mất rồi!"
     $ add_time(10, passive_hunger=False)
-    mc "Bạn hì hục nhặt ngôi sao lên rồi leo lên thang. Khi cầm ngôi sao lên, nó phủ đầy bụi bẩn..."
+    "Bạn hì hục nhặt ngôi sao lên rồi leo lên thang. Khi cầm lên, nó bám đầy bụi bẩn..."
 
     menu:
         "Bạn có lau sạch ngôi sao trước khi gắn không?"
@@ -110,7 +110,7 @@ label build_christmas_tree_sequence:
             mc "Gắn xong ngôi sao rồi!"
 
     scene expression get_room_bg("R57_after") with dissolve
-    mc "Cây thông Noel đã dựng xong hoàn chỉnh và tỏa sáng rực rỡ giữa phòng STEM!"
+    mc "Xong rồi! Cây thông sáng rực cả phòng STEM luôn, nhìn cũng ra gì phết."
     $ renpy.pause(1.2, hard=False)
 
     $ tree_decorated = True

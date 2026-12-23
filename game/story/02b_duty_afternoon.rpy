@@ -63,7 +63,7 @@ label duty_stage1_loop:
                 $ add_time(30, passive_hunger=False)
                 $ change_hunger(-10)
                 if _pt_res.get("perfect"):
-                    mc "Phù... êm ru không làm sóng sánh giọt nước nào! Ơ, dưới chân bàn có viên kẹo ai làm rơi này."
+                    mc "Phù... kê gọn êm ru! Ủa, dưới chân bàn có viên kẹo ai rớt này."
                     $ give_item("candy", 1)
                 else:
                     mc "Phù... hơi nặng nhưng cuối cùng cũng không làm trầy sàn nhà."
@@ -102,7 +102,7 @@ label duty_stage1_loop:
                 call run_wipe_board_minigame("careful") from _call_run_wipe_board_minigame
                 $ add_time(10, passive_hunger=False)
                 $ change_stress(-5)
-                mc "Lau sạch bong 100%%! Ở góc bảng thoáng hiện nét phấn cũ của khóa trước mờ mờ... đầu óc cũng nhẹ hơn."
+                mc "Cuối cùng cũng xong rồi! Nhìn bảng sạch hẳn, nhẹ cả đầu."
 
             "Nhúng nước qua loa rồi vắt lên luôn (5 phút)":
                 $ add_time(5, passive_hunger=False)
@@ -115,7 +115,7 @@ label duty_stage1_loop:
                 call run_wipe_board_minigame("rough") from _call_run_wipe_board_minigame_1
                 $ add_time(15, passive_hunger=False)
                 $ change_stress(10)
-                mc "Khăn còn dính phấn nên lau mãi mới đủ 100%%... Vệt nước loang trông thoáng giống hình bàn tay ghê (+15 phút, +10%% Stress)."
+                mc "Khăn còn dơ nên chùi mãi mới xong... Mệt cả người."
         $ renpy.notify(__("Hoàn thành việc lau bảng"))
         if "n02_lights" not in lore_unlocked_notes_set():
             "Kẹt dưới máng phấn có một trang vở xé góc, nét mực xanh đã nhạt."

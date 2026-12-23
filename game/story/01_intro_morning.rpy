@@ -13,7 +13,7 @@ label intro_morning:
 
     $ play_bgm_safe("school_noise1")
     "Xin chào, tôi là [player_name]"
-    "Hôm nay là ngày 24 tháng 12. Tuyết rơi lất phất bên ngoài khung cửa sổ lớp học trường Quốc Học."
+    "Hôm nay là ngày 24 tháng 12. Ngoài cửa sổ, trời se lạnh và lất phất vài hạt mưa phùn."
     "Ngày mai đã là ngày kiểm tra cuối kỳ I, nhưng đêm qua thức khuya ôn bài khiến mí mắt tôi nặng trĩu..."
     "Không gian ồn ào xung quanh bỗng mờ dần đi..."
 
@@ -67,11 +67,11 @@ label intro_morning:
         hide friend mad with dissolve
     else:
         show friend normal at center with dissolve
-        ban "Khổ thân bạn tao quá, mai thi rồi mà còn bị phạt trực phòng STEM."
+        ban "Khổ thân mày quá, mai thi rồi mà còn bị phạt trực phòng STEM."
         show friend serious at center
-        ban "À mà nhớ cẩn thận đấy... Trường mình từng có lời đồn về một học sinh biến mất bí ẩn nhiều năm trước á nha."
+        ban "À mà coi chừng nha... Nghe đồn trường mình hồi xưa từng có người mất tích ở đây đó."
         mc "Xời, chuyện đồn nhảm thôi mà. Tao làm nhanh rồi ngủ một giấc là sáng mai thi luôn."
-        ban "Ừ, giữ sức đấy. Cầm lấy mấy viên kẹo này ăn cho đỡ tụt đường huyết."
+        ban "Cầm mấy viên kẹo đi, lát đói thì ăn tạm."
         python:
             renpy.notify(__("Bạn nhận được 5 viên kẹo từ bạn cùng bàn!"))
         hide friend serious with dissolve
