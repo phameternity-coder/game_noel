@@ -435,6 +435,41 @@ OVERLAY_OLD = """    let overlayDiv = document.getElementById("overlayDiv");
 
     };"""
 
+OVERLAY_OLD_POINTER = """    let overlayDiv = document.getElementById("overlayDiv");
+    for (let eventName of ["pointerdown", "pointerup", "pointermove"]) {
+        overlayDiv.addEventListener(eventName, function (e) {
+            canvas.dispatchEvent(new PointerEvent(e.type, e));
+            if (e.type == "pointerup") {
+                overlayDiv.remove();
+            }
+        });
+    }"""
+
+OVERLAY_NEW_POINTER = """    /* QHQN_OVERLAY_TOUCH_PATCH_V2 */
+    let overlayDiv = document.getElementById("overlayDiv");
+    if (overlayDiv) {
+        let cleared = false;
+        function clearOverlay() {
+            if (cleared) return;
+            cleared = true;
+            if (overlayDiv && overlayDiv.parentNode) {
+                overlayDiv.remove();
+            }
+        }
+        for (let eventName of ["pointerdown", "pointerup", "pointermove"]) {
+            overlayDiv.addEventListener(eventName, function (e) {
+                canvas.dispatchEvent(new PointerEvent(e.type, e));
+                if (e.type === "pointerup") {
+                    clearOverlay();
+                }
+            });
+        }
+        overlayDiv.addEventListener("pointerdown", function (e) {
+            if (e && e.pointerType === "mouse") return;
+            clearOverlay();
+        }, { passive: true });
+    }"""
+
 OVERLAY_NEW = """    /* QHQN_OVERLAY_TOUCH_PATCH_V2 */
     let overlayDiv = document.getElementById("overlayDiv");
     if (overlayDiv) {
@@ -512,9 +547,12 @@ def patch_renpy_pre_js(web_dir):
         js = f.read()
 
     if PREJS_MARKER not in js:
-        if OVERLAY_OLD not in js:
+        if OVERLAY_OLD in js:
+            js = js.replace(OVERLAY_OLD, OVERLAY_NEW, 1)
+        elif OVERLAY_OLD_POINTER in js:
+            js = js.replace(OVERLAY_OLD_POINTER, OVERLAY_NEW_POINTER, 1)
+        else:
             raise RuntimeError("Could not locate stock overlayDiv block in renpy-pre.js")
-        js = js.replace(OVERLAY_OLD, OVERLAY_NEW, 1)
 
     with open(path, "w", encoding="utf-8") as f:
         f.write(js)

@@ -1,0 +1,24 @@
+{
+    "expansion": false,
+    "google_play_key": null,
+    "google_play_salt": null,
+    "heap_size": "2",
+    "icon_name": "Cay thong, ky thi",
+    "include_pil": false,
+    "include_sqlite": false,
+    "layout": null,
+    "name": "C\u00e2y th\u00f4ng, k\u1ef3 thi v\u00e0 Gi\u00e1ng sinh",
+    "numeric_version": 1,
+    "orientation": "sensorLandscape",
+    "package": "com.qhqn.caythongkythigiangsinh",
+    "permissions": [
+        "VIBRATE",
+        "INTERNET"
+    ],
+    "source": false,
+    "store": "none",
+    "update_always": true,
+    "update_icons": true,
+    "update_keystores": true,
+    "version": "1.0"
+}
