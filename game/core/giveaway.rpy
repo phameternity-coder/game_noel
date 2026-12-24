@@ -218,7 +218,7 @@ init -1 python:
         giveaway_copy_receipt()
         return None
 
-    def giveaway_web_prompt_field(attr_name, prompt_label):
+    def giveaway_web_prompt_field(attr_name, prompt_label, max_len=80):
         if not (hasattr(renpy, "variant") and renpy.variant("web")):
             return
         try:
@@ -227,7 +227,23 @@ init -1 python:
             js = "((function(){var v=window.prompt(" + json.dumps(_t(prompt_label)) + "," + json.dumps(cur_val) + ");return v===null?'__CANCEL__':String(v);})())"
             res = emscripten.run_script_string(js)
             if res != "__CANCEL__":
-                setattr(store, attr_name, res.strip()[:80])
+                setattr(store, attr_name, res.strip()[:int(max_len)])
+                _giveaway_save_pending()
+                renpy.restart_interaction()
+        except Exception:
+            pass
+
+    def giveaway_prompt_field(attr_name, prompt_label, max_len=80):
+        if hasattr(renpy, "variant") and renpy.variant("web"):
+            giveaway_web_prompt_field(attr_name, prompt_label, max_len)
+            return
+        try:
+            cur_val = str(getattr(store, attr_name, "") or "")
+            res = renpy.invoke_in_new_context(
+                renpy.input, _t(prompt_label), default=cur_val, length=int(max_len), exclude="{}[]"
+            )
+            if res is not None:
+                setattr(store, attr_name, str(res).strip()[:int(max_len)])
                 _giveaway_save_pending()
                 renpy.restart_interaction()
         except Exception:
@@ -351,8 +367,9 @@ screen giveaway_form_screen():
     default _inp_school = VariableInputValue("giveaway_school", returnable=False)
     $ _gw_mob = ux_is_phone_ui()
     $ _gw_rm = ui_effective_reduce_motion(persistent.reduce_motion)
+    $ _gw_touch = bool(renpy.variant("touch") or renpy.variant("mobile") or renpy.variant("android") or renpy.variant("ios") or ux_is_mobile_or_tablet())
 
-    on "show" action Function(giveaway_prepare_run)
+    on "show" action [Function(giveaway_prepare_run), Hide("_touch_keyboard")]
     if giveaway_sending:
         timer 0.2 repeat True action Function(_giveaway_poll_thread_result)
     key "K_ESCAPE" action If(renpy.get_screen("ending_summary_screen") or main_menu, Hide("giveaway_form_screen"), Return())
@@ -400,56 +417,38 @@ screen giveaway_form_screen():
                 spacing 8
                 xfill True
 
-                hbox:
-                    xfill True
-                    text _("Họ và tên (vd: Nguyễn Văn A - bấm vào ô để nhập)") font FONT_MONO_BOLD size (20 if _gw_mob else 15) color "#f2c96b" yalign 0.5
-                    if renpy.variant("web"):
-                        textbutton _("Nhập nhanh"):
-                            style "hud_btn_pill"
-                            action Function(giveaway_web_prompt_field, "giveaway_name", "Nhập Họ và tên của bạn:")
-                            xalign 1.0
-                            padding (14, 6)
-                            text_size (20 if _gw_mob else 15)
-                button:
-                    style "hud_card"
-                    xfill True
-                    padding (14, 10)
-                    action _inp_name.Enable()
-                    input value _inp_name length 60 pixel_width (820 if _gw_mob else 700) font FONT_HAND_FALLBACK size (26 if _gw_mob else 24) color "#ffffff"
-
-                hbox:
-                    xfill True
-                    text _("Lớp (vd: 11A4 - bấm vào ô để nhập)") font FONT_MONO_BOLD size (20 if _gw_mob else 15) color "#f2c96b" yalign 0.5
-                    if renpy.variant("web"):
-                        textbutton _("Nhập nhanh"):
-                            style "hud_btn_pill"
-                            action Function(giveaway_web_prompt_field, "giveaway_class", "Nhập Lớp của bạn (vd: 11A4):")
-                            xalign 1.0
-                            padding (14, 6)
-                            text_size (20 if _gw_mob else 15)
-                button:
-                    style "hud_card"
-                    xfill True
-                    padding (14, 10)
-                    action _inp_class.Enable()
-                    input value _inp_class length 24 pixel_width (820 if _gw_mob else 700) font FONT_HAND_FALLBACK size (26 if _gw_mob else 24) color "#ffffff"
-
-                hbox:
-                    xfill True
-                    text _("Trường (vd: THPT Quốc Học Quy Nhơn - bấm vào ô để nhập)") font FONT_MONO_BOLD size (20 if _gw_mob else 15) color "#f2c96b" yalign 0.5
-                    if renpy.variant("web"):
-                        textbutton _("Nhập nhanh"):
-                            style "hud_btn_pill"
-                            action Function(giveaway_web_prompt_field, "giveaway_school", "Nhập tên Trường của bạn:")
-                            xalign 1.0
-                            padding (14, 6)
-                            text_size (20 if _gw_mob else 15)
-                button:
-                    style "hud_card"
-                    xfill True
-                    padding (14, 10)
-                    action _inp_school.Enable()
-                    input value _inp_school length 80 pixel_width (820 if _gw_mob else 700) font FONT_HAND_FALLBACK size (26 if _gw_mob else 24) color "#ffffff"
+                for _gw_lbl, _gw_attr, _gw_prompt, _gw_len in (
+                    (_("Họ và tên (vd: Nguyễn Văn A - bấm vào ô để nhập)"), "giveaway_name", "Nhập Họ và tên của bạn:", 60),
+                    (_("Lớp (vd: 11A4 - bấm vào ô để nhập)"), "giveaway_class", "Nhập Lớp của bạn (vd: 11A4):", 24),
+                    (_("Trường (vd: THPT Quốc Học Quy Nhơn - bấm vào ô để nhập)"), "giveaway_school", "Nhập tên Trường của bạn:", 80),
+                ):
+                    $ _gw_val = str(getattr(store, _gw_attr, "") or "")
+                    hbox:
+                        xfill True
+                        text _gw_lbl font FONT_MONO_BOLD size (20 if _gw_mob else 15) color "#f2c96b" yalign 0.5 substitute False
+                        if renpy.variant("web") and not _gw_touch:
+                            textbutton _("Nhập nhanh"):
+                                style "hud_btn_pill"
+                                action Function(giveaway_web_prompt_field, _gw_attr, _gw_prompt, _gw_len)
+                                xalign 1.0
+                                padding (14, 6)
+                                text_size (20 if _gw_mob else 15)
+                    if _gw_touch:
+                        button:
+                            style "hud_card"
+                            xfill True
+                            yminimum (62 if _gw_mob else 54)
+                            padding (14, 10)
+                            action Function(giveaway_prompt_field, _gw_attr, _gw_prompt, _gw_len)
+                            text (_gw_val if _gw_val else __(_gw_prompt)) font FONT_HAND_FALLBACK size (26 if _gw_mob else 24) color ("#ffffff" if _gw_val else "#94a3b8") yalign 0.5 substitute False
+                    else:
+                        $ _gw_inp = _inp_name if _gw_attr == "giveaway_name" else (_inp_class if _gw_attr == "giveaway_class" else _inp_school)
+                        button:
+                            style "hud_card"
+                            xfill True
+                            padding (14, 10)
+                            action _gw_inp.Enable()
+                            input value _gw_inp length _gw_len pixel_width (820 if _gw_mob else 700) font FONT_HAND_FALLBACK size (26 if _gw_mob else 24) color "#ffffff"
 
             if giveaway_error:
                 text giveaway_error font FONT_HAND_FALLBACK size (24 if _gw_mob else 19) color "#fca5a5" substitute False
