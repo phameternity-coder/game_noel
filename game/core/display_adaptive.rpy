@@ -68,7 +68,8 @@ init -1 python:
         elif aspect > 2.05:
             rlabel = "21:9+"
         elif aspect < 0.95:
-            rlabel = "Dọc"
+            tr = globals().get("_t", lambda s: s)
+            rlabel = tr("Dọc")
         else:
             rlabel = "{:.2f}:1".format(aspect)
         return {
@@ -82,7 +83,7 @@ init -1 python:
 
     def ux_set_window_preset(target_w, target_h):
         """Đặt kích thước cửa sổ an toàn trong giới hạn màn hình hiện tại."""
-        if not (renpy.variant("pc") or renpy.variant("web")):
+        if not renpy.variant("pc"):
             return
         usable_w, usable_h = ux_get_desktop_usable_size()
         if target_w > usable_w or target_h > usable_h:

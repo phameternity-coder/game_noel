@@ -88,7 +88,7 @@ screen main_menu():
     $ _credit_replay_mode = ee_credits_replay_mode(persistent.achievements)
     $ _dossier_tag = _mm_prof["tag"]
     $ _dossier_col = _mm_prof["color"]
-    $ _rm = persistent.reduce_motion
+    $ _rm = ui_effective_reduce_motion(persistent.reduce_motion)
     $ _unlocked_hidden = _mm_prof["red_accent"]
     $ _title_accent = "#ff5c6a" if _unlocked_hidden else "#f2c96b"
     $ _title_rule = ui_chalk_rule(_unlocked_hidden, _rm)

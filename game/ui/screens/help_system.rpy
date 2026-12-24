@@ -9,7 +9,7 @@ screen help():
 
     default device = "basics"
     $ _is_phone_help = ux_is_phone_ui()
-    $ _help_w = 1360 if _is_phone_help else 1280
+    $ _help_w = 1340 if _is_phone_help else 1280
 
     use game_menu(_("Hướng dẫn"), scroll="viewport"):
 
@@ -55,12 +55,12 @@ screen basics_help():
 
 screen save_load_help():
 
-    use help_row(_("1. Lưu thủ công"), _("Trong lúc chơi, bấm nút Lưu trên thanh nhanh dưới hộp thoại (hoặc mở Menu -> Lưu game), rồi chọn một ô trống để lưu. Bấm vào ô đã có sẵn để ghi đè."))
-    use help_row(_("2. Các trang lưu"), _("Màn hình Lưu / Tải có các trang số 1-9 (có thể bấm vào chữ 'Trang ...' phía trên để đổi tên), trang A là Lưu tự động và trang Q là Lưu nhanh."))
-    use help_row(_("3. Lưu tự động (A)"), _("Game tự động lưu vào trang A ở các mốc chuyển cảnh và sự kiện quan trọng. Nếu lỡ gặp kết cục xấu, vào Tải game -> chọn trang A để quay lại."))
-    use help_row(_("4. Lưu & Tải nhanh (Q)"), _("Trên thanh nhanh dưới đáy (PC), bấm Lưu nhanh để lưu tức thì vào trang Q, và bấm Tải nhanh để nạp ngay bản lưu nhanh mới nhất."))
-    use help_row(_("5. Tải lại tiến trình"), _("Ở Menu chính chọn Tải game (hoặc trong lúc chơi mở Menu -> Tải game), chọn trang 1-9, A hoặc Q rồi bấm vào ô muốn chơi tiếp."))
-    use help_row(_("6. Xóa ô & Bản Web"), _("Trên PC, rê chuột vào ô lưu và bấm phím Delete để xóa. Trên trình duyệt Web, bản lưu nằm trong trình duyệt hiện tại (tránh dùng tab ẩn danh hoặc xóa cache)."))
+    use help_row(_("1. Lưu thủ công"), _("Trong lúc chơi, bấm nút Lưu trên thanh nhanh dưới hộp thoại (hoặc mở Menu -> Lưu game), rồi bấm Lưu ở một trong 4 ô (Ô 1 - Ô 4)."))
+    use help_row(_("2. Lưu nhanh"), _("Bấm nút Lưu nhanh trên thanh nhanh dưới hộp thoại (hoặc nút Lưu nhanh ngay trên màn Lưu) để lưu tức thì vào Bản lưu nhanh."))
+    use help_row(_("3. Lưu tự động"), _("Game tự động giữ Bản lưu tự động ở các mốc quan trọng để bạn có thể quay lại từ màn Tiếp tục chơi."))
+    use help_row(_("4. Tiếp tục chơi"), _("Ở Menu chính chọn Tiếp tục chơi (hoặc trong lúc chơi mở Menu -> Tiếp tục chơi), chọn ô 1 - 4 hoặc Bản lưu nhanh/Tự động rồi bấm Tải."))
+    use help_row(_("5. Xóa & Ghi đè"), _("Trên màn Lưu có thể ghi đè ô đã có sẵn hoặc bấm nút Xóa ở từng ô để dọn bản lưu cũ."))
+    use help_row(_("6. Bản Web"), _("Trên trình duyệt Web (itch.io), bản lưu được giữ trong bộ nhớ trình duyệt hiện tại. Nên dùng cùng 1 trình duyệt và tránh tab ẩn danh."))
 
 
 screen help_row(key_label, desc_text):
@@ -168,16 +168,17 @@ screen confirm(message, yes_action, no_action):
     default confirm_hover = "yes"
     $ _cur_phase = "morning" if main_menu else getattr(store, "phase", "morning")
     $ _is_horror = (not main_menu) and (_cur_phase == "horror")
-    $ _panel_disp = ui_panel_bg(_cur_phase, persistent.reduce_motion)
-    $ _rule_disp = ui_chalk_rule(_is_horror, persistent.reduce_motion, _cur_phase)
-    $ _hand_disp = ui_hand_cursor(_is_horror, persistent.reduce_motion, _cur_phase)
+    $ _cfm_rm = ui_effective_reduce_motion(persistent.reduce_motion)
+    $ _panel_disp = ui_panel_bg(_cur_phase, _cfm_rm)
+    $ _rule_disp = ui_chalk_rule(_is_horror, _cfm_rm, _cur_phase)
+    $ _hand_disp = ui_hand_cursor(_is_horror, _cfm_rm, _cur_phase)
 
     style_prefix "confirm"
 
     add "gui/overlay/confirm.png"
 
-    frame at (ui_modal_pop if not persistent.reduce_motion else ui_no_motion):
-        background Frame(_panel_disp, Borders(28, 28, 28, 28))
+    frame at (ui_modal_pop if not _cfm_rm else ui_no_motion):
+        background _panel_disp
 
         vbox:
             xalign .5
@@ -189,7 +190,7 @@ screen confirm(message, yes_action, no_action):
                 style "confirm_prompt"
                 xalign 0.5
 
-            if _is_horror:
+            if _is_horror and not getattr(store, "gate_unlocked", False):
                 text _("Cổng trường vẫn đang khóa.") font FONT_MONO_FALLBACK size 19 color "#ff8c99" xalign 0.5
 
             add _rule_disp xsize 520 ysize 8 xalign 0.5
@@ -204,7 +205,7 @@ screen confirm(message, yes_action, no_action):
                         xysize (48, 64)
                         yalign 0.5
                         if confirm_hover == "yes":
-                            add _hand_disp xalign 0.5 yalign 0.5 at (ui_no_motion if persistent.reduce_motion else ui_hand_bob)
+                            add _hand_disp xalign 0.5 yalign 0.5 at (ui_no_motion if _cfm_rm else ui_hand_bob)
                     textbutton _("Có"):
                         action yes_action
                         hovered SetScreenVariable("confirm_hover", "yes")
@@ -222,7 +223,7 @@ screen confirm(message, yes_action, no_action):
                         xysize (48, 64)
                         yalign 0.5
                         if confirm_hover == "no":
-                            add _hand_disp xalign 0.5 yalign 0.5 at (ui_no_motion if persistent.reduce_motion else ui_hand_bob)
+                            add _hand_disp xalign 0.5 yalign 0.5 at (ui_no_motion if _cfm_rm else ui_hand_bob)
                     textbutton _("Không"):
                         action no_action
                         hovered SetScreenVariable("confirm_hover", "no")
@@ -307,7 +308,7 @@ style skip_triangle is skip_text
 
 style skip_frame:
     xpos 22
-    ypos 94
+    ypos 132
     background Frame("gui/skip.png", gui.skip_frame_borders, tile=gui.frame_tile)
     padding (26, 10, 20, 10)
 
@@ -326,10 +327,10 @@ style skip_triangle:
 
 screen notify(message):
 
-    zorder 100
+    zorder 250
     style_prefix "notify"
 
-    frame at (ui_no_motion if persistent.reduce_motion else notify_appear):
+    frame at (ui_no_motion if ui_effective_reduce_motion(persistent.reduce_motion) else notify_appear):
         text "[message!tq]"
 
     timer 3.25 action Hide('notify')

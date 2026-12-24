@@ -2,6 +2,7 @@
 ## Pure deterministic logic - safe both in live Ren'Py and pure-Python pytest.
 
 init -1 python:
+    import builtins
 
     def _lore_t(s):
         return __(s) if "__" in globals() else s
@@ -13,7 +14,7 @@ init -1 python:
         if pers is None:
             return set()
         val = getattr(pers, attr_name, None)
-        if not isinstance(val, set):
+        if not isinstance(val, builtins.set):
             val = set(val or ())
             setattr(pers, attr_name, val)
         return val
@@ -82,6 +83,11 @@ init -1 python:
             return False
         unotes.add(note_id)
         newly = sync_lore_threads(silent=True)
+        if "renpy" in globals() and hasattr(renpy, "save_persistent"):
+            try:
+                renpy.save_persistent()
+            except Exception:
+                pass
         if not silent:
             if newly:
                 tname = _lore_t(LORE_THREAD_BY_ID[newly[-1]]["title"])

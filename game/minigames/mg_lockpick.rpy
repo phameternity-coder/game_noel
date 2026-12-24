@@ -115,6 +115,9 @@ init -1 python:
             tip_px = int(cx + (active_r - 2.0) * math.cos(n_rad) - 6)
             tip_py = int(cy + (active_r - 2.0) * math.sin(n_rad) - 6)
             r.blit(dot_tip, (tip_px, tip_py))
+            flash_end = max(self.state.flash_ok_until, self.state.flash_err_until)
+            if flash_end > 0.0 and now < flash_end:
+                renpy.redraw(self, max(0.02, min(0.5, flash_end - now)))
             return r
 
     class LockpickState(object):
@@ -122,6 +125,7 @@ init -1 python:
             self.max_misses = max_misses
             self.rng = random.Random(seed)
             self.dial_widget = None
+            self.total_attempts = 0
             self._redraw_step = (1.0 / 30.0) if (("ux_is_low_perf_device" in globals() and ux_is_low_perf_device()) or ("ux_is_mobile_web" in globals() and ux_is_mobile_web())) else 0
             self.reset_game(now=time.monotonic())
 
@@ -165,6 +169,9 @@ init -1 python:
 
         def step_tick(self, now=None):
             cur = time.monotonic() if now is None else now
+            if cur < self.last_tick:
+                self.last_tick = cur
+                self.next_reverse_at = cur + self.rng.uniform(1.05, 1.95)
             dt = min(0.05, max(0.0, cur - self.last_tick))
             self.last_tick = cur
             if self.won or self.failed:
@@ -179,6 +186,8 @@ init -1 python:
         def ui_attempt_pick(self):
             """Wrapper cho Ren'Py Function(): chống double-fire và luôn trả None để không thoát màn hình sớm."""
             cur = time.monotonic()
+            if cur < self.last_ui_pick:
+                self.last_ui_pick = 0.0
             if (cur - self.last_ui_pick) < 0.08:
                 return None
             self.last_ui_pick = cur
@@ -191,6 +200,7 @@ init -1 python:
                 return False
             cur = time.monotonic() if now is None else now
             self.attempts += 1
+            self.total_attempts += 1
             diff = abs(((self.needle_deg - self.target_deg + 180.0) % 360.0) - 180.0)
             if diff <= self.current_arc():
                 self.pin_idx += 1
@@ -234,6 +244,7 @@ screen lockpick_screen(st):
     $ _lp_low = ("ux_is_low_perf_device" in globals() and ux_is_low_perf_device())
 
     key "K_ESCAPE" action Return(st.won)
+    key "game_menu" action Return(st.won)
     if not st.won:
         key "K_r" action Function(st.reset_game)
     if st.won:
@@ -335,7 +346,7 @@ label run_lockpick_minigame:
         $ add_time(5, passive_hunger=False)
         $ unlocked_rooms.add("R38")
         mc "Cạch! Cả 4 chốt ổ khóa Phòng Bộ môn đã bật mở! (+5 phút)"
-    elif _lp_st.attempts > 0:
+    elif _lp_st.total_attempts > 0:
         $ add_time(5, passive_hunger=False)
         mc "Chưa phá được ổ khóa Phòng Bộ môn... (+5 phút)"
     call check_vital_jump from _call_check_vital_jump_5

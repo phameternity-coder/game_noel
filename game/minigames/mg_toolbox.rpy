@@ -128,6 +128,7 @@ init -1 python:
             self.down_pos = (0, 0)
             self.moved = False
             self.mouse = (0, 0)
+            self._last_drag_redraw = 0.0
             self._touch = bool(renpy.variant("touch") or ("ux_is_mobile_or_tablet" in globals() and ux_is_mobile_or_tablet()))
             self._drag_thresh = 24 if self._touch else 8
 
@@ -146,8 +147,8 @@ init -1 python:
                 return (TB_BOX_X + gx * TB_CELL, self.box_y + gy * TB_CELL)
             return self.home(pid)
 
-        def hit(self, x, y):
-            pad = 12 if self._touch else 0
+        def hit(self, x, y, exact=False):
+            pad = 0 if exact else (12 if self._touch else 0)
             for pid in self.puz.ids:
                 ox, oy = self.origin(pid)
                 for (cx, cy) in self.puz.cells[pid]:
@@ -254,13 +255,19 @@ init -1 python:
                 if self.drag is not None and (abs(x - self.down_pos[0]) > self._drag_thresh or abs(y - self.down_pos[1]) > self._drag_thresh):
                     self.moved = True
                 if self.drag is not None or self.selected is not None:
-                    renpy.redraw(self, 0)
+                    if ("ux_is_low_perf_device" in globals() and ux_is_low_perf_device()) or ("ux_is_mobile_web" in globals() and ux_is_mobile_web()):
+                        now = time.monotonic()
+                        if now < self._last_drag_redraw or now - self._last_drag_redraw >= 0.033:
+                            self._last_drag_redraw = now
+                            renpy.redraw(self, 0)
+                    else:
+                        renpy.redraw(self, 0)
             elif ev.type == pygame.MOUSEBUTTONDOWN and getattr(ev, "button", 1) == 1:
                 self.mouse = (x, y)
                 self.down_pos = (x, y)
                 self.moved = False
-                pid = self.hit(x, y)
-                if pid is not None:
+                pid = self.hit(x, y, exact=(self.selected is not None and self._mouse_in_box()))
+                if pid is not None and not (self.selected is not None and self._mouse_in_box() and self.puz.pos[pid] is not None and pid != self.selected):
                     ox, oy = self.origin(pid)
                     self.drag_prev_pos = self.puz.pos[pid]
                     self.puz.remove(pid)
@@ -271,6 +278,13 @@ init -1 python:
                         renpy.restart_interaction()
                 elif self.selected is not None and self._mouse_in_box():
                     if self._try_place_selected(x, y):
+                        renpy.restart_interaction()
+                    elif pid is not None:
+                        ox, oy = self.origin(pid)
+                        self.drag_prev_pos = self.puz.pos[pid]
+                        self.puz.remove(pid)
+                        self.drag = pid
+                        self.off = (x - ox, y - oy)
                         renpy.restart_interaction()
                     renpy.redraw(self, 0)
             elif ev.type == pygame.MOUSEBUTTONUP and getattr(ev, "button", 1) == 1 and self.drag is not None:
@@ -297,13 +311,12 @@ init -1 python:
                     renpy.restart_interaction()
             return None
 
-    def toolbox_tick():
-        return None
-
 
 screen toolbox_pack_screen(n):
     modal True
     zorder 95
+    key "game_menu" action NullAction()
+    key "K_ESCAPE" action NullAction()
     default board = ToolboxPackBoard(n)
     $ _is_p_tb = ux_is_phone_ui()
 

@@ -1,4 +1,4 @@
-## Phần 4: 6 Kết cục (True, Survival, Bad, Stress, Hunger, Hidden + Epilogue)
+## Phần 4: 7 Kết cục (True, Survival, Bad, Stress, Hunger, Hidden + Epilogue, H2SO4)
 
 screen ending_summary_screen(end_title, end_subtitle, end_color):
     modal True
@@ -9,7 +9,7 @@ screen ending_summary_screen(end_title, end_subtitle, end_color):
 
     frame at (ui_modal_pop if not persistent.reduce_motion else ui_no_motion):
         style ("hud_panel" if _is_good_end else "hud_panel_horror")
-        background Frame(ui_panel_bg("morning" if _is_good_end else "horror", persistent.reduce_motion), Borders(28, 28, 28, 28))
+        background ui_panel_bg("morning" if _is_good_end else "horror", ui_effective_reduce_motion(persistent.reduce_motion))
         xalign 0.5
         yalign 0.5
         xsize 1020
@@ -166,6 +166,9 @@ label ending_survival:
 label ending_bad:
     $ hud_visible = False
     hide screen survival_hud
+    $ stop_bgm_safe(0.5)
+    $ stop_sfx_safe(0.1, channel="sfx_loop")
+    $ sync_hud_stress_sfx(False)
     $ unlock_achievement("bad_end")
 
     if bad_end_cause in ("ghost_stress", "ghost_hunger", "ghost_bear"):
@@ -201,6 +204,9 @@ label ending_bad:
 label ending_stress:
     $ hud_visible = False
     hide screen survival_hud
+    $ stop_bgm_safe(0.5)
+    $ stop_sfx_safe(0.1, channel="sfx_loop")
+    $ sync_hud_stress_sfx(False)
     $ play_sfx_safe("scream_noise_high")
     $ unlock_achievement("stress_end")
 
@@ -227,6 +233,9 @@ label ending_stress:
 label ending_hunger:
     $ hud_visible = False
     hide screen survival_hud
+    $ stop_bgm_safe(0.5)
+    $ stop_sfx_safe(0.1, channel="sfx_loop")
+    $ sync_hud_stress_sfx(False)
     $ unlock_achievement("hunger_end")
 
     python:
@@ -273,6 +282,7 @@ label ending_hidden:
 
     ## Epilogue - Nhiều năm sau
     scene black with dissolve
+    $ phase = "morning"
     $ epilogue_calm_text = True
     $ play_bgm_safe("school_noise1")
     sys "Giáng Sinh năm {redacted}20##{/redacted}..."
@@ -311,6 +321,9 @@ label ending_hidden:
 label ending_h2so4:
     $ hud_visible = False
     hide screen survival_hud
+    $ stop_bgm_safe(0.5)
+    $ stop_sfx_safe(0.1, channel="sfx_loop")
+    $ sync_hud_stress_sfx(False)
     $ play_sfx_safe("scream")
     $ unlock_achievement("h2so4_end")
 

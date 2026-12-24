@@ -3,11 +3,12 @@
 ## (Web) always receive "touch", "small", and "mobile" variants cleanly.
 
 init -999 python:
+    import builtins
     import math
 
     MOBILE_UA_REGEX = (
         r"Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|"
-        r"SamsungBrowser|OPR/|Opera|UCBrowser|CocCoc|MiuiBrowser|"
+        r"SamsungBrowser|UCBrowser|MiuiBrowser|"
         r"VivoBrowser|HeyTapBrowser|HuaweiBrowser|Quark"
     )
 
@@ -60,7 +61,7 @@ init -999 python:
 
     def _apply_early_mobile_variants():
         variants = getattr(config, "variants", None)
-        if not isinstance(variants, list):
+        if not isinstance(variants, builtins.list):
             return
 
         is_android = bool(getattr(renpy, "android", False))
@@ -92,7 +93,7 @@ init -999 python:
                 js_mob = (
                     "(function(){try{"
                     "var ua=navigator.userAgent||'';"
-                    "if(/Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|SamsungBrowser|OPR\\/|Opera|UCBrowser|CocCoc|MiuiBrowser|VivoBrowser|HeyTapBrowser|HuaweiBrowser|Quark/i.test(ua)) return 1;"
+                    "if(/Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|SamsungBrowser|UCBrowser|MiuiBrowser|VivoBrowser|HeyTapBrowser|HuaweiBrowser|Quark/i.test(ua)) return 1;"
                     "if((navigator.maxTouchPoints||0)>0 && window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return 1;"
                     "}catch(e){} return 0;})()"
                 )
@@ -167,7 +168,7 @@ init -999 python:
                     "var ua=navigator.userAgent||'';"
                     "var mem=Number(navigator.deviceMemory||0);"
                     "var cores=Number(navigator.hardwareConcurrency||0);"
-                    "if(/Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|SamsungBrowser|OPR\\/|Opera|UCBrowser|CocCoc|MiuiBrowser|VivoBrowser|HeyTapBrowser|HuaweiBrowser|Quark/i.test(ua)) return 1;"
+                    "if(/Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|SamsungBrowser|UCBrowser|MiuiBrowser|VivoBrowser|HeyTapBrowser|HuaweiBrowser|Quark/i.test(ua)) return 1;"
                     "if(mem>0 && mem<=4) return 1;"
                     "if(cores>0 && cores<=4) return 1;"
                     "if(/Firefox|iPhone OS 1[0-5]/i.test(ua)) return 1;"

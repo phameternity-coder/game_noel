@@ -84,12 +84,12 @@ init python:
 
     def calc_tree_ornaments_outcome(count):
         """Trả về (phút, stress_delta, mô tả bậc) theo số quả châu/chuông đã gắn."""
-        n = count if isinstance(count, int) else 0
+        n = 0 if isinstance(count, bool) or not isinstance(count, int) else count
         if n > 10:
-            return 15, -5, "Lung linh sắc màu"
+            return 15, -5, __("Lung linh sắc màu")
         if n >= 6:
-            return 13, -2, "Cân đối rực rỡ"
-        return 10, 0, "Gọn gàng vừa đủ"
+            return 13, -2, __("Cân đối rực rỡ")
+        return 10, 0, __("Gọn gàng vừa đủ")
 
     class TreeOrnamentsState(object):
         """Trạng thái logic thuần Python cho minigame gắn quả châu và chuông."""
@@ -173,7 +173,7 @@ init python:
             self.box_rect = (TREE_BOX_X + 20, 168, TREE_BOX_W - 40, 184)
             self.reroll_rect = (TREE_BOX_X + 20, 412, TREE_BOX_W - 40, 56 if self._touch else 46)
             self._t_hdr = Text(__("THÙNG TRANG TRÍ"), font=FONT_MONO_BOLD, size=18, color="#f2c96b")
-            self._t_sub = Text(__("Chạm tán cây để treo ngay hoặc kéo từ thùng"), font=FONT_HAND_FALLBACK, size=20, color="#cbd5e1", text_align=0.5, xmaximum=TREE_BOX_W - 28)
+            self._t_sub = Text(__("Chạm tán cây để treo ngay hoặc kéo từ thùng") if self._touch else __("Kéo quả châu/chuông từ thùng lên tán cây"), font=FONT_HAND_FALLBACK, size=20, color="#cbd5e1", text_align=0.5, xmaximum=TREE_BOX_W - 28)
             self._t_tag = Text("NOEL · TREE", font=FONT_MONO_BOLD, size=14, color="#6b3410")
             self._t_full = Text(__("ĐÃ ĐẠT TỐI ĐA\n24 MÓN"), font=FONT_MONO_BOLD, size=15, color="#86efac", text_align=0.5)
             self._t_reroll = Text(__("Bốc mẫu khác"), font=FONT_MONO_BOLD, size=16, color="#7dd3fc")
@@ -188,7 +188,8 @@ init python:
             return d
 
         def visit(self):
-            lst = list(self._solids.values()) + list(self._tree_bg_cache.values())
+            lst = list(self._solids.values()) + list(self._tree_bg_cache.values()) + [self._t_hdr, self._t_sub, self._t_tag, self._t_full, self._t_reroll]
+            if self._t_name_cache: lst.append(self._t_name_cache[1])
             for spr, _, _ in _ORN_SPRITE_CACHE.values():
                 lst.append(spr)
             return lst
@@ -331,9 +332,9 @@ init python:
 
             if ev.type == pygame.MOUSEMOTION:
                 if self.drag_mode is not None or self.holding_from_box:
-                    if "ux_is_mobile_web" in globals() and ux_is_mobile_web():
+                    if ("ux_is_low_perf_device" in globals() and ux_is_low_perf_device()) or ("ux_is_mobile_web" in globals() and ux_is_mobile_web()):
                         now = time.monotonic()
-                        if now - self._last_drag_redraw >= 0.033:
+                        if now < self._last_drag_redraw or now - self._last_drag_redraw >= 0.033:
                             self._last_drag_redraw = now
                             renpy.redraw(self, 0)
                     else:
@@ -342,14 +343,16 @@ init python:
 
             _grab_r = 36 if self._touch else 24
 
-            if ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 3:
+            if ev.type == pygame.MOUSEBUTTONDOWN and getattr(ev, "button", 0) == 3:
                 pidx = self.st_obj.find_placed_at(x, y, radius=_grab_r)
                 if pidx is not None:
                     self.st_obj.remove_placed(pidx)
                     self.feedback_msg = ""
                     renpy.redraw(self, 0)
                     renpy.restart_interaction()
-                return None
+                raise renpy.IgnoreEvent()
+            if ev.type == pygame.MOUSEBUTTONUP and getattr(ev, "button", 0) == 3:
+                raise renpy.IgnoreEvent()
 
             if ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1:
                 self.feedback_msg = ""
@@ -373,7 +376,7 @@ init python:
                         renpy.redraw(self, 0)
                         renpy.restart_interaction()
                         return None
-                    elif x < TREE_WIN_W:
+                    elif 0 <= x < TREE_WIN_W and 0 <= y < TREE_WIN_H:
                         self.feedback_msg = __("Hãy treo lên phần tán lá cây thông!")
                         renpy.redraw(self, 0)
                         return None
@@ -384,7 +387,7 @@ init python:
                     renpy.redraw(self, 0)
                     return None
                 # Trên cảm ứng: chạm thẳng lên tán lá cây thông để treo ngay
-                if self._touch and not self.st_obj.is_full() and x < TREE_WIN_W:
+                if self._touch and not self.st_obj.is_full() and 0 <= x < TREE_WIN_W and 0 <= y < TREE_WIN_H:
                     if self.st_obj.place_from_box(x, y):
                         renpy.redraw(self, 0)
                         renpy.restart_interaction()
@@ -401,7 +404,7 @@ init python:
                     elif self.st_obj.place_from_box(x, y):
                         self.holding_from_box = False
                         renpy.restart_interaction()
-                    elif x < TREE_WIN_W:
+                    elif 0 <= x < TREE_WIN_W and 0 <= y < TREE_WIN_H:
                         self.feedback_msg = __("Hãy thả đúng vào tán lá cây thông!")
                     renpy.redraw(self, 0)
                     return None
@@ -421,6 +424,8 @@ init python:
 screen tree_ornaments_screen():
     modal True
     zorder 95
+    key "game_menu" action NullAction()
+    key "K_ESCAPE" action NullAction()
 
     default to_state = TreeOrnamentsState()
     default to_canvas = TreeOrnamentsCanvas(to_state)
@@ -479,6 +484,8 @@ screen tree_ornaments_screen():
 
 label run_tree_ornaments_minigame:
     $ _to_count = renpy.call_screen("tree_ornaments_screen")
+    if isinstance(_to_count, bool) or not isinstance(_to_count, int):
+        $ _to_count = TREE_ORN_MIN
     $ _to_mins, _to_stress, _to_tier = calc_tree_ornaments_outcome(_to_count)
     $ add_time(_to_mins, passive_hunger=False)
     if _to_stress != 0:

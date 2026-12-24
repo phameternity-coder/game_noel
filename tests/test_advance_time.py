@@ -67,9 +67,14 @@ class TestSurvivalAndDilation(unittest.TestCase):
 
     def test_time_dilation(self):
         self.assertEqual(curse_real_seconds(10), 300)
+        self.assertEqual(curse_real_seconds(24.5), 300)
         self.assertEqual(curse_real_seconds(25), 180)
+        self.assertEqual(curse_real_seconds(49.5), 180)
         self.assertEqual(curse_real_seconds(50), 120)
+        self.assertEqual(curse_real_seconds(74.5), 120)
+        self.assertEqual(curse_real_seconds(75), 60)
         self.assertEqual(curse_real_seconds(99), 60)
+        self.assertEqual(curse_real_seconds(100), 60)
 
     def test_timer_dung_deadline(self):
         deadline, total = start_curse_timer(30, now=1000.0)

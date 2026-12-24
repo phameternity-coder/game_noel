@@ -26,8 +26,8 @@ screen phone_app_browser():
             frame:
                 background Solid(_bar_bg)
                 xfill True
-                ysize 46
-                padding (10, 6)
+                ysize (54 if ux_is_phone_ui() else 46)
+                padding ((8, 6) if ux_is_phone_ui() else (10, 6))
 
                 hbox:
                     spacing 8
@@ -36,7 +36,7 @@ screen phone_app_browser():
 
                     frame:
                         background Solid(_pill_bg)
-                        xsize (302 if ux_is_phone_ui() else 326)
+                        xsize (296 if ux_is_phone_ui() else 326)
                         ysize (40 if ux_is_phone_ui() else 34)
                         padding (10, 0)
                         yalign 0.5

@@ -66,34 +66,14 @@ init -1 python:
 
         def reset_runtime(self, now=None):
             cur = time.monotonic() if now is None else now
-            self.elapsed = 0.0
-            self.last_tick = cur
-            self.last_press_time = -10.0
-            self.hits = 0
-            self.misses = 0
-            self.won = False
-            self.failed = False
-            self.finished = False
-            self.finish_at = 0.0
-            self.pulse_until = -1.0
-            self.miss_flash_until = -1.0
-            self.ghost_shake_until = -1.0
-            self.left_flash_until = -1.0
-            self.right_flash_until = -1.0
-            self.left_flash_err = False
-            self.right_flash_err = False
-            self.last_feedback = ""
-            self.last_feedback_col = "#fef3c7"
-            self.last_feedback_until = -1.0
-            self.smooth_zoom = 0.96
-            self.smooth_vig = 0.0
-            self.hit_pulse_born = -10.0
-            self.miss_shake_born = -10.0
-            self.left_wave_start = -10.0
-            self.right_wave_start = -10.0
-            self.feedback_born = -10.0
-            self.rings = []
-            self.sparks = []
+            self.elapsed = 0.0; self.last_tick = cur; self.last_press_time = -10.0
+            self.hits = 0; self.misses = 0; self.won = False; self.failed = False; self.finished = False; self.finish_at = 0.0
+            self.pulse_until = -1.0; self.miss_flash_until = -1.0; self.ghost_shake_until = -1.0
+            self.left_flash_until = -1.0; self.right_flash_until = -1.0; self.left_flash_err = False; self.right_flash_err = False
+            self.last_feedback = ""; self.last_feedback_col = "#fef3c7"; self.last_feedback_until = -1.0
+            self.smooth_zoom = 0.96; self.smooth_vig = 0.0
+            self.hit_pulse_born = -10.0; self.miss_shake_born = -10.0; self.left_wave_start = -10.0; self.right_wave_start = -10.0; self.feedback_born = -10.0
+            self.rings = []; self.sparks = []
 
         def get_widget(self):
             if self.visual_widget is None:
@@ -161,6 +141,8 @@ init -1 python:
             if self.finished or side not in ("left", "right"):
                 return None
             cur = time.monotonic() if now is None else now
+            if cur < self.last_press_time:
+                self.last_press_time = -10.0
             if (cur - self.last_press_time) < HB_DEBOUNCE_SEC:
                 return None
             self.last_press_time = cur
@@ -174,7 +156,7 @@ init -1 python:
                 self.right_wave_start = self.elapsed
                 self.right_flash_err = False
 
-            if self.elapsed < (HB_INTRO_SEC - 0.35):
+            if self.elapsed < HB_INTRO_SEC:
                 self._redraw()
                 return None
 
@@ -215,6 +197,8 @@ init -1 python:
             return None
 
         def ui_check_close(self):
+            if self.finished:
+                self.step_tick()
             if self.ready_to_close():
                 return self.summary()
             return None
@@ -296,7 +280,10 @@ init -1 python:
             return d
 
         def visit(self):
-            return [self.ghost_disp, self.heart_ok, self.heart_err, self.heart_ring, self.heart_left, self.heart_right, self.spark_img, self.glow_l, self.glow_r, self.glow_err_l, self.glow_err_r, self.textbox_bg, self.bg_disp, self.mote_img, self.panel_intro] + list(self.vigs) + list(self._solids.values())
+            extra = [self.txt_title, self.txt_miss_lbl, self.txt_earplugs, self.txt_ad, self.txt_kl, self.txt_kr, self.txt_i2]
+            if self._prog_cache: extra.append(self._prog_cache[1])
+            if self._fb_cache: extra.append(self._fb_cache[1])
+            return [self.ghost_disp, self.heart_ok, self.heart_err, self.heart_ring, self.heart_left, self.heart_right, self.spark_img, self.glow_l, self.glow_r, self.glow_err_l, self.glow_err_r, self.textbox_bg, self.bg_disp, self.mote_img, self.panel_intro] + list(self.vigs) + list(self._solids.values()) + extra
 
         def event(self, ev, x, y, st):
             if ev.type == pygame.MOUSEBUTTONDOWN and getattr(ev, "button", None) == 1:
@@ -312,17 +299,19 @@ init -1 python:
             return (renpy.displayable(rel_path) if hasattr(renpy, "displayable") else Image(rel_path)) if renpy.loadable(rel_path) else Solid(fb_hex, xysize=size)
 
         def _render_top_hud(self, r, st, at):
-            bar_w = 680 if self.state.has_earplugs else 470
-            bx = 960 - (bar_w // 2)
-            r.blit(renpy.render(self._solid("#07050acc"), bar_w, 52, st, at), (bx, 22))
-            r.blit(renpy.render(self._solid("#f4efe644"), bar_w, 2, st, at), (bx, 22))
-            r.blit(renpy.render(self._solid("#f4efe644"), bar_w, 2, st, at), (bx, 72))
-            t_r = renpy.render(self.txt_title, 260, 40, st, at)
+            t_r = renpy.render(self.txt_title, 280, 40, st, at)
             p_key = (self.state.hits, self.state.total_beats)
             if self._prog_cache is None or self._prog_cache[0] != p_key:
                 self._prog_cache = (p_key, Text("{}/{}".format(p_key[0], p_key[1]), font=FONT_MONO_BOLD, size=22, color="#f2c96b", substitute=False))
             p_r = renpy.render(self._prog_cache[1], 100, 40, st, at)
-            m_r = renpy.render(self.txt_miss_lbl, 80, 40, st, at)
+            m_r = renpy.render(self.txt_miss_lbl, 110, 40, st, at)
+            ep_r = renpy.render(self.txt_earplugs, 260, 40, st, at) if self.state.has_earplugs else None
+            content_w = int(t_r.get_size()[0]) + 20 + int(p_r.get_size()[0]) + 22 + int(m_r.get_size()[0]) + 10 + self.state.max_misses * 30 + ((18 + int(ep_r.get_size()[0])) if ep_r else 0)
+            bar_w = max(540, content_w + 52)
+            bx = 960 - (bar_w // 2)
+            r.blit(renpy.render(self._solid("#07050acc"), bar_w, 52, st, at), (bx, 22))
+            r.blit(renpy.render(self._solid("#f4efe644"), bar_w, 2, st, at), (bx, 22))
+            r.blit(renpy.render(self._solid("#f4efe644"), bar_w, 2, st, at), (bx, 72))
             cx_cur = bx + 26
             r.blit(t_r, (cx_cur, 34))
             cx_cur += int(t_r.get_size()[0]) + 20
@@ -332,15 +321,15 @@ init -1 python:
             cx_cur += int(m_r.get_size()[0]) + 10
             for i in range(self.state.max_misses):
                 r.blit(renpy.render(self._solid("#ef4444" if i < self.state.misses else "#334155"), 22, 14, st, at), (cx_cur + i * 30, 41))
-            if self.state.has_earplugs:
-                r.blit(renpy.render(self.txt_earplugs, 230, 40, st, at), (cx_cur + self.state.max_misses * 30 + 18, 37))
+            if ep_r is not None:
+                r.blit(ep_r, (cx_cur + self.state.max_misses * 30 + 18, 37))
 
         def _render_heart_stage(self, r, now_t, reduce_motion, st, at):
             cx, cy = 960, 855
             age_m = now_t - self.state.miss_shake_born
             tb_ox = int(round(math.exp(-age_m * 8.0) * math.sin(age_m * 55.0) * 6.0)) if (not reduce_motion and 0.0 <= age_m < 0.38) else 0
             r.blit(renpy.render(Transform(self.textbox_bg, xysize=(1740, 256)), 1740, 256, st, at), (90 + tb_ox, 728))
-            r.blit(renpy.render(Solid("#fef3c71c"), 1720, 2, st, at), (100, cy - 1))
+            r.blit(renpy.render(self._solid("#fef3c71c"), 1720, 2, st, at), (100, cy - 1))
             for beat in self.state.beats:
                 if beat["state"] == "pending" and abs(now_t - beat["arrive_at"]) <= self.state.hit_window:
                     hr_r = renpy.render(Transform(self.heart_ring, zoom=0.88, alpha=0.28), 380, 350, st, at)
@@ -459,9 +448,7 @@ init -1 python:
                 r2 = renpy.render(Transform(self.txt_i2, alpha=ia), 800, 44, st, at)
                 r.blit(r2, (960 - int(r2.get_size()[0] // 2), iy + 92))
             self._render_heart_stage(r, now_t, reduce_motion, st, at)
-            if self.state.ready_to_close() and hasattr(renpy, "end_interaction"):
-                renpy.end_interaction(self.state.summary())
-            else:
+            if not self.state.ready_to_close():
                 renpy.redraw(self, self._redraw_step)
             return r
 
@@ -469,19 +456,21 @@ screen ghost_heartbeat_screen(st):
     modal True
     zorder 120
     $ _hb_touch = renpy.variant("touch") or ux_is_phone_ui()
+    key "game_menu" action NullAction()
+    key "K_ESCAPE" action NullAction()
     key ["K_LEFT", "K_a"] action Function(st.ui_press, "left")
     key ["K_RIGHT", "K_d"] action Function(st.ui_press, "right")
     timer 0.05 repeat True action Function(st.ui_check_close, _update_screens=False)
     add st.get_widget()
     if _hb_touch:
-        textbutton _("← TRÁI"):
-            style "hud_btn_pill"
-            xpos 46 ypos 918 xysize (310, 118) text_size 34 text_color "#ffe49e" text_xalign 0.5 text_yalign 0.5
-            action Function(st.ui_press, "left")
-        textbutton _("PHẢI →"):
-            style "hud_btn_pill"
-            xpos 1564 ypos 918 xysize (310, 118) text_size 34 text_color "#ffe49e" text_xalign 0.5 text_yalign 0.5
-            action Function(st.ui_press, "right")
+        frame:
+            background Solid("#090406cc")
+            xpos 46 ypos 996 xysize (260, 66)
+            text _("← TRÁI") font FONT_MONO_BOLD size 28 color "#ffe49e" align (0.5, 0.5)
+        frame:
+            background Solid("#090406cc")
+            xpos 1614 ypos 996 xysize (260, 66)
+            text _("PHẢI →") font FONT_MONO_BOLD size 28 color "#ffe49e" align (0.5, 0.5)
 
 label run_ghost_heartbeat_minigame(enc_num=1, cur_stress=0):
     $ _hb_had_hud = renpy.get_screen("survival_hud") is not None

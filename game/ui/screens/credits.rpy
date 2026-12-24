@@ -233,7 +233,7 @@ init python:
             if cur_p != prev_p and alpha > 0.01:
                 r_cur = renpy.render(Transform(self._slide_disp(cur_p), alpha=alpha), 1920, 1080, st, at)
                 rv.blit(r_cur, (0, 0))
-            _step = 1.0 / 30.0 if ("ux_is_mobile_web" in globals() and ux_is_mobile_web()) else 0
+            _step = 1.0 / 30.0 if (("ux_is_mobile_web" in globals() and ux_is_mobile_web()) or ("ux_is_low_perf_device" in globals() and ux_is_low_perf_device())) else 0
             renpy.redraw(self, _step)
             return rv
 
@@ -247,6 +247,9 @@ init python:
             self.last_st = None
             self.width = 1360
             self.height = 900
+
+        def visit(self):
+            return [self.child]
 
         def render(self, width, height, st, at):
             if self.last_st is None:
@@ -265,7 +268,7 @@ init python:
             rv = renpy.Render(self.width, self.height)
             y_pos = int(round(self.height - self.ctrl.scroll_y))
             rv.blit(cr, ((self.width - cr.width) // 2, y_pos))
-            _step = 1.0 / 30.0 if ("ux_is_mobile_web" in globals() and ux_is_mobile_web()) else 0
+            _step = 1.0 / 30.0 if (("ux_is_mobile_web" in globals() and ux_is_mobile_web()) or ("ux_is_low_perf_device" in globals() and ux_is_low_perf_device())) else 0
             renpy.redraw(self, _step)
             return rv
 
@@ -287,11 +290,17 @@ screen credits_content(ctrl, exit_action, skip_action, skip_label):
     $ _scrim_col = "#05070dd8" if _is_hidden else "#090f1cc0"
 
     $ _is_touch_cr = renpy.variant("touch") or ux_is_mobile_or_tablet()
+    $ _cr_rm = ui_effective_reduce_motion(persistent.reduce_motion)
+    default _cr_bg_disp = CreditsBackdropDisplayable(ctrl)
+    default _cr_roll_disp = CreditsRollDisplayable(ctrl)
+    if _cr_bg_disp.ctrl is not ctrl:
+        $ _cr_bg_disp = CreditsBackdropDisplayable(ctrl)
+        $ _cr_roll_disp = CreditsRollDisplayable(ctrl)
     key "K_ESCAPE" action skip_action
     key "game_menu" action skip_action
 
     if ctrl.stage == "roll":
-        add CreditsBackdropDisplayable(ctrl)
+        add _cr_bg_disp
         add Solid(_scrim_col)
 
         viewport:
@@ -300,14 +309,14 @@ screen credits_content(ctrl, exit_action, skip_action, skip_label):
             xsize 1360
             ysize 900
             clipping True
-            add CreditsRollDisplayable(ctrl)
+            add _cr_roll_disp
 
-        text (_("Giữ màn hình để tua nhanh 3x") if _is_touch_cr else _("Giữ chuột hoặc phím Space để tua nhanh 3x")) font FONT_MONO_FALLBACK size 16 color "#cbd5e1" xalign 0.5 ypos 996 substitute False
+        text (_("Giữ màn hình để tua nhanh 3x") if _is_touch_cr else _("Giữ chuột hoặc phím Space để tua nhanh 3x")) font FONT_MONO_FALLBACK size (20 if _is_touch_cr else 16) color "#cbd5e1" xalign 0.5 ypos 996 substitute False
 
     else:
         add Solid("#05070a")
-        add Transform(_final_bg, xysize=(1920, 1080), fit="cover") at (ui_no_motion if persistent.reduce_motion else (credits_fade_out if ctrl.stage == "fadeout" else credits_fade_in))
-        add Solid(_scrim_col) at (ui_no_motion if persistent.reduce_motion else (credits_fade_out if ctrl.stage == "fadeout" else credits_fade_in))
+        add Transform(_final_bg, xysize=(1920, 1080), fit="cover") at (ui_no_motion if _cr_rm else (credits_fade_out if ctrl.stage == "fadeout" else credits_fade_in))
+        add Solid(_scrim_col) at (ui_no_motion if _cr_rm else (credits_fade_out if ctrl.stage == "fadeout" else credits_fade_in))
 
         if ctrl.stage == "thankyou":
             key "K_SPACE" action Function(ctrl.ui_trigger_fadeout)
@@ -319,7 +328,7 @@ screen credits_content(ctrl, exit_action, skip_action, skip_label):
                 background None
                 action Function(ctrl.ui_trigger_fadeout)
 
-        vbox at (ui_no_motion if persistent.reduce_motion else (credits_fade_out if ctrl.stage == "fadeout" else credits_fade_in)):
+        vbox at (ui_no_motion if _cr_rm else (credits_fade_out if ctrl.stage == "fadeout" else credits_fade_in)):
             spacing 20
             xalign 0.5
             yalign 0.5
@@ -344,8 +353,9 @@ screen credits_content(ctrl, exit_action, skip_action, skip_label):
             action skip_action
             xalign 0.97
             yalign 0.96
-            padding (20, 10)
-            text_size 20
+            padding ((26, 14) if _is_touch_cr else (20, 10))
+            yminimum (64 if _is_touch_cr else 0)
+            text_size (24 if _is_touch_cr else 20)
 
 
 screen credits_screen(ctrl):

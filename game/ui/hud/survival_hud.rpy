@@ -28,21 +28,22 @@ screen survival_hud():
 
     ## Cảnh báo 06:30 trong pha kinh dị
     if _is_horror and game_minutes >= 810:
+        $ _w630_hub = bool(_is_phone_hud and renpy.get_screen("room_explore_hub"))
         frame:
             style "hud_card_horror"
-            xpos (650 if _pin_showing else 960)
-            xanchor (0.0 if _pin_showing else 0.5)
+            xpos ((650 if _pin_showing else (38 if _w630_hub else 960)))
+            xanchor ((0.0 if (_pin_showing or _w630_hub) else 0.5))
             ypos (140 if _is_phone_hud else 126)
             padding (26, 10)
-            text _("CẢNH BÁO 06:30 - SẮP HẾT GIỜ! Hãy ra Cổng Chính nhập mã thoát trước 06:45!") font FONT_MONO_BOLD size (22 if _is_phone_hud else 19) color "#ffe49e" xalign 0.5 xmaximum (740 if (_pin_showing and _is_phone_hud) else (800 if _pin_showing else 1400))
+            text _("CẢNH BÁO 06:30 - SẮP HẾT GIỜ! Hãy ra Cổng Chính nhập mã thoát trước 06:45!") font FONT_MONO_BOLD size (22 if _is_phone_hud else 19) color "#ffe49e" xalign 0.5 xmaximum ((640 if _pin_showing else 1250) if _w630_hub else (800 if _pin_showing else 1400))
 
     ## Trái: Bảng chỉ số sinh tồn 0px 2 hàng siêu gọn (cột cố định, 2 thanh thẳng tuyệt đối)
     frame:
         style ("hud_panel_horror" if _is_horror else "hud_panel")
-        background Frame(_hud_bg, Borders(28, 28, 28, 28))
+        background _hud_bg
         xpos _hud_safe_x
         ypos 14
-        xsize (456 if _is_phone_hud else 374)
+        xsize (484 if _is_phone_hud else 374)
         padding ((20, 13) if _is_phone_hud else (18, 11))
 
         vbox:
@@ -55,14 +56,14 @@ screen survival_hud():
                 frame:
                     background None
                     padding (0, 0)
-                    xsize (84 if _is_phone_hud else 68)
+                    xsize (100 if _is_phone_hud else 68)
                     yalign 0.5
-                    text "STRESS" font FONT_MONO_BOLD size (25 if _is_phone_hud else 15) bold True color ("#ff8c99" if stress >= 80 else "#f7f4ee") outlines [(1, "#05070b", 0, 0)] yalign 0.5 substitute False
+                    text "STRESS" font FONT_MONO_BOLD size (24 if _is_phone_hud else 15) bold True color ("#ff8c99" if stress >= 80 else "#f7f4ee") outlines [(1, "#05070b", 0, 0)] yalign 0.5 substitute False
 
                 $ _stress_bar = "gui/custom/hud_bar_stress_high.png" if stress >= 80 else ("gui/custom/hud_bar_stress_mid.png" if stress >= 65 else "gui/custom/hud_bar_stress_low.png")
                 bar:
                     value StaticValue(stress, 100)
-                    xsize (248 if _is_phone_hud else 206)
+                    xsize (246 if _is_phone_hud else 206)
                     ysize (22 if _is_phone_hud else 18)
                     yalign 0.5
                     left_bar _stress_bar
@@ -71,9 +72,9 @@ screen survival_hud():
                 frame:
                     background None
                     padding (0, 0)
-                    xsize (58 if _is_phone_hud else 48)
+                    xsize (72 if _is_phone_hud else 48)
                     yalign 0.5
-                    text "{}%".format(stress) font FONT_MONO_BOLD size (25 if _is_phone_hud else 16) bold True color ("#ff6b78" if stress >= 80 else ("#f2c96b" if stress >= 65 else "#f7f4ee")) xalign 0.0 yalign 0.5 substitute False
+                    text "{}%".format(stress) font FONT_MONO_BOLD size (24 if _is_phone_hud else 16) bold True color ("#ff6b78" if stress >= 80 else ("#f2c96b" if stress >= 65 else "#f7f4ee")) xalign 0.0 yalign 0.5 substitute False
 
             ## Hunger (1 hàng, thẳng cột tuyệt đối với Stress)
             hbox:
@@ -81,14 +82,14 @@ screen survival_hud():
                 frame:
                     background None
                     padding (0, 0)
-                    xsize (84 if _is_phone_hud else 68)
+                    xsize (100 if _is_phone_hud else 68)
                     yalign 0.5
-                    text "HUNGER" font FONT_MONO_BOLD size (25 if _is_phone_hud else 15) bold True color ("#ff8c99" if hunger <= 25 else "#f7f4ee") outlines [(1, "#05070b", 0, 0)] yalign 0.5 substitute False
+                    text "HUNGER" font FONT_MONO_BOLD size (24 if _is_phone_hud else 15) bold True color ("#ff8c99" if hunger <= 25 else "#f7f4ee") outlines [(1, "#05070b", 0, 0)] yalign 0.5 substitute False
 
                 $ _hunger_bar = "gui/custom/hud_bar_hunger_low.png" if hunger <= 25 else ("gui/custom/hud_bar_hunger_mid.png" if hunger <= 45 else "gui/custom/hud_bar_hunger_ok.png")
                 bar:
                     value StaticValue(hunger, 100)
-                    xsize (248 if _is_phone_hud else 206)
+                    xsize (246 if _is_phone_hud else 206)
                     ysize (22 if _is_phone_hud else 18)
                     yalign 0.5
                     left_bar _hunger_bar
@@ -97,14 +98,14 @@ screen survival_hud():
                 frame:
                     background None
                     padding (0, 0)
-                    xsize (58 if _is_phone_hud else 48)
+                    xsize (72 if _is_phone_hud else 48)
                     yalign 0.5
-                    text "{}%".format(hunger) font FONT_MONO_BOLD size (25 if _is_phone_hud else 16) bold True color ("#ff6b78" if hunger <= 25 else ("#f2c96b" if hunger <= 45 else "#86efac")) xalign 0.0 yalign 0.5 substitute False
+                    text "{}%".format(hunger) font FONT_MONO_BOLD size (24 if _is_phone_hud else 16) bold True color ("#ff6b78" if hunger <= 25 else ("#f2c96b" if hunger <= 45 else "#86efac")) xalign 0.0 yalign 0.5 substitute False
 
     ## Giữa: Đồng hồ & Địa điểm hiện tại (rút gọn khoảng cách giữa 2 dòng)
     frame:
         style ("hud_panel_horror" if _is_horror else "hud_panel")
-        background Frame(_hud_bg, Borders(28, 28, 28, 28))
+        background _hud_bg
         xalign 0.5
         ypos 14
         padding ((38, 10) if _is_phone_hud else (32, 9))
@@ -114,10 +115,10 @@ screen survival_hud():
             hbox:
                 spacing 10
                 xalign 0.5
-                $ _clk_txt = ee_clock_display(format_game_time(), phase, game_minutes, stress, persistent.reduce_motion, _clock_tick)
+                $ _clk_txt = ee_clock_display(format_game_time(), phase, game_minutes, stress, _hud_rm, _clock_tick)
                 text "{}".format(_clk_txt) font FONT_MONO_BOLD size (38 if _is_phone_hud else 34) color ("#ff6b78" if _is_horror else "#f2c96b") yalign 0.5 substitute False
                 if _is_horror and stress >= 80:
-                    text "[!]" font FONT_MONO_BOLD size (28 if _is_phone_hud else 26) color "#ef4444" yalign 0.5 at (ui_no_motion if persistent.reduce_motion else horror_vignette_pulse) substitute False
+                    text "[!]" font FONT_MONO_BOLD size (28 if _is_phone_hud else 26) color "#ef4444" yalign 0.5 at (ui_no_motion if _hud_rm else horror_vignette_pulse) substitute False
             $ cur_rname = get_loc_name(current_room)
             $ _dot_col = "#ef4444" if _is_horror else ("#93c5fd" if phase == "night" else "#f2c96b")
             hbox:
@@ -186,7 +187,7 @@ screen survival_hud():
     if hud_hover_tip and not _is_phone_hud:
         $ _tip_map = {"phone": __("Mở Điện thoại (Xem Bản đồ / Giải trí)"), "bag": __("Mở Balo ({}/{} ô)").format(get_inv_slot_count(), INV_MAX_SLOTS), "breathe": (__("Hít thở sâu (-5% Căng thẳng, +10 phút)") if stress > 0 else __("Bạn đang bình tĩnh"))}
         frame:
-            background Frame(_hud_bg, Borders(20, 14, 20, 14))
+            background Frame("gui/custom/card_surface.png", Borders(14, 10, 14, 10))
             xpos 1898
             xanchor 1.0
             ypos 104

@@ -91,7 +91,7 @@ init -2 python:
             "rooms": ["R39"],
             "pos": (0.9212, 0.2747),
             "ghost_rate": 0.15,
-            "note": "Đuòng đi phía trên cạnh Nhà xe Dãy A.",
+            "note": "Đường đi phía trên cạnh Nhà xe Dãy A.",
         },
         "PA10": {
             "name": "Góc Khu vệ sinh Dãy A",
@@ -345,7 +345,7 @@ init -2 python:
             "note": "Đoạn đường bên phải khu Thư viện / Phòng đa chức năng.",
         },
         "PT8": {
-            "name": "Chân cầu thang thoát hiểm lên Thư viên",
+            "name": "Chân cầu thang thoát hiểm lên Thư viện",
             "zone": "Dãy trên",
             "connections": ["PT4", "PT7", "PT9", "PT15", "PT18"],
             "rooms": [],

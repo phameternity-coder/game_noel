@@ -363,4 +363,115 @@ class TestWebMobileUx(unittest.TestCase):
             self.assertNotIn('textbutton _("Đổi mẫu"):', mg_src)
             self.assertIn("Bốc mẫu khác", mg_src)
 
+    def test_cookie_roundtrip_works_when_renpy_shadows_dict_and_list(self):
+        class FakeRevertableDict(dict):
+            pass
+
+        class FakeRevertableList(list):
+            pass
+
+        ns = _load_ux_namespace(variants={"web"})
+        ns["dict"] = FakeRevertableDict
+        ns["list"] = FakeRevertableList
+        p = ns["persistent"]
+        p.rotate_hint_seen = True
+        p.reduce_motion = True
+        p.achievements = {"ending_true", "ending_hidden"}
+        p.unlocked_notes = {"N01", "N02"}
+        p.giveaway_pending = {
+            "run_code": "QH-5678-WXYZ",
+            "name": "Nguyen Van A",
+            "student_class": "11A4",
+            "school": "THPT Quoc Hoc Quy Nhon",
+            "submitted": False,
+        }
+        encoded = ns["web_cookie_build_payload"]()
+        self.assertIn("%22g%22", encoded)
+
+        ns2 = _load_ux_namespace(variants={"web"})
+        ns2["dict"] = FakeRevertableDict
+        ns2["list"] = FakeRevertableList
+        data = ns2["web_cookie_parse_payload"](encoded)
+        self.assertIsNotNone(data)
+        self.assertTrue(ns2["web_cookie_apply_payload"](data))
+        p2 = ns2["persistent"]
+        self.assertTrue(p2.web_cookie_consent)
+        self.assertIn("ending_hidden", p2.achievements)
+        self.assertIn("N02", p2.unlocked_notes)
+        self.assertEqual(p2.giveaway_pending["run_code"], "QH-5678-WXYZ")
+
+    def test_mobile_variants_shadowed_list_and_desktop_opera_coccoc_excluded(self):
+        class FakeRevertableList(list):
+            pass
+
+        mv_rpy = ROOT / "game" / "core" / "00_mobile_variants.rpy"
+        ns = {
+            "list": FakeRevertableList,
+            "renpy": types.SimpleNamespace(android=False, ios=False, emscripten=False, variant=lambda v: False),
+            "config": types.SimpleNamespace(variants=["large", "web"]),
+            "persistent": types.SimpleNamespace(low_perf_mode="auto"),
+        }
+        for block in _extract_init_python_blocks(mv_rpy):
+            exec(block, ns)
+
+        # builtins.list must still be recognized even when Ren'Py shadows `list`
+        out = ns["_normalize_mobile_variants"](["large", "web"], is_web=True, web_is_mobile=True, web_is_touch=True, web_min_css_side=390)
+        self.assertIn("small", out)
+        self.assertIn("mobile", out)
+        self.assertIn("touch", out)
+
+        # Bare desktop Opera/CocCoc tokens must not be in mobile UA regexes
+        mv_src = mv_rpy.read_text(encoding="utf-8")
+        web_src = (ROOT / "game" / "core" / "web_mobile_ux.rpy").read_text(encoding="utf-8")
+        patch_src = (ROOT / "tools" / "patch_web_build.py").read_text(encoding="utf-8")
+        for label, src in (("00_mobile_variants.rpy", mv_src), ("web_mobile_ux.rpy", web_src), ("patch_web_build.py", patch_src)):
+            self.assertNotIn("OPR|", src, f"Bare OPR| found in {label}")
+            self.assertNotIn("|Opera|", src, f"Bare |Opera| found in {label}")
+            self.assertNotIn("|CocCoc", src, f"Bare |CocCoc found in {label}")
+
+    def test_cookie_low_perf_lore_threads_and_hidden_end_music(self):
+        ns = _load_ux_namespace(variants={"web"})
+        synced = []
+        music_calls = []
+        ns["sync_lore_threads"] = lambda silent=True: synced.append(silent)
+        ns["sync_main_menu_music"] = lambda: music_calls.append("sync")
+        ns["play_main_menu_bgm_if_active"] = lambda: music_calls.append("play")
+
+        ns["persistent"].low_perf_mode = "off"
+        ns["persistent"].unlocked_notes = {"n01_chalk"}
+        ns["persistent"].achievements = {"hidden_end"}
+        encoded = ns["web_cookie_build_payload"]()
+        self.assertIn("%22lp%22", encoded)
+
+        ns2 = _load_ux_namespace(variants={"web"})
+        ns2["sync_lore_threads"] = lambda silent=True: synced.append(silent)
+        ns2["sync_main_menu_music"] = lambda: music_calls.append("sync")
+        ns2["play_main_menu_bgm_if_active"] = lambda: music_calls.append("play")
+        data = ns2["web_cookie_parse_payload"](encoded)
+        self.assertTrue(ns2["web_cookie_apply_payload"](data))
+        self.assertEqual(ns2["persistent"].low_perf_mode, "off")
+        self.assertTrue(synced)
+        self.assertIn("sync", music_calls)
+        self.assertIn("play", music_calls)
+
+    def test_wrapped_save_and_flush_fallback_and_patch_markers(self):
+        save_src = (ROOT / "game" / "core" / "save_simple.rpy").read_text(encoding="utf-8")
+        self.assertIn("_orig_save(filename, extra_info, *args, **kwargs)", save_src)
+        self.assertIn("ux_clear_all_web_save_mirrors", save_src)
+        self.assertIn('return "native"', save_src)
+        self.assertIn("os.makedirs(sdir, exist_ok=True)", save_src)
+
+        actions_src = (ROOT / "game" / "core" / "state" / "actions.rpy").read_text(encoding="utf-8")
+        self.assertIn('hasattr(val, "clear")', actions_src)
+        self.assertIn("ux_clear_all_web_save_mirrors", actions_src)
+        self.assertIn("ux_reset_session_flags", actions_src)
+
+        patch_src = (ROOT / "tools" / "patch_web_build.py").read_text(encoding="utf-8")
+        self.assertIn("--qhqn-vw", patch_src)
+        self.assertIn("--qhqn-vh", patch_src)
+        self.assertIn("mkdirTree", patch_src)
+        self.assertIn("_qhqnSyncPending", patch_src)
+        self.assertIn("pointerType", patch_src)
+
+
 

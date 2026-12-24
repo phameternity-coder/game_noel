@@ -5,8 +5,8 @@ translate english strings:
     old "FILE 25.12 // HỒ SƠ KHÉP LẠI"
     new "FILE 25.12 // CASE CLOSED"
 
-    old "Bàn tay không còn gõ cửa nữa. Toàn bộ 9 dấu mốc đã nằm gọn trong vở."
-    new "The knocking has stopped. All 9 entries now rest in the notebook."
+    old "Bàn tay không còn gõ cửa nữa. Toàn bộ 12 dấu mốc đã nằm gọn trong vở."
+    new "The knocking has stopped. All 12 entries now rest in the notebook."
 
     old "FILE 25.12 // NGƯỜI GÁC ĐÊM MỚI"
     new "FILE 25.12 // THE NEW WATCHMAN"

@@ -12,13 +12,13 @@ init -2 python:
             "hint": "Giá trị tuyệt đối của một số âm luôn là số dương tương ứng.",
         },
         {
-            "q": "\"Hello\" tiếng Việt nghĩa là gì",
+            "q": "\"Hello\" tiếng Việt nghĩa là gì?",
             "choices": ["A. Tạm biệt", "B. Cảm ơn", "C. Con chó", "D. Xin chào"],
             "ans": 3,
             "hint": "Từ này thường được dùng khi mới gặp nhau ở đâu đó.",
         },
         {
-            "q": "Có bao nhiêu tháng trong một năm",
+            "q": "Có bao nhiêu tháng trong một năm?",
             "choices": ["A. 12", "B. 31", "C. 60", "D. 24"],
             "ans": 0,
             "hint": "Thời gian Trái Đất hoàn thành chu kì quay quanh Mặt Trời là 365,25 ngày.",

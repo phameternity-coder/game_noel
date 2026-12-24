@@ -60,14 +60,14 @@ translate english strings:
     old "Phao cứu sinh"
     new "Handwritten Crib Sheet"
 
-    old "Mảnh đề cương viết tay nhỏ gọn (xếp tối đa 5 phao/ô). Dùng lúc giải lời nguyền để bỏ 2 đáp án sai và xem gợi ý."
+    old "Mảnh đề cương viết tay nhỏ gọn (xếp tối đa 5 phao/ô). Dùng lúc giải lời nguyền để bỏ 2 đáp án sai và xem gợi ý. Bấm Vứt đi sẽ bỏ từng tờ."
     new "Tiny handwritten study notes (up to 5/slot). Use during a cursed exam to cross out 2 wrong choices and show a hint. Discard drops 1 sheet at a time."
 
     old "Lọ hóa chất mất nhãn"
     new "Unlabeled Chemical Bottle"
 
-    old "Chất lỏng không màu, sánh như dầu và nặng hơn nước. Vài giọt rò rỉ làm mặt gỗ sủi bọt, cháy đen."
-    new "Heavy, oily clear liquid. A few spilled drops fizz and char the wooden desk black."
+    old "Chất lỏng không màu, sánh như dầu và nặng hơn nước (1 ô/lọ). Vài giọt rò rỉ làm mặt gỗ sủi bọt, cháy đen."
+    new "Heavy, oily clear liquid (1 slot/bottle). A few spilled drops fizz and char the wooden desk black."
 
     old "Thẻ học sinh bị gạch tên"
     new "Scratched-Out Student ID"

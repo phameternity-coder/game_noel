@@ -51,7 +51,7 @@ init -1 python:
         s = str(who)
         if s == "ai_do_name" or "???" in s:
             return True
-        return any(0x0300 <= ord(ch) <= 0x036F for ch in s)
+        return sum(1 for ch in s if 0x0300 <= ord(ch) <= 0x036F) >= 3
 
     def atmo_speaker_style(who, phase, stress):
         if who is None:
@@ -91,8 +91,14 @@ init -1 python:
         # Horror phase: deterministic ink/blood smears, fractures & tension shiver
         is_ghost = _is_ghost_speaker(who)
         low = str(what or "").lower()
-        strong_kw = ("máu", "axit", "h2so4", "mãi mãi", "bàn tay lạnh", "nhơm nhớp", "nổ tung", "đỏ sẫm")
-        soft_kw = ("bóng ma", "tiếng khóc", "lạnh", "rùng mình", "sương đỏ", "tiếng thét", "bước chân", "nhòe đi", "phụ đạo", "nguyền")
+        strong_kw = (
+            "máu", "axit", "h2so4", "mãi mãi", "bàn tay lạnh", "nhơm nhớp", "nổ tung", "đỏ sẫm",
+            "blood", "acid", "forever", "cold hand", "explode", "crimson",
+        )
+        soft_kw = (
+            "bóng ma", "tiếng khóc", "lạnh", "rùng mình", "sương đỏ", "tiếng thét", "bước chân", "nhòe đi", "phụ đạo", "nguyền",
+            "ghost", "crying", "cold", "shiver", "red mist", "scream", "footstep", "blur", "remedial", "curse",
+        )
 
         bleed = None
         if is_ghost or stress >= 80 or game_minutes >= 810 or any(k in low for k in strong_kw):
@@ -106,7 +112,11 @@ init -1 python:
 
     def _atmo_tag_shk(tag, argument, contents):
         out = []
-        use_static = bool(getattr(getattr(store, "persistent", None), "reduce_motion", False))
+        raw_rm = bool(getattr(getattr(store, "persistent", None), "reduce_motion", False))
+        fn_erm = globals().get("ui_effective_reduce_motion", None)
+        use_static = bool(fn_erm(raw_rm)) if callable(fn_erm) else (
+            raw_rm or bool(callable(globals().get("ux_is_low_perf_device")) and ux_is_low_perf_device())
+        )
         in_hist = bool("renpy" in globals() and hasattr(renpy, "get_screen") and renpy.get_screen("history"))
         sz = 32 if in_hist else (gui.text_size if "gui" in globals() else 42)
         fnt = FONT_HAND_FALLBACK if "FONT_HAND_FALLBACK" in globals() else "DejaVuSans.ttf"
@@ -142,7 +152,13 @@ screen atmosphere_overlay():
         "ux_is_low_perf_device" in globals() and ux_is_low_perf_device()
     ) or any(
         renpy.get_screen(_ms)
-        for _ms in ("chrome_dino_browser_screen", "phone_screen", "wipe_board_screen", "lockpick_screen", "ghost_heartbeat_screen", "credits_screen", "credits_replay_screen")
+        for _ms in (
+            "chrome_dino_browser_screen", "phone_screen", "wipe_board_screen", "lockpick_screen",
+            "ghost_heartbeat_screen", "credits_screen", "credits_replay_screen",
+            "curse_quiz_screen", "pipe_piano_screen", "push_table_screen", "timing_bar_screen",
+            "decor_window_screen", "pin_poster_screen", "toolbox_pack_screen",
+            "toolbox_shelf_screen", "trash_sort_screen", "tree_ornaments_screen",
+        )
     )
     if not main_menu and not epilogue_calm_text:
         if phase == "morning":

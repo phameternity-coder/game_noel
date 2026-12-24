@@ -30,14 +30,16 @@ screen phone_screen(initial_app=None):
     $ _active_app = "map" if _is_horror else phone_open_app
     $ _is_phone_touch = ux_is_phone_ui()
 
+    $ _ph_rm = ui_effective_reduce_motion(persistent.reduce_motion)
     key "K_ESCAPE" action If(_is_horror or _active_app == "home", Hide("phone_screen"), SetVariable("phone_open_app", "home"))
+    key "game_menu" action If(_is_horror or _active_app == "home", Hide("phone_screen"), SetVariable("phone_open_app", "home"))
 
     add Solid("#05080fd6")
 
     if _active_app == "map":
         ## Điện thoại xoay ngang cho ứng dụng Bản đồ (tỷ lệ khớp khung dọc)
         $ _map_zoom = 1.09 if _is_phone_touch else 1.0
-        frame at (ui_modal_zoom_pop(_map_zoom) if not persistent.reduce_motion else ui_static_zoom(_map_zoom)):
+        frame at (ui_modal_zoom_pop(_map_zoom) if not _ph_rm else ui_static_zoom(_map_zoom)):
             background Frame("gui/custom/phone_chassis.png", Borders(24, 24, 24, 24))
             xalign 0.5
             yalign 0.5
@@ -72,7 +74,7 @@ screen phone_screen(initial_app=None):
     else:
         ## Điện thoại đứng (Dọc) cho Home, Ảnh, Trình duyệt, Flappy Point và Thông tin
         $ _phone_zoom = 1.15 if _is_phone_touch else 1.0
-        frame at (ui_modal_zoom_pop(_phone_zoom) if not persistent.reduce_motion else ui_static_zoom(_phone_zoom)):
+        frame at (ui_modal_zoom_pop(_phone_zoom) if not _ph_rm else ui_static_zoom(_phone_zoom)):
             background Frame("gui/custom/phone_chassis.png", Borders(24, 24, 24, 24))
             xalign 0.5
             yalign 0.5
@@ -187,7 +189,7 @@ screen phone_screen(initial_app=None):
             $ _nav_tips = {"back": __("Quay lại"), "home": __("Trang chủ"), "close": __("Đóng")}
             $ _nav_xoff = -144 if nav_hover_tip == "back" else (144 if nav_hover_tip == "close" else 0)
             frame:
-                background Frame(ui_panel_bg(phase, persistent.reduce_motion), Borders(16, 12, 16, 12))
+                background Frame("gui/custom/card_surface.png", Borders(14, 10, 14, 10))
                 xalign 0.5
                 xoffset _nav_xoff
                 yalign 0.5
@@ -322,6 +324,6 @@ screen phone_app_info():
                 xfill True
                 text _("• Bản đồ: Xem vị trí của bản thân và xem trạng thái của các phòng. Ấn chọn một phòng bất kì để được chỉ dẫn đến đó.") font FONT_HAND_FALLBACK size (22 if _is_phone_info else 20) color "#e2e8f0" line_spacing 4
                 text _("• Ghi chú: Trong menu, dùng để xem thông tin của những mẫu giấy thu thập được.") font FONT_HAND_FALLBACK size (22 if _is_phone_info else 20) color "#e2e8f0" line_spacing 4
-                text _("• Lưu & Tải: Dùng nút Lưu dưới hộp thoại hoặc Menu -> Lưu / Tải (trang A: tự động, trang Q: lưu nhanh, xem kỹ ở mục Hướng dẫn).") font FONT_HAND_FALLBACK size (22 if _is_phone_info else 20) color "#e2e8f0" line_spacing 4
+                text _("• Lưu & Tải: Dùng nút Lưu dưới hộp thoại hoặc Menu -> Lưu / Tiếp tục chơi (có 4 ô thủ công, Lưu nhanh và Lưu tự động; xem chi tiết ở mục Hướng dẫn).") font FONT_HAND_FALLBACK size (22 if _is_phone_info else 20) color "#e2e8f0" line_spacing 4
                 text _("• Ảnh & Giải trí: Xem lại kỷ niệm hoặc chơi Flappy Point.") font FONT_HAND_FALLBACK size (22 if _is_phone_info else 20) color "#e2e8f0" line_spacing 4
                 text _("• Thanh điều hướng: Quay lại, về Trang chủ hoặc bấm Esc để cất điện thoại.") font FONT_HAND_FALLBACK size (22 if _is_phone_info else 20) color "#cbd5e1" line_spacing 4

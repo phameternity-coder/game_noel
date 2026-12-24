@@ -35,7 +35,7 @@ init -2 python:
             "horror": ("#1a090d", "#c1121f", "PHA NỬA ĐÊM (00h-6h45) - ÁM ĐỎ/LAM"),
         }
         bg_hex, accent_hex, phase_title = palettes.get(cur_phase, palettes["afternoon"])
-        target_folder = "morning" if cur_phase == "morning" else cur_phase
+        target_folder = "afternoon" if cur_phase == "morning" else cur_phase
         hint_path = "game/images/bg/{}/{}.webp".format(target_folder, room_id)
         if fb_id:
             hint_path += "  (hoặc ảnh chung: {}.webp)".format(fb_id)
@@ -226,6 +226,9 @@ init -2 python:
         play_bgm_safe(track, fadein=0.8)
 
     def _fix_main_menu_bgm_after_load():
+        global _HUD_STRESS_LOOPING
+        _HUD_STRESS_LOOPING = False
+        renpy.music.stop(channel="hud_stress", fadeout=0.1)
         if getattr(store, "phase", "morning") in ("afternoon", "night", "horror"):
             cur = renpy.music.get_playing(channel="music") if hasattr(renpy.music, "get_playing") else None
             if cur and "main_menu_theme" in cur:
@@ -262,10 +265,18 @@ init -2 python:
     def sync_hud_stress_sfx(should_loop):
         global _HUD_STRESS_LOOPING
         active = bool(should_loop)
-        if active and not _HUD_STRESS_LOOPING:
-            _HUD_STRESS_LOOPING = True
-            play_sfx_loop_safe("hud_stress", channel="hud_stress")
-        elif not active and _HUD_STRESS_LOOPING:
+        real_playing = None
+        if hasattr(renpy.music, "is_playing"):
+            try:
+                real_playing = bool(renpy.music.is_playing(channel="hud_stress"))
+            except Exception:
+                real_playing = None
+        if active and (not _HUD_STRESS_LOOPING or real_playing is False):
+            real_path = resolve_asset("audio/sfx/hud_stress", AUDIO_EXTS)
+            if real_path:
+                _HUD_STRESS_LOOPING = True
+                renpy.music.play(real_path, channel="hud_stress", loop=True)
+        elif not active and (_HUD_STRESS_LOOPING or real_playing is True):
             _HUD_STRESS_LOOPING = False
             stop_sfx_safe(0.25, channel="hud_stress")
 

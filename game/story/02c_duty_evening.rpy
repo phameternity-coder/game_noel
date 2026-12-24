@@ -66,33 +66,33 @@ label duty_stage2_loop:
         _got_box = "get_decor_box" in duty_done
         if stem_view == "R57_1":
             if "sort_boxes" not in duty_done:
-                _s2_choices.append(("Sắp xếp 3 hộp dụng cụ STEM vào tủ (45 phút, +15% Stress)", "sort_boxes"))
+                _s2_choices.append((__("Sắp xếp 3 hộp dụng cụ STEM vào tủ (45 phút, +15% Stress)"), "sort_boxes"))
             if not _got_box:
-                _s2_choices.append(("Lấy thùng đồ trang trí Giáng sinh trên kệ cao", "get_decor_box"))
+                _s2_choices.append((__("Lấy thùng đồ trang trí Giáng sinh trên kệ cao"), "get_decor_box"))
             else:
                 if "decor_window_1" not in duty_done:
-                    _s2_choices.append(("Trang trí cửa sổ", "decor_window_1"))
+                    _s2_choices.append((__("Trang trí cửa sổ"), "decor_window_1"))
                 if "hangup_rope_1" not in duty_done:
-                    _s2_choices.append(("Treo dây kim tuyến", "hangup_rope_1"))
+                    _s2_choices.append((__("Treo dây kim tuyến"), "hangup_rope_1"))
             _other_todo = _got_box and any(t not in duty_done for t in ("decor_window_2", "hangup_rope_2", "pin_poster"))
-            _sw_lbl = "Qua bên phải phòng {}".format("(Còn việc)" if _other_todo else "")
+            _sw_lbl = __("Qua bên phải phòng {}").format(__("(Còn việc)") if _other_todo else "")
             _s2_choices.append((_sw_lbl, "switch_view"))
         else:
             if _got_box:
                 if "decor_window_2" not in duty_done:
-                    _s2_choices.append(("Trang trí cửa sổ", "decor_window_2"))
+                    _s2_choices.append((__("Trang trí cửa sổ"), "decor_window_2"))
                 if "hangup_rope_2" not in duty_done:
-                    _s2_choices.append(("Treo dây kim tuyến", "hangup_rope_2"))
+                    _s2_choices.append((__("Treo dây kim tuyến"), "hangup_rope_2"))
                 if "pin_poster" not in duty_done:
-                    _s2_choices.append(("Dán poster Giáng sinh lên bảng ghim", "pin_poster"))
+                    _s2_choices.append((__("Dán poster Giáng sinh lên bảng ghim"), "pin_poster"))
             _other_todo = any(t not in duty_done for t in ("sort_boxes", "get_decor_box")) or (_got_box and any(t not in duty_done for t in ("decor_window_1", "hangup_rope_1")))
-            _sw_lbl = "Qua bên trái phòng {}".format("(Còn việc)" if _other_todo else "")
+            _sw_lbl = __("Qua bên trái phòng {}").format(__("(Còn việc)") if _other_todo else "")
             _s2_choices.append((_sw_lbl, "switch_view"))
 
         if stem_view == "R57_2" and not _got_box:
-            _s2_prompt = "Trang trí (18h30-22h00 | Hiện tại: {cur}) - Cần sang bên kia lấy thùng đồ trang trí trước!"
+            _s2_prompt = __("Trang trí (18h30-22h00 | Hiện tại: {cur}) - Cần sang bên kia lấy thùng đồ trang trí trước!")
         else:
-            _s2_prompt = "Trang trí (18h30-22h00 | Hiện tại: {cur}) - Chọn việc:"
+            _s2_prompt = __("Trang trí (18h30-22h00 | Hiện tại: {cur}) - Chọn việc:")
 
     $ _s2_act = renpy.call_screen(
         "stage_prompt_screen",
@@ -113,11 +113,15 @@ label duty_stage2_loop:
             call run_toolbox_pack_minigame(_box_n) from _call_run_toolbox_pack_minigame
             $ add_time(10, passive_hunger=True)
             $ change_stress(5)
+            call check_vital_jump from _call_check_vital_jump_box_loop
+            if game_minutes >= 420:
+                jump midnight_late_penalty
             $ _box_n += 1
         mc "Đóng gọn cả 3 hộp rồi! Giờ nhấc từng hộp cất đúng ngăn trên tủ đồ STEM thôi."
         call run_toolbox_shelf_minigame from _call_run_toolbox_shelf_minigame
         $ add_time(15, passive_hunger=True)
         $ duty_done.add("sort_boxes")
+        scene expression get_room_bg("R57") with dissolve
         mc "Mấy con ốc vít, dây điện rối tung cả lên. Xếp xong cả 3 hộp lên kệ mà mỏi nhừ."
         $ unlock_lore_note("n02_lights")
         call check_vital_jump from _call_check_vital_jump_20

@@ -139,6 +139,7 @@ init python:
             self.hover_col = hover_col
             self.highlighted = bool(highlighted)
             self._solids = {}
+            self._bin_cache = {}
             self.width = 360
             self.height = 264
 
@@ -149,8 +150,41 @@ init python:
                 self._solids[col] = d
             return d
 
+        def _get_bin_disp(self, active_hl):
+            key = bool(active_hl)
+            disp = self._bin_cache.get(key)
+            if disp is not None:
+                return disp
+            top_y, bot_y = 12, 254
+            h = bot_y - top_y
+            top_left, top_right = 14, 346
+            inset = 36
+            wall_t = 6
+            wall_c = self.hover_col if key else self.wall_col
+            fill_c = self.fill_col + ("9a" if key else "66")
+            rim_c = "#f2c96b" if key else wall_c
+            children = []
+            for y in range(top_y, bot_y - 4, 2):
+                t = (y - top_y) / float(h)
+                lx = int(round(top_left + inset * t))
+                rx = int(round(top_right - inset * t))
+                inner_w = max(2, rx - lx - wall_t * 2)
+                children.append(Transform(Solid(fill_c, xysize=(inner_w, 2)), xpos=lx + wall_t, ypos=y))
+                children.append(Transform(Solid(wall_c, xysize=(wall_t, 2)), xpos=lx, ypos=y))
+                children.append(Transform(Solid(wall_c, xysize=(wall_t, 2)), xpos=rx - wall_t, ypos=y))
+            children.append(Transform(Solid(rim_c, xysize=(18, 6)), xpos=top_left - 6, ypos=top_y - 2))
+            children.append(Transform(Solid(rim_c, xysize=(18, 6)), xpos=top_right - 12, ypos=top_y - 2))
+            bot_left = top_left + inset
+            bot_w = (top_right - inset) - bot_left
+            children.append(Transform(Solid(wall_c, xysize=(bot_w, 7)), xpos=bot_left, ypos=bot_y - 6))
+            children.append(Transform(Solid("#0b111a88", xysize=(max(2, bot_w - 16), 3)), xpos=bot_left + 8, ypos=bot_y - 9))
+            fx = Fixed(*children, xysize=(self.width, self.height))
+            disp = Flatten(fx) if "Flatten" in globals() else fx
+            self._bin_cache[key] = disp
+            return disp
+
         def visit(self):
-            return list(self._solids.values())
+            return list(self._solids.values()) + list(self._bin_cache.values())
 
         def set_highlighted(self, hl):
             val = bool(hl)
@@ -160,37 +194,7 @@ init python:
 
         def render(self, width, height, st, at):
             r = renpy.Render(self.width, self.height)
-            top_y, bot_y = 12, 254
-            h = bot_y - top_y
-            top_left, top_right = 14, 346
-            inset = 36
-            wall_t = 6
-            active_hl = self.highlighted
-
-            wall_c = self.hover_col if active_hl else self.wall_col
-            fill_c = self.fill_col + ("9a" if active_hl else "66")
-            rim_c = "#f2c96b" if active_hl else wall_c
-
-            # Mặt cắt hình thang cân bỏ đáy lớn: quét từng dải 2px tạo thành vát chéo + lòng thùng
-            for y in range(top_y, bot_y - 4, 2):
-                t = (y - top_y) / float(h)
-                lx = int(round(top_left + inset * t))
-                rx = int(round(top_right - inset * t))
-                inner_w = max(2, rx - lx - wall_t * 2)
-                r.blit(renpy.render(self._solid(fill_c), inner_w, 2, st, at), (lx + wall_t, y))
-                r.blit(renpy.render(self._solid(wall_c), wall_t, 2, st, at), (lx, y))
-                r.blit(renpy.render(self._solid(wall_c), wall_t, 2, st, at), (rx - wall_t, y))
-
-            # Gờ miệng mở ở 2 mép trên (không đóng đáy lớn)
-            r.blit(renpy.render(self._solid(rim_c), 18, 6, st, at), (top_left - 6, top_y - 2))
-            r.blit(renpy.render(self._solid(rim_c), 18, 6, st, at), (top_right - 12, top_y - 2))
-
-            # Đáy nhỏ ở phía dưới khép kín thùng
-            bot_left = top_left + inset
-            bot_right = top_right - inset
-            bot_w = bot_right - bot_left
-            r.blit(renpy.render(self._solid(wall_c), bot_w, 7, st, at), (bot_left, bot_y - 6))
-            r.blit(renpy.render(self._solid("#0b111a88"), max(2, bot_w - 16), 3, st, at), (bot_left + 8, bot_y - 9))
+            r.blit(renpy.render(self._get_bin_disp(self.highlighted), self.width, self.height, st, at), (0, 0))
             return r
 
     class TrashSortState(object):
@@ -251,6 +255,8 @@ init python:
 screen trash_sort_screen():
     modal True
     zorder 95
+    key "game_menu" action NullAction()
+    key "K_ESCAPE" action NullAction()
     default st = TrashSortState()
     default hover_bin = None
     default bin_vis = {k: CutawayTrashBinVisual(wc, fc, hc, False) for k, _, _, wc, fc, hc in TRASH_BINS}
@@ -376,24 +382,24 @@ screen trash_sort_screen():
                                 if _bin_items:
                                     vpgrid:
                                         cols 2
-                                        spacing 6
+                                        spacing (4 if _is_t_ts else 6)
                                         xalign 0.5
-                                        ypos 24
+                                        ypos (18 if _is_t_ts else 24)
                                         for b_idx, b_item in _bin_items:
                                             button:
                                                 style "hud_btn_pill"
-                                                xsize (136 if _is_t_ts else 108)
-                                                ysize (74 if _is_t_ts else 64)
-                                                padding (5, 4)
+                                                xsize (116 if _is_t_ts else 108)
+                                                ysize (66 if _is_t_ts else 64)
+                                                padding (4, 3)
                                                 hovered SetScreenVariable("hover_bin", kind)
                                                 unhovered SetScreenVariable("hover_bin", None)
                                                 action If(st.selected is not None, Function(st.place, kind), Function(st.remove_item, b_idx))
                                                 vbox:
-                                                    spacing 3
+                                                    spacing 2
                                                     xalign 0.5
                                                     yalign 0.5
                                                     add get_trash_icon(b_item[0], 3) xalign 0.5
-                                                    text __(b_item[0]) font FONT_HAND_FALLBACK size (19 if _is_t_ts else 14) color "#f8fafc" xalign 0.5 text_align 0.5 xmaximum (124 if _is_t_ts else 98) substitute False
+                                                    text __(b_item[0]) font FONT_HAND_FALLBACK size (16 if _is_t_ts else 14) color "#f8fafc" xalign 0.5 text_align 0.5 xmaximum (108 if _is_t_ts else 98) substitute False
                                 else:
                                     text (_("+ Thả vào đây") if st.selected is not None else _("(Trống)")) font FONT_HAND_FALLBACK size (24 if _is_t_ts else 18) color ("#ffe49e" if _bin_hl else "#94a3b8aa") xalign 0.5 yalign 0.5 substitute False
 

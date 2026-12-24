@@ -94,6 +94,31 @@ class TestAtmosphere(unittest.TestCase):
         epi = fn("horror", 95, 5, "A\u0336i", "máu", 815, False, True)
         self.assertEqual(epi, {"bleed": None, "crack": False, "tremble": False})
 
+    def test_english_horror_keywords_and_ghost_combining_threshold(self):
+        fn = self.atmo["atmo_textbox_fx"]
+        en_fx = fn("horror", 60, 50, "You", "I hear footsteps and blood in the dark", 600, False, False)
+        self.assertTrue(en_fx["crack"] or en_fx["bleed"] == "b")
+
+        sp = self.atmo["atmo_speaker_style"]
+        # Normal Vietnamese speaker with 2 diacritics must NOT be misclassified as ghost
+        vn_norm = sp("Cô giáo", "horror", 50)
+        self.assertFalse(vn_norm["glitch"])
+        ghost = sp("A\u0336i \u0335đ\u0334ó", "horror", 70)
+        self.assertTrue(ghost["glitch"])
+
+        import types
+        atmo = dict(self.atmo)
+        atmo["store"] = types.SimpleNamespace(persistent=types.SimpleNamespace(reduce_motion=False))
+        atmo["renpy"] = types.SimpleNamespace(TEXT_TEXT=0, TEXT_DISPLAYABLE=1, get_screen=lambda s: None)
+        atmo["Text"] = lambda val, **kw: ("Text", val, kw)
+        atmo["At"] = lambda d, tr: ("At", d, tr)
+        atmo["ui_word_jitter"] = "jitter"
+        atmo["ux_is_low_perf_device"] = lambda: True
+        self.atmo["_atmo_tag_shk"].__globals__.update(atmo)
+        shk_low = self.atmo["_atmo_tag_shk"]("shk", None, [(0, "RUN")])
+        self.assertEqual(shk_low[0][0], 1)
+        self.assertEqual(shk_low[0][1][0], "Text")
+
 
 if __name__ == "__main__":
     unittest.main()

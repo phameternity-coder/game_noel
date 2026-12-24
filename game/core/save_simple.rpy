@@ -185,7 +185,7 @@ init -1 python:
             p_js = json.dumps(str(path).replace("\\", "/"))
             s_js = json.dumps(str(slot_id))
             fn_js("window.__qhqnMirrorSave(" + p_js + "," + s_js + ");")
-            return True
+            return "native"
         # Fallback cho môi trường kiểm thử giả lập không có JS runtime thật
         try:
             sz = os.path.getsize(path)
@@ -219,6 +219,18 @@ init -1 python:
             "}catch(e){}})();"
         )
 
+    def ux_clear_all_web_save_mirrors():
+        """Xóa mirror save trên localStorage, làm mới cache và đồng bộ IDBFS."""
+        ux_invalidate_save_cache()
+        if not _ux_save_is_web():
+            return False
+        fn_js = globals().get("_ux_run_js", None)
+        if callable(fn_js):
+            key_js = json.dumps(WEB_SAVE_MIRROR_KEY)
+            fn_js("(function(){try{window.localStorage.removeItem(" + key_js + ");}catch(e){}})();")
+        ux_flush_web_storage(None)
+        return True
+
     def ux_flush_web_storage(mirror_slot=None):
         """Đồng bộ IDBFS + localStorage/cookie chỉ khi người chơi chủ động Lưu/Xóa."""
         if not _ux_save_is_web():
@@ -229,9 +241,10 @@ init -1 python:
                 fn_ck()
             except Exception:
                 pass
+        native_synced = False
         if mirror_slot:
-            _ux_mirror_slot_to_localstorage(mirror_slot)
-        else:
+            native_synced = (_ux_mirror_slot_to_localstorage(mirror_slot) == "native")
+        if not native_synced:
             fn_js = globals().get("_ux_run_js", None)
             if callable(fn_js):
                 fn_js("(function(){try{if(window.__qhqnSyncFs){window.__qhqnSyncFs(true);}}catch(e){}})();")
@@ -245,6 +258,11 @@ init -1 python:
         _UX_SAVE_RESTORED = True
         fn_int = globals().get("_ux_run_js_int", None)
         sdir = _ux_savedir()
+        if sdir:
+            try:
+                os.makedirs(sdir, exist_ok=True)
+            except Exception:
+                pass
         if callable(fn_int) and sdir:
             try:
                 if fn_int("(typeof window.__qhqnRestoreSave==='function')?1:0", 0) == 1:
@@ -255,7 +273,6 @@ init -1 python:
                             renpy.scan_saved_games()
                         ux_refresh_save_cache(force=True)
                         return True
-                    return False
             except Exception:
                 pass
         fn_str = globals().get("_ux_run_js_str", None)
@@ -296,14 +313,24 @@ init -1 python:
         summary = ux_build_save_summary()
         store.save_name = summary
         if hasattr(renpy, "take_screenshot"):
+            in_menu = False
             try:
-                renpy.take_screenshot()
+                in_menu = bool(getattr(renpy.context(), "_menu", False)) or bool(renpy.get_screen("save"))
             except Exception:
-                pass
+                in_menu = False
+            if not in_menu:
+                try:
+                    renpy.take_screenshot()
+                except Exception:
+                    pass
         try:
             renpy.save("quick-1", extra_info=summary)
         except TypeError:
             renpy.save("quick-1")
+        except Exception:
+            if hasattr(renpy, "notify"):
+                renpy.notify(tr("Không thể lưu tiến trình (bộ nhớ đầy hoặc bị chặn)."))
+            return
         if hasattr(renpy, "scan_saved_games"):
             try:
                 renpy.scan_saved_games()
@@ -326,6 +353,10 @@ init -1 python:
             renpy.save(slot_id, extra_info=summary)
         except TypeError:
             renpy.save(slot_id)
+        except Exception:
+            if hasattr(renpy, "notify"):
+                renpy.notify(tr("Không thể lưu tiến trình (bộ nhớ đầy hoặc bị chặn)."))
+            return
         if hasattr(renpy, "scan_saved_games"):
             try:
                 renpy.scan_saved_games()
@@ -381,7 +412,7 @@ init -1 python:
                     extra_info = ux_build_save_summary()
                 except Exception:
                     extra_info = ""
-            rv = _orig_save(filename, extra_info=extra_info, *args, **kwargs)
+            rv = _orig_save(filename, extra_info, *args, **kwargs)
             ux_invalidate_save_cache()
             return rv
 

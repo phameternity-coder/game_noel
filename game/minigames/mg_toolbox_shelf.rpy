@@ -53,13 +53,17 @@ init python:
             self.mouse = (0, 0)
             self.wrong_slot = None
             self.wrong_until = 0.0
+            self._last_drag_redraw = 0.0
             self._touch = bool(renpy.variant("touch") or ("ux_is_mobile_or_tablet" in globals() and ux_is_mobile_or_tablet()))
             self._drag_thresh = 24 if self._touch else 8
             self.slot_x0 = (TS_W - 3 * TS_SLOT_W - 2 * 56) // 2
             self.slot_y = 32
             font = getattr(store, "FONT_MONO_BOLD", None)
-            self.slot_text = [Text("NGĂN {}".format(lab), size=26, color="#f2c96b", **({"font": font} if font else {})) for lab in self.puz.labels]
-            self.box_text = {b: Text("HỘP {}".format(b), size=26, color="#ffffff", **({"font": font} if font else {})) for b in (1, 2, 3)}
+            self.slot_text = [Text(__("NGĂN {}").format(lab), size=26, color="#f2c96b", **({"font": font} if font else {})) for lab in self.puz.labels]
+            self.box_text = {b: Text(__("HỘP {}").format(b), size=26, color="#ffffff", **({"font": font} if font else {})) for b in (1, 2, 3)}
+
+        def visit(self):
+            return super(ToolboxShelfBoard, self).visit() + list(self.slot_text) + list(self.box_text.values())
 
         def slot_rect(self, i):
             return (self.slot_x0 + i * (TS_SLOT_W + 56), self.slot_y, TS_SLOT_W, TS_SLOT_H)
@@ -97,12 +101,17 @@ init python:
         def render(self, width, height, st, at):
             rv = renpy.Render(TS_W, TS_H)
             now = time.monotonic()
+            if self.wrong_until > 0.0 and now + 2.0 < self.wrong_until:
+                self.wrong_until = 0.0
+            err_rem = 0.0
             self._blit_solid(rv, "#334155", 3 * TS_SLOT_W + 148, TS_SLOT_H + 34, self.slot_x0 - 18, self.slot_y - 16, st, at)
             self._blit_solid(rv, "#0f172a", 3 * TS_SLOT_W + 136, TS_SLOT_H + 22, self.slot_x0 - 12, self.slot_y - 10, st, at)
             for i in range(3):
                 sx, sy, sw, sh = self.slot_rect(i)
                 is_done = any(self.puz.placed[b] == i for b in (1, 2, 3))
                 is_err = (self.wrong_slot == i and now < self.wrong_until)
+                if is_err:
+                    err_rem = max(err_rem, self.wrong_until - now)
                 b_col = "#22c55e" if is_done else ("#ef4444" if is_err else "#f2c96b")
                 in_col = "#122c20" if is_done else ("#3b0d14" if is_err else "#162030")
                 self._blit_solid(rv, b_col, sw + 6, sh + 6, sx - 3, sy - 3, st, at)
@@ -116,6 +125,8 @@ init python:
                     self._draw_box(rv, b, st, at)
             if self.drag_box is not None:
                 self._draw_box(rv, self.drag_box, st, at)
+            if err_rem > 0.0:
+                renpy.redraw(self, max(0.02, err_rem))
             return rv
 
         def _hit_box(self, x, y):
@@ -156,7 +167,13 @@ init python:
                 if self.drag_box is not None and (abs(x - self.down_pos[0]) > self._drag_thresh or abs(y - self.down_pos[1]) > self._drag_thresh):
                     self.moved = True
                 if self.drag_box is not None:
-                    renpy.redraw(self, 0)
+                    if ("ux_is_low_perf_device" in globals() and ux_is_low_perf_device()) or ("ux_is_mobile_web" in globals() and ux_is_mobile_web()):
+                        now = time.monotonic()
+                        if now < self._last_drag_redraw or now - self._last_drag_redraw >= 0.033:
+                            self._last_drag_redraw = now
+                            renpy.redraw(self, 0)
+                    else:
+                        renpy.redraw(self, 0)
             elif ev.type == pygame.MOUSEBUTTONDOWN and getattr(ev, "button", 1) == 1:
                 self.mouse = (x, y)
                 self.down_pos = (x, y)
@@ -191,6 +208,8 @@ init python:
 screen toolbox_shelf_screen():
     modal True
     zorder 95
+    key "game_menu" action NullAction()
+    key "K_ESCAPE" action NullAction()
     default board = ToolboxShelfBoard()
     $ _is_p_ts = ux_is_phone_ui()
 

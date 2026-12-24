@@ -141,12 +141,12 @@ init python:
                 renpy.restart_interaction()
 
         def set_duck(self, active):
-            if self.state == "idle" and active:
+            if self.state != "running":
                 return
             self.ducking = bool(active)
-            if self.ducking and self.on_ground and self.state == "running":
+            if self.ducking and self.on_ground:
                 self.dino_y = float(self.GROUND_Y - 42)
-            elif not self.ducking and self.on_ground and self.state != "dead":
+            elif not self.ducking and self.on_ground:
                 self.dino_y = float(self.GROUND_Y - 66)
             renpy.redraw(self, 0)
 
@@ -255,10 +255,14 @@ init python:
                 self.spawn_cooldown = random.uniform(min_gap, min_gap + 0.65)
 
             if self._check_collisions():
+                was_ducking = self.ducking
+                self.ducking = False
                 self.state = "dead"
                 self.dead_time = 0.0
                 if not self.on_ground:
                     self.dino_y = min(self.dino_y, float(self.GROUND_Y - 66))
+                if was_ducking:
+                    renpy.restart_interaction()
 
         def render(self, width, height, st, at):
             if self.last_st is None:
@@ -324,12 +328,13 @@ init python:
             self._blit_score_row(r, theme, fg_col, hi, shown_score, st, at)
 
             # Thông báo trạng thái
+            _cur_lang = getattr(getattr(store, "_preferences", None), "language", None) if "store" in globals() else None
             if self.state == "idle":
                 _is_t_lbl = self.WIDTH < 700 or ("renpy" in globals() and (renpy.variant("touch") or ("ux_is_mobile_or_tablet" in globals() and ux_is_mobile_or_tablet())))
                 hd = self._disp(
-                    ("idle", theme, self.WIDTH, _is_t_lbl),
+                    ("idle", theme, self.WIDTH, _is_t_lbl, _cur_lang),
                     lambda: Text(
-                        "Chạm vùng chơi hoặc bấm NHẢY!" if _is_t_lbl else "Nhấn SPACE / ↑ hoặc Click vào đây để bắt đầu!",
+                        __("Chạm vùng chơi hoặc bấm NHẢY!") if _is_t_lbl else __("Nhấn SPACE / ↑ hoặc Click vào đây để bắt đầu!"),
                         size=20, color=muted_col, bold=True, substitute=False,
                     ),
                 )
@@ -344,9 +349,9 @@ init python:
                 r.blit(gr, ((self.WIDTH - gr.width) // 2, int(self.HEIGHT * 0.28)))
 
                 rd = self._disp(
-                    ("retry", theme),
+                    ("retry", theme, _cur_lang),
                     lambda: Frame(
-                        Text("↻  Chơi lại", size=22, color="#ffffff", bold=True, substitute=False),
+                        Text("↻  " + __("Chơi lại"), size=22, color="#ffffff", bold=True, substitute=False),
                         background=Solid("#3b82f6"),
                         padding=(28, 10),
                     ),

@@ -17,11 +17,13 @@ label afternoon_roam_loop(target_minutes):
             $ current_room = "R57"
             $ last_place = "PT14"
             $ sync_location_bgm()
+            scene expression get_room_bg("R57") with dissolve
             jump midnight_late_penalty
         if game_minutes >= target_minutes:
             $ current_room = "R57"
             $ last_place = "PT14"
             $ sync_location_bgm()
+            scene expression get_room_bg("R57") with dissolve
             return
 
         $ sync_location_bgm()
@@ -101,13 +103,13 @@ label stage_transition_choice(stage_desc, next_time_str, target_minutes, next_ph
     $ sync_location_bgm()
     scene expression get_room_bg("R57") with dissolve
 
-    $ _intro_prompt = "Bạn đã hoàn thành {} lúc {{cur}}. Bạn muốn làm gì tiếp theo?".format(stage_desc)
+    $ _intro_prompt = __("Bạn đã hoàn thành {} lúc {{cur}}. Bạn muốn làm gì tiếp theo?").format(__(stage_desc))
     $ _intro_choice = renpy.call_screen(
         "stage_prompt_screen",
         prompt_fmt=_intro_prompt,
         choices=[
-            ("{i}Tự do đến khung giờ tiếp theo{/i}", "explore"),
-            ("{i}Chuyển sang khung giờ tiếp theo ngay luôn{/i}", "skip"),
+            (__("{i}Tự do đến khung giờ tiếp theo{/i}"), "explore"),
+            (__("{i}Chuyển sang khung giờ tiếp theo ngay luôn{/i}"), "skip"),
         ],
         target_minutes=target_minutes,
     )
@@ -130,15 +132,15 @@ label stage_transition_choice(stage_desc, next_time_str, target_minutes, next_ph
 
         $ current_room = "R57"
         scene expression get_room_bg("R57")
-        $ _ft_prompt = "Thời gian tự do ({{cur}} → {}) - Chọn hoạt động:".format(next_time_str)
+        $ _ft_prompt = __("Thời gian tự do ({{cur}} → {}) - Chọn hoạt động:").format(next_time_str)
         $ _ft_choice = renpy.call_screen(
             "stage_prompt_screen",
             prompt_fmt=_ft_prompt,
             choices=[
-                ("Đi dạo quanh trường", "roam"),
-                ("Góc giải trí: Đánh đàn ống nhựa (+5 phút)", "piano"),
-                ("Góc giải trí: Chơi game máy tính (+15 phút, -10% Stress)", "dino"),
-                ("Chuyển sang khung giờ tiếp theo ngay luôn ({})".format(next_time_str), "skip"),
+                (__("Đi dạo quanh trường"), "roam"),
+                (__("Góc giải trí: Đánh đàn ống nhựa (+5 phút)"), "piano"),
+                (__("Góc giải trí: Chơi game máy tính (+10~20 phút, giảm Stress nếu điểm cao)"), "dino"),
+                (__("Chuyển sang khung giờ tiếp theo ngay luôn ({})").format(next_time_str), "skip"),
             ],
             target_minutes=target_minutes,
         )

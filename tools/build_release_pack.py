@@ -16,16 +16,16 @@ import tempfile
 import zipfile
 from PIL import Image
 
-REPO = pathlib.Path(r"C:\Users\kishikuun\Documents\game_noel-main")
-SDK = pathlib.Path(r"C:\Users\kishikuun\Tools\renpy-sdk\renpy-8.3.7-sdk")
+REPO = pathlib.Path(__file__).resolve().parent.parent
+SDK = pathlib.Path(os.environ.get("RENPY_SDK", r"C:\Users\kishikuun\Tools\renpy-sdk\renpy-8.3.7-sdk"))
 RENPY_PY = SDK / "lib" / "py3-windows-x86_64" / "python.exe"
 RENPY_SCRIPT = SDK / "renpy.py"
 LAUNCHER = SDK / "launcher"
-DEV_PY = pathlib.Path(r"C:\Users\kishikuun\AppData\Local\Programs\Python\Python314\python.exe")
-RELEASES = pathlib.Path(r"C:\Users\kishikuun\Tools\game_noel_releases")
+DEV_PY = pathlib.Path(sys.executable)
+RELEASES = pathlib.Path(os.environ.get("GAME_NOEL_RELEASES", str(REPO.parent / "game_noel_releases")))
 APKSIGNER = SDK / "rapt" / "Sdk" / "build-tools" / "34.0.0" / "apksigner.bat"
 KEYSTORE_BAK = RELEASES / "android_signing_backup" / "android.keystore"
-STAGE_DIR = pathlib.Path(r"C:\Users\kishikuun\.gemini\antigravity-cli\brain\0cb4bc88-a67a-4abc-b70e-8c1f978a765b\scratch\mobile_stage")
+STAGE_DIR = pathlib.Path(tempfile.gettempdir()) / "game_noel_mobile_stage"
 
 SKIP_TOP = {".git", ".pytest_cache", "fanpage_screenshots", "tests", "__pycache__"}
 NOISE_KEYS = ("birdchirping", "wind_noise", "school_noise")
@@ -82,16 +82,8 @@ def apply_mobile_lite_stage(stage: pathlib.Path):
                 tmp.unlink()
     print(f"STAGE_B2_BGM: {b2_before/1024/1024:.2f} -> {b2_after/1024/1024:.2f} MB", flush=True)
 
-    # B6: Stub *_f1.png and *_f2.png boil frames with 1x1 transparent PNG
-    stub_buf = io.BytesIO()
-    Image.new("RGBA", (1, 1), (0, 0, 0, 0)).save(stub_buf, "PNG", optimize=True)
-    stub = stub_buf.getvalue()
-    b6_before = b6_cnt = 0
-    for p in (stage / "game" / "gui" / "custom").glob("*_f[12].png"):
-        b6_before += p.stat().st_size
-        p.write_bytes(stub)
-        b6_cnt += 1
-    print(f"STAGE_B6_BOIL: stubbed {b6_cnt} files (saved {b6_before/1024:.1f} KB)", flush=True)
+    # Keep *_f1.png and *_f2.png intact (copying f0 would break nothing, stubbing to 1x1 breaks Web Desktop & >3.6GB APK)
+    print("STAGE_B6_BOIL: kept boil frames intact to prevent invisible flicker on Web Desktop/APK", flush=True)
 
 
 def build_win():
@@ -119,6 +111,7 @@ def build_web_and_apk():
     if STAGE_DIR.exists():
         shutil.rmtree(STAGE_DIR)
     shutil.copytree(REPO, STAGE_DIR, ignore=_ignore)
+    created_repo_ks = False
     try:
         apply_mobile_lite_stage(STAGE_DIR)
 
@@ -140,7 +133,9 @@ def build_web_and_apk():
         # Signed Android universal APK (rapt/project/local.properties reads key.store from REPO)
         repo_ks = REPO / "android.keystore"
         shutil.copy2(KEYSTORE_BAK, STAGE_DIR / "android.keystore")
-        shutil.copy2(KEYSTORE_BAK, repo_ks)
+        if not repo_ks.exists():
+            shutil.copy2(KEYSTORE_BAK, repo_ks)
+            created_repo_ks = True
         android_json = {
             "expansion": False,
             "google_play_key": None,
@@ -173,7 +168,7 @@ def build_web_and_apk():
             shutil.rmtree(apk_tmp)
         apk_tmp.mkdir(parents=True)
         env = os.environ.copy()
-        env["JAVA_HOME"] = r"C:\Users\kishikuun\Tools\jdk-21"
+        env["JAVA_HOME"] = os.environ.get("JAVA_HOME", r"C:\Users\kishikuun\Tools\jdk-21")
         env["PATH"] = env["JAVA_HOME"] + r"\bin;" + env.get("PATH", "")
         subprocess.run(
             [str(RENPY_PY), str(RENPY_SCRIPT), str(LAUNCHER), "android_build", str(STAGE_DIR), "--destination", str(apk_tmp)],
@@ -188,7 +183,7 @@ def build_web_and_apk():
         print(f"APK_OK: {final_apk.stat().st_size/1024/1024:.2f} MB", flush=True)
     finally:
         repo_ks = REPO / "android.keystore"
-        if repo_ks.exists():
+        if created_repo_ks and repo_ks.exists():
             repo_ks.unlink()
         if STAGE_DIR.exists():
             shutil.rmtree(STAGE_DIR)

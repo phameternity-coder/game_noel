@@ -99,9 +99,10 @@ screen pref_left_column(_pf_mob, _col_w):
                     use web_preferences_notice()
                 elif renpy.variant("pc") and not _preferences.fullscreen:
                     $ _wm = ux_get_window_metrics()
-                    add Solid("#94a3b828") xsize 564 ysize 1
+                    frame background Solid("#94a3b828") xfill True ysize 1 padding (0, 0)
                     vbox:
                         spacing 6
+                        xfill True
                         hbox:
                             xfill True
                             text _("Cỡ cửa sổ:") font FONT_MONO_BOLD size 15 color "#f2c96b" yalign 0.5
@@ -117,7 +118,7 @@ screen pref_left_column(_pf_mob, _col_w):
                 else:
                     text _("Bạn có thể đổi ngôn ngữ bất cứ lúc nào.") font FONT_HAND_FALLBACK size (26 if _pf_mob else 21) color "#94a3b8" xmaximum (_col_w - 52)
 
-        $ _left_min_h = 0 if _pf_mob else ((420 if _wm["is_wide_mismatch"] else 444) if (renpy.variant("pc") and not _preferences.fullscreen) else 498)
+        $ _left_min_h = 0 if _pf_mob else ((420 if (renpy.variant("pc") and not _preferences.fullscreen and ux_get_window_metrics()["is_wide_mismatch"]) else 444) if (renpy.variant("pc") and not _preferences.fullscreen) else 498)
         frame:
             background Frame("gui/custom/card_surface.png", Borders(16, 16, 16, 16))
             padding (26, 22)
@@ -127,13 +128,15 @@ screen pref_left_column(_pf_mob, _col_w):
                 spacing 14
                 vbox:
                     style_prefix "check"
+                    xfill True
                     label _("Tua nhanh")
                     textbutton _("Chữ chưa đọc") action Preference("skip", "toggle")
                     textbutton _("Sau lựa chọn") action Preference("after choices", "toggle")
                     textbutton _("Hiệu ứng chuyển cảnh") action InvertSelected(Preference("transitions", "toggle"))
-                add Solid("#94a3b828") xsize (_col_w - 52) ysize 1
+                frame background Solid("#94a3b828") xfill True ysize 1 padding (0, 0)
                 vbox:
                     style_prefix "check"
+                    xfill True
                     label _("Hiệu ứng & Trải nghiệm")
                     textbutton _("Giảm hiệu ứng nhấp nháy") action ToggleField(persistent, "reduce_motion")
                     text _("Bật mục này nếu bạn thấy chữ rung hoặc chớp sáng khó đọc.") font FONT_HAND_FALLBACK size (26 if _pf_mob else 21) color "#94a3b8" xmaximum (_col_w - 52)
@@ -141,7 +144,7 @@ screen pref_left_column(_pf_mob, _col_w):
                         spacing 12
                         xfill True
                         yalign 0.5
-                        text _("Chế độ mượt (máy yếu):") font FONT_MONO_BOLD size (28 if _pf_mob else 16) color "#f2c96b" yalign 0.5
+                        text _("Chế độ mượt (máy yếu):") font FONT_MONO_BOLD size (25 if _pf_mob else 16) color "#f2c96b" yalign 0.5
                         textbutton ux_low_perf_label() style "pref_preset_button" xalign 1.0 action Function(ux_cycle_low_perf_mode) substitute False
 
 
@@ -157,6 +160,7 @@ screen pref_right_column(_pf_mob, _r_w, _bar_w, wipe_btn_hov):
             xfill True
             vbox:
                 spacing 10
+                xfill True
                 hbox:
                     xfill True
                     label _("Tốc độ chữ") yalign 0.5
@@ -207,13 +211,15 @@ screen pref_right_column(_pf_mob, _r_w, _bar_w, wipe_btn_hov):
                         action Preference("all mute", "toggle")
                         style "mute_all_button"
 
-        button at (ui_danger_hover_shake if (wipe_btn_hov and not persistent.reduce_motion) else ui_no_motion):
+        button at (ui_danger_hover_shake if (wipe_btn_hov and not ui_effective_reduce_motion(persistent.reduce_motion)) else ui_no_motion):
             xfill True
             padding (24, 18)
             idle_background Frame("gui/custom/card_horror.png", Borders(16, 16, 16, 16))
             hover_background Frame("gui/custom/btn_danger_hover.png", Borders(12, 8, 12, 8))
             hover_sound "audio/sfx/hover.ogg"
             activate_sound "audio/sfx/click.ogg"
+            hovered SetScreenVariable("wipe_btn_hov", True)
+            unhovered SetScreenVariable("wipe_btn_hov", False)
             action Show("wipe_confirm_step1")
             vbox:
                 spacing 4
@@ -264,7 +270,7 @@ style pref_label_text:
     yalign 1.0
 
 style pref_vbox:
-    xsize 264
+    xsize None
 
 style radio_vbox:
     spacing 10
@@ -287,7 +293,6 @@ style radio_button_text:
 
 style check_vbox:
     spacing 10
-    xsize 578
 
 style check_button:
     properties gui.button_properties("check_button")
@@ -360,7 +365,7 @@ style slider_button_text:
     hover_color "#ffe49e"
 
 style slider_vbox:
-    xsize 590
+    spacing 0
 
 
 ## History screen ##############################################################
@@ -475,8 +480,8 @@ style history_text:
     xpos gui.history_text_xpos
     ypos gui.history_text_ypos
     xanchor gui.history_text_xalign
-    xsize gui.history_text_width
-    min_width gui.history_text_width
+    xsize 960
+    min_width 960
     textalign gui.history_text_xalign
     layout ("subtitle" if gui.history_text_xalign else "tex")
 

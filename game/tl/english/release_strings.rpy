@@ -448,3 +448,18 @@ translate english strings:
 
     old "Lưu ý: Hãy chụp màn hình hoặc bấm \"Sao chép mã\" để giữ lại mã xác nhận nhé!"
     new "Note: Take a screenshot or click \"Copy Code\" to save your confirmation code!"
+
+    old "Họ và tên quá ngắn (tối thiểu 4 ký tự)."
+    new "Full name is too short (at least 4 characters)."
+
+    old "Tên lớp quá ngắn (vd: 11A4)."
+    new "Class name is too short (e.g., 11A4)."
+
+    old "Tên trường quá ngắn (tối thiểu 3 ký tự)."
+    new "School name is too short (at least 3 characters)."
+
+    old "Thông tin này đã được ghi nhận trước đó! Mỗi bạn chỉ được đăng ký 1 lần."
+    new "This entry was already recorded! Each participant may register once."
+
+    old "Sự kiện Giveaway đã kết thúc. Cảm ơn bạn đã chinh phục Hidden Ending!"
+    new "The Giveaway event has ended. Thank you for clearing the Hidden Ending!"

@@ -48,16 +48,16 @@ init -2 python:
             "hint": "Đây là đạo luật gốc mà mọi bộ luật và văn bản dưới luật khác đều phải tuân thủ và không được trái ngược.",
         },
         {
-            "q": "Nguồn thu nhập chính và ổn định nhất của ngân sách nhà nước đến từ đâu?",
+            "q": "Khi nền kinh tế xảy ra thất nghiệp gia tăng và sức mua suy giảm, Nhà nước thường ưu tiên chính sách nào?",
             "choices": [
-                "A. Viện trợ không hoàn lại từ nước ngoài",
-                "B. Các khoản thu từ thuế",
-                "C. Tiền xử phạt vi phạm hành chính",
-                "D. Bán tài sản thuộc sở hữu nhà nước",
+                "A. Tăng thuế thu nhập cá nhân thật cao",
+                "B. Thực hiện chính sách tài khóa mở rộng để kích cầu",
+                "C. Ngừng toàn bộ hoạt động đầu tư công",
+                "D. Hạn chế tối đa lưu thông tiền tệ",
             ],
             "ans": 1,
             "level": "medium",
-            "hint": "Dến từ khoản đóng góp bắt buộc theo luật đối với các tổ chức và cá nhân có thu nhập chiếm tỉ trọng lớn trong tổng thu ngân sách.",
+            "hint": "Để kích thích sản xuất và tiêu dùng, Nhà nước tăng chi đầu tư công hoặc giảm thuế hợp lý.",
         },
         {
             "q": "Khoản tiền mà người sử dụng phải trả thêm cho tổ chức tín dụng khi vay vốn trong một khoảng thời gian nhất định được gọi là gì?",
@@ -131,11 +131,11 @@ init -2 python:
             "hint": "Chiều ngang khoảng 21 cm, chiều dọc gần 30 cm.",
         },
         {
-            "q": "Nhóm vật liệu nào sau đây thuộc loại vật liệu kim loại đen?",
-            "choices": ["A. Đồng và hợp kim của đồng", "B. Nhôm và hợp kim của nhôm", "C. Gang và thép", "D. Nhựa nhiệt dẻo và cao su"],
-            "ans": 2,
+            "q": "Vật liệu nào sau đây thuộc nhóm kim loại màu?",
+            "choices": ["A. Gang và thép cacbon", "B. Đồng và nhôm", "C. Nhựa PVC và cao su", "D. Thủy tinh và gốm"],
+            "ans": 1,
             "level": "easy",
-            "hint": "Kim loại đen là nhóm vật liệu có thành phần chủ yếu là sắt (Fe) kết hợp với cacbon (C).",
+            "hint": "Kim loại màu là nhóm kim loại không có thành phần chính là sắt (Fe).",
         },
         {
             "q": "Phương pháp gia công cơ khí nào sau đây thuộc nhóm gia công không phoi?",
@@ -152,11 +152,11 @@ init -2 python:
             "hint": "Thiết bị này đóng vai trò vừa đóng cắt mạch điện bằng tay, vừa tự động ngắt điện để bảo vệ an toàn cho hệ thống khi dòng điện tăng đột ngột.",
         },
         {
-            "q": "Linh kiện điện tử nào dưới đây chỉ cho phép dòng điện đi qua theo một chiều nhất định?",
-            "choices": ["A. Điện trở", "B. Tụ điện", "C. Điốt bán dẫn", "D. Cuộn cảm"],
+            "q": "Trong mạch điện xoay chiều ba pha đối xứng, nếu điện áp pha là 220V thì điện áp dây khi nối hình sao (Y) xấp xỉ:",
+            "choices": ["A. 110V", "B. 220V", "C. 380V", "D. 440V"],
             "ans": 2,
             "level": "hard",
-            "hint": "Linh kiện này có hai cực là Anốt (A) và Catốt (K), thường dùng để biến đổi dòng điện xoay chiều thành dòng điện một chiều (chỉnh lưu).",
+            "hint": "Khi nối hình sao, điện áp dây bằng căn 3 (khoảng 1,73) lần điện áp pha.",
         },
     ]
 

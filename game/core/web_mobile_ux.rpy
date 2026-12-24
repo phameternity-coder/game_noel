@@ -1,6 +1,7 @@
 ## WEB COOKIE CONSENT (< 1 KB) & MOBILE/TABLET ROTATE HINT (5s)
 
 init -1 python:
+    import builtins
     import json
     import urllib.parse
 
@@ -18,6 +19,11 @@ init -1 python:
         global _UX_CACHE_MOBILE, _UX_CACHE_CAN_FS
         _UX_CACHE_MOBILE = None
         _UX_CACHE_CAN_FS = None
+
+    def ux_reset_session_flags():
+        global _ROTATE_HINT_SHOWN_SESSION, _WEB_COOKIE_DECLINED_SESSION
+        _ROTATE_HINT_SHOWN_SESSION = False
+        _WEB_COOKIE_DECLINED_SESSION = False
 
     def _ux_persistent():
         return globals().get("persistent", None)
@@ -76,7 +82,7 @@ init -1 python:
                 "(function(){"
                 "try{"
                 "var ua=navigator.userAgent||'';"
-                "if(/Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|SamsungBrowser|OPR\\/|Opera|UCBrowser|CocCoc|MiuiBrowser|VivoBrowser|HeyTapBrowser|HuaweiBrowser|Quark/i.test(ua)) return 1;"
+                "if(/Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|SamsungBrowser|UCBrowser|MiuiBrowser|VivoBrowser|HeyTapBrowser|HuaweiBrowser|Quark/i.test(ua)) return 1;"
                 "if((navigator.maxTouchPoints||0)>0 && window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return 1;"
                 "}catch(e){}"
                 "return 0;"
@@ -164,6 +170,9 @@ init -1 python:
             "r": 1 if (p is not None and bool(getattr(p, "rotate_hint_seen", False))) else 0,
             "rm": 1 if (p is not None and bool(getattr(p, "reduce_motion", False))) else 0,
         }
+        lp = getattr(p, "low_perf_mode", "auto") if p is not None else "auto"
+        if lp in ("on", "off"):
+            payload["lp"] = lp
         if p is not None:
             ach = sorted(str(x) for x in (getattr(p, "achievements", None) or set()))
             if ach:
@@ -172,7 +181,7 @@ init -1 python:
             if notes:
                 payload["n"] = notes
             gp = getattr(p, "giveaway_pending", None)
-            if isinstance(gp, dict) and gp.get("run_code") and not gp.get("submitted"):
+            if hasattr(gp, "get") and gp.get("run_code") and not gp.get("submitted"):
                 payload["g"] = {
                     "rc": str(gp.get("run_code", ""))[:24],
                     "nm": str(gp.get("name", ""))[:32],
@@ -195,7 +204,7 @@ init -1 python:
         try:
             text = urllib.parse.unquote(str(raw_encoded))
             data = json.loads(text)
-            return data if isinstance(data, dict) else None
+            return data if hasattr(data, "get") else None
         except Exception:
             return None
 
@@ -257,7 +266,7 @@ init -1 python:
 
     def web_cookie_apply_payload(data):
         """Khôi phục dữ liệu nhẹ từ cookie khi bộ nhớ trình duyệt IDBFS bị xóa."""
-        if not isinstance(data, dict):
+        if not hasattr(data, "get"):
             return False
         p = _ux_persistent()
         if p is None:
@@ -268,18 +277,28 @@ init -1 python:
             p.rotate_hint_seen = True
         if data.get("rm") == 1:
             p.reduce_motion = True
+        lp = data.get("lp")
+        if lp in ("auto", "on", "off"):
+            p.low_perf_mode = lp
         ach = data.get("a")
-        if isinstance(ach, list) and ach:
+        if isinstance(ach, builtins.list) and ach:
             cur_a = set(getattr(p, "achievements", None) or set())
             cur_a.update(str(x) for x in ach)
             p.achievements = cur_a
+            if "hidden_end" in cur_a:
+                if callable(globals().get("sync_main_menu_music")):
+                    sync_main_menu_music()
+                if callable(globals().get("play_main_menu_bgm_if_active")):
+                    play_main_menu_bgm_if_active()
         notes = data.get("n")
-        if isinstance(notes, list) and notes:
+        if isinstance(notes, builtins.list) and notes:
             cur_n = set(getattr(p, "unlocked_notes", None) or set())
             cur_n.update(str(x) for x in notes)
             p.unlocked_notes = cur_n
+            if callable(globals().get("sync_lore_threads")):
+                sync_lore_threads(silent=True)
         gp = data.get("g")
-        if isinstance(gp, dict) and gp.get("rc") and not getattr(p, "giveaway_pending", None):
+        if hasattr(gp, "get") and gp.get("rc") and not getattr(p, "giveaway_pending", None):
             p.giveaway_pending = {
                 "run_code": str(gp.get("rc", "")),
                 "name": str(gp.get("nm", "")),
@@ -338,6 +357,11 @@ init -1 python:
         if p is not None:
             p.web_cookie_consent = False
         web_cookie_clear()
+        if hasattr(renpy, "save_persistent"):
+            try:
+                renpy.save_persistent()
+            except Exception:
+                pass
         if hasattr(renpy, "hide_screen"):
             renpy.hide_screen("web_cookie_consent_screen")
         renpy.notify(_t("Không lưu Cookie. Bạn vẫn có thể chơi bình thường."))
@@ -359,8 +383,9 @@ init -1 python:
             _WEB_COOKIE_BOOTSTRAPPED = True
             raw = web_cookie_read_raw()
             data = web_cookie_parse_payload(raw)
-            if data is not None:
-                web_cookie_apply_payload(data)
+            if data is not None and web_cookie_apply_payload(data):
+                if hasattr(renpy, "restart_interaction"):
+                    renpy.restart_interaction()
         if not _WEB_SAVE_HOOKED and hasattr(renpy, "save_persistent"):
             _WEB_SAVE_HOOKED = True
             _orig_save_persistent = renpy.save_persistent
@@ -435,11 +460,11 @@ screen web_cookie_consent_screen():
 
 screen web_preferences_notice():
     $ _wp_mob = ux_is_phone_ui()
-    add Solid("#94a3b828") xsize (590 if _wp_mob else 564) ysize 1
+    frame background Solid("#94a3b828") xfill True ysize 1 padding (0, 0)
     if ux_is_mobile_web():
-        text _("Mobile (iOS / Android): Chạm màn hình để bật âm thanh và xoay ngang điện thoại. Trên Safari iPhone, bạn có thể ẩn thanh địa chỉ hoặc Thêm vào MH chính để xem rộng hơn.") font FONT_HAND_FALLBACK size (25 if _wp_mob else 19) color "#86efac" xmaximum (590 if _wp_mob else 564)
+        text _("Mobile (iOS / Android): Chạm màn hình để bật âm thanh và xoay ngang điện thoại. Trên Safari iPhone, bạn có thể ẩn thanh địa chỉ hoặc Thêm vào MH chính để xem rộng hơn.") font FONT_HAND_FALLBACK size (25 if _wp_mob else 19) color "#86efac" xmaximum (1268 if _wp_mob else 564)
     else:
-        text _("Trên Web: Bấm vào màn hình để bật âm thanh, hoặc bật Toàn màn hình để chơi thoải mái hơn.") font FONT_HAND_FALLBACK size (25 if _wp_mob else 19) color "#86efac" xmaximum (590 if _wp_mob else 564)
+        text _("Trên Web: Bấm vào màn hình để bật âm thanh, hoặc bật Toàn màn hình để chơi thoải mái hơn.") font FONT_HAND_FALLBACK size (25 if _wp_mob else 19) color "#86efac" xmaximum (1268 if _wp_mob else 564)
     hbox:
         spacing 12
         xfill True

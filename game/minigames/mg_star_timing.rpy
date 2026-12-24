@@ -85,6 +85,8 @@ screen timing_bar_screen(title, step_num, total_steps, speed, green_half, yellow
     default t_vis = TimingBarVisual(t_state)
     $ _is_t_tm = ux_is_phone_ui() or renpy.variant("touch")
 
+    key "game_menu" action NullAction()
+    key "K_ESCAPE" action NullAction()
     key "K_SPACE" action Function(t_state.commit_hit)
 
     add Solid("#05080fd6")
@@ -120,9 +122,12 @@ screen timing_bar_screen(title, step_num, total_steps, speed, green_half, yellow
                     hbox:
                         spacing 8
                         text _("Lỗi đỏ:") font FONT_MONO_BOLD size (25 if _is_t_tm else 18) color "#d5dde5" yalign 0.5
-                        for f_i in range(3):
-                            add Solid("#ef4444" if f_i < fails else "#334155", xysize=(24, 16)) yalign 0.5
-                        text "{}/3".format(fails) font FONT_MONO_BOLD size (25 if _is_t_tm else 18) color ("#ff8c99" if fails > 0 else "#a8b2bd") yalign 0.5 substitute False
+                        if total_steps > 1:
+                            for f_i in range(3):
+                                add Solid("#ef4444" if f_i < fails else "#334155", xysize=(24, 16)) yalign 0.5
+                            text "{}/3".format(fails) font FONT_MONO_BOLD size (25 if _is_t_tm else 18) color ("#ff8c99" if fails > 0 else "#a8b2bd") yalign 0.5 substitute False
+                        else:
+                            text "{}".format(fails) font FONT_MONO_BOLD size (25 if _is_t_tm else 18) color ("#ff8c99" if fails > 0 else "#a8b2bd") yalign 0.5 substitute False
 
             text (_("Chạm trực tiếp vào thanh hoặc nút CHỐT! khi vạch sáng vào vùng XANH LÁ") if _is_t_tm else _("Canh vạch sáng vào vùng XANH LÁ ở giữa rồi bấm chuột vào nút CHỐT! (hoặc phím Space)")) font FONT_HAND_FALLBACK size (31 if _is_t_tm else 25) color "#86efac" xalign 0.5 text_align 0.5 substitute False
 

@@ -111,7 +111,7 @@ def advance_time(state: GameState, delta_mins: int) -> Tuple[GameState, List[Eve
 # ---- Time Dilation (đồng hồ thực khi giải lời nguyền) ----
 def curse_real_seconds(stress: float) -> int:
     for max_stress, seconds in C.CURSE_REAL_SECONDS:
-        if stress <= max_stress:
+        if stress < max_stress:
             return seconds
     return C.CURSE_REAL_SECONDS[-1][1]
 

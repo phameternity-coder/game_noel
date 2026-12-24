@@ -12,7 +12,7 @@ screen room_explore_hub(loc_id, roam_target=None):
     $ _show_bottom = (not is_place) or bool(_here_rooms) or (loc_id == "PGATE") or (roam_target is not None)
     $ _is_phone_hub = ux_is_phone_ui()
     $ _hub_w = 532 if _is_phone_hub else 410
-    $ _hub_x = 1366 if _is_phone_hub else 1488
+    $ _hub_x = (1920 - ux_safe_inset_x() - _hub_w) if _is_phone_hub else 1488
     $ _hub_top_y = 122 if _is_phone_hub else 142
     $ _top_h = (412 if _show_bottom else 840) if _is_phone_hub else (390 if _show_bottom else 798)
     $ _hub_bot_h = 418 if _is_phone_hub else 396
@@ -21,13 +21,13 @@ screen room_explore_hub(loc_id, roam_target=None):
     $ _hub_btn_pad = (16, 12) if _is_phone_hub else (14, 11)
     $ _hub_hdr_sz = 24 if _is_phone_hub else 15
     $ _is_horror = (phase == "horror")
-    $ _hub_bg = ui_panel_bg(phase, persistent.reduce_motion)
+    $ _hub_bg = ui_panel_bg(phase, ui_effective_reduce_motion(persistent.reduce_motion))
     $ _nav = get_nav_guidance(loc_id, nav_target) if nav_target else None
 
     ## Khung trên bên phải: Di chuyển giữa các điểm P hoặc bước ra khỏi phòng R
     frame:
         style ("hud_panel_horror" if _is_horror else "hud_panel")
-        background Frame(_hub_bg, Borders(28, 28, 28, 28))
+        background _hub_bg
         xpos _hub_x
         ypos _hub_top_y
         xsize _hub_w
@@ -119,7 +119,7 @@ screen room_explore_hub(loc_id, roam_target=None):
     if _show_bottom:
         frame:
             style ("hud_panel_horror" if _is_horror else "hud_panel")
-            background Frame(_hub_bg, Borders(28, 28, 28, 28))
+            background _hub_bg
             xpos _hub_x
             ypos 544
             xsize _hub_w

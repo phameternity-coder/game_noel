@@ -4,9 +4,11 @@ screen gate_keypad_screen():
     modal True
     zorder 110
     default code = ""
-    $ _kp_bg = ui_panel_bg("horror", persistent.reduce_motion)
+    $ _kp_rm = ui_effective_reduce_motion(persistent.reduce_motion)
+    $ _kp_bg = ui_panel_bg("horror", _kp_rm)
 
     key "K_ESCAPE" action Return(False)
+    key "game_menu" action Return(False)
     key "K_BACKSPACE" action SetScreenVariable("code", code[:-1])
     key "K_RETURN" action If(code == "2512", Return(True), [Notify(__("Sai mật mã! Kiểm tra lại 4 chữ số trên màn hình.")), SetScreenVariable("code", "")])
     key "K_KP_ENTER" action If(code == "2512", Return(True), [Notify(__("Sai mật mã! Kiểm tra lại 4 chữ số trên màn hình.")), SetScreenVariable("code", "")])
@@ -16,9 +18,9 @@ screen gate_keypad_screen():
 
     add Solid("#05080fd6")
 
-    frame at (ui_modal_pop if not persistent.reduce_motion else ui_no_motion):
+    frame at (ui_modal_pop if not _kp_rm else ui_no_motion):
         style "hud_panel_horror"
-        background Frame(_kp_bg, Borders(28, 28, 28, 28))
+        background _kp_bg
         xalign 0.5
         yalign 0.5
         xsize 560
@@ -84,9 +86,12 @@ screen breathe_dialog_screen(line_text):
     $ _is_touch_dlg = ux_is_phone_ui()
     $ _dlg_y = 700 if _is_touch_dlg else 780
     $ _dlg_h = 276 if _is_touch_dlg else 238
-    $ _dlg_bg = ui_textbox_bg(phase, stress, persistent.reduce_motion)
+    $ _dlg_rm = ui_effective_reduce_motion(persistent.reduce_motion)
+    $ _dlg_bg = ui_textbox_bg(phase, stress, _dlg_rm)
 
     key "dismiss" action Hide("breathe_dialog_screen")
+    key "K_ESCAPE" action Hide("breathe_dialog_screen")
+    key "game_menu" action Hide("breathe_dialog_screen")
 
     button:
         xysize (1920, 1080)
@@ -121,6 +126,7 @@ screen mystery_bear_use_screen():
 
     key "dismiss" action [Function(stop_sfx_safe, 0.05), Hide("mystery_bear_use_screen")]
     key "K_ESCAPE" action [Function(stop_sfx_safe, 0.05), Hide("mystery_bear_use_screen")]
+    key "game_menu" action [Function(stop_sfx_safe, 0.05), Hide("mystery_bear_use_screen")]
     timer 0.1 repeat True action [SetScreenVariable("elapsed", elapsed + 0.1), If(elapsed >= 0.35 and not renpy.music.is_playing(channel="sound"), Hide("mystery_bear_use_screen"))]
 
     button:
@@ -143,7 +149,10 @@ screen stage_prompt_screen(prompt_fmt, choices, target_minutes):
     zorder 20
     default hovered_stage = 0
     $ _is_horror = (phase == "horror")
-    $ _hand_disp = ui_hand_cursor(_is_horror, persistent.reduce_motion, phase)
+    $ _sp_rm = ui_effective_reduce_motion(persistent.reduce_motion)
+    $ _is_phone_sp = ux_is_phone_ui()
+    $ _sp_bg = ui_textbox_bg(phase, stress, _sp_rm)
+    $ _hand_disp = ui_hand_cursor(_is_horror, _sp_rm, phase)
 
     if (game_minutes >= target_minutes or game_minutes >= 420 or pending_ending is not None) and not renpy.get_screen("breathe_dialog_screen") and not renpy.get_screen("inventory_screen") and not renpy.get_screen("mystery_bear_use_screen") and not renpy.get_screen("phone_map_screen") and not renpy.get_screen("phone_screen"):
         timer 0.01 action Return("time_up")
@@ -151,10 +160,10 @@ screen stage_prompt_screen(prompt_fmt, choices, target_minutes):
     $ _prompt_txt = prompt_fmt.format(cur=format_game_time())
     window:
         style "window"
-        background ui_textbox_bg(phase, stress, persistent.reduce_motion)
+        background (Transform(_sp_bg, xysize=(1800, 276)) if _is_phone_sp else _sp_bg)
         text _prompt_txt style "say_dialogue" substitute False
 
-    vbox at (ui_choice_fade if not persistent.reduce_motion else ui_no_motion):
+    vbox at (ui_choice_fade if not _sp_rm else ui_no_motion):
         style_prefix "choice"
         for idx, (label_txt, ret_val) in enumerate(choices):
             $ _is_hov = (hovered_stage == idx)
@@ -186,21 +195,22 @@ screen hud_tutorial_screen():
     default step_idx = 0
 
     key "K_ESCAPE" action Return(False)
+    key "game_menu" action Return(False)
     key "K_LEFT" action If(step_idx > 0, SetScreenVariable("step_idx", step_idx - 1), NullAction())
     key "K_RIGHT" action If(step_idx < 3, SetScreenVariable("step_idx", step_idx + 1), Return(True))
     key "K_SPACE" action If(step_idx < 3, SetScreenVariable("step_idx", step_idx + 1), Return(True))
     key "K_RETURN" action If(step_idx < 3, SetScreenVariable("step_idx", step_idx + 1), Return(True))
 
     python:
-        _is_t_tut = renpy.variant("touch") or ux_is_mobile_or_tablet()
+        _is_t_tut = ux_is_phone_ui() or renpy.variant("touch")
         _tut_steps = [
             {
-                "rect": (14, 8, 390, 88),
+                "rect": (30, 8, 496, 114) if _is_t_tut else (14, 8, 390, 88),
                 "title": __("1/4 - CHỈ SỐ SINH TỒN"),
                 "body": __("Đây là Độ căng thẳng (Stress) và Độ no (Hunger) của bạn. Hãy giữ Stress dưới 100% và Hunger trên 0% để không gục ngã giữa đêm."),
                 "arrow": "up",
-                "arrow_pos": (209, 102),
-                "card_pos": (28, 152, 0.0, 0.0),
+                "arrow_pos": (278, 128) if _is_t_tut else (209, 102),
+                "card_pos": (28, 178 if _is_t_tut else 152, 0.0, 0.0),
             },
             {
                 "rect": (640, 8, 640, 102),
@@ -211,20 +221,20 @@ screen hud_tutorial_screen():
                 "card_pos": (960, 166, 0.5, 0.0),
             },
             {
-                "rect": (1560, 6, 348, 102) if _is_t_tut else (1584, 6, 324, 96),
+                "rect": (1500, 8, 390, 108) if _is_t_tut else (1584, 6, 324, 96),
                 "title": __("3/4 - CÔNG CỤ HỖ TRỢ"),
                 "body": __("• Điện thoại: Mở Bản đồ, Ảnh và giải trí.\n• Balo: Xem vật phẩm hiện có và dùng thực phẩm.\n• Hít thở: Giảm 5% Căng thẳng (tốn 10 phút)."),
                 "arrow": "up",
-                "arrow_pos": (1740, 112) if _is_t_tut else (1746, 108),
-                "card_pos": (1890, 162 if _is_t_tut else 158, 1.0, 0.0),
+                "arrow_pos": (1695, 122) if _is_t_tut else (1746, 108),
+                "card_pos": (1890, 172 if _is_t_tut else 158, 1.0, 0.0),
             },
             {
-                "rect": (84, 982, 980, 74) if _is_t_tut else (84, 1010, 980, 56),
+                "rect": (42, 976, 1292, 90) if _is_t_tut else (84, 1010, 980, 56),
                 "title": __("4/4 - GHI CHÚ & PHÍM TẮT"),
                 "body": (__("• Ghi chú (hoặc Cài đặt -> Ghi chú): Thông tin những mẩu giấy bạn vô tình nhặt được.\n• Thao tác: Chạm màn hình để đọc tiếp, dùng thanh nút bên dưới để Lùi, Lịch sử, Tua hoặc Lưu game. Xem thêm chi tiết ở mục Hướng dẫn.") if _is_t_tut else __("• Ghi chú (hoặc Esc -> Ghi chú): Thông tin những mẩu giấy bạn vô tình nhặt được.\n• Phím tắt: Click / bấm phím bất kỳ đọc tiếp, C mở Lịch sử, Tab để tua thoại, Esc mở Menu. Xem thêm chi tiết ở mục Hướng dẫn.")),
                 "arrow": "down",
-                "arrow_pos": (900, 944) if _is_t_tut else (900, 956),
-                "card_pos": (110, 936 if _is_t_tut else 948, 0.0, 1.0),
+                "arrow_pos": (688, 938) if _is_t_tut else (900, 956),
+                "card_pos": (110, 930 if _is_t_tut else 948, 0.0, 1.0),
             },
         ]
         _cur = _tut_steps[min(max(0, step_idx), 3)]
@@ -269,15 +279,15 @@ screen hud_tutorial_screen():
         ypos _cy
         xanchor _cax
         yanchor _cay
-        xsize (760 if renpy.variant("touch") else 680)
-        padding ((30, 24) if renpy.variant("touch") else (28, 22))
+        xsize (760 if _is_t_tut else 680)
+        padding ((30, 24) if _is_t_tut else (28, 22))
 
         vbox:
             spacing 12
             xfill True
 
-            text _cur["title"] font FONT_DISPLAY_FALLBACK size (28 if renpy.variant("touch") else 25) color "#f2c96b" substitute False
-            text _cur["body"] font FONT_HAND_FALLBACK size (26 if renpy.variant("touch") else 24) color "#f7f4ee" line_spacing 5 xmaximum (700 if renpy.variant("touch") else 624) substitute False
+            text _cur["title"] font FONT_DISPLAY_FALLBACK size (28 if _is_t_tut else 25) color "#f2c96b" substitute False
+            text _cur["body"] font FONT_HAND_FALLBACK size (26 if _is_t_tut else 24) color "#f7f4ee" line_spacing 5 xmaximum (700 if _is_t_tut else 624) substitute False
 
             hbox:
                 spacing 12
@@ -286,8 +296,8 @@ screen hud_tutorial_screen():
                 textbutton _("Bỏ qua"):
                     style "hud_btn_pill"
                     action Return(False)
-                    padding ((22, 12) if renpy.variant("touch") else (18, 9))
-                    text_size (21 if renpy.variant("touch") else 18)
+                    padding ((22, 12) if _is_t_tut else (18, 9))
+                    text_size (21 if _is_t_tut else 18)
                     text_color "#94a3b8"
 
                 hbox:
@@ -297,20 +307,20 @@ screen hud_tutorial_screen():
                         textbutton _("← Trước"):
                             style "hud_btn_pill"
                             action SetScreenVariable("step_idx", step_idx - 1)
-                            padding ((24, 12) if renpy.variant("touch") else (20, 9))
-                            text_size (22 if renpy.variant("touch") else 19)
+                            padding ((24, 12) if _is_t_tut else (20, 9))
+                            text_size (22 if _is_t_tut else 19)
                     if step_idx < 3:
                         textbutton _("Tiếp theo →"):
                             style "hud_btn_success"
                             action SetScreenVariable("step_idx", step_idx + 1)
-                            padding ((26, 12) if renpy.variant("touch") else (22, 9))
-                            text_size (22 if renpy.variant("touch") else 19)
+                            padding ((26, 12) if _is_t_tut else (22, 9))
+                            text_size (22 if _is_t_tut else 19)
                     else:
                         textbutton _("Bắt đầu trực nhật!"):
                             style "hud_btn_success"
                             action Return(True)
-                            padding ((26, 12) if renpy.variant("touch") else (22, 9))
-                            text_size (22 if renpy.variant("touch") else 19)
+                            padding ((26, 12) if _is_t_tut else (22, 9))
+                            text_size (22 if _is_t_tut else 19)
 
 
 screen wipe_confirm_step1():
@@ -361,7 +371,8 @@ screen wipe_confirm_step2():
 
     key "K_ESCAPE" action Hide("wipe_confirm_step2")
     key "game_menu" action Hide("wipe_confirm_step2")
-    timer 1.0 repeat True action If(wait_secs > 0, SetScreenVariable("wait_secs", wait_secs - 1), NullAction())
+    if wait_secs > 0:
+        timer 1.0 repeat True action SetScreenVariable("wait_secs", wait_secs - 1)
 
     add Solid("#180205eb")
 

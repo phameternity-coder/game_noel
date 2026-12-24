@@ -27,22 +27,22 @@ label duty_stage1_loop:
         _s1_choices = []
         if stem_view == "R57_1":
             if "throw_trash" not in duty_done:
-                _s1_choices.append(("Đem rác đi vứt", "throw_trash"))
-            _s1_choices.append(("Góc giải trí: Đánh đàn ống nhựa", "piano"))
+                _s1_choices.append((__("Đem rác đi vứt"), "throw_trash"))
+            _s1_choices.append((__("Góc giải trí: Đánh đàn ống nhựa"), "piano"))
             _other_todo = any(t not in duty_done for t in ("push_tables", "clean_board"))
-            _sw_lbl = "Qua bên phải phòng {}".format("(Còn việc)" if _other_todo else "")
+            _sw_lbl = __("Qua bên phải phòng {}").format(__("(Còn việc)") if _other_todo else "")
             _s1_choices.append((_sw_lbl, "switch_view"))
         else:
             if "push_tables" not in duty_done:
-                _s1_choices.append(("Đẩy bàn ghế mở rộng không gian", "push_tables"))
+                _s1_choices.append((__("Đẩy bàn ghế mở rộng không gian"), "push_tables"))
             if "clean_board" not in duty_done:
-                _s1_choices.append(("Giặt khăn và lau bảng", "clean_board"))
-            _s1_choices.append(("Góc giải trí: Chơi game máy tính", "dino"))
+                _s1_choices.append((__("Giặt khăn và lau bảng"), "clean_board"))
+            _s1_choices.append((__("Góc giải trí: Chơi game máy tính"), "dino"))
             _other_todo = "throw_trash" not in duty_done
-            _sw_lbl = "Qua bên trái phòng {}".format("(Còn việc)" if _other_todo else "")
+            _sw_lbl = __("Qua bên trái phòng {}").format(__("(Còn việc)") if _other_todo else "")
             _s1_choices.append((_sw_lbl, "switch_view"))
 
-    $ _s1_prompt = "Trực nhật (17h-18h30 | Hiện tại: {cur}) - Chọn việc:"
+    $ _s1_prompt = __("Trực nhật (17h-18h30 | Hiện tại: {cur}) - Chọn việc:")
     $ _s1_act = renpy.call_screen(
         "stage_prompt_screen",
         prompt_fmt=_s1_prompt,
@@ -59,7 +59,7 @@ label duty_stage1_loop:
             "Bưng bàn cẩn thận (30 phút)":
                 mc "Bưng từng bộ bàn ghế gọn vào sát tường thôi, nhẹ tay kẻo xước sàn."
                 call run_push_table_minigame("careful") from _call_run_push_table_minigame
-                $ _pt_res = _return if isinstance(_return, dict) else {}
+                $ _pt_res = _return if hasattr(_return, "get") else {}
                 $ add_time(30, passive_hunger=False)
                 $ change_hunger(-10)
                 if _pt_res.get("perfect"):
@@ -70,7 +70,7 @@ label duty_stage1_loop:
             "Đẩy bàn mạnh bạo cho nhanh (15 phút)":
                 mc "Thôi kệ, đẩy thẳng một mạch cho lẹ còn làm việc khác!"
                 call run_push_table_minigame("rough") from _call_run_push_table_minigame_1
-                $ _pt_res = _return if isinstance(_return, dict) else {}
+                $ _pt_res = _return if hasattr(_return, "get") else {}
                 $ add_time(15, passive_hunger=False)
                 $ change_hunger(-5)
                 $ change_stress(10)
@@ -93,7 +93,7 @@ label duty_stage1_loop:
             "Giặt kỹ sạch sẽ (15 phút)":
                 $ add_time(15, passive_hunger=False)
                 $ change_stress(5)
-                $ duty_done.add("clean_board")
+                call check_vital_jump from _call_check_vital_jump_clean_pre
                 $ current_room = "R57"
                 $ stem_view = "R57_2"
                 $ sync_location_bgm()
@@ -106,7 +106,6 @@ label duty_stage1_loop:
 
             "Nhúng nước qua loa rồi vắt lên luôn (5 phút)":
                 $ add_time(5, passive_hunger=False)
-                $ duty_done.add("clean_board")
                 $ current_room = "R57"
                 $ stem_view = "R57_2"
                 $ sync_location_bgm()
@@ -116,6 +115,8 @@ label duty_stage1_loop:
                 $ add_time(15, passive_hunger=False)
                 $ change_stress(10)
                 mc "Khăn còn dơ nên chùi mãi mới xong... Mệt cả người."
+        $ duty_done.add("clean_board")
+        scene expression get_room_bg("R57") with dissolve
         $ renpy.notify(__("Hoàn thành việc lau bảng"))
         if "n02_lights" not in lore_unlocked_notes_set():
             "Kẹt dưới máng phấn có một trang vở xé góc, nét mực xanh đã nhạt."
@@ -137,6 +138,7 @@ label duty_stage1_loop:
                 $ _trash_ok = bool(_return)
                 $ add_time(20, passive_hunger=False)
                 $ change_hunger(-5)
+                call check_vital_jump from _call_check_vital_jump_trash_pre
                 if _trash_ok:
                     mc "Phù, cuối cùng cũng xong. Khoan... có vật gì lấp ló trong góc thùng rác này?"
                     menu:

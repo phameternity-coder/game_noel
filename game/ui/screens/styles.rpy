@@ -365,7 +365,6 @@ transform ui_mm_sweep_bg_primary:
         easeout_cubic 0.10 alpha 0.98
 
 transform ui_mm_left_bar_in:
-    yanchor 0.5
     yalign 0.5
     yzoom 0.0
     alpha 0.0

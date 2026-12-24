@@ -121,7 +121,7 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
                         xalign 1.0
                         $ sname = SUBJECT_META[subject_id]["name"]
                         text "{}: {}".format(__("MÔN"), __(sname).upper()) font "fonts/Lora-Bold.ttf" size (33 if _qp else 26) color "#991b1b" bold True xalign 1.0 substitute False
-                        text "{}: {}   |   {}: 2412".format(__("Thí sinh"), player_name, __("Mã đề")) font "fonts/Lora-Regular.ttf" size (23 if _qp else 17) color "#475569" xalign 1.0 substitute False
+                        text "{}: {}   |   {}: 2412".format(__("Thí sinh"), player_name, __("Mã đề")) font FONT_LORA_FALLBACK size (23 if _qp else 17) color "#475569" xalign 1.0 substitute False
 
                 ## Đường kẻ mực đôi dưới tiêu đề
                 vbox:
@@ -207,7 +207,7 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
                             xfill True
                             for idx, choice_txt in enumerate(q_data["choices"]):
                                 if subject_id == "stem_tutorial" and idx in wrong_eliminated:
-                                    null
+                                    continue
                                 elif idx in eliminated:
                                     frame:
                                         background "#cbd5e1"
@@ -244,7 +244,7 @@ screen curse_quiz_screen(subject_id, q_index, total_q, q_data, time_left, score,
                 hbox:
                     spacing 14
                     xfill True
-                    if not hint_shown and inventory.get("cheat_sheet", 0) > 0:
+                    if subject_id != "stem_tutorial" and not hint_shown and inventory.get("cheat_sheet", 0) > 0:
                         textbutton "{}: {}".format(__("Dùng Phao - Còn"), inventory.get("cheat_sheet", 0)):
                             substitute False
                             action Return(("cheat", None, remaining))
@@ -283,8 +283,8 @@ screen curse_quiz_done_screen(subject_id, total_q, time_left):
     modal True
     zorder 90
     $ _qp = ux_is_phone_ui()
-    $ _q_paper_w = 1520 if _qp else 960
-    $ _q_line_w = 1420 if _qp else 868
+    $ _q_paper_w = 1360 if _qp else 960
+    $ _q_line_w = 1260 if _qp else 868
     $ _mm, _ss = max(0, time_left) // 60, max(0, time_left) % 60
     $ _done_idle = Frame(Composite((48, 48), (0, 0), Solid("#22c55e", xysize=(48, 48)), (3, 3), Solid("#0d1f18", xysize=(42, 42))), Borders(6, 6, 6, 6))
     $ _done_hover = Frame(Composite((48, 48), (0, 0), Solid("#86efac", xysize=(48, 48)), (3, 3), Solid("#14532d", xysize=(42, 42))), Borders(6, 6, 6, 6))
@@ -294,7 +294,8 @@ screen curse_quiz_done_screen(subject_id, total_q, time_left):
     add Solid("#04070ee6")
     frame at (ui_modal_pop if not ui_effective_reduce_motion(persistent.reduce_motion) else ui_no_motion):
         background Solid("#02061799")
-        align (0.5, 0.5)
+        xalign (0.34 if _qp else 0.5)
+        yalign 0.5
         padding (6, 6)
         frame:
             background Frame("gui/custom/exam_paper_bg.png", Borders(24, 24, 24, 24))
@@ -314,7 +315,7 @@ screen curse_quiz_done_screen(subject_id, total_q, time_left):
                         spacing 3
                         xalign 1.0
                         text "{}: {}".format(__("MÔN"), __(SUBJECT_META[subject_id]["name"]).upper()) font "fonts/Lora-Bold.ttf" size (33 if _qp else 26) color "#991b1b" bold True xalign 1.0 substitute False
-                        text "{}: {}   |   {}: 2412".format(__("Thí sinh"), player_name, __("Mã đề")) font "fonts/Lora-Regular.ttf" size (23 if _qp else 17) color "#475569" xalign 1.0 substitute False
+                        text "{}: {}   |   {}: 2412".format(__("Thí sinh"), player_name, __("Mã đề")) font FONT_LORA_FALLBACK size (23 if _qp else 17) color "#475569" xalign 1.0 substitute False
                 add Solid("#1e3a8a") xsize _q_line_w ysize 2
                 null height (30 if _qp else 24)
                 frame:
@@ -337,9 +338,10 @@ screen curse_quiz_done_screen(subject_id, total_q, time_left):
                 add Solid("#cbd5e1") xsize _q_line_w ysize 1
                 text _("- Hết -  Thí sinh đã hoàn tất bài làm.") font "fonts/Lora-Italic.ttf" size (22 if _qp else 16) color "#64748b" xalign 0.5
     button:
-        xpos (1736 if _qp else 1476)
+        xalign (1.0 if _qp else 0.0)
+        xoffset (-(ux_safe_inset_x() + 12) if _qp else 1476)
         yalign 0.5
-        xsize (168 if _qp else 224)
+        xsize (230 if _qp else 224)
         ysize (92 if _qp else 78)
         padding (14, 12)
         idle_background _done_idle
@@ -370,7 +372,7 @@ label run_curse_quiz(subject_id):
 
     if subject_id != "stem_tutorial":
         $ _sys_q1 = __("Bạn chạm vào tờ đề cương bị nguyền rủa của môn {}.").format(__(_subj_name))
-        $ _sys_q2 = __("Thời gian làm bài: {} phút.").format(_time_mins, stress)
+        $ _sys_q2 = __("Thời gian làm bài: {} phút.").format(_time_mins)
         sys "[_sys_q1]"
         sys "[_sys_q2]"
         $ play_sfx_loop_safe("clock", channel="sfx_loop")
@@ -396,13 +398,13 @@ label run_curse_quiz(subject_id):
                 hint_shown=_hint_shown,
                 wrong_eliminated=_wrong_elim,
             )
-            $ _act, _val, _q_time = _res
+            $ _act, _val, _q_time = _res if (isinstance(_res, tuple) and len(_res) == 3) else ("retreat", None, _q_time)
 
             if _act == "cheat":
                 python:
                     if inventory.get("cheat_sheet", 0) > 0:
                         consume_item("cheat_sheet", 1)
-                        wrong_pool = [i for i in range(len(_cur_q["choices"])) if i != _cur_q["ans"]]
+                        wrong_pool = [i for i in range(len(_cur_q["choices"])) if i != _cur_q["ans"] and i not in _wrong_elim]
                         _elim = set(random.sample(wrong_pool, min(2, len(wrong_pool))))
                         _hint_shown = True
             elif _act == "retreat":
@@ -435,6 +437,7 @@ label run_curse_quiz(subject_id):
     if _aborted:
         $ change_stress(10)
         mc "Khoan đã... đầu óc mình rối quá. Mình cần chuẩn bị thêm rồi quay lại giải môn này sau."
+        call check_vital_jump from _call_check_vital_jump_abort
         return
 
     if _timed_out:
@@ -443,7 +446,7 @@ label run_curse_quiz(subject_id):
         if _hunger_cost != 0:
             $ change_hunger(_hunger_cost)
         $ add_time(_time_spent, passive_hunger=False)
-        if not persistent.reduce_motion:
+        if not ui_effective_reduce_motion(persistent.reduce_motion):
             show layer master at stress_shake_heavy
         mc "Hết giờ rồi! Xấp đề cương bùng lên luồng khí lạnh khiến tim mình đập thình thịch... (+[_time_spent] phút, [_hunger_cost]%% Hunger)"
         call check_vital_jump from _call_check_vital_jump
@@ -467,7 +470,7 @@ label run_curse_quiz(subject_id):
             if _hunger_cost != 0:
                 change_hunger(_hunger_cost)
             add_time(_time_spent, passive_hunger=False)
-            _cost_note = "+{} phút{}".format(_time_spent, ", {}% Hunger".format(_hunger_cost) if _hunger_cost != 0 else "")
+            _cost_note = "+{} {}{}".format(_time_spent, __("phút"), ", {}% Hunger".format(_hunger_cost) if _hunger_cost != 0 else "")
             _unlocked_names = ", ".join(__(SUBJECT_META[s]["name"]) for s in _newly_unlocked)
             _digit_char = _meta.get("digit_char")
             _code_str = "[{}][{}][{}][{}]".format(gate_digits[0], gate_digits[1], gate_digits[2], gate_digits[3])
@@ -490,7 +493,7 @@ label run_curse_quiz(subject_id):
             if _hunger_cost != 0:
                 change_hunger(_hunger_cost)
             add_time(_time_spent, passive_hunger=False)
-            _cost_note = "+{} phút{}".format(_time_spent, ", {}% Hunger".format(_hunger_cost) if _hunger_cost != 0 else "")
+            _cost_note = "+{} {}{}".format(_time_spent, __("phút"), ", {}% Hunger".format(_hunger_cost) if _hunger_cost != 0 else "")
         mc "Chỉ đúng [_score]/[_total_q] câu... Lời nguyền vẫn chưa bị phá vỡ. Mình cần tập trung hơn hoặc tìm thêm Phao thi! ([_cost_note])"
         call check_vital_jump from _call_check_vital_jump_2
 

@@ -44,47 +44,43 @@ screen phone_app_gallery(selected_photo_idx=None):
             text "{} {}".format(_total_photos, __("ảnh")) size (18 if _gal_m else 13) color "#94a3b8" xalign 1.0 yalign 0.5 substitute False
 
         ## Lưới xem trước ảnh vuông 3 cột (hỗ trợ lăn chuột trên PC & vuốt kéo mượt trên điện thoại)
-        viewport:
+        vpgrid:
+            cols 3
+            spacing 8
             scrollbars "vertical"
             mousewheel True
             draggable True
             pagekeys True
             vscrollbar_unscrollable "hide"
             vscrollbar_xsize (10 if renpy.variant("touch") else 6)
-            ysize 688
+            ysize (680 if _gal_m else 686)
             xfill True
 
-            vpgrid:
-                cols 3
-                spacing 8
-                xpos 4
-                ypos 4
+            for idx, item in enumerate(_photos):
+                $ _thumb = _gallery_thumb_path(item["image"])
+                $ _is_secret = (item["id"] == "midnight_0000")
+                button:
+                    xysize (132, 132)
+                    padding (2, 2)
+                    background Solid("#3b0d17" if _is_secret else "#1e293b")
+                    hover_background Solid("#ff6b78" if _is_secret else "#f3c969")
+                    hover_sound "audio/sfx/hover.ogg"
+                    activate_sound "audio/sfx/click.ogg"
+                    action [If(_is_secret, Function(unlock_lore_note, "n16_photo00")), SetVariable("gallery_view_idx", idx), Show("phone_gallery_viewer")]
 
-                for idx, item in enumerate(_photos):
-                    $ _thumb = _gallery_thumb_path(item["image"])
-                    $ _is_secret = (item["id"] == "midnight_0000")
-                    button:
-                        xysize (132, 132)
-                        padding (2, 2)
-                        background Solid("#3b0d17" if _is_secret else "#1e293b")
-                        hover_background Solid("#ff6b78" if _is_secret else "#f3c969")
-                        hover_sound "audio/sfx/hover.ogg"
-                        activate_sound "audio/sfx/click.ogg"
-                        action [If(_is_secret, Function(unlock_lore_note, "n16_photo00")), SetVariable("gallery_view_idx", idx), Show("phone_gallery_viewer")]
-
-                        fixed:
-                            xysize (128, 128)
-                            xalign 0.5
-                            yalign 0.5
-                            clipping True
-                            if _is_secret and renpy.loadable(item["image"]):
-                                add Transform(item["image"], fit="cover", xysize=(128, 128), matrixcolor=TintMatrix("#ff9aa6")) xalign 0.5 yalign 0.5
-                            elif renpy.loadable(_thumb):
-                                add Transform(_thumb, xysize=(128, 128)) xalign 0.5 yalign 0.5
-                            elif renpy.loadable(item["image"]):
-                                add Transform(item["image"], fit="cover", xysize=(128, 128)) xalign 0.5 yalign 0.5
-                            else:
-                                text "?" size 24 color "#64748b" xalign 0.5 yalign 0.5 substitute False
+                    fixed:
+                        xysize (128, 128)
+                        xalign 0.5
+                        yalign 0.5
+                        clipping True
+                        if _is_secret and renpy.loadable(item["image"]):
+                            add Transform(item["image"], fit="cover", xysize=(128, 128), matrixcolor=TintMatrix("#ff9aa6")) xalign 0.5 yalign 0.5
+                        elif renpy.loadable(_thumb):
+                            add Transform(_thumb, xysize=(128, 128)) xalign 0.5 yalign 0.5
+                        elif renpy.loadable(item["image"]):
+                            add Transform(item["image"], fit="cover", xysize=(128, 128)) xalign 0.5 yalign 0.5
+                        else:
+                            text "?" size 24 color "#64748b" xalign 0.5 yalign 0.5 substitute False
 
 
 screen phone_gallery_viewer():
@@ -93,12 +89,14 @@ screen phone_gallery_viewer():
 
     $ _photos = _gallery_current_photos()
     $ _total_photos = len(_photos)
-    $ _idx = 0 if gallery_view_idx is None else (gallery_view_idx % _total_photos)
+    $ _idx = 0 if (gallery_view_idx is None or _total_photos <= 0) else (gallery_view_idx % _total_photos)
     $ _p = _photos[_idx] if _total_photos > 0 else None
     $ _prev_idx = (_idx - 1) % _total_photos if _total_photos > 0 else 0
     $ _next_idx = (_idx + 1) % _total_photos if _total_photos > 0 else 0
+    $ _gv_m = ux_is_phone_ui()
 
     key "K_ESCAPE" action [SetVariable("gallery_view_idx", None), Hide("phone_gallery_viewer")]
+    key "game_menu" action [SetVariable("gallery_view_idx", None), Hide("phone_gallery_viewer")]
     if _total_photos > 1:
         key "K_LEFT" action [If(_photos[_prev_idx]["id"] == "midnight_0000", Function(unlock_lore_note, "n16_photo00")), SetVariable("gallery_view_idx", _prev_idx)]
         key "K_RIGHT" action [If(_photos[_next_idx]["id"] == "midnight_0000", Function(unlock_lore_note, "n16_photo00")), SetVariable("gallery_view_idx", _next_idx)]
@@ -113,7 +111,7 @@ screen phone_gallery_viewer():
             else:
                 add Transform(_p["image"], fit="contain", xysize=(1620, 880)) xalign 0.5 yalign 0.5
         else:
-            text "Không tìm thấy ảnh:\n{}".format(_p["image"]) size 20 color "#94a3b8" xalign 0.5 yalign 0.5 text_align 0.5 substitute False
+            text __("Không tìm thấy ảnh:\n{}").format(_p["image"]) size 20 color "#94a3b8" xalign 0.5 yalign 0.5 text_align 0.5 substitute False
 
         ## Ghi chú bí mật cho ảnh 00:00
         if _p.get("caption"):
@@ -122,11 +120,10 @@ screen phone_gallery_viewer():
                 padding (22, 10)
                 xalign 0.5
                 yalign 1.0
-                yoffset -88
-                text __(_p["caption"]) font FONT_HAND_FALLBACK size 21 color "#ffcbd1" text_align 0.5 substitute False
+                yoffset (-108 if _gv_m else -88)
+                text __(_p["caption"]) font FONT_HAND_FALLBACK size 21 color "#ffcbd1" xmaximum 1440 text_align 0.5 substitute False
 
         ## Thanh trên: số thứ tự & nút đóng
-        $ _gv_m = ux_is_phone_ui()
         hbox:
             xsize (1816 if _gv_m else 1848)
             xalign 0.5

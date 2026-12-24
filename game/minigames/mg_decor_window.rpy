@@ -112,10 +112,10 @@ init python:
         except (TypeError, ValueError):
             n = DECOR_MIN_STICKERS
         if n >= 20:
-            return 20, -10, -10, "Rực rỡ lung linh"
+            return 20, -10, -10, __("Rực rỡ lung linh")
         if n >= 10:
-            return 15, -5, -5, "Chỉn chu sinh động"
-        return 10, 0, 0, "Vừa đủ tiêu chuẩn"
+            return 15, -5, -5, __("Chỉn chu sinh động")
+        return 10, 0, 0, __("Vừa đủ tiêu chuẩn")
 
     class DecorWindowState(object):
         """Trạng thái logic thuần Python cho minigame dán sticker lên 4 ô kính."""
@@ -197,7 +197,7 @@ init python:
             self.box_rect = (DECOR_BOX_X + 20, 168, DECOR_BOX_W - 40, 184)
             self.reroll_rect = (DECOR_BOX_X + 20, 412, DECOR_BOX_W - 40, 56 if self._touch else 46)
             self._t_hdr = Text(__("THÙNG STICKER"), font=FONT_MONO_BOLD, size=18, color="#f2c96b")
-            self._t_sub = Text(__("Chạm kính để dán ngay hoặc kéo từ thùng"), font=FONT_HAND_FALLBACK, size=20, color="#cbd5e1", text_align=0.5, xmaximum=DECOR_BOX_W - 28)
+            self._t_sub = Text(__("Chạm kính để dán ngay hoặc kéo từ thùng") if self._touch else __("Kéo sticker từ thùng lên 4 ô kính"), font=FONT_HAND_FALLBACK, size=20, color="#cbd5e1", text_align=0.5, xmaximum=DECOR_BOX_W - 28)
             self._t_tag = Text("NOEL · STEM", font=FONT_MONO_BOLD, size=14, color="#6b3410")
             self._t_full = Text(__("ĐÃ ĐẠT TỐI ĐA\n30 STICKER"), font=FONT_MONO_BOLD, size=15, color="#86efac", text_align=0.5)
             self._t_reroll = Text(__("Bốc mẫu khác"), font=FONT_MONO_BOLD, size=16, color="#7dd3fc")
@@ -211,7 +211,9 @@ init python:
             return d
 
         def visit(self):
-            return [self.bg] + list(self._solids.values()) + [v[0] for v in _DECOR_SPRITE_CACHE.values()]
+            txts = [self._t_hdr, self._t_sub, self._t_tag, self._t_full, self._t_reroll]
+            if self._t_name_cache: txts.append(self._t_name_cache[1])
+            return [self.bg] + list(self._solids.values()) + [v[0] for v in _DECOR_SPRITE_CACHE.values()] + txts
 
         def _in_rect(self, x, y, rect):
             rx, ry, rw, rh = rect
@@ -342,7 +344,7 @@ init python:
                 if self.drag_mode is not None or self.holding_from_box:
                     if ("ux_is_low_perf_device" in globals() and ux_is_low_perf_device()) or ("ux_is_mobile_web" in globals() and ux_is_mobile_web()):
                         now = time.monotonic()
-                        if now - self._last_drag_redraw >= 0.033:
+                        if now < self._last_drag_redraw or now - self._last_drag_redraw >= 0.033:
                             self._last_drag_redraw = now; renpy.redraw(self, 0)
                     else:
                         renpy.redraw(self, 0)
@@ -353,7 +355,9 @@ init python:
                 if pidx is not None:
                     self.st_obj.remove_placed(pidx); self.feedback_msg = ""
                     renpy.redraw(self, 0); renpy.restart_interaction()
-                return None
+                raise renpy.IgnoreEvent()
+            if ev.type == pygame.MOUSEBUTTONUP and getattr(ev, "button", 0) == 3:
+                raise renpy.IgnoreEvent()
             if ev.type == pygame.MOUSEBUTTONDOWN and getattr(ev, "button", 1) == 1:
                 self.feedback_msg = ""
                 if self._in_rect(x, y, self.reroll_rect) and not self.st_obj.is_full():
@@ -371,14 +375,14 @@ init python:
                     if self.st_obj.place_from_box(x, y):
                         self.holding_from_box = False; renpy.redraw(self, 0); renpy.restart_interaction()
                         return None
-                    if x < DECOR_WIN_W:
+                    if 0 <= x < DECOR_WIN_W and 0 <= y < DECOR_WIN_H:
                         self.feedback_msg = __("Hãy dán đúng lên 4 ô kính cửa sổ!"); renpy.redraw(self, 0)
                         return None
                 pidx = self.st_obj.find_placed_at(x, y, radius=_grab_r)
                 if pidx is not None:
                     self.drag_mode = ("placed", pidx); renpy.redraw(self, 0)
                     return None
-                if self._touch and not self.st_obj.is_full() and x < DECOR_WIN_W:
+                if self._touch and not self.st_obj.is_full() and 0 <= x < DECOR_WIN_W and 0 <= y < DECOR_WIN_H:
                     if self.st_obj.place_from_box(x, y):
                         renpy.redraw(self, 0); renpy.restart_interaction()
                         return None
@@ -391,7 +395,7 @@ init python:
                         self.holding_from_box = not self.holding_from_box
                     elif self.st_obj.place_from_box(x, y):
                         self.holding_from_box = False; renpy.restart_interaction()
-                    elif x < DECOR_WIN_W:
+                    elif 0 <= x < DECOR_WIN_W and 0 <= y < DECOR_WIN_H:
                         self.feedback_msg = __("Hãy thả đúng lên 4 ô kính!")
                     renpy.redraw(self, 0)
                     return None
@@ -407,6 +411,8 @@ init python:
 screen decor_window_screen(side=1):
     modal True
     zorder 95
+    key "game_menu" action NullAction()
+    key "K_ESCAPE" action NullAction()
 
     default dw_state = DecorWindowState()
     default dw_canvas = DecorWindowCanvas(dw_state)

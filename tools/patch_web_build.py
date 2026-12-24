@@ -39,8 +39,8 @@ EXTRA_HEAD_STYLE = """
       position: fixed;
       top: env(safe-area-inset-top, 0px);
       left: env(safe-area-inset-left, 0px);
-      width: calc(100% - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
-      height: calc(100% - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+      width: calc(var(--qhqn-vw, 100%) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+      height: calc(var(--qhqn-vh, 100dvh) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
       border: 0 none;
       touch-action: none;
     }
@@ -159,14 +159,14 @@ EARLY_PERF_SCRIPT = """  <script id="qhqn-mobile-early-shim">
             this.currentTime = 0;
             this.destination = {};
             var mkParam = function(v) { return { value: v, setValueAtTime: function() {}, linearRampToValueAtTime: function() {}, exponentialRampToValueAtTime: function() {}, cancelScheduledValues: function() {} }; };
-            var mkNode = function() { return { connect: function() {}, disconnect: function() {}, gain: mkParam(1), pan: mkParam(0) }; };
+            var mkNode = function() { return { connect: function(dest) { return dest; }, disconnect: function() {}, gain: mkParam(1), pan: mkParam(0) }; };
             this.resume = function() { return Promise.resolve(); };
             this.suspend = function() { return Promise.resolve(); };
             this.close = function() { return Promise.resolve(); };
             this.createGain = mkNode;
             this.createStereoPanner = mkNode;
-            this.createScriptProcessor = function() { return { connect: function() {}, disconnect: function() {}, onaudioprocess: null }; };
-            this.createBufferSource = function() { return { connect: function() {}, disconnect: function() {}, start: function() {}, stop: function() {} }; };
+            this.createScriptProcessor = function() { return { connect: function(dest) { return dest; }, disconnect: function() {}, onaudioprocess: null }; };
+            this.createBufferSource = function() { return { buffer: null, loop: false, onended: null, playbackRate: mkParam(1), connect: function(dest) { return dest; }, disconnect: function() {}, start: function() {}, stop: function() {} }; };
             this.decodeAudioData = function(b, ok) { if (ok) ok({}); return Promise.resolve({}); };
           };
         }
@@ -179,15 +179,15 @@ EARLY_PERF_SCRIPT = """  <script id="qhqn-mobile-early-shim">
         };
       }
 
-      // 2. Detect mobile / old iOS / old Android / non-Chrome Android browsers
+      // 2. Detect mobile / old iOS / old Android / non-Chrome Android browsers (exclude desktop Opera/CocCoc)
       var ua = navigator.userAgent || '';
-      var isMob = /Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|SamsungBrowser|OPR\\/|Opera|UCBrowser|CocCoc|MiuiBrowser|VivoBrowser|HeyTapBrowser|HuaweiBrowser|Quark/i.test(ua) ||
+      var isMob = /Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|SamsungBrowser|UCBrowser|MiuiBrowser|VivoBrowser|HeyTapBrowser|HuaweiBrowser|Quark/i.test(ua) ||
         ((navigator.maxTouchPoints || 0) > 0 && window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
       var mem = Number(navigator.deviceMemory || 0);
       var cores = Number(navigator.hardwareConcurrency || 0);
       var isIOS = /iPhone|iPad|iPod/i.test(ua) || ((navigator.maxTouchPoints || 0) > 0 && /Macintosh/i.test(ua));
       var isLowEnd = (!isIOS && ((mem > 0 && mem <= 4) || (cores > 0 && cores <= 4))) ||
-        /Firefox|SamsungBrowser|OPR\\/|UCBrowser|CocCoc|MiuiBrowser|VivoBrowser|HeyTapBrowser|iPhone OS 1[0-5]/i.test(ua);
+        /Firefox|SamsungBrowser|UCBrowser|MiuiBrowser|VivoBrowser|HeyTapBrowser|iPhone OS 1[0-5]/i.test(ua);
 
       // 3. Pixel-budgeted cached DPR (prevents 2110x700 WebGL explosion on iPhone 14 Safari)
       var rawDpr = (typeof window.devicePixelRatio === 'number' && window.devicePixelRatio > 0) ? window.devicePixelRatio : 1;
@@ -225,62 +225,85 @@ EARLY_PERF_SCRIPT = """  <script id="qhqn-mobile-early-shim">
 
       // 3b. Debounced IDBFS flush + non-blocking native JS save mirror (never freezes frames)
       var _qhqnSyncInFlight = false;
+      var _qhqnSyncPending = false;
       var _qhqnLastSyncAt = 0;
+      var _qhqnPendingMirror = null;
+      var _qhqnMirrorTimer = null;
+      function _qhqnGetFs() {
+        if (typeof FS !== 'undefined' && FS) return FS;
+        if (window.Module && window.Module.FS) return window.Module.FS;
+        return null;
+      }
       window.__qhqnSyncFs = function(force) {
         try {
-          if (_qhqnSyncInFlight) return;
+          if (_qhqnSyncInFlight) {
+            if (force) _qhqnSyncPending = true;
+            return;
+          }
           var now = Date.now();
           if (!force && (now - _qhqnLastSyncAt) < 2000) return;
-          if (typeof FS !== 'undefined' && FS && typeof FS.syncfs === 'function') {
+          var fs = _qhqnGetFs();
+          if (fs && typeof fs.syncfs === 'function') {
             _qhqnSyncInFlight = true;
+            _qhqnSyncPending = false;
             _qhqnLastSyncAt = now;
-            FS.syncfs(false, function() {
+            fs.syncfs(false, function() {
               _qhqnSyncInFlight = false;
+              if (_qhqnSyncPending) {
+                _qhqnSyncPending = false;
+                window.__qhqnSyncFs(true);
+              }
             });
           }
         } catch (e) {
           _qhqnSyncInFlight = false;
         }
       };
-      window.__qhqnMirrorSave = function(filePath, slotId) {
-        setTimeout(function() {
-          try {
-            if (typeof FS === 'undefined' || !FS || !filePath || !slotId) return;
-            var bytes = FS.readFile(filePath);
-            if (!bytes || !bytes.length || bytes.length > 524288) {
-              window.__qhqnSyncFs(true);
-              return;
-            }
-            var parts = [];
-            var step = 32768;
-            for (var i = 0; i < bytes.length; i += step) {
-              parts.push(String.fromCharCode.apply(null, bytes.subarray(i, Math.min(i + step, bytes.length))));
-            }
-            var payload = JSON.stringify({ slot: String(slotId), b64: btoa(parts.join('')) });
-            try { window.localStorage.setItem('qhqn_noel_save_v1', payload); } catch (e) {}
-            window.__qhqnSyncFs(true);
-          } catch (e) {
-            window.__qhqnSyncFs(true);
+      function _qhqnFlushMirrorNow() {
+        if (_qhqnMirrorTimer) { clearTimeout(_qhqnMirrorTimer); _qhqnMirrorTimer = null; }
+        var job = _qhqnPendingMirror;
+        _qhqnPendingMirror = null;
+        if (!job) return;
+        try {
+          var fs = _qhqnGetFs();
+          if (!fs || !job.filePath || !job.slotId) { window.__qhqnSyncFs(true); return; }
+          var bytes = fs.readFile(job.filePath);
+          if (!bytes || !bytes.length || bytes.length > 524288) { window.__qhqnSyncFs(true); return; }
+          var parts = [];
+          var step = 32768;
+          for (var i = 0; i < bytes.length; i += step) {
+            parts.push(String.fromCharCode.apply(null, bytes.subarray(i, Math.min(i + step, bytes.length))));
           }
-        }, 60);
+          var payload = JSON.stringify({ slot: String(job.slotId), b64: btoa(parts.join('')) });
+          try { window.localStorage.setItem('qhqn_noel_save_v1', payload); } catch (e) {}
+        } catch (e) {}
+        window.__qhqnSyncFs(true);
+      }
+      window.__qhqnMirrorSave = function(filePath, slotId) {
+        _qhqnPendingMirror = { filePath: filePath, slotId: slotId };
+        if (_qhqnMirrorTimer) clearTimeout(_qhqnMirrorTimer);
+        _qhqnMirrorTimer = setTimeout(_qhqnFlushMirrorNow, 60);
       };
       window.__qhqnRestoreSave = function(saveDir) {
         try {
-          if (typeof FS === 'undefined' || !FS || !saveDir) return 0;
+          var fs = _qhqnGetFs();
+          if (!fs || !saveDir) return 0;
           var raw = window.localStorage.getItem('qhqn_noel_save_v1');
           if (!raw) return 0;
           var d = JSON.parse(raw);
-          if (!d || !d.slot || !d.b64) return 0;
-          var target = saveDir.replace(/\\/$/, '') + '/' + d.slot + '-LT1.save';
+          if (!d || !d.slot || !d.b64 || !/^[A-Za-z0-9_-]+$/.test(String(d.slot))) return 0;
+          var dir = saveDir.replace(/\\/$/, '');
+          var target = dir + '/' + d.slot + '-LT1.save';
           try {
-            var st = FS.stat(target);
+            var st = fs.stat(target);
             if (st && st.size > 0) return 0;
           } catch (e) {}
           var bin = atob(d.b64);
           if (!bin.length || bin.length > 524288) return 0;
           var out = new Uint8Array(bin.length);
           for (var j = 0; j < bin.length; j++) out[j] = bin.charCodeAt(j);
-          FS.writeFile(target, out);
+          try { if (fs.mkdirTree) fs.mkdirTree(dir); } catch (e) {}
+          fs.writeFile(target, out);
           window.__qhqnSyncFs(true);
           return 1;
         } catch (e) {
@@ -289,10 +312,12 @@ EARLY_PERF_SCRIPT = """  <script id="qhqn-mobile-early-shim">
       };
       document.addEventListener('visibilitychange', function() {
         if (document.visibilityState === 'hidden') {
+          _qhqnFlushMirrorNow();
           window.__qhqnSyncFs(true);
         }
       });
       window.addEventListener('pagehide', function() {
+        _qhqnFlushMirrorNow();
         window.__qhqnSyncFs(true);
       });
 
@@ -339,18 +364,10 @@ EARLY_PERF_SCRIPT = """  <script id="qhqn-mobile-early-shim">
             lastVw = vw;
             lastVh = vh;
             recomputeDpr(vw, vh);
+            document.documentElement.style.setProperty('--qhqn-vw', vw + 'px');
+            document.documentElement.style.setProperty('--qhqn-vh', vh + 'px');
             document.documentElement.style.height = vh + 'px';
             document.body.style.height = vh + 'px';
-            var canvas = document.getElementById('canvas');
-            if (canvas) {
-              canvas.style.width = vw + 'px';
-              canvas.style.height = vh + 'px';
-            }
-            var ov = document.getElementById('overlayDiv');
-            if (ov) {
-              ov.style.width = vw + 'px';
-              ov.style.height = vh + 'px';
-            }
             if (tipBar) {
               var showPortrait = isMob && !dismissedPortrait && vh > vw && vw <= 640;
               tipBar.style.display = showPortrait ? 'flex' : 'none';
@@ -374,6 +391,8 @@ EARLY_PERF_SCRIPT = """  <script id="qhqn-mobile-early-shim">
         window.addEventListener('orientationchange', scheduleSync);
         if (window.visualViewport) {
           window.visualViewport.addEventListener('resize', scheduleSync);
+        } else {
+          window.addEventListener('resize', scheduleSync);
         }
       });
     })();
@@ -419,7 +438,10 @@ OVERLAY_OLD = """    let overlayDiv = document.getElementById("overlayDiv");
 OVERLAY_NEW = """    /* QHQN_OVERLAY_TOUCH_PATCH_V2 */
     let overlayDiv = document.getElementById("overlayDiv");
     if (overlayDiv) {
+        let cleared = false;
         function clearOverlay() {
+            if (cleared) return;
+            cleared = true;
             if (overlayDiv && overlayDiv.parentNode) {
                 overlayDiv.remove();
             }
@@ -433,18 +455,22 @@ OVERLAY_NEW = """    /* QHQN_OVERLAY_TOUCH_PATCH_V2 */
             });
         }
         overlayDiv.addEventListener("touchstart", function (e) {
-            clearOverlay();
+            if (cleared) return;
             try {
                 var t = e.changedTouches && e.changedTouches[0];
                 if (t) {
-                    canvas.dispatchEvent(new MouseEvent("mousedown", {
+                    var opts = {
                         bubbles: true, cancelable: true, button: 0, buttons: 1,
                         clientX: t.clientX, clientY: t.clientY
-                    }));
+                    };
+                    canvas.dispatchEvent(new MouseEvent("mousedown", opts));
+                    canvas.dispatchEvent(new MouseEvent("mouseup", Object.assign({}, opts, { buttons: 0 })));
                 }
             } catch (err) {}
+            clearOverlay();
         }, { passive: true });
-        overlayDiv.addEventListener("pointerdown", function () {
+        overlayDiv.addEventListener("pointerdown", function (e) {
+            if (e && e.pointerType === "mouse") return;
             clearOverlay();
         }, { passive: true });
     }"""
@@ -465,10 +491,10 @@ def patch_index_html(web_dir):
     )
 
     # Strip previous QHQN mobile patch blocks so re-runs always apply the latest patch cleanly
-    html = html.replace(HTML_MARKER, "")
-    html = re.sub(r'\s*<style id="qhqn-mobile-style">.*?</style>', "", html, flags=re.DOTALL)
-    html = re.sub(r'\s*<script id="qhqn-mobile-early-shim">.*?</script>', "", html, flags=re.DOTALL)
-    html = html.replace("</head>", EXTRA_HEAD_STYLE + EARLY_PERF_SCRIPT + "</head>", 1)
+    html = re.sub(r'[ \t]*' + re.escape(HTML_MARKER) + r'[ \t]*\r?\n?', "", html)
+    html = re.sub(r'[ \t]*<style id="qhqn-mobile-style">.*?</style>[ \t]*\r?\n?', "", html, flags=re.DOTALL)
+    html = re.sub(r'[ \t]*<script id="qhqn-mobile-early-shim">.*?</script>[ \t]*\r?\n?', "", html, flags=re.DOTALL)
+    html = re.sub(r'\s*</head>', EXTRA_HEAD_STYLE + EARLY_PERF_SCRIPT + "</head>", html, count=1)
 
     if 'id="inputSubmit"' not in html:
         html, n = INPUT_DIV_OLD_RE.subn(INPUT_DIV_NEW, html, count=1)
@@ -554,10 +580,13 @@ def generate_presplash(project_dir, web_dir):
 
 
 def repack_zip(web_dir, zip_path):
+    abs_zip = os.path.abspath(zip_path)
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
         for root, _, files in os.walk(web_dir):
             for fn in files:
                 full = os.path.join(root, fn)
+                if os.path.abspath(full) == abs_zip:
+                    continue
                 rel = os.path.relpath(full, web_dir).replace(os.sep, "/")
                 zf.write(full, rel)
     return os.path.getsize(zip_path)

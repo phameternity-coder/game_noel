@@ -6,13 +6,13 @@ label intro_morning:
     $ stop_bgm_safe(0.4)
 
     scene cg classroom_morning with dissolve
-    $ player_name = renpy.input("Tên của bạn là gì?", length=20)
+    $ player_name = renpy.input(__("Tên của bạn là gì?"), length=20, exclude="{}[]")
     $ player_name = player_name.strip()
     if player_name == "":
         $ player_name = "A"
 
     $ play_bgm_safe("school_noise1")
-    "Xin chào, tôi là [player_name]"
+    "Xin chào, tôi là [player_name!q]"
     "Hôm nay là ngày 24 tháng 12. Ngoài cửa sổ, trời se lạnh và lất phất vài hạt mưa phùn."
     "Ngày mai đã là ngày kiểm tra cuối kỳ I, nhưng đêm qua thức khuya ôn bài khiến mí mắt tôi nặng trĩu..."
     "Không gian ồn ào xung quanh bỗng mờ dần đi..."
@@ -24,7 +24,7 @@ label intro_morning:
     scene cg classroom_morning
     show teacher angry at center
     with vpunch
-    gv "Này! Trò [player_name]! Đứng dậy ngay cho tôi!"
+    gv "Này! Trò [player_name!q]! Đứng dậy ngay cho tôi!"
 
     mc "Á...! Dạ... có em ạ!"
     gv "Mai thi học kỳ đến nơi rồi mà còn ngủ trong giờ của tôi à?!"
@@ -97,7 +97,8 @@ label intro_morning:
         "Có, xem hướng dẫn (4 bước)":
             call screen hud_tutorial_screen
             if _return:
-                sys "Bạn có thể xem thêm hướng dẫn chi tiết (bao gồm cách Lưu & Tải game) bất cứ lúc nào tại mục Hướng dẫn trong Menu hoặc Điện thoại."
+                $ _tut_tip = __("Bạn có thể xem thêm hướng dẫn chi tiết (bao gồm cách Lưu & Tải game) bất cứ lúc nào tại mục Hướng dẫn trong Menu hoặc Điện thoại.")
+                sys "[_tut_tip]"
         "Bỏ qua, mình đã biết cách chơi":
             pass
 

@@ -80,17 +80,17 @@ init python:
 
         if iid == "water":
             if qty == 1:
-                chips.append(("Còn 1/2 ngụm", "#7dd3fc"))
+                chips.append((__("Còn 1/2 ngụm"), "#7dd3fc"))
             else:
-                chips.append(("Chai đầy (2/2 ngụm)", "#7dd3fc"))
+                chips.append((__("Chai đầy (2/2 ngụm)"), "#7dd3fc"))
         elif iid == "bread" and qty is not None:
-            chips.append(("Còn {}/4 phần".format(qty), "#fde68a"))
+            chips.append((__("Còn {}/4 phần").format(qty), "#fde68a"))
         elif iid == "snack" and qty is not None:
-            chips.append(("Còn {}/2 phần".format(qty), "#fde68a"))
+            chips.append((__("Còn {}/2 phần").format(qty), "#fde68a"))
         elif iid == "candy" and qty is not None:
-            chips.append(("Xếp {}/5 viên".format(qty), "#fde68a"))
+            chips.append((__("Xếp {}/5 viên").format(qty), "#fde68a"))
         else:
-            chips.append(("1 món / 1 ô", "#cbd5e1"))
+            chips.append((__("1 món / 1 ô"), "#cbd5e1"))
 
         return {"cat": cat, "cat_col": ccol, "chips": chips}
 
@@ -123,7 +123,8 @@ screen inventory_screen():
     default selected_slot = None
     $ _is_horror = (phase == "horror")
     $ _is_phone_inv = ux_is_phone_ui()
-    $ _inv_bg = ui_panel_bg(phase, persistent.reduce_motion)
+    $ _inv_rm = ui_effective_reduce_motion(persistent.reduce_motion)
+    $ _inv_bg = ui_panel_bg(phase, _inv_rm)
     $ _inv_w = 1380 if _is_phone_inv else 1240
     $ _inv_h = 910 if _is_phone_inv else 850
     $ _slot_sz = 118 if _is_phone_inv else 112
@@ -141,12 +142,13 @@ screen inventory_screen():
         $ _sel_slot = _valid_relics[0]
 
     key "K_ESCAPE" action Hide("inventory_screen")
+    key "game_menu" action Hide("inventory_screen")
 
     add Solid("#05080fd6")
 
-    frame at (ui_modal_pop if not persistent.reduce_motion else ui_no_motion):
+    frame at (ui_modal_pop if not _inv_rm else ui_no_motion):
         style ("hud_panel_horror" if _is_horror else "hud_panel")
-        background Frame(_inv_bg, Borders(28, 28, 28, 28))
+        background _inv_bg
         xalign 0.5
         yalign 0.5
         xsize _inv_w
@@ -394,7 +396,7 @@ screen achievements_screen():
     use game_menu(_("Thành tựu"), scroll="viewport"):
         vbox:
             spacing 16
-            xsize (1380 if _is_phone_ach else 1280)
+            xsize (1340 if _is_phone_ach else 1280)
 
             $ _ach_done = len(persistent.achievements)
             $ _ach_total = len(ACHIEVEMENTS)
@@ -410,7 +412,7 @@ screen achievements_screen():
                         text "{}/{}".format(_ach_done, _ach_total) font FONT_MONO_BOLD size (27 if _is_phone_ach else 25) color "#f2c96b" xalign 1.0 yalign 0.5 substitute False
                     bar:
                         value StaticValue(_ach_done, max(1, _ach_total))
-                        xsize (1332 if _is_phone_ach else 1232)
+                        xsize (1292 if _is_phone_ach else 1232)
                         ysize 24
                         left_bar Frame("gui/custom/hud_bar_hunger_ok.png", Borders(4, 2, 4, 2))
                         right_bar Frame("gui/custom/hud_bar_bg.png", Borders(4, 2, 4, 2))

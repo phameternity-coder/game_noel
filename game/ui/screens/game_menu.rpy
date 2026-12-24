@@ -192,7 +192,7 @@ screen about():
                     null height 4
                     hbox:
                         xfill True
-                        text _("Ghi chú lề vở: Click / bấm phím bất kỳ để đọc tiếp · C sổ thoại · Ngôi sao sạch bụi phản chiếu sự thật.") font FONT_MONO_FALLBACK size 19 color "#94a3b8" yalign 0.5
+                        text _("Ghi chú lề vở: Click / bấm phím bất kỳ để đọc tiếp · C sổ thoại · Ngôi sao sạch bụi phản chiếu sự thật.") font FONT_MONO_FALLBACK size 19 color "#94a3b8" xmaximum 960 yalign 0.5
                         textbutton _("// Gấp góc"):
                             xalign 1.0
                             yalign 0.5
@@ -336,7 +336,7 @@ screen file_slots(title):
                             spacing 6
                             xmaximum (680 if _fs_mob else 690)
                             yalign 0.5
-                            text _("Ô {}").format(_snum) font FONT_DISPLAY_FALLBACK size (34 if _fs_mob else 26) color ("#f2c96b" if _s_exists else "#94a3b8") substitute False
+                            text __("Ô {}").format(_snum) font FONT_DISPLAY_FALLBACK size (34 if _fs_mob else 26) color ("#f2c96b" if _s_exists else "#94a3b8") substitute False
                             text ux_slot_time_text(_sid) font FONT_MONO_FALLBACK size (28 if _fs_mob else 19) color ("#e6e1d6" if _s_exists else "#64748b") substitute False
                             text ux_slot_desc_text(_sid) font FONT_HAND_FALLBACK size (28 if _fs_mob else 22) color ("#ffe49e" if _s_exists else "#64748b") substitute False
 
@@ -356,7 +356,7 @@ screen file_slots(title):
                                     text_color "#f2c96b"
                                     text_hover_color "#ffe49e"
                                     text_xalign 0.5
-                                    action (Confirm(_("Ghi đè bản lưu hiện có ở Ô {}?").format(_snum), Function(ux_save_manual_slot, _snum)) if _s_exists else Function(ux_save_manual_slot, _snum))
+                                    action (Confirm(__("Ghi đè bản lưu hiện có ở Ô {}?").format(_snum), Function(ux_save_manual_slot, _snum)) if _s_exists else Function(ux_save_manual_slot, _snum))
                             else:
                                 textbutton _("Tải"):
                                     xsize (176 if _fs_mob else 146)
@@ -386,7 +386,7 @@ screen file_slots(title):
                                     text_color "#ff9aa6"
                                     text_hover_color "#ffffff"
                                     text_xalign 0.5
-                                    action Confirm(_("Xóa bản lưu ở Ô {}?").format(_snum), Function(ux_delete_save_slot, _sid))
+                                    action Confirm(__("Xóa bản lưu ở Ô {}?").format(_snum), Function(ux_delete_save_slot, _sid))
 
             ## Bản lưu nhanh & Bản lưu tự động trực tiếp trên màn Tải (không cần tìm trang A/Q)
             if not _is_save_mode and (ux_slot_exists("quick-1") or ux_slot_exists("auto-1")):

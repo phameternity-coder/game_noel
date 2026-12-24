@@ -60,12 +60,13 @@ class TestEasterEggs(unittest.TestCase):
         self.assertIn("NGƯỜI GÁC ĐÊM MỚI", hid["tag"])
         self.assertTrue(hid["red_accent"])
 
-        all9 = fn({
+        all12 = fn({
             "true_end", "survival_end", "bad_end", "stress_end", "hunger_end",
             "hidden_end", "h2so4_end", "speedrunner", "scholar",
+            "pipe_virtuoso", "steady_heart", "mystery_companion",
         })
-        self.assertIn("HỒ SƠ KHÉP LẠI", all9["tag"])
-        self.assertTrue(all9["red_accent"])
+        self.assertIn("HỒ SƠ KHÉP LẠI", all12["tag"])
+        self.assertTrue(all12["red_accent"])
 
     def test_credits_replay_mode_unlock_order(self):
         fn = self.ee["ee_credits_replay_mode"]

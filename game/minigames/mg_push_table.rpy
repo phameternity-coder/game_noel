@@ -47,6 +47,8 @@ init python:
 
         def remaining(self, now=None):
             cur = time.monotonic() if now is None else now
+            if cur < self.last_push_ts:
+                self.last_push_ts = -999.0
             return max(0.0, self.settle_time() - (cur - self.last_push_ts))
 
         def ready(self, now=None):
@@ -152,6 +154,8 @@ init python:
 screen push_table_screen(st):
     modal True
     zorder 95
+    key "game_menu" action NullAction()
+    key "K_ESCAPE" action NullAction()
 
     if not st.ready():
         timer (0.10 if ("ux_is_low_perf_device" in globals() and ux_is_low_perf_device()) else 0.05) repeat True action Function(push_table_tick)

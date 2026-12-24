@@ -162,8 +162,8 @@ init python:
     ## Tối ưu bộ nhớ cho Web Mobile, iPhone/Android cũ, Windows 32-bit và máy cấu hình thấp
     _is_web_opt = renpy.variant("web")
     _is_mob_opt = getattr(renpy, "mobile", False) or renpy.variant("mobile") or renpy.variant("touch")
-    config.image_cache_size_mb = 48 if _is_web_opt else (64 if _is_mob_opt else 128)
-    config.predict_statements = 8 if _is_web_opt else (12 if _is_mob_opt else 32)
+    config.image_cache_size_mb = 32 if (_is_web_opt and _is_mob_opt) else (48 if (_is_web_opt or _is_mob_opt) else 128)
+    config.predict_statements = 4 if (_is_web_opt and _is_mob_opt) else (8 if (_is_web_opt or _is_mob_opt) else 32)
     if _is_web_opt and _is_mob_opt:
         config.framerate = 30
         config.window_show_transition = None

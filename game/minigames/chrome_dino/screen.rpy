@@ -12,14 +12,15 @@ screen chrome_dino_browser_screen():
     $ page_sub = "#9aa0a6" if is_night else "#5f6368"
 
     ## Phím điều khiển game & thoát trình duyệt
-    key "K_SPACE" action Function(dino_game.press_jump)
-    key "K_UP" action Function(dino_game.press_jump)
-    key "K_w" action Function(dino_game.press_jump)
-    key "K_DOWN" action Function(dino_game.set_duck, True)
-    key "K_s" action Function(dino_game.set_duck, True)
-    key "keyup_K_DOWN" action Function(dino_game.set_duck, False)
-    key "keyup_K_s" action Function(dino_game.set_duck, False)
+    key "K_SPACE" action Function(dino_game.press_jump, _update_screens=False)
+    key "K_UP" action Function(dino_game.press_jump, _update_screens=False)
+    key "K_w" action Function(dino_game.press_jump, _update_screens=False)
+    key "K_DOWN" action Function(dino_game.set_duck, True, _update_screens=False)
+    key "K_s" action Function(dino_game.set_duck, True, _update_screens=False)
+    key "keyup_K_DOWN" action Function(dino_game.set_duck, False, _update_screens=False)
+    key "keyup_K_s" action Function(dino_game.set_duck, False, _update_screens=False)
     key "K_ESCAPE" action Function(dino_game.commit_exit)
+    key "game_menu" action Function(dino_game.commit_exit)
 
     add Solid("#020617cc")
 
@@ -156,7 +157,7 @@ screen chrome_dino_browser_screen():
 
                     frame:
                         background Solid("#f1f3f4")
-                        xsize 1112
+                        xsize (1096 if _is_dino_touch else 1112)
                         ysize 40
                         padding (16, 0)
                         hbox:
@@ -169,7 +170,7 @@ screen chrome_dino_browser_screen():
                     textbutton _("Thoát trình duyệt"):
                         action Function(dino_game.commit_exit)
                         xsize (192 if _is_dino_touch else 176)
-                        ysize (46 if _is_dino_touch else 40)
+                        ysize (48 if _is_dino_touch else 40)
                         padding (10, 0)
                         background Solid("#f1f3f4")
                         hover_background Solid("#fee2e2")

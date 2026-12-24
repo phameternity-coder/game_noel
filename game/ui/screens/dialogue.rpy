@@ -35,13 +35,14 @@ screen say(who, what):
     $ _is_horror = (phase == "horror")
     $ _use_fold = _is_folded_dialogue(who, phase, cleaned_star, game_minutes, found_hidden_items)
     $ _spk = atmo_speaker_style(who, phase, stress)
-    $ _fx = atmo_textbox_fx(phase, stress, hunger, who, what, game_minutes, persistent.reduce_motion, epilogue_calm_text)
+    $ _dlg_rm = ui_effective_reduce_motion(persistent.reduce_motion)
+    $ _fx = atmo_textbox_fx(phase, stress, hunger, who, what, game_minutes, _dlg_rm, epilogue_calm_text)
     $ _narr_col = "#f0eadc" if phase in ("morning", "afternoon") else ("#dce3ee" if phase == "night" else "#f3d7da")
 
     $ _is_phone_dlg = ux_is_phone_ui()
     $ _tb_y = 700 if _is_phone_dlg else 780
     $ _tb_h = 276 if _is_phone_dlg else 238
-    $ _tb_bg = ui_textbox_folded_bg(phase, stress, persistent.reduce_motion) if _use_fold else ui_textbox_bg(phase, stress, persistent.reduce_motion)
+    $ _tb_bg = ui_textbox_folded_bg(phase, stress, _dlg_rm) if _use_fold else ui_textbox_bg(phase, stress, _dlg_rm)
 
     window at (ui_horror_tremble if _fx["tremble"] else ui_no_motion):
         id "window"
@@ -74,12 +75,12 @@ screen say(who, what):
                 text what id "what" style "say_dialogue"
 
     if _fx["crack"]:
-        add "gui/custom/textbox_crack.png" xalign 0.5 ypos _tb_y at (ui_horror_tremble if _fx["tremble"] else ui_no_motion)
+        add (Transform("gui/custom/textbox_crack.png", xysize=(1800, _tb_h)) if _is_phone_dlg else "gui/custom/textbox_crack.png") xalign 0.5 ypos _tb_y at (ui_horror_tremble if _fx["tremble"] else ui_no_motion)
 
     if _fx["bleed"] == "b":
-        add "gui/custom/textbox_bleed_b.png" xalign 0.5 ypos _tb_y at (ui_horror_tremble if _fx["tremble"] else ui_no_motion)
+        add (Transform("gui/custom/textbox_bleed_b.png", xysize=(1800, _tb_h)) if _is_phone_dlg else "gui/custom/textbox_bleed_b.png") xalign 0.5 ypos _tb_y at (ui_horror_tremble if _fx["tremble"] else ui_no_motion)
     elif _fx["bleed"] == "a":
-        add "gui/custom/textbox_bleed_a.png" xalign 0.5 ypos _tb_y at (ui_horror_tremble if _fx["tremble"] else ui_no_motion)
+        add (Transform("gui/custom/textbox_bleed_a.png", xysize=(1800, _tb_h)) if _is_phone_dlg else "gui/custom/textbox_bleed_a.png") xalign 0.5 ypos _tb_y at (ui_horror_tremble if _fx["tremble"] else ui_no_motion)
 
     if not _is_phone_dlg:
         add SideImage() xalign 0.0 yalign 1.0
@@ -178,11 +179,12 @@ screen choice(items):
     style_prefix "choice"
     default hovered_choice = 0
     $ _is_horror = (phase == "horror")
-    $ _hand_disp = ui_hand_cursor(_is_horror, persistent.reduce_motion, phase)
+    $ _ch_rm = ui_effective_reduce_motion(persistent.reduce_motion)
+    $ _hand_disp = ui_hand_cursor(_is_horror, _ch_rm, phase)
 
     add Solid("#04020488" if _is_horror else "#05070a66")
 
-    vbox at (ui_choice_fade if not persistent.reduce_motion else ui_no_motion):
+    vbox at (ui_choice_fade if not _ch_rm else ui_no_motion):
         for idx, i in enumerate(items):
             $ _is_hov = (hovered_choice == idx)
             hbox:
@@ -192,7 +194,7 @@ screen choice(items):
                     xysize (48, 70)
                     yalign 0.5
                     if _is_hov:
-                        add _hand_disp xalign 0.5 yalign 0.5 at (ui_no_motion if persistent.reduce_motion else ui_hand_bob)
+                        add _hand_disp xalign 0.5 yalign 0.5 at (ui_no_motion if _ch_rm else ui_hand_bob)
                 $ _is_piv = _is_pivotal_choice(i.caption, phase)
                 if _is_piv:
                     $ _idle_img = "gui/custom/btn_choice_folded_horror_idle.png" if _is_horror else "gui/custom/btn_choice_folded_idle.png"
@@ -258,7 +260,7 @@ screen quick_menu():
             textbutton _("Tua") action Skip() alternate Skip(fast=True, confirm=True)
             textbutton _("Tự động") action Preference("auto-forward", "toggle")
             textbutton _("Lưu") action ShowMenu('save')
-            textbutton _("Lưu nhanh") action QuickSave()
+            textbutton _("Lưu nhanh") action Function(ux_quick_save_now)
             textbutton _("Tải nhanh") action QuickLoad()
             textbutton _("Cài đặt") action ShowMenu('preferences')
 

@@ -191,8 +191,8 @@ translate english strings:
     old "Phòng STEM lúc bắt đầu trực nhật."
     new "STEM Room at the start of duty."
 
-    old "Chữ bút chì gỗ viết vội bên lề nháp: \"Phòng STEM. Xong trước 12 giờ. Đèn hành lang tắt rồi bật lại thì khóa cửa, ai gọi cũng đừng thưa.\""
-    new "Hurried pencil along a scrap margin: \"STEM Room. Finish before 12. If the hall lights blink off and on, lock the door and don't answer anyone.\""
+    old "Chữ bút chì gỗ viết vội bên lề nháp: \"Phòng STEM. Xong trước 12 giờ đêm. Đèn hành lang tắt rồi bật lại thì khóa cửa, ai gọi cũng đừng thưa.\""
+    new "Hurried pencil along a scrap margin: \"STEM Room. Finish before 12 AM. If the hall lights blink off and on, lock the door and don't answer anyone.\""
 
     old "Trang vở ngày 21/12"
     new "Notebook Page, 21/12"
@@ -203,7 +203,7 @@ translate english strings:
     old "Dọn dẹp phòng STEM."
     new "Cleaning the STEM Room."
 
-    old "21/12. Mình mua thêm hai dây đèn vàng cho cây thông. Cả lớp hôm nay lại cãi nhau vì 0.25 điểm. Ước gì tối 24 có một góc trường không ai nhắc tới bảng điểm nữa."
+    old "21/12. Mình mua thêm hai dây đèn vàng cho cây thông. Cả lớp hôm nay lại cãi nhau vì 0.25 điểm. Ước gì tối ngày 24 có một góc trường không ai nhắc tới bảng điểm nữa."
     new "21/12. Bought two more warm string lights for the tree. The class fought over 0.25 points again today. Wish there were one corner on the 24th where nobody mentions grades."
 
     old "Mã số HS-2412-00"
@@ -227,7 +227,7 @@ translate english strings:
     old "Câu chuyện cũ về đêm Giáng sinh."
     new "Old rumor about Christmas Eve."
 
-    old "Ai cũng nghe đồn khóa trước từng có người trực nhật tối 24 rồi biến mất. Nhưng lật cuốn kỷ yếu năm đó lại chẳng thấy ô ảnh nào trống - như người ấy chưa từng tồn tại."
+    old "Ai cũng nghe đồn khóa trước từng có người trực nhật tối ngày 24 rồi biến mất. Nhưng lật cuốn kỷ yếu năm đó lại chẳng thấy ô ảnh nào trống - như người ấy chưa từng tồn tại."
     new "Everyone knows the rumor about someone vanishing on Christmas Eve duty. Yet that year's yearbook has no empty photo slot at all - as if they never existed."
 
     old "Giấy cuộn trong ngôi sao"
@@ -287,7 +287,7 @@ translate english strings:
     old "Gầm tủ Thư viện Dãy trên."
     new "Under the Upper Library cabinet."
 
-    old "Chi chít dấu tẩy phía sau tờ bài làm nhàu nát: \"Thức ba đêm rồi mà vẫn chỉ được 5. Nếu mình biến mất khỏi danh sách lớp, chắc cũng chẳng ai để ý.\""
+    old "Chi chít dấu tẩy phía sau tờ bài làm nhàu nát: \"Thức ba đêm rồi mà chỉ được 5. Nếu mình biến mất khỏi danh sách lớp, chắc cũng chẳng ai để ý.\""
     new "Covered in eraser streaks on the back of the crumpled test: \"Three sleepless nights and still only a 5. If I vanished from the class roll, nobody would even notice.\""
 
     old "Nhãn lọ thuốc cạn"

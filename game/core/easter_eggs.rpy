@@ -9,11 +9,12 @@ init -1 python:
     def ee_main_menu_profile(achievements):
         ach = set(achievements or ())
         if "hidden_end" in ach:
-            if len(ach) >= 9:
+            total_ach = max(1, len(globals().get("ACHIEVEMENTS", ())) or 12)
+            if len(ach) >= total_ach:
                 return {
                     "tag": _ee_t("FILE 25.12 // HỒ SƠ KHÉP LẠI"),
                     "color": "#ff6b78",
-                    "marginalia": _ee_t("Bàn tay không còn gõ cửa nữa. Toàn bộ 9 dấu mốc đã nằm gọn trong vở."),
+                    "marginalia": _ee_t("Bàn tay không còn gõ cửa nữa. Toàn bộ 12 dấu mốc đã nằm gọn trong vở."),
                     "red_accent": True,
                 }
             return {

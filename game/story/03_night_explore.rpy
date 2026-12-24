@@ -109,12 +109,15 @@ label night_explore_loop:
                 scene expression get_room_bg("PGATE") with dissolve
                 mc "Vậy là xong, chuẩn bị thoát khỏi trường thôi!!!"
                 if can_trigger_hidden_ending():
-                    $ play_sfx_safe("crying")
+                    $ play_sfx_safe("ghost_idle")
                     "...Hức... hức... Tiếng khóc thút thít khe khẽ bỗng vang lên giữa sân trường vắng lặng..."
                     mc "Hả?! Tiếng gì vậy...?! Nghe kỹ thì có vẻ như tiếng khóc đó phát ra từ phía dãy phòng STEM trên kia!"
                 menu:
                     "Bạn đã mở được Cổng Chính. Quyết định thế nào đây?"
                     "Trốn thoát khỏi trường":
+                        call check_vital_jump from _call_check_vital_jump_gate_exit
+                        if game_minutes >= 825:
+                            jump ending_bad
                         if count_electives_solved() >= 4:
                             jump ending_true
                         else:
@@ -166,6 +169,10 @@ label maybe_ghost_encounter:
                 mc "Tim đập loạn lên vài nhịp... May quá, bóng người ấy cuối cùng cũng bỏ đi (+3 phút, +[_hb_stress]%% Stress)."
                 hide ghost crying with dissolve
 
+            $ unlock_lore_note("n15_ghost")
+            $ resolve_ghost_vital_ending()
+            call check_vital_jump from _call_check_vital_jump_hb_pre
+
             if should_trigger_mystery_bear_mishap():
                 show mystery_bear_item at Position(xpos=0.5, xanchor=0.5, ypos=0.42, yanchor=0.5) with dissolve
                 $ play_sfx_safe("mystery")
@@ -180,6 +187,7 @@ label maybe_ghost_encounter:
                 $ change_stress(99)
                 hide ghost jumpscare with dissolve
                 if stress >= 100 or pending_ending == "stress":
+                    $ unlock_lore_note("n15_ghost")
                     $ bad_end_cause = "ghost_bear"
                     $ pending_ending = "bad"
                     jump ending_bad
@@ -242,9 +250,28 @@ label handle_room_loot(room_id):
         mc "Cổng phụ đã bị khóa xích sắt nặng nề từ bên ngoài. Không có đường nào thoát qua đây cả!"
         return
 
-    if is_inventory_full():
-        $ renpy.notify(__("Túi đồ đang đầy (12/12 ô)! Hãy dùng bớt hoặc vứt bớt đồ trước."))
-        mc "Túi đồ của mình đang đầy 12/12 ô rồi, không thể nhét thêm gì nữa! Phải mở Balo dùng bớt hoặc vứt bớt đồ trước đã."
+    python:
+        _slots_now = _ensure_inv_slots()
+        _has_half_w = any(s["id"] == "water" and s["qty"] == 1 for s in _slots_now)
+        _has_cs_space = any(s["id"] == "cheat_sheet" and s["qty"] < 5 for s in _slots_now)
+        if room_id in ("R36", "R38"):
+            _need_slots = 0
+        elif room_id in ("R56", "R39"):
+            _need_slots = 2
+        elif room_id in ("R12", "R24"):
+            _need_slots = 1 if _has_cs_space else 2
+        elif room_id in ("R51", "R52", "R60"):
+            _need_slots = 0 if _has_half_w else 1
+        elif room_id in ("R59", "R58", "R37"):
+            _need_slots = 0 if _has_cs_space else 1
+        elif room_id in ("R16", "R25", "R02", "R10", "R19", "R23"):
+            _need_slots = 0 if any(s["id"] == "candy" and s["qty"] < 5 for s in _slots_now) else 1
+        else:
+            _need_slots = 1
+
+    if _need_slots > 0 and (len(_slots_now) + _need_slots > INV_MAX_SLOTS):
+        $ renpy.notify(__("Túi đồ không đủ chỗ trống! Hãy dùng bớt hoặc vứt bớt đồ trước."))
+        mc "Túi đồ của mình không đủ chỗ trống (cần [_need_slots] ô) rồi! Phải mở Balo dùng bớt hoặc vứt bớt đồ trước đã."
         return
 
     $ add_time(5, passive_hunger=False)

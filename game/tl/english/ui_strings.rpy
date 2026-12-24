@@ -165,8 +165,11 @@ translate english strings:
     old "Tỷ lệ cửa sổ đang khác 16:9 - bấm 'Vừa màn hình' để vừa khung đẹp nhất."
     new "Window aspect differs from 16:9 - click 'Fit Screen' for the best view."
 
-    old "Bấm chọn khung màn hình hoặc đổi ngôn ngữ bất cứ lúc nào."
-    new "Pick your display mode or switch language anytime."
+    old "Dọc"
+    new "Portrait"
+
+    old "Bạn có thể đổi ngôn ngữ bất cứ lúc nào."
+    new "You can switch languages anytime."
 
     old "Tua nhanh"
     new "Skipping"

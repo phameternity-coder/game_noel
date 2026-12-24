@@ -1,6 +1,7 @@
 ## Survival state mutations, inventory actions & progression checks
 
 init -1 python:
+    import builtins
     import random
     # Hàm tính tự tụt hunger/stress, lấy từ thư mục logic
     from logic.advance_time import passive_delta
@@ -49,12 +50,17 @@ init -1 python:
         store.giveaway_sending = False
         store.giveaway_status = ""
         store.giveaway_error = ""
-        if "sync_hud_stress_sfx" in globals():
-            sync_hud_stress_sfx(False)
-        if "stop_sfx_safe" in globals():
-            stop_sfx_safe(0.05, channel="sfx_loop")
-        if "_CURRENT_BGM_NAME" in globals():
-            globals()["_CURRENT_BGM_NAME"] = None
+        store.giveaway_name = ""
+        store.giveaway_class = ""
+        store.giveaway_school = ""
+        store.dino_tilted = False
+        store.dino_record_hit = False
+        store.phone_open_app = "home"
+        store.nav_target = None
+        store.map_pinned = False
+        if "sync_hud_stress_sfx" in globals(): sync_hud_stress_sfx(False)
+        if "stop_sfx_safe" in globals(): stop_sfx_safe(0.05, channel="sfx_loop")
+        if "_CURRENT_BGM_NAME" in globals(): globals()["_CURRENT_BGM_NAME"] = None
 
     def wipe_all_game_data(restart=True):
         """Xóa toàn bộ file save, tiến trình persistent và reset trạng thái về mới."""
@@ -76,72 +82,56 @@ init -1 python:
             pers.giveaway_pending = None
             pers.rotate_hint_seen = False
             pers.web_cookie_consent = None
-            if "web_cookie_clear" in globals():
-                web_cookie_clear()
+            if "web_cookie_clear" in globals(): web_cookie_clear()
             for attr in ("_seen_ever", "_seen_images", "_seen_audio"):
                 val = getattr(pers, attr, None)
-                if isinstance(val, dict):
-                    val.clear()
-        if "_EE_PEEK" in globals() and isinstance(_EE_PEEK, dict):
-            _EE_PEEK.clear()
+                if hasattr(val, "clear"): val.clear()
+        if "_EE_PEEK" in globals() and hasattr(_EE_PEEK, "clear"): _EE_PEEK.clear()
+        for fn_nm in ("ux_clear_all_web_save_mirrors", "ux_reset_session_flags"):
+            if callable(globals().get(fn_nm)): globals()[fn_nm]()
+        if "renpy" in globals() and hasattr(renpy, "scan_saved_games"):
+            try: renpy.scan_saved_games()
+            except Exception: pass
         reset_game_state()
-        if "sync_main_menu_music" in globals():
-            sync_main_menu_music()
+        if "sync_main_menu_music" in globals(): sync_main_menu_music()
         if restart and "renpy" in globals():
-            if hasattr(renpy, "save_persistent"):
-                renpy.save_persistent()
-            if hasattr(renpy, "full_restart"):
-                renpy.full_restart()
+            if hasattr(renpy, "save_persistent"): renpy.save_persistent()
+            if hasattr(renpy, "full_restart"): renpy.full_restart()
 
     def _sync_inventory_dict():
-        """Đồng bộ tổng số lượng từng vật phẩm từ inv_slots sang store.inventory."""
         slots = getattr(store, "inv_slots", None)
-        if not isinstance(slots, list):
-            slots = []
-            store.inv_slots = slots
+        if not isinstance(slots, builtins.list):
+            slots = []; store.inv_slots = slots
+        elif not isinstance(slots, list):
+            slots = list(slots); store.inv_slots = slots
         summary = {}
         for slot in slots:
-            iid = slot.get("id")
-            q = int(slot.get("qty", 0))
-            if iid and q > 0:
-                summary[iid] = summary.get(iid, 0) + q
+            iid, q = slot.get("id"), int(slot.get("qty", 0))
+            if iid and q > 0: summary[iid] = summary.get(iid, 0) + q
         store.inventory = summary
         return summary
 
     def _ensure_inv_slots():
-        """Đảm bảo inv_slots luôn đồng bộ nếu có code/save cũ gán thẳng store.inventory."""
-        slots = getattr(store, "inv_slots", None)
-        inv = getattr(store, "inventory", None)
-        if not isinstance(slots, list):
-            slots = []
-            store.inv_slots = slots
-        if not slots and isinstance(inv, dict) and inv:
+        slots, inv = getattr(store, "inv_slots", None), getattr(store, "inventory", None)
+        if not isinstance(slots, builtins.list):
+            slots = []; store.inv_slots = slots
+        elif not isinstance(slots, list):
+            slots = list(slots); store.inv_slots = slots
+        if not slots and hasattr(inv, "items") and inv:
             for iid, qty in list(inv.items()):
                 q = int(qty)
-                if q <= 0:
-                    continue
+                if q <= 0: continue
                 if iid == "half_water":
                     for _ in range(q):
-                        if len(slots) < INV_MAX_SLOTS:
-                            slots.append({"id": "water", "qty": 1})
-                elif iid == "water":
+                        if len(slots) < INV_MAX_SLOTS: slots.append({"id": "water", "qty": 1})
+                elif iid in ("water", "bread", "snack"):
+                    mu = {"water": 2, "bread": 4, "snack": 2}[iid]
                     for _ in range(q):
-                        if len(slots) < INV_MAX_SLOTS:
-                            slots.append({"id": "water", "qty": 2})
-                elif iid == "bread":
-                    for _ in range(q):
-                        if len(slots) < INV_MAX_SLOTS:
-                            slots.append({"id": "bread", "qty": 4})
-                elif iid == "snack":
-                    for _ in range(q):
-                        if len(slots) < INV_MAX_SLOTS:
-                            slots.append({"id": "snack", "qty": 2})
+                        if len(slots) < INV_MAX_SLOTS: slots.append({"id": iid, "qty": mu})
                 else:
                     smax = ITEM_DEFS.get(iid, {}).get("stack_max", 1)
                     while q > 0 and len(slots) < INV_MAX_SLOTS:
-                        take = min(smax, q)
-                        slots.append({"id": iid, "qty": take})
-                        q -= take
+                        take = min(smax, q); slots.append({"id": iid, "qty": take}); q -= take
             _sync_inventory_dict()
         return store.inv_slots
 
@@ -192,10 +182,11 @@ init -1 python:
             return
         if ach_id not in persistent.achievements:
             persistent.achievements.add(ach_id)
-            if ach_id == "hidden_end" and "sync_main_menu_music" in globals():
-                sync_main_menu_music()
-            title = _t(ACHIEVEMENTS[ach_id][0])
-            renpy.notify("{}: {}".format(_t("Thành tựu mới"), title))
+            if ach_id == "hidden_end" and "sync_main_menu_music" in globals(): sync_main_menu_music()
+            if "renpy" in globals() and hasattr(renpy, "save_persistent"):
+                try: renpy.save_persistent()
+                except Exception: pass
+            renpy.notify("{}: {}".format(_t("Thành tựu mới"), _t(ACHIEVEMENTS[ach_id][0])))
 
     def change_stress(delta, silent=False):
         store.stress = max(0, min(100, int(store.stress) + int(delta)))
@@ -400,7 +391,7 @@ init -1 python:
         if not item or slot["qty"] <= 0:
             return
         if item_id == "cheat_sheet":
-            _cs_lines = CHEAT_SHEET_DIALOG_LINES if phase == "horror" else CHEAT_SHEET_DAY_DIALOG_LINES
+            _cs_lines = CHEAT_SHEET_DIALOG_LINES if store.phase == "horror" else CHEAT_SHEET_DAY_DIALOG_LINES
             renpy.show_screen("breathe_dialog_screen", line_text=random.choice(_cs_lines))
             renpy.restart_interaction()
             return
@@ -452,6 +443,9 @@ init -1 python:
         renpy.restart_interaction()
     def breathe_deep():
         add_time(10, passive_hunger=False)
+        if store.pending_ending is not None:
+            renpy.restart_interaction()
+            return
         change_stress(-5)
         renpy.show_screen("breathe_dialog_screen", line_text=random.choice(BREATHE_DIALOG_LINES))
         renpy.restart_interaction()

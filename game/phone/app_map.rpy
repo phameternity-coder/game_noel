@@ -27,10 +27,11 @@ screen phone_app_map(inspected_id=None, map_top_tip=None):
         spacing 10
         xfill True
 
+        $ _is_map_touch = renpy.variant("touch") or ux_is_mobile_or_tablet()
         ## Thanh trên cùng của app Map xoay ngang
         hbox:
             xfill True
-            ysize 44
+            ysize (48 if _is_map_touch else 44)
 
             hbox:
                 spacing 10
@@ -44,20 +45,19 @@ screen phone_app_map(inspected_id=None, map_top_tip=None):
                 yalign 0.5
                 spacing 10
 
-                if map_top_tip:
+                if map_top_tip and not _is_map_touch:
                     $ _tip_labels = {
                         "pin": (__("Bỏ ghim bản đồ") if map_pinned else __("Ghim bản đồ lên màn hình")),
                         "home": __("Màn hình chính điện thoại"),
                         "close": __("Đóng điện thoại (Esc)"),
                     }
                     frame:
-                        background Frame(ui_panel_bg(phase, persistent.reduce_motion), Borders(16, 12, 16, 12))
+                        background Frame("gui/custom/card_surface.png", Borders(14, 10, 14, 10))
                         yalign 0.5
                         padding (12, 6)
                         text _tip_labels.get(map_top_tip, "") font FONT_MONO_FALLBACK size 14 color "#ffe49e" substitute False
 
                 ## Nút Ghim bản đồ có chữ rõ ràng
-                $ _is_map_touch = renpy.variant("touch") or ux_is_mobile_or_tablet()
                 button:
                     style ("hud_btn_success" if map_pinned else "hud_btn_pill")
                     alt _("Ghim bản đồ")
@@ -226,7 +226,7 @@ screen phone_app_map(inspected_id=None, map_top_tip=None):
                         style "hud_card"
                         padding (14, 14)
                         xfill True
-                        ysize 320
+                        ysize 340
                         hbox:
                             spacing 12
                             xfill True
@@ -234,7 +234,7 @@ screen phone_app_map(inspected_id=None, map_top_tip=None):
                             frame:
                                 background _accent_strip
                                 xsize 4
-                                ysize 292
+                                ysize 312
                                 yalign 0.5
                                 padding (0, 0)
                                 null
@@ -244,7 +244,7 @@ screen phone_app_map(inspected_id=None, map_top_tip=None):
                                 vbox:
                                     spacing 7
                                     xfill True
-                                    text "{}".format(_ir.get("name", _insp)) font "fonts/Lora-Bold.ttf" size 25 color "#f3c969" substitute False
+                                    text "{}".format(_ir.get("name", _insp)) font "fonts/Lora-Bold.ttf" size 22 color "#f3c969" substitute False
                                     text "{}  ·  {}".format(_ir.get("zone", ""), _ist_txt) font FONT_HAND_FALLBACK size 22 color _accent_strip substitute False
                                     if _isubj and _is_horror:
                                         $ _solved_tag = __(" · Đã giải") if _isubj in solved_subjects else (__(" · Đã biết") if _isubj in known_subjects else "")
@@ -285,7 +285,7 @@ screen phone_app_map(inspected_id=None, map_top_tip=None):
                         style "hud_card"
                         padding (14, 14)
                         xfill True
-                        ysize 196
+                        ysize 176
                         vbox:
                             spacing 10
                             xfill True
@@ -305,6 +305,7 @@ screen phone_app_map(inspected_id=None, map_top_tip=None):
 screen pinned_map_phone_widget(pin_hover_rid=None):
     $ _is_horror = (phase == "horror")
     $ _is_mini_touch = ux_is_phone_ui()
+    $ _mini_x = ux_safe_inset_x()
 
     $ _pnav = get_nav_guidance(current_room, nav_target) if nav_target else None
     $ _pdots = compute_path_dots(_pnav["path"], 440, 258, target_id=nav_target, step_px=10) if (_pnav and _pnav["path"]) else []
@@ -312,8 +313,8 @@ screen pinned_map_phone_widget(pin_hover_rid=None):
     ## Điện thoại mini xoay ngang ghim dưới thanh Stress / Hunger (xóa thanh chữ trên để map to rõ hơn)
     frame:
         background Frame("gui/custom/phone_chassis.png", Borders(24, 24, 24, 24))
-        xpos 22
-        ypos (112 if _is_mini_touch else 98)
+        xpos _mini_x
+        ypos (126 if _is_mini_touch else 98)
         xsize 488
         ysize 292
         padding (12, 10)
@@ -361,9 +362,9 @@ screen pinned_map_phone_widget(pin_hover_rid=None):
                             padding (0, 0)
                             background "#38bdf8"
                             hover_background "#bae6fd"
-                            hovered SetScreenVariable("pin_hover_rid", "PGATE")
-                            unhovered SetScreenVariable("pin_hover_rid", None)
-                            action [SetScreenVariable("pin_hover_rid", "PGATE"), SetVariable("nav_target", None if nav_target == "PGATE" else "PGATE")]
+                            hovered (None if _is_mini_touch else SetScreenVariable("pin_hover_rid", "PGATE"))
+                            unhovered (None if _is_mini_touch else SetScreenVariable("pin_hover_rid", None))
+                            action SetVariable("nav_target", None if (nav_target == "PGATE" or current_room == "PGATE") else "PGATE")
 
                         ## Các nút R trên mini map (bấm để chọn/hủy mục tiêu dẫn đường)
                         for rid, rdata in ROOMS.items():
@@ -381,9 +382,9 @@ screen pinned_map_phone_widget(pin_hover_rid=None):
                                 padding (0, 0)
                                 background rcol
                                 hover_background rhov
-                                hovered SetScreenVariable("pin_hover_rid", rid)
-                                unhovered SetScreenVariable("pin_hover_rid", None)
-                                action [SetScreenVariable("pin_hover_rid", rid), SetVariable("nav_target", None if nav_target == rid else rid)]
+                                hovered (None if _is_mini_touch else SetScreenVariable("pin_hover_rid", rid))
+                                unhovered (None if _is_mini_touch else SetScreenVariable("pin_hover_rid", None))
+                                action SetVariable("nav_target", None if (nav_target == rid or current_room == rid) else rid)
 
                         ## Ghim đỏ vị trí người chơi
                         $ _px, _py = get_loc_pos(current_room)
@@ -392,8 +393,8 @@ screen pinned_map_phone_widget(pin_hover_rid=None):
 
     ## Cụm nút ngoài điện thoại (bên phải): Ẩn ở trên, Mở to ở dưới (+ Hủy khi đang dẫn đường)
     vbox:
-        xpos 518
-        ypos (118 if _is_mini_touch else 106)
+        xpos (_mini_x + 496)
+        ypos (132 if _is_mini_touch else 106)
         spacing 8
 
         textbutton _("Ẩn"):
@@ -426,10 +427,10 @@ screen pinned_map_phone_widget(pin_hover_rid=None):
                 text_xalign 0.5
 
     ## Tên phòng 1 dòng bên dưới khung khi rê chuột (không làm xê dịch bản đồ bên trong)
-    if pin_hover_rid:
+    if pin_hover_rid and not _is_mini_touch:
         frame:
             style ("hud_panel_horror" if _is_horror else "hud_panel")
-            xpos 22
-            ypos (410 if _is_mini_touch else 396)
+            xpos _mini_x
+            ypos 396
             padding (12, 5)
             text "{}".format(get_loc_name(pin_hover_rid)) font gui.interface_text_font size (18 if _is_mini_touch else 15) color "#7dd3fc" bold True substitute False

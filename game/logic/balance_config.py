@@ -33,7 +33,7 @@ BAD_DEADLINE_MIN = 825    # TẠM 07:15, chờ chốt (chốt rồi)
 
 # Time Dilation: 30p in-game = ? giây thực, theo stress (stress_tối_đa, giây)
 CURSE_INGAME_MINUTES = 30
-CURSE_REAL_SECONDS = [(24, 300), (49, 180), (74, 120), (99, 60)]
+CURSE_REAL_SECONDS = [(25, 300), (50, 180), (75, 120), (100, 60)]
 
 START_STRESS = 0.0
 START_HUNGER = 100.0

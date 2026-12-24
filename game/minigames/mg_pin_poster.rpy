@@ -151,10 +151,18 @@ init python:
             self.mouse = (0, 0)
             self.feedback_msg = ""
             self._last_drag_redraw = 0.0
+            self._t_cache = {}
             self.tray_rects = self._build_tray_rects()
 
+        def _tx(self, key, txt, font, size, color, **kw):
+            c = self._t_cache.get(key)
+            if c is None or c[0] != txt:
+                c = (txt, Text(txt, font=font, size=size, color=color, **kw))
+                self._t_cache[key] = c
+            return c[1]
+
         def visit(self):
-            return [self.board_bg] + list(_POSTER_IMG_CACHE.values()) + list(_POSTER_SOLID_CACHE.values())
+            return [self.board_bg] + list(_POSTER_IMG_CACHE.values()) + list(_POSTER_SOLID_CACHE.values()) + [v[1] for v in self._t_cache.values()]
 
         def _build_tray_rects(self):
             rects = {}
@@ -180,65 +188,47 @@ init python:
 
         def _draw_left_panel(self, rv, st, at):
             pw = POSTER_BOARD_X - 24
-            rv.blit(renpy.render(Solid("#0b111ce8"), pw, POSTER_BOARD_H, st, at), (0, 0))
-            rv.blit(renpy.render(Solid("#f2c96b44"), pw, 2, st, at), (0, 0))
-            rv.blit(renpy.render(Solid("#f2c96b44"), pw, 2, st, at), (0, POSTER_BOARD_H - 2))
-            rv.blit(renpy.render(Solid("#f2c96b44"), 2, POSTER_BOARD_H, st, at), (0, 0))
-            rv.blit(renpy.render(Solid("#f2c96b44"), 2, POSTER_BOARD_H, st, at), (pw - 2, 0))
+            rv.blit(renpy.render(_poster_solid("#0b111ce8"), pw, POSTER_BOARD_H, st, at), (0, 0))
+            rv.blit(renpy.render(_poster_solid("#f2c96b44"), pw, 2, st, at), (0, 0))
+            rv.blit(renpy.render(_poster_solid("#f2c96b44"), pw, 2, st, at), (0, POSTER_BOARD_H - 2))
+            rv.blit(renpy.render(_poster_solid("#f2c96b44"), 2, POSTER_BOARD_H, st, at), (0, 0))
+            rv.blit(renpy.render(_poster_solid("#f2c96b44"), 2, POSTER_BOARD_H, st, at), (pw - 2, 0))
 
-            t1 = Text(__("CÁCH DÁN ĐANG CHỌN"), font=FONT_MONO_BOLD, size=15, color="#f2c96b")
+            t1 = self._tx("lhdr", __("CÁCH DÁN ĐANG CHỌN"), FONT_MONO_BOLD, 15, "#f2c96b")
             rv.blit(renpy.render(t1, pw - 28, 30, st, at), (16, 22))
-
             is_careful = (self.st_obj.mode == "careful")
             mode_title = __("Dán cẩn thận (Keo 2 mặt)") if is_careful else __("Dùng băng dính thường")
             mode_col = "#86efac" if is_careful else "#fde68a"
-            t2 = Text(mode_title, font=FONT_HAND_FALLBACK, size=24, color=mode_col, xmaximum=pw - 32)
+            t2 = self._tx("lmt", mode_title, FONT_HAND_FALLBACK, 24, mode_col, xmaximum=pw - 32)
             rv.blit(renpy.render(t2, pw - 32, 64, st, at), (16, 52))
-
-            mode_desc = (
-                __("Giấu keo phía sau, mặt poster sạch đẹp không lộ dấu băng dính.")
-                if is_careful
-                else __("Nhanh gọn nhưng trên mép poster sẽ hiện rõ các dải băng dính mờ.")
-            )
-            t3 = Text(mode_desc, font=FONT_HAND_FALLBACK, size=20, color="#cbd5e1", xmaximum=pw - 32, line_spacing=4)
+            mode_desc = (__("Giấu keo phía sau, mặt poster sạch đẹp không lộ dấu băng dính.") if is_careful else __("Nhanh gọn nhưng trên mép poster sẽ hiện rõ các dải băng dính mờ."))
+            t3 = self._tx("lmd", mode_desc, FONT_HAND_FALLBACK, 20, "#cbd5e1", xmaximum=pw - 32, line_spacing=4)
             rv.blit(renpy.render(t3, pw - 32, 110, st, at), (16, 116))
-
-            rv.blit(renpy.render(Solid("#f4efe622"), pw - 32, 1, st, at), (16, 228))
-
-            prog_hdr = Text(__("TIẾN ĐỘ TRÊN BẢNG"), font=FONT_MONO_BOLD, size=15, color="#f2c96b")
+            rv.blit(renpy.render(_poster_solid("#f4efe622"), pw - 32, 1, st, at), (16, 228))
+            prog_hdr = self._tx("lph", __("TIẾN ĐỘ TRÊN BẢNG"), FONT_MONO_BOLD, 15, "#f2c96b")
             rv.blit(renpy.render(prog_hdr, pw - 28, 30, st, at), (16, 246))
-
             y_cur = 282
             for pid, title, _, _ in POSTER_DEFS:
                 placed = pid in self.st_obj.placed
-                mark = "✓ " if placed else "• "
-                col = "#86efac" if placed else "#94a3b8"
-                pt = Text(mark + __(title), font=FONT_HAND_FALLBACK, size=21, color=col, xmaximum=pw - 32)
+                pt = self._tx(("lp", pid, placed), ("✓ " if placed else "• ") + __(title), FONT_HAND_FALLBACK, 21, ("#86efac" if placed else "#94a3b8"), xmaximum=pw - 32)
                 rv.blit(renpy.render(pt, pw - 32, 36, st, at), (16, y_cur))
                 y_cur += 36
-
-            rv.blit(renpy.render(Solid("#f4efe622"), pw - 32, 1, st, at), (16, 404))
-            guide = Text(
-                __("Kéo từng poster bên phải đặt lên bảng gỗ ở giữa.\nTránh đè lên huy hiệu trường và không xếp chồng lên nhau."),
-                font=FONT_HAND_FALLBACK, size=20, color="#cbd5e1", xmaximum=pw - 32, line_spacing=4,
-            )
+            rv.blit(renpy.render(_poster_solid("#f4efe622"), pw - 32, 1, st, at), (16, 404))
+            guide = self._tx("lgd", __("Kéo từng poster bên phải đặt lên bảng gỗ ở giữa.\nTránh đè lên huy hiệu trường và không xếp chồng lên nhau."), FONT_HAND_FALLBACK, 20, "#cbd5e1", xmaximum=pw - 32, line_spacing=4)
             rv.blit(renpy.render(guide, pw - 32, 130, st, at), (16, 420))
-
             if self.feedback_msg:
-                ft = Text(self.feedback_msg, font=FONT_MONO_FALLBACK, size=14, color="#f87171", xmaximum=pw - 32)
+                ft = self._tx("lfb", self.feedback_msg, FONT_MONO_FALLBACK, 14, "#f87171", xmaximum=pw - 32)
                 rv.blit(renpy.render(ft, pw - 32, 60, st, at), (16, 550))
 
         def _draw_right_tray(self, rv, st, at):
-            rv.blit(renpy.render(Solid("#0b111ce8"), POSTER_TRAY_W, POSTER_BOARD_H, st, at), (POSTER_TRAY_X, 0))
-            rv.blit(renpy.render(Solid("#f2c96b44"), POSTER_TRAY_W, 2, st, at), (POSTER_TRAY_X, 0))
-            rv.blit(renpy.render(Solid("#f2c96b44"), POSTER_TRAY_W, 2, st, at), (POSTER_TRAY_X, POSTER_BOARD_H - 2))
-            rv.blit(renpy.render(Solid("#f2c96b44"), 2, POSTER_BOARD_H, st, at), (POSTER_TRAY_X, 0))
-            rv.blit(renpy.render(Solid("#f2c96b44"), 2, POSTER_BOARD_H, st, at), (POSTER_CANVAS_W - 2, 0))
-
-            hdr = Text(__("3 TẤM POSTER"), font=FONT_MONO_BOLD, size=16, color="#f2c96b")
+            rv.blit(renpy.render(_poster_solid("#0b111ce8"), POSTER_TRAY_W, POSTER_BOARD_H, st, at), (POSTER_TRAY_X, 0))
+            rv.blit(renpy.render(_poster_solid("#f2c96b44"), POSTER_TRAY_W, 2, st, at), (POSTER_TRAY_X, 0))
+            rv.blit(renpy.render(_poster_solid("#f2c96b44"), POSTER_TRAY_W, 2, st, at), (POSTER_TRAY_X, POSTER_BOARD_H - 2))
+            rv.blit(renpy.render(_poster_solid("#f2c96b44"), 2, POSTER_BOARD_H, st, at), (POSTER_TRAY_X, 0))
+            rv.blit(renpy.render(_poster_solid("#f2c96b44"), 2, POSTER_BOARD_H, st, at), (POSTER_CANVAS_W - 2, 0))
+            hdr = self._tx("rhdr", __("3 TẤM POSTER"), FONT_MONO_BOLD, 16, "#f2c96b")
             hr = renpy.render(hdr, POSTER_TRAY_W - 20, 32, st, at)
             rv.blit(hr, (POSTER_TRAY_X + (POSTER_TRAY_W - hr.width) // 2, 20))
-
             for pid, title, _, _ in POSTER_DEFS:
                 rx, ry, rw, rh = self.tray_rects[pid]
                 is_placed = pid in self.st_obj.placed
@@ -246,22 +236,21 @@ init python:
                 is_drag = (self.drag_pid == pid)
                 bd = "#4ade80" if is_sel else ("#334155" if is_placed else "#f2c96b77")
                 bg = "#0f172acc" if is_placed else ("#162a3d" if is_sel else "#131b29")
-                rv.blit(renpy.render(Solid(bd), rw, rh, st, at), (rx, ry))
-                rv.blit(renpy.render(Solid(bg), rw - 4, rh - 4, st, at), (rx + 2, ry + 2))
-
+                rv.blit(renpy.render(_poster_solid(bd), rw, rh, st, at), (rx, ry))
+                rv.blit(renpy.render(_poster_solid(bg), rw - 4, rh - 4, st, at), (rx + 2, ry + 2))
                 if not is_placed and not is_drag:
                     draw_poster_at(rv, pid, rx + 12, ry + (rh - 144) // 2, 102, 144, self.st_obj.mode, False, st, at)
                 else:
                     slot_lbl = __("Đã dán\nlên bảng") if is_placed else __("Đang giữ...")
-                    stxt = Text(slot_lbl, font=FONT_MONO_FALLBACK, size=13, color="#64748b", text_align=0.5)
+                    stxt = self._tx(("rs", pid, is_placed), slot_lbl, FONT_MONO_FALLBACK, 13, "#64748b", text_align=0.5)
                     sr = renpy.render(stxt, 100, 60, st, at)
                     rv.blit(sr, (rx + 14 + (100 - sr.width) // 2, ry + (rh - sr.height) // 2))
-
-                nt = Text(__(title), font=FONT_HAND_FALLBACK, size=22, color=("#86efac" if is_placed else "#ffe49e"), xmaximum=rw - 134)
-                rv.blit(renpy.render(nt, rw - 134, 70, st, at), (rx + 124, ry + 28))
+                nt = self._tx(("rnt", pid, is_placed), __(title), FONT_HAND_FALLBACK, 22, ("#86efac" if is_placed else "#ffe49e"), xmaximum=rw - 134)
+                nt_r = renpy.render(nt, rw - 134, 90, st, at)
+                rv.blit(nt_r, (rx + 124, ry + 24))
                 sub_lbl = __("Chạm trên bảng để chỉnh") if is_placed else __("Kéo hoặc chạm để chọn")
-                st2 = Text(sub_lbl, font=FONT_MONO_FALLBACK, size=12, color="#94a3b8", xmaximum=rw - 134)
-                rv.blit(renpy.render(st2, rw - 134, 50, st, at), (rx + 124, ry + 96))
+                st2 = self._tx(("rst", pid, is_placed), sub_lbl, FONT_MONO_FALLBACK, 12, "#94a3b8", xmaximum=rw - 134)
+                rv.blit(renpy.render(st2, rw - 134, 50, st, at), (rx + 124, ry + 28 + int(nt_r.get_size()[1]) + 6))
 
         def render(self, width, height, st, at):
             rv = renpy.Render(POSTER_CANVAS_W, POSTER_CANVAS_H)
@@ -275,15 +264,15 @@ init python:
             if active_pid is not None:
                 ix0, iy0, ix1, iy1 = POSTER_INNER_RECT
                 bx0, by0, bx1, by1 = POSTER_BADGE_RECT
-                rv.blit(renpy.render(Solid("#f2c96b22"), ix1 - ix0, 2, st, at), (POSTER_BOARD_X + ix0, iy0))
-                rv.blit(renpy.render(Solid("#f2c96b22"), ix1 - ix0, 2, st, at), (POSTER_BOARD_X + ix0, iy1 - 2))
-                rv.blit(renpy.render(Solid("#ef444444"), bx1 - bx0, by1 - by0, st, at), (POSTER_BOARD_X + bx0, by0))
+                rv.blit(renpy.render(_poster_solid("#f2c96b22"), ix1 - ix0, 2, st, at), (POSTER_BOARD_X + ix0, iy0))
+                rv.blit(renpy.render(_poster_solid("#f2c96b22"), ix1 - ix0, 2, st, at), (POSTER_BOARD_X + ix0, iy1 - 2))
+                rv.blit(renpy.render(_poster_solid("#ef444444"), bx1 - bx0, by1 - by0, st, at), (POSTER_BOARD_X + bx0, by0))
 
                 if self._in_board_area(self.mouse[0], self.mouse[1]):
                     cbx, cby = self._candidate_board_pos(self.mouse[0], self.mouse[1], active_pid)
                     ok = self.st_obj.can_place(active_pid, cbx, cby)
                     hl_col = "#22c55e55" if ok else "#ef444466"
-                    rv.blit(renpy.render(Solid(hl_col), POSTER_W, POSTER_H, st, at), (POSTER_BOARD_X + cbx, cby))
+                    rv.blit(renpy.render(_poster_solid(hl_col), POSTER_W, POSTER_H, st, at), (POSTER_BOARD_X + cbx, cby))
 
             # Các poster đã dán lên bảng gỗ
             for pid in self.st_obj.order:
@@ -317,23 +306,25 @@ init python:
 
             if ev.type == pygame.MOUSEMOTION:
                 if self.drag_pid is not None or self.st_obj.selected is not None:
-                    if "ux_is_mobile_web" in globals() and ux_is_mobile_web():
+                    if ("ux_is_low_perf_device" in globals() and ux_is_low_perf_device()) or ("ux_is_mobile_web" in globals() and ux_is_mobile_web()):
                         now = time.monotonic()
-                        if now - self._last_drag_redraw >= 0.033:
+                        if now < self._last_drag_redraw or now - self._last_drag_redraw >= 0.033:
                             self._last_drag_redraw = now
                             renpy.redraw(self, 0)
                     else:
                         renpy.redraw(self, 0)
                 return None
 
-            if ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 3:
+            if ev.type == pygame.MOUSEBUTTONDOWN and getattr(ev, "button", 0) == 3:
                 hit = self._hit_placed_poster(x, y)
                 if hit is not None:
                     self.st_obj.remove(hit[0])
                     self.feedback_msg = ""
                     renpy.redraw(self, 0)
                     renpy.restart_interaction()
-                return None
+                raise renpy.IgnoreEvent()
+            if ev.type == pygame.MOUSEBUTTONUP and getattr(ev, "button", 0) == 3:
+                raise renpy.IgnoreEvent()
 
             if ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1:
                 self.feedback_msg = ""
@@ -407,6 +398,8 @@ init python:
 screen pin_poster_screen(mode="careful"):
     modal True
     zorder 95
+    key "game_menu" action NullAction()
+    key "K_ESCAPE" action NullAction()
 
     default pp_state = PinPosterState(mode=mode)
     default pp_canvas = PinPosterCanvas(pp_state)

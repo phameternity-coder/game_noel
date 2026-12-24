@@ -95,7 +95,8 @@ init python:
         song_def = get_pipe_song_def(song_id)
         song_title = song_def["title"] if song_def else song_id
         if song_def and is_pipe_meme_song(song_id):
-            quip = song_def.get("quip") or __("Bạn đã gõ xong bản meme {}!").format(song_title)
+            raw_quip = song_def.get("quip")
+            quip = __(raw_quip) if raw_quip else __("Bạn đã gõ xong bản meme {}!").format(song_title)
             if hasattr(renpy, "notify"):
                 renpy.notify(quip)
             return False, quip
@@ -162,6 +163,8 @@ init python:
                 self.status_msg = __("Chế độ Tự do - chạm trực tiếp vào các ống để gõ.") if _is_t_pp else __("Chế độ Tự do - bấm chuột hoặc phím 1 - 7 để gõ.")
             else:
                 song = self.current_song()
+                if not song:
+                    return
                 self.status_msg = __("Bài '{}': gõ theo mũi tên vàng ▼ hoặc bấm Nghe mẫu.").format(song["title"])
 
         def start_demo(self, now=None):
@@ -266,6 +269,7 @@ screen pipe_piano_screen():
     zorder 95
 
     key "K_ESCAPE" action Return()
+    key "game_menu" action Return()
 
     default piano_state = PipePianoState()
     default song_tab = "main"
@@ -284,9 +288,9 @@ screen pipe_piano_screen():
 
     add Solid("#05080fd6")
 
-    frame at (ui_modal_pop if not persistent.reduce_motion else ui_no_motion):
+    frame at (ui_modal_pop if not ui_effective_reduce_motion(persistent.reduce_motion) else ui_no_motion):
         style "hud_panel"
-        background Frame(ui_panel_bg(getattr(store, "phase", "morning"), persistent.reduce_motion), Borders(28, 28, 28, 28))
+        background ui_panel_bg(getattr(store, "phase", "morning"), ui_effective_reduce_motion(persistent.reduce_motion))
         xalign 0.5
         yalign 0.5
         xsize 1040
@@ -307,34 +311,39 @@ screen pipe_piano_screen():
                 textbutton _("Bài chính (3)"):
                     style "hud_btn_pill"
                     action SetScreenVariable("song_tab", "main")
-                    padding (16, 7)
-                    text_size 19
+                    padding (16, 12 if _is_t_pipe else 7)
+                    yminimum (58 if _is_t_pipe else 0)
+                    text_size (21 if _is_t_pipe else 19)
                     text_color ("#f2c96b" if song_tab == "main" else "#cbd5e1")
                 textbutton _("Meme Tự do (10)"):
                     style "hud_btn_pill"
                     action SetScreenVariable("song_tab", "meme")
-                    padding (16, 7)
-                    text_size 19
+                    padding (16, 12 if _is_t_pipe else 7)
+                    yminimum (58 if _is_t_pipe else 0)
+                    text_size (21 if _is_t_pipe else 19)
                     text_color ("#f2c96b" if song_tab == "meme" else "#cbd5e1")
                 textbutton (__("Gõ tự do") if piano_state.active_song_id is not None else __("★ Gõ tự do")):
                     style "hud_btn_pill"
                     action Function(piano_state.select_song, None)
-                    padding (16, 7)
-                    text_size 19
+                    padding (16, 12 if _is_t_pipe else 7)
+                    yminimum (58 if _is_t_pipe else 0)
+                    text_size (21 if _is_t_pipe else 19)
                 if _cur_song is not None:
                     if piano_state.demo_playing:
                         textbutton _("Dừng mẫu"):
                             style "hud_btn_pill"
                             action Function(piano_state.stop_demo)
-                            padding (16, 7)
-                            text_size 19
+                            padding (16, 12 if _is_t_pipe else 7)
+                            yminimum (58 if _is_t_pipe else 0)
+                            text_size (21 if _is_t_pipe else 19)
                             text_color "#f87171"
                     else:
                         textbutton _("> Nghe mẫu"):
                             style "hud_btn_pill"
                             action Function(piano_state.start_demo)
-                            padding (16, 7)
-                            text_size 19
+                            padding (16, 12 if _is_t_pipe else 7)
+                            yminimum (58 if _is_t_pipe else 0)
+                            text_size (21 if _is_t_pipe else 19)
                             text_color "#7cc5f8"
 
             if song_tab == "main":
@@ -349,9 +358,9 @@ screen pipe_piano_screen():
                         textbutton _lbl:
                             style "hud_btn_pill"
                             action Function(piano_state.select_song, _sid)
-                            padding (14, 7)
-                            yminimum (46 if _is_t_pipe else 0)
-                            text_size 19
+                            padding (14, 10 if _is_t_pipe else 7)
+                            yminimum (58 if _is_t_pipe else 0)
+                            text_size (20 if _is_t_pipe else 19)
                             text_color ("#f2c96b" if _is_cur else ("#68c28e" if _is_done else "#e6edf3"))
                             substitute False
             else:
@@ -365,10 +374,10 @@ screen pipe_piano_screen():
                         textbutton _mdef["title"]:
                             style "hud_btn_pill"
                             action Function(piano_state.select_song, _msid)
-                            padding (10, 6)
+                            padding (10, 8 if _is_t_pipe else 6)
                             xsize 186
-                            yminimum (44 if _is_t_pipe else 36)
-                            text_size 15
+                            yminimum (58 if _is_t_pipe else 36)
+                            text_size (17 if _is_t_pipe else 15)
                             text_xalign 0.5
                             text_color ("#f2c96b" if _mis_cur else "#e6edf3")
                             substitute False

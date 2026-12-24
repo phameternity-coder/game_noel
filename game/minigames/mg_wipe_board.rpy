@@ -216,14 +216,14 @@ init python:
                 self.last_progress_time = now
                 self.hint_anim_start = None
             pct = min(100, int((self.grid.progress() / WIPE_GOAL) * 100))
-            if pct != self._last_pct_ui and (force_redraw or now - self._last_ui_sync >= 0.14):
+            if pct != self._last_pct_ui and (force_redraw or now < self._last_ui_sync or now - self._last_ui_sync >= 0.14):
                 self._last_pct_ui = pct
                 self._last_ui_sync = now
                 renpy.restart_interaction()
             _low_wb = self._redraw_step > 0
             if force_redraw or not _low_wb:
                 renpy.redraw(self, 0)
-            elif now - self._last_motion_redraw >= 0.033:
+            elif now < self._last_motion_redraw or now - self._last_motion_redraw >= 0.033:
                 self._last_motion_redraw = now
                 renpy.redraw(self, 0)
 
@@ -253,13 +253,12 @@ init python:
         def visit(self):
             return [self.dirty, self.clean, self.towel_outer, self.towel_inner, self.hint_cell]
 
-    def wipe_tick():
-        return None
-
 
 screen wipe_board_screen(mode):
     modal True
     zorder 95
+    key "game_menu" action NullAction()
+    key "K_ESCAPE" action NullAction()
     default board = WipeBoard(mode)
     $ _is_t_wb = ux_is_phone_ui() or renpy.variant("touch")
 

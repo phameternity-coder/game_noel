@@ -185,8 +185,10 @@ def optimize_gui_items(oxipng_bin: str, dry_run: bool = False, verify_only: bool
     total_new = 0
     changed = 0
 
+    extra_count = 0
     main_menu_jpg = GAME_DIR / "gui" / "main_menu.jpg"
     if main_menu_jpg.is_file():
+        extra_count += 1
         with Image.open(main_menu_jpg) as im:
             mw, mh = im.size
         target_sz = (1920, int(round(mh * (1920.0 / mw)))) if mw > 1920 else (mw, mh)
@@ -195,12 +197,16 @@ def optimize_gui_items(oxipng_bin: str, dry_run: bool = False, verify_only: bool
         total_new += nb
         changed += int(ch)
 
-    school_map_jpg = GAME_DIR / "images" / "ui" / "school_map.jpg"
-    if school_map_jpg.is_file():
-        ob, nb, ch = _optimize_jpeg(school_map_jpg, resize_to=(1024, 780), quality=85, dry_run=dry_run, verify_only=verify_only)
+    school_map_webp = GAME_DIR / "images" / "ui" / "school_map.webp"
+    if school_map_webp.is_file():
+        extra_count += 1
+        with Image.open(school_map_webp) as im:
+            im.load()
+            if im.size != (1024, 601):
+                raise ValueError(f"school_map.webp sai kich thuoc: {im.size} != (1024, 601)")
+        ob = school_map_webp.stat().st_size
         total_orig += ob
-        total_new += nb
-        changed += int(ch)
+        total_new += ob
 
     png_files = sorted((GAME_DIR / "gui").rglob("*.png")) + sorted((GAME_DIR / "images" / "items").glob("*.png"))
     for path in png_files:
@@ -245,7 +251,7 @@ def optimize_gui_items(oxipng_bin: str, dry_run: bool = False, verify_only: bool
                 tmp_path.unlink(missing_ok=True)
 
     print(
-        f"[GUI+ITEMS+UI] files={len(png_files) + 2}, changed={changed}, "
+        f"[GUI+ITEMS+UI] files={len(png_files) + extra_count}, changed={changed}, "
         f"before={total_orig/1024:.1f} KB, after={total_new/1024:.1f} KB"
     )
 

@@ -10,7 +10,7 @@ label duty_stage3_intro:
 
 label duty_stage3_loop:
     call check_vital_jump from _call_check_vital_jump_24
-    if game_minutes >= 420:
+    if game_minutes >= 420 and not tree_decorated:
         jump midnight_late_penalty
     if tree_decorated:
         $ game_minutes = max(game_minutes, 405)
@@ -31,12 +31,12 @@ label duty_stage3_loop:
     python:
         _s3_choices = []
         if stem_view == "R57_2":
-            _s3_choices.append(("Lắp và trang trí cây thông Noel", "build_tree"))
-            _s3_choices.append(("Qua bên trái phòng", "switch_view"))
-            _s3_prompt = "Dựng cây thông (22h00-00h00 | Hiện tại: {cur}) - Chọn hành động:"
+            _s3_choices.append((__("Lắp và trang trí cây thông Noel"), "build_tree"))
+            _s3_choices.append((__("Qua bên trái phòng"), "switch_view"))
+            _s3_prompt = __("Dựng cây thông (22h00-00h00 | Hiện tại: {cur}) - Chọn hành động:")
         else:
-            _s3_choices.append(("Qua bên phải phòng (Còn việc)", "switch_view"))
-            _s3_prompt = "Dựng cây thông (22h00-00h00 | Hiện tại: {cur}) - Góc này đã xong hết việc."
+            _s3_choices.append((__("Qua bên phải phòng (Còn việc)"), "switch_view"))
+            _s3_prompt = __("Dựng cây thông (22h00-00h00 | Hiện tại: {cur}) - Góc này đã xong hết việc.")
 
     $ _s3_act = renpy.call_screen(
         "stage_prompt_screen",
@@ -58,10 +58,13 @@ label build_christmas_tree_sequence:
 
     ## 1. Lắp chân đế & 3 phần thân cây thông qua Minigame Timing
     $ add_time(10, passive_hunger=False)
+    if game_minutes >= 420:
+        jump midnight_late_penalty
     mc "Lắp xong cái chân đế rồi. Giờ ghép thân cây thông lên thôi!"
     call run_tree_timing_minigame("tree") from _call_run_tree_timing_minigame
+    call check_vital_jump from _call_check_vital_jump_tree_tm
 
-    if game_minutes >= 420:
+    if game_minutes >= 420 and not tree_decorated:
         jump midnight_late_penalty
 
     ## 2. Gắn quả châu & chuông lên cây thông
@@ -69,7 +72,7 @@ label build_christmas_tree_sequence:
 
     call run_tree_ornaments_minigame from _call_run_tree_ornaments_minigame
 
-    if game_minutes >= 420:
+    if game_minutes >= 420 and not tree_decorated:
         jump midnight_late_penalty
 
     ## 3. Sự kiện mất điện & Ngôi sao đỉnh cây
@@ -84,6 +87,8 @@ label build_christmas_tree_sequence:
 
     mc "Á?! Đèn phòng cứ tắt rồi bật... Úi, lỡ làm rơi ngôi sao mất rồi!"
     $ add_time(10, passive_hunger=False)
+    if game_minutes >= 420:
+        jump midnight_late_penalty
     "Bạn hì hục nhặt ngôi sao lên rồi leo lên thang. Khi cầm lên, nó bám đầy bụi bẩn..."
 
     menu:
@@ -108,6 +113,7 @@ label build_christmas_tree_sequence:
             $ cleaned_star = False
             mc "Kệ bụi đi, giữ thăng bằng trên thang rồi canh đúng nhịp gắn ngôi sao lên đỉnh!"
             call run_tree_timing_minigame("star") from _call_run_tree_timing_minigame_1
+            call check_vital_jump from _call_check_vital_jump_star_tm
             mc "Gắn xong ngôi sao rồi!"
 
     scene expression get_room_bg("R57_after") with dissolve

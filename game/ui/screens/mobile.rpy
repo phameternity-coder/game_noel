@@ -3,7 +3,7 @@ init offset = -1
 
 style pref_vbox:
     variant "medium"
-    xsize 280
+    xsize None
 
 screen quick_menu():
     variant "touch"
@@ -143,7 +143,7 @@ style game_menu_viewport:
 
 style pref_vbox:
     variant "small"
-    xsize 264
+    xsize None
 
 style pref_label_text:
     variant "touch"
@@ -198,12 +198,12 @@ style history_name_text:
 style history_text:
     variant "touch"
     size 36
-    xsize 1040
-    min_width 1040
+    xsize 960
+    min_width 960
 
 style slider_vbox:
     variant "small"
-    xsize 590
+    spacing 0
 
 style slider_slider:
     variant "small"
@@ -237,7 +237,7 @@ transform ux_rotate_fade_in:
 screen rotate_landscape_hint_screen():
     zorder 260
     timer 5.0 action Function(ux_dismiss_rotate_hint)
-    $ _rm = persistent.reduce_motion
+    $ _rm = ui_effective_reduce_motion(persistent.reduce_motion)
 
     button:
         background Solid("#05070acc")
@@ -280,4 +280,4 @@ screen rotate_landscape_hint_screen():
                     add Solid("#334155", xysize=(420, 6))
                     add Solid("#f2c96b", xysize=(420, 6)) at (ui_no_motion if _rm else ux_rotate_bar_shrink)
 
-                text _("Tự đóng sau 5 giây - chạm vào màn hình để ẩn ngay") font FONT_MONO_FALLBACK size 15 color "#94a3b8" xalign 0.5 text_align 0.5
+                text _("Tự đóng sau 5 giây - chạm vào màn hình để ẩn ngay") font FONT_MONO_FALLBACK size (24 if ux_is_phone_ui() else 15) color "#94a3b8" xalign 0.5 text_align 0.5
