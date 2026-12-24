@@ -90,18 +90,12 @@ init -1 python:
         nm = " ".join(str(name or "").split())
         cl = " ".join(str(student_class or "").split())
         sc = " ".join(str(school or "").split())
-        if not nm:
-            return (False, _t("Vui lòng nhập Họ và tên."))
-        if not cl:
-            return (False, _t("Vui lòng nhập Lớp."))
-        if not sc:
-            return (False, _t("Vui lòng nhập Tên trường."))
-        if len(nm) < 4:
-            return (False, _t("Họ và tên quá ngắn (tối thiểu 4 ký tự)."))
-        if len(cl) < 2:
-            return (False, _t("Tên lớp quá ngắn (vd: 11A4)."))
-        if len(sc) < 3:
-            return (False, _t("Tên trường quá ngắn (tối thiểu 3 ký tự)."))
+        if not nm: return (False, _t("Vui lòng nhập Họ và tên."))
+        if not cl: return (False, _t("Vui lòng nhập Lớp."))
+        if not sc: return (False, _t("Vui lòng nhập Tên trường."))
+        if len(nm) < 4: return (False, _t("Họ và tên quá ngắn (tối thiểu 4 ký tự)."))
+        if len(cl) < 2: return (False, _t("Tên lớp quá ngắn (vd: 11A4)."))
+        if len(sc) < 3: return (False, _t("Tên trường quá ngắn (tối thiểu 3 ký tự)."))
         return (True, "")
 
     def giveaway_build_payload(name, student_class, school, game_time, run_code):
@@ -134,15 +128,10 @@ init -1 python:
         GMEM_MOVEABLE = 0x0002
         u32 = ctypes.windll.user32
         k32 = ctypes.windll.kernel32
-        k32.GlobalAlloc.argtypes = [ctypes.c_uint, ctypes.c_size_t]
-        k32.GlobalAlloc.restype = ctypes.c_void_p
-        k32.GlobalLock.argtypes = [ctypes.c_void_p]
-        k32.GlobalLock.restype = ctypes.c_void_p
-        k32.GlobalUnlock.argtypes = [ctypes.c_void_p]
-        k32.GlobalFree.argtypes = [ctypes.c_void_p]
-        u32.OpenClipboard.argtypes = [ctypes.c_void_p]
-        u32.SetClipboardData.argtypes = [ctypes.c_uint, ctypes.c_void_p]
-        u32.SetClipboardData.restype = ctypes.c_void_p
+        k32.GlobalAlloc.argtypes, k32.GlobalAlloc.restype = [ctypes.c_uint, ctypes.c_size_t], ctypes.c_void_p
+        k32.GlobalLock.argtypes, k32.GlobalLock.restype = [ctypes.c_void_p], ctypes.c_void_p
+        k32.GlobalUnlock.argtypes = k32.GlobalFree.argtypes = u32.OpenClipboard.argtypes = [ctypes.c_void_p]
+        u32.SetClipboardData.argtypes, u32.SetClipboardData.restype = [ctypes.c_uint, ctypes.c_void_p], ctypes.c_void_p
 
         data = (str(text) + "\x00").encode("utf-16-le")
         if not u32.OpenClipboard(None):
@@ -269,15 +258,9 @@ init -1 python:
             )
             return _giveaway_parse_response(raw)
 
-        req = urllib.request.Request(
-            url,
-            data=body,
-            headers={"Content-Type": "text/plain; charset=utf-8"},
-            method="POST",
-        )
+        req = urllib.request.Request(url, data=body, headers={"Content-Type": "text/plain; charset=utf-8"}, method="POST")
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            raw = resp.read().decode("utf-8", errors="replace")
-        return _giveaway_parse_response(raw)
+            return _giveaway_parse_response(resp.read().decode("utf-8", errors="replace"))
 
     def _giveaway_apply_result(data=None, failed=False):
         if not failed and hasattr(data, "get") and data.get("ok"):
@@ -310,11 +293,38 @@ init -1 python:
             return
         _giveaway_apply_result(data=res[0], failed=res[1])
 
+    def _giveaway_web_post_start(url, payload):
+        try:
+            import emscripten
+            js = (
+                "((function(u,b){window.__qhqnGiveawayRes=null;"
+                "fetch(u,{method:'POST',body:b,mode:'cors',credentials:'omit',cache:'no-store',redirect:'follow'})"
+                ".then(function(r){return r.text();})"
+                ".then(function(t){window.__qhqnGiveawayRes=JSON.stringify({ok:true,raw:t});})"
+                ".catch(function(e){try{console.warn('[Giveaway]',e);}catch(_){}"
+                "window.__qhqnGiveawayRes=JSON.stringify({ok:false});});"
+                "return 1;})(" + json.dumps(url) + "," + json.dumps(json.dumps(payload)) + "))"
+            )
+            return bool(emscripten.run_script_int(js) == 1)
+        except Exception:
+            return False
+
     def _giveaway_poll_thread_result():
         item = _GIVEAWAY_THREAD_RES[0]
         if item is not None:
             _GIVEAWAY_THREAD_RES[0] = None
             _giveaway_apply_result(data=item[0], failed=item[1])
+            return
+        if hasattr(renpy, "variant") and renpy.variant("web"):
+            try:
+                import emscripten
+                raw = emscripten.run_script_string("window.__qhqnGiveawayRes || ''")
+                if raw:
+                    emscripten.run_script("window.__qhqnGiveawayRes = null;")
+                    wrap = json.loads(raw)
+                    _giveaway_apply_result(data=_giveaway_parse_response(wrap.get("raw", "")) if wrap.get("ok") else None, failed=not wrap.get("ok"))
+            except Exception:
+                _giveaway_apply_result(data=None, failed=True)
 
     def giveaway_submit():
         if store.giveaway_sending or store.giveaway_submitted:
@@ -339,15 +349,15 @@ init -1 python:
         p = _giveaway_persistent()
         rec = getattr(p, "giveaway_pending", None) if p is not None else None
         gtime = (rec.get("game_time") if hasattr(rec, "get") and rec.get("game_time") else format_game_time())
-        payload = giveaway_build_payload(
-            store.giveaway_name,
-            store.giveaway_class,
-            store.giveaway_school,
-            gtime,
-            store.giveaway_run_code,
-        )
+        payload = giveaway_build_payload(store.giveaway_name, store.giveaway_class, store.giveaway_school, gtime, store.giveaway_run_code)
 
-        # Tren Ren'Py 8.3 (PC/Android/Web): renpy.fetch da tu xu ly bat dong bo (requests thread / Emscripten fetchFile)
+        # Tren Web: dung window.fetch thuan (khong kem header) de tranh CORS preflight OPTIONS do renpy-pre.js XHR gay ra
+        if hasattr(renpy, "variant") and renpy.variant("web"):
+            if _giveaway_web_post_start(GIVEAWAY_WEBHOOK_URL.strip(), payload):
+                renpy.restart_interaction()
+                return
+
+        # Tren Ren'Py 8.3 (PC/Android): renpy.fetch da tu xu ly bat dong bo
         if hasattr(renpy, "fetch"):
             _giveaway_post_worker(GIVEAWAY_WEBHOOK_URL.strip(), payload)
             return
